@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#F8FAFC">
-  <title>Some Paper Still Travels / 紙上重逢 | Aviation Collective HK</title>
+  <meta name="theme-color" content="#F6F5F1">
+  <title>Some Paper Still Travels | Aviation Collective HK</title>
   <meta name="description" content="Find a faded boarding pass, a luggage tag, a ticket stub, or just a trip you had forgotten. Add its story to the map.">
-  <meta property="og:title" content="Some Paper Still Travels / 紙上重逢 | Aviation Collective HK">
+  <meta property="og:title" content="Some Paper Still Travels | Aviation Collective HK">
   <meta property="og:description" content="Ten years. Ten pieces of paper. The rhythm is still travelling. Add your story to the map.">
   <meta property="og:image" content="assets/og-thumbnail.png">
   <link rel="icon" type="image/png" href="assets/favicon.png">
@@ -39,19 +39,19 @@
   </header>
 
   <main id="top" class="page-main">
-    <!-- Hero: starts directly with H1 -->
+    <!-- Hero: strictly single-language -->
     <section class="hero-section" aria-labelledby="heroHeading">
+      <p class="hero-eyebrow" data-i18n="heroEyebrow">10th anniversary · Thursday 17 December 2026</p>
       <h1 id="heroHeading" class="hero-title" data-i18n="heroTitle">Some Paper Still Travels</h1>
-      <p class="hero-title-zh" data-i18n="heroSubtitleZh">紙上重逢</p>
       <p class="hero-line" data-i18n="heroLine">Ten years. Ten pieces of paper. The rhythm is still travelling.</p>
-      <p class="hero-date-line" data-i18n="heroDateLine">Thursday 17 December 2026 · ten years of Aviation Collective HK.</p>
       <p class="hero-desc" data-i18n="heroDesc">Find a faded boarding pass, a luggage tag, a ticket stub, or just a trip you had forgotten. Add its story to the map.</p>
       <div class="hero-actions">
         <a href="#add-dot-section" id="heroCtaBtn" class="btn-primary" data-i18n="heroCta">Add your story</a>
+        <a href="#map-section" class="btn-secondary" data-i18n="heroSecondaryCta">Explore the map</a>
       </div>
     </section>
 
-    <!-- Flexible Multimedia Placeholder Slot -->
+    <!-- Flexible Multimedia Slot -->
     <section id="mediaSlotSection" class="media-slot" aria-label="Campaign media"></section>
 
     <!-- Map + Stories List -->
@@ -92,7 +92,10 @@
 
       <!-- Latest Stories List -->
       <div class="latest-dots-block">
-        <h3 class="sub-heading" data-i18n="latestStoriesTitle">Latest stories</h3>
+        <div class="sub-heading-row">
+          <h3 class="sub-heading" data-i18n="latestStoriesTitle">Latest stories</h3>
+          <button type="button" id="randomStoryBtn" class="btn-link is-hidden" data-i18n="randomStoryBtn">Read a random story</button>
+        </div>
         <div id="latestDotsList" class="dots-list"></div>
         <div id="loadMoreWrap" class="load-more-wrap is-hidden">
           <button type="button" id="loadMoreBtn" class="btn-secondary" data-i18n="loadMore">Load more</button>
@@ -103,7 +106,7 @@
     <!-- Digital Time Capsule Intro (directly above form) -->
     <section id="capsule-intro-section" class="capsule-intro-card" aria-labelledby="capsuleIntroHeading">
       <h2 id="capsuleIntroHeading" class="section-title" data-i18n="capsuleIntroTitle">Digital time capsule</h2>
-      <p class="capsule-intro-body" data-i18n="capsuleIntroBody">Leave a message for December 2031. If you opt in, we will email it back to you in December 2031, five years from now. Your message and your email stay private. No email, no capsule.</p>
+      <p class="capsule-intro-body" data-i18n="capsuleIntroBody">Write a short note to yourself for December 2031. Five years from now, we will quietly email it back to you. It stays completely private, and never appears on the map.</p>
     </section>
 
     <!-- Submit Form & Post-Submit Shareable Card -->
@@ -119,9 +122,9 @@
           <input type="text" id="websiteField" name="website" tabindex="-1" autocomplete="off">
         </div>
 
-        <!-- Group 1: Who, when and why (Name field first) -->
+        <!-- Group 1: Where, when and why (Name + universal Where up top) -->
         <div class="form-group-block">
-          <h3 class="form-group-heading" data-i18n="groupWhenWhy">Who, when and why</h3>
+          <h3 class="form-group-heading" data-i18n="groupWhereWhen">Where, when and why</h3>
 
           <!-- Name (first field; filling it = display) -->
           <div class="form-field">
@@ -130,7 +133,25 @@
             <input type="text" id="displayName" name="displayName" class="form-input" maxlength="40" autocomplete="name">
           </div>
 
-          <!-- Q1 Date of travel (year required + month optional) -->
+          <!-- Destination (universal, placed high up in the form) -->
+          <div class="form-field">
+            <label class="form-label" for="citySearchInput"><span data-i18n="q4Label">Where did you go?</span><span class="req-star" aria-hidden="true">*</span></label>
+            <p class="form-hint" data-i18n="q4Hint">City, not an exact address.</p>
+            <div class="city-picker">
+              <div class="city-search-wrap">
+                <input type="text" id="citySearchInput" class="form-input city-search-input" autocomplete="off" aria-autocomplete="list" aria-expanded="false" aria-controls="cityDropdown" placeholder="Search a city, region, or country">
+                <button type="button" id="cityClearBtn" class="city-clear-btn is-hidden" aria-label="Clear">&times;</button>
+              </div>
+              <div id="cityDropdown" class="city-dropdown is-hidden" role="listbox"></div>
+            </div>
+            <div id="otherCityBox" class="other-city-box is-hidden">
+              <label class="form-label" for="otherCityInput" data-i18n="q4OtherInputLabel">Enter city or place name</label>
+              <input type="text" id="otherCityInput" class="form-input" maxlength="80" placeholder="e.g. Tromsø, Naoshima, Luang Prabang">
+              <p class="other-city-note" data-i18n="q4OtherNote">Other entries appear in the list below the map right away. The pin is plotted after coordinates are added in the Sheet.</p>
+            </div>
+          </div>
+
+          <!-- Date of travel (year required + month optional) -->
           <div class="form-field">
             <span class="form-label"><span data-i18n="q1Label">When did you travel?</span><span class="req-star" aria-hidden="true">*</span></span>
             <p class="form-hint" data-i18n="q1Hint">Year only is shown on the map.</p>
@@ -146,7 +167,7 @@
             </div>
           </div>
 
-          <!-- Q2 Reason to travel -->
+          <!-- Reason to travel -->
           <div class="form-field">
             <label class="form-label" for="travelReason"><span data-i18n="q2Label">Why did you travel?</span><span class="req-star" aria-hidden="true">*</span></label>
             <select id="travelReason" name="travelReason" class="form-select" required></select>
@@ -158,11 +179,10 @@
           </div>
         </div>
 
-        <!-- Group 2: What happened -->
+        <!-- Group 2: Your story -->
         <div class="form-group-block">
-          <h3 class="form-group-heading" data-i18n="groupWhatHappened">What happened</h3>
+          <h3 class="form-group-heading" data-i18n="groupWhatHappened">Your story</h3>
 
-          <!-- Q3 What happened -->
           <div class="form-field">
             <label class="form-label" for="whatHappened"><span data-i18n="q3Label">What happened?</span><span class="req-star" aria-hidden="true">*</span></label>
             <p class="form-hint" data-i18n="q3Hint">A date, a seat, a route, a flavour, a feeling. Up to 280 characters.</p>
@@ -170,7 +190,6 @@
             <span id="whatHappenedCount" class="char-count">0 / 280</span>
           </div>
 
-          <!-- Q3b How it feels now -->
           <div class="form-field">
             <label class="form-label" for="howItFeelsNow"><span data-i18n="q3bLabel">How does it feel now?</span><span class="req-star" aria-hidden="true">*</span></label>
             <p class="form-hint" data-i18n="q3bHint">Looking back at that trip, what do you feel?</p>
@@ -179,39 +198,24 @@
           </div>
         </div>
 
-        <!-- Group 3: Where and 2031 time capsule -->
+        <!-- Group 3: December 2031 time capsule & consents -->
         <div class="form-group-block">
-          <h3 class="form-group-heading" data-i18n="groupWhereCapsule">Where and 2031 time capsule</h3>
+          <h3 class="form-group-heading" id="groupCapsuleHeading" data-i18n="groupCapsule">December 2031 time capsule</h3>
 
-          <!-- Q4 Destination (large searchable selector) -->
-          <div class="form-field">
-            <label class="form-label" for="citySearchInput"><span data-i18n="q4Label">Where did you go?</span><span class="req-star" aria-hidden="true">*</span></label>
-            <p class="form-hint" data-i18n="q4Hint">City, not an exact address.</p>
-            <div class="city-picker">
-              <input type="text" id="citySearchInput" class="form-input city-search-input" autocomplete="off" placeholder="Search a city, region, or country">
-              <div id="cityDropdown" class="city-dropdown is-hidden" role="listbox"></div>
-            </div>
-            <div id="otherCityBox" class="other-city-box is-hidden">
-              <label class="form-label" for="otherCityInput" data-i18n="q4OtherInputLabel">Enter city or place name</label>
-              <input type="text" id="otherCityInput" class="form-input" maxlength="80" placeholder="e.g. Tromsø, Naoshima, Luang Prabang">
-              <p class="other-city-note" data-i18n="q4OtherNote">Other entries appear in the list below the map right away. The pin is plotted after coordinates are added in the Sheet.</p>
-            </div>
-          </div>
-
-          <!-- Q5 + Q6 Time Capsule Pair (Q6 email reveals only when Q5 has input) -->
           <div id="capsuleFieldsWrap" class="form-field" style="gap: 16px;">
             <div class="form-field">
               <label class="form-label" for="futureMessage" data-i18n="q5Label">A message to your future self for December 2031 (optional)</label>
-              <p class="form-hint" data-i18n="q5Hint">Only you will see it, when we email it back. Enter a message to unlock the email field.</p>
-              <p class="capsule-form-note" data-i18n="capsuleFormNote">We will email your message back in December 2031, if you opt in.</p>
+              <p class="form-hint" data-i18n="q5Hint">Only you will see it, when we email it back. Typing a message unlocks your email field below.</p>
+              <p class="capsule-form-note" data-i18n="capsuleFormNote">Leave a note here if you would like us to email it back in December 2031.</p>
               <textarea id="futureMessage" name="futureMessage" class="form-textarea" maxlength="200" rows="3"></textarea>
               <span id="futureMessageCount" class="char-count">0 / 200</span>
             </div>
 
             <div id="emailFieldWrap" class="form-field capsule-email-reveal is-hidden">
               <label class="form-label" for="userEmail"><span data-i18n="q6Label">Your email</span><span id="emailReqStar" class="req-star is-hidden" aria-hidden="true">*</span></label>
-              <p class="form-hint" data-i18n="q6Hint">Only for the return in December 2031. We never publish it.</p>
-              <input type="email" id="userEmail" name="userEmail" class="form-input" maxlength="120" autocomplete="email">
+              <p class="form-hint" data-i18n="q6Hint">Used only for your December 2031 return. Never published or shared.</p>
+              <input type="email" id="userEmail" name="userEmail" class="form-input" maxlength="120" autocomplete="email" inputmode="email" placeholder="name@example.com" aria-describedby="emailFeedback">
+              <p id="emailFeedback" class="field-feedback" aria-live="polite"></p>
             </div>
           </div>
 
@@ -234,22 +238,29 @@
 
         <div id="formErrorBox" class="form-error-box is-hidden" role="alert"></div>
 
-        <div>
+        <div class="submit-wrap">
           <button type="submit" id="submitBtn" class="btn-primary" disabled data-i18n="submitBtn">Add your story</button>
+          <p id="submitDisabledHint" class="submit-disabled-hint" data-i18n="submitHintDisabled">Tick the privacy notice box above to enable submission.</p>
         </div>
       </form>
 
-      <!-- Post-submit Thank-you + 4:5 Shareable Card Preview -->
+      <!-- Post-submit Thank-you + 9:16 / 4:5 Shareable Card Preview -->
       <div id="thankYouBox" class="thank-you-box is-hidden" aria-live="polite">
         <p id="thankYouMessage" class="thank-you-message"></p>
         <div class="card-preview-wrap">
           <h3 class="sub-heading" data-i18n="cardTitle">Your shareable card</h3>
-          <canvas id="postSubmitCanvas" class="card-preview-canvas" width="1080" height="1350"></canvas>
+          <div class="card-format-tabs" role="group" aria-label="Card format">
+            <button type="button" id="postFmtStoryBtn" class="card-format-btn is-active" data-i18n="cardFormatStory">Story (9:16)</button>
+            <button type="button" id="postFmtFeedBtn" class="card-format-btn" data-i18n="cardFormatFeed">Feed (4:5)</button>
+          </div>
+          <canvas id="postSubmitCanvas" class="card-preview-canvas" width="1080" height="1920"></canvas>
           <div class="card-actions">
-            <button type="button" id="postDownloadBtn" class="btn-primary" data-i18n="cardDownload">Download card as image</button>
+            <button type="button" id="postShareStoryBtn" class="btn-primary" data-i18n="shareStoryBtn">Share to Instagram Story</button>
+            <button type="button" id="postDownloadBtn" class="btn-secondary" data-i18n="cardDownload">Download card</button>
             <button type="button" id="postCopyBtn" class="btn-secondary" data-i18n="cardCopyText">Copy card text</button>
           </div>
           <div id="postCardStatus" class="inline-status"></div>
+          <button type="button" id="addAnotherBtn" class="btn-link" data-i18n="addAnotherBtn">Add another story</button>
         </div>
       </div>
     </section>

@@ -77,3 +77,14 @@ Verified via CSS layout math and automated checks at `390px`:
 - **Region pills at 390px:** Single horizontal scroll row with right-edge fade mask; `+ / - / Reset` sit cleanly below on the right.
 - **Large city selector at 390px:** `52px` input height, `18px` font (prevents iOS Safari auto-zoom on focus), `56px` dropdown rows with EN / ZH / IATA clearly separated.
 - **Footer at 390px:** Stacks cleanly left-aligned on `#1D6C8F` with `31px` white ACHK logo, vertical divider hidden, 3 white links, and bottom copyright bar.
+
+---
+
+## 5. Round 3 Editorial, Map & UX Polish (v4)
+
+- **Single-language hero:** English mode displays only `Some Paper Still Travels`; Traditional Chinese mode displays only `紙上重逢`.
+- **Optically aligned smaller header lockup:** Sized `achk-logo-coloured-cropped.png` (`32px` desktop / `24px` mobile) and `10-anni-aviation-blue.png` (`52px` desktop / `39px` mobile with horizontal padding compensation) so both visible ink heights align level around the `1px` divider with generous header whitespace.
+- **Natural Earth projected SVG map:** Re-projected all Natural Earth 110m land polygons, curved 30-degree graticule, dashed Equator, pins, and continent zoom boxes through Tom Patterson's Natural Earth projection with warm archival land (`#E5E3DB`), sky-mist ocean (`#EBF2F7`), and subtle curved flight arcs from HKG.
+- **Warmer archival paper interface:** Shifted page canvas to warm paper `#F6F5F1`, warm stone borders `#E4E2DA`, dashed ticket-stub dividers, and `IATA · YEAR` boarding-pass metadata stamps on story cards.
+- **Where-first form flow & real-time email validation:** Moved **Where did you go?** to the top of the form (right after optional Name) with keyboard navigation (`ArrowUp`/`ArrowDown`/`Enter`/`Escape`) and a quick clear button. Rewrote the Digital Time Capsule copy to a warmer human tone, kept Q6 email hidden until Q5 has input, and added real-time inline email format validation.
+- **Engagement upgrades:** Added a **Read a random story** discovery link, single-row desktop region pills, inline field-level error focus, and a post-submit `9:16 Story` / `4:5 Feed` switcher + direct **Share to Instagram Story** + **Add another story** flow.

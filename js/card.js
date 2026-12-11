@@ -112,10 +112,15 @@
         '<circle cx="' + pt.x.toFixed(1) + '" cy="' + pt.y.toFixed(1) + '" r="4.5" fill="#258FBC" />' +
         '<circle cx="' + pt.x.toFixed(1) + '" cy="' + pt.y.toFixed(1) + '" r="2.1" fill="#FFFFFF" />';
     }
-    var landSvg = mapMod.WORLD_LAND_GROUPS.replace(/class="map-land"/g, 'fill="#DDE7EE" stroke="#B9CBD8" stroke-width="0.4"');
+    var gratSvg = (mapMod.GRATICULE_SVG || '')
+      .replace(/class="map-ocean-globe"/g, 'fill="#EBF2F7" stroke="#D2DCE4" stroke-width="0.6"')
+      .replace(/<g class="map-graticule"[^>]*>/g, '<g fill="none" stroke="#DCE5EC" stroke-width="0.45">');
+    var landSvg = (mapMod.WORLD_LAND_GROUPS || '').replace(/class="map-land"/g, 'fill="#E5E3DB" stroke="#B5B3A8" stroke-width="0.45"');
+    var mh = mapMod.MAP_H || 161.9;
     var svg =
-      '<svg xmlns="http://www.w3.org/2000/svg" width="900" height="335" viewBox="0 6 360 134">' +
-        '<rect x="0" y="6" width="360" height="134" rx="8" fill="#F8FAFC" />' +
+      '<svg xmlns="http://www.w3.org/2000/svg" width="900" height="405" viewBox="0 0 360 ' + mh + '">' +
+        '<rect x="0" y="0" width="360" height="' + mh + '" rx="8" fill="#FAF9F6" />' +
+        gratSvg +
         landSvg +
         pinSvg +
       '</svg>';
