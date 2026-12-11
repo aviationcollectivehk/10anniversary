@@ -19,9 +19,11 @@
 <body>
   <header class="site-header">
     <div class="header-inner">
-      <a href="#top" class="header-lockup" aria-label="Aviation Collective HK">
+      <a href="#top" class="header-lockup" aria-label="Aviation Collective HK 10th Anniversary">
         <img src="assets/achk-logo-coloured-cropped.png" alt="Aviation Collective HK" class="header-lockup-logo" onerror="this.style.display='none';this.parentElement.querySelector('.brand-wordmark-fallback').classList.remove('is-hidden');">
         <span class="brand-wordmark-fallback is-hidden" data-i18n="brandName">Aviation Collective HK</span>
+        <span class="header-lockup-sep" aria-hidden="true"></span>
+        <img src="assets/10-anni-aviation-blue.png" alt="10th Anniversary" class="header-lockup-ten">
       </a>
       <div class="header-right">
         <nav class="header-nav" aria-label="Primary">
@@ -167,17 +169,6 @@
         </div>
       </div>
 
-      <!-- Quiet Archival Passport Stamps (client-side exploration record) -->
-      <div id="passportStampsBlock" class="passport-stamps-block" aria-labelledby="stampsHeading">
-        <div class="passport-stamps-head">
-          <div>
-            <h3 id="stampsHeading" class="sub-heading" data-i18n="stampsTitle">Your passport stamps</h3>
-            <p class="passport-stamps-desc" data-i18n="stampsDesc">Quiet marks collected as you read stories, explore regions, and leave a trace.</p>
-          </div>
-          <span id="stampsProgress" class="passport-stamps-progress"></span>
-        </div>
-        <div id="passportStampsGrid" class="passport-stamps-grid"></div>
-      </div>
     </section>
 
     </div>
@@ -186,14 +177,6 @@
       <div class="submit-view-topbar">
         <button type="button" id="backToExploreBtn" class="btn-link back-to-explore-btn" data-i18n="backToMapBtn">&larr; Back to the map</button>
       </div>
-    <!-- 5-Year Time Capsule Intro -->
-    <section id="capsule-intro-section" class="capsule-intro-card" aria-labelledby="capsuleIntroHeading">
-      <div class="capsule-intro-head">
-        <h2 id="capsuleIntroHeading" class="section-title" data-i18n="capsuleIntroTitle">A note for five years from now</h2>
-        <span class="capsule-year-label" data-i18n="capsuleStamp">FIVE-YEAR RETURN · DEC 2031</span>
-      </div>
-      <p class="capsule-intro-body" data-i18n="capsuleIntroBody">Five years is a long time to carry a memory. Write a quiet note to the person you will be in December 2031. We will hold it privately and email it back when the time comes. It never appears on the map.</p>
-    </section>
 
     <!-- Submit Form & Post-Submit Shareable Card -->
     <section id="add-dot-section" class="section-card" aria-labelledby="formHeading">
@@ -234,7 +217,6 @@
           <div class="bcbp-scanner-box" id="bcbpBox">
             <div class="bcbp-head">
               <span class="bcbp-title" data-i18n="bcbpTitle">Have an old boarding pass or screenshot? (optional)</span>
-              <span class="bcbp-local-badge" data-i18n="bcbpLocalTag">NEVER UPLOADED · ON-DEVICE ONLY</span>
             </div>
             <p class="bcbp-desc" data-i18n="bcbpDesc">Your photo or screenshot is never uploaded. Everything stays strictly on your device to read the destination and month from a PDF417, Aztec, or QR code; your name, booking reference, and image are discarded immediately.</p>
             <div class="bcbp-actions">
@@ -243,10 +225,20 @@
               <input type="file" id="bcbpFileInput" accept="image/*" class="is-hidden" aria-label="Import boarding pass photo or screenshot">
             </div>
             <div id="bcbpCameraWrap" class="bcbp-camera-wrap is-hidden">
-              <video id="bcbpVideo" class="bcbp-video" playsinline muted></video>
+              <div class="bcbp-video-frame">
+                <video id="bcbpVideo" class="bcbp-video" playsinline muted></video>
+                <div class="bcbp-viewfinder" aria-hidden="true"></div>
+              </div>
               <button type="button" id="bcbpStopCameraBtn" class="btn-secondary bcbp-stop-btn" data-i18n="bcbpStopCameraBtn">Stop camera</button>
             </div>
             <p id="bcbpStatus" class="bcbp-status" aria-live="polite"></p>
+            <div id="bcbpNamePrompt" class="bcbp-name-prompt is-hidden" aria-live="polite">
+              <span id="bcbpNamePromptText" class="bcbp-name-prompt-text"></span>
+              <span class="bcbp-name-prompt-actions">
+                <button type="button" id="bcbpUseNameBtn" class="btn-link bcbp-name-accept" data-i18n="bcbpUseNameBtn">Use name</button>
+                <button type="button" id="bcbpSkipNameBtn" class="btn-link bcbp-name-skip" data-i18n="bcbpSkipNameBtn">No, stay anonymous</button>
+              </span>
+            </div>
           </div>
 
           <!-- Destination (universal, placed high up in the form) -->
@@ -267,6 +259,12 @@
             </div>
           </div>
 
+          <!-- Optional Origin (From) -->
+          <div class="form-field">
+            <label class="form-label" for="originCity" data-i18n="q4FromLabel">Where did you fly from? (optional)</label>
+            <input type="text" id="originCity" name="originCity" class="form-input" maxlength="40" autocomplete="off" placeholder="e.g. HKG, Sydney, London">
+          </div>
+
           <!-- Date of travel (year required + month optional) -->
           <div class="form-field">
             <span class="form-label"><span data-i18n="q1Label">When did you travel?</span><span class="req-star" aria-hidden="true">*</span></span>
@@ -282,9 +280,6 @@
               </div>
             </div>
           </div>
-
-          <!-- Live Boarding-Pass Route Telemetry Preview (appears once city is picked) -->
-          <div id="liveRoutePreview" class="live-route-preview is-hidden" aria-live="polite"></div>
 
           <!-- Reason to travel -->
           <div class="form-field">
@@ -320,24 +315,23 @@
 
         <!-- Group 3: 5-year time capsule & consents -->
         <div class="form-group-block">
-          <h3 class="form-group-heading" id="groupCapsuleHeading" data-i18n="groupCapsule">5-year time capsule</h3>
+          <h3 class="form-group-heading" id="groupCapsuleHeading" data-i18n="groupCapsule">5-year time capsule (optional)</h3>
 
           <div id="capsuleFieldsWrap" class="form-field" style="gap: 16px;">
             <div class="form-field">
               <label class="form-label" for="futureMessage" data-i18n="q5Label">A note to yourself in 5 years (optional)</label>
-              <p class="form-hint" data-i18n="q5Hint">Only you will see it, when we email it back in December 2031. Typing a note reveals your email field below.</p>
-              <p class="capsule-form-note" data-i18n="capsuleFormNote">Write a note below and we will email it back to you in 5 years (December 2031).</p>
+              <p class="form-hint" data-i18n="capsuleIntroBody">Five years is a long time to carry a memory. Write a quiet note to the person you will be in December 2031. We will hold it privately and email it back when the time comes. It never appears on the map.</p>
               <div id="capsuleSparkBar" class="memory-spark-bar" role="group" aria-label="Time capsule prompts"></div>
               <textarea id="futureMessage" name="futureMessage" class="form-textarea" maxlength="200" rows="3"></textarea>
               <span id="futureMessageCount" class="char-count">0 / 200</span>
             </div>
+          </div>
 
-            <div id="emailFieldWrap" class="form-field capsule-email-reveal is-hidden">
-              <label class="form-label" for="userEmail"><span data-i18n="q6Label">Your email</span><span id="emailReqStar" class="req-star is-hidden" aria-hidden="true">*</span></label>
-              <p class="form-hint" data-i18n="q6Hint">Used only to return your 5-year time capsule in December 2031. Never published or shared.</p>
-              <input type="email" id="userEmail" name="userEmail" class="form-input" maxlength="120" autocomplete="email" inputmode="email" placeholder="name@example.com" aria-describedby="emailFeedback">
-              <p id="emailFeedback" class="field-feedback" aria-live="polite"></p>
-            </div>
+          <div id="emailFieldWrap" class="form-field capsule-email-reveal is-hidden">
+            <label class="form-label" for="userEmail"><span data-i18n="q6Label">Your email</span><span id="emailReqStar" class="req-star is-hidden" aria-hidden="true">*</span></label>
+            <p class="form-hint" data-i18n="q6Hint">Used to return your 5-year time capsule in December 2031, and only for occasional updates if you opt in below. Never published or sold.</p>
+            <input type="email" id="userEmail" name="userEmail" class="form-input" maxlength="120" autocomplete="email" inputmode="email" placeholder="name@example.com" aria-describedby="emailFeedback">
+            <p id="emailFeedback" class="field-feedback" aria-live="polite"></p>
           </div>
 
           <!-- Consents -->
@@ -349,6 +343,10 @@
             <label class="consent-item is-hidden" id="consentCapsuleRow">
               <input type="checkbox" id="consentCapsule" name="consentCapsule">
               <span><span data-i18n="consentCapsule">Email my 5-year time capsule back to me in December 2031.</span><span class="req-star" aria-hidden="true">*</span></span>
+            </label>
+            <label class="consent-item" id="consentMarketingRow">
+              <input type="checkbox" id="consentMarketing" name="consentMarketing">
+              <span data-i18n="consentMarketing">Keep me updated with occasional news, events, and stories from Aviation Collective HK (optional).</span>
             </label>
             <label class="consent-item consent-item-privacy">
               <input type="checkbox" id="consentPrivacy" name="consentPrivacy" required>

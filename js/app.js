@@ -238,6 +238,8 @@
     document.getElementById('whatHappened').placeholder = t('q3Placeholder');
     document.getElementById('howItFeelsNow').placeholder = t('q3bPlaceholder');
     document.getElementById('userEmail').placeholder = t('q6Placeholder');
+    var originEl = document.getElementById('originCity');
+    if (originEl) originEl.placeholder = t('q4FromPlaceholder');
 
     // Keep selected city input strictly single-language on toggle
     var cityInput = document.getElementById('citySearchInput');
@@ -684,13 +686,52 @@
     return '';
   }
 
-  function applyBcbpResult(parsed) {
+  var pendingBcbpName = '';
+
+  function hideBcbpNamePrompt() {
+    pendingBcbpName = '';
+    var wrap = document.getElementById('bcbpNamePrompt');
+    if (wrap) wrap.classList.add('is-hidden');
+  }
+
+  function showBcbpNamePrompt(name) {
+    var nameInput = document.getElementById('displayName');
+    var wrap = document.getElementById('bcbpNamePrompt');
+    var textEl = document.getElementById('bcbpNamePromptText');
+    if (!name || !wrap || !textEl || (nameInput && nameInput.value.trim())) {
+      hideBcbpNamePrompt();
+      return;
+    }
+    pendingBcbpName = name;
+    textEl.textContent = t('bcbpNamePrompt')(name);
+    wrap.classList.remove('is-hidden');
+  }
+
+  function setBcbpStatus(msg, isOk) {
     var statusEl = document.getElementById('bcbpStatus');
+    if (!statusEl) return;
+    statusEl.textContent = msg || '';
+    statusEl.classList.toggle('is-ok', !!isOk);
+  }
+
+  function applyBcbpResult(result) {
+    hideBcbpNamePrompt();
+    if (!result || result.status === 'no_barcode') {
+      setBcbpStatus(t('bcbpNotFound'), false);
+      return;
+    }
+    if (result.status === 'baggage_tag') {
+      setBcbpStatus(t('bcbpBaggageTag'), false);
+      return;
+    }
+    if (result.status === 'not_bcbp') {
+      setBcbpStatus(t('bcbpNotBcbp'), false);
+      return;
+    }
+
+    var parsed = result.data || result;
     if (!parsed || !parsed.destinationCode) {
-      if (statusEl) {
-        statusEl.textContent = t('bcbpNotFound');
-        statusEl.classList.remove('is-ok');
-      }
+      setBcbpStatus(t('bcbpNotFound'), false);
       return;
     }
 
@@ -698,29 +739,37 @@
     if (monthSelect && parsed.month) {
       monthSelect.value = parsed.month;
     }
+    var yrInput = document.getElementById('travelYear');
+    if (yrInput && parsed.year) {
+      yrInput.value = parsed.year;
+    }
+    var originInput = document.getElementById('originCity');
+    if (originInput && parsed.origin) {
+      var matchedOrigin = citiesMod.byCode[parsed.origin];
+      originInput.value = matchedOrigin
+        ? ((state.lang === 'zh-Hant' ? matchedOrigin.zhCity : matchedOrigin.city) + ' (' + matchedOrigin.code + ')')
+        : parsed.origin;
+    }
     var monthLabel = getMonthLabel(parsed.month);
 
     var matched = citiesMod.byCode[parsed.destinationCode] || citiesMod.findCity(parsed.destinationCode);
     if (matched) {
       selectCityByCode(matched.code);
       var cityLabel = (state.lang === 'zh-Hant' ? matched.zhCity : matched.city) + ' (' + matched.code + ')';
-      if (statusEl) {
-        statusEl.textContent = t('bcbpSuccess')(cityLabel, monthLabel);
-        statusEl.classList.add('is-ok');
-      }
+      setBcbpStatus(t('bcbpSuccess')(cityLabel, monthLabel, parsed.year || ''), true);
     } else {
       var cityInput = document.getElementById('citySearchInput');
       if (cityInput) {
         cityInput.value = parsed.destinationCode;
         syncCityClearBtn();
       }
-      if (statusEl) {
-        statusEl.textContent = t('bcbpUnknownAirport')(parsed.destinationCode, monthLabel);
-        statusEl.classList.add('is-ok');
-      }
+      setBcbpStatus(t('bcbpUnknownAirport')(parsed.destinationCode, monthLabel), true);
     }
 
-    var yrInput = document.getElementById('travelYear');
+    if (parsed.passengerName) {
+      showBcbpNamePrompt(parsed.passengerName);
+    }
+
     if (yrInput && !yrInput.value) {
       setTimeout(function () { yrInput.focus(); }, 180);
     }
@@ -1221,38 +1270,48 @@
 
   function syncEmailRequiredStar() {
     var fm = document.getElementById('futureMessage');
+    var mkt = document.getElementById('consentMarketing');
     var star = document.getElementById('emailReqStar');
-    var hasMsg = fm && fm.value.trim().length > 0;
+    var needsEmail = (cfg.TIME_CAPSULE_ENABLED && fm && fm.value.trim().length > 0) || !!(mkt && mkt.checked);
     if (star) {
-      star.classList.toggle('is-hidden', !hasMsg);
+      star.classList.toggle('is-hidden', !needsEmail);
     }
     if (state.emailTouched) {
       validateEmailField(true);
     }
   }
 
-  /* Reveal Q6 Email + mandatory capsule consent ONLY when visitor enters text in Q5 */
+  /* Reveal Q6 Email when visitor writes a 5-year note OR ticks optional marketing updates */
   function syncCapsuleEmailVisibility() {
-    if (!cfg.TIME_CAPSULE_ENABLED) return;
     var fm = document.getElementById('futureMessage');
+    var mkt = document.getElementById('consentMarketing');
     var emailWrap = document.getElementById('emailFieldWrap');
     var capsuleRow = document.getElementById('consentCapsuleRow');
     var capsuleCb = document.getElementById('consentCapsule');
-    if (!fm || !emailWrap || !capsuleRow || !capsuleCb) return;
+    if (!emailWrap) return;
 
-    var hasMessage = fm.value.trim().length > 0;
-    if (hasMessage) {
-      emailWrap.classList.remove('is-hidden');
-      capsuleRow.classList.remove('is-hidden');
-      if (!state.capsuleEmailRevealed) {
-        capsuleCb.checked = true;
-        state.capsuleEmailRevealed = true;
+    var hasMessage = cfg.TIME_CAPSULE_ENABLED && fm && fm.value.trim().length > 0;
+    var wantsMarketing = !!(mkt && mkt.checked);
+    var needsEmail = hasMessage || wantsMarketing;
+
+    if (capsuleRow && capsuleCb) {
+      if (hasMessage) {
+        capsuleRow.classList.remove('is-hidden');
+        if (!state.capsuleEmailRevealed) {
+          capsuleCb.checked = true;
+          state.capsuleEmailRevealed = true;
+        }
+      } else {
+        capsuleRow.classList.add('is-hidden');
+        capsuleCb.checked = false;
+        state.capsuleEmailRevealed = false;
       }
+    }
+
+    if (needsEmail) {
+      emailWrap.classList.remove('is-hidden');
     } else {
       emailWrap.classList.add('is-hidden');
-      capsuleRow.classList.add('is-hidden');
-      capsuleCb.checked = false;
-      state.capsuleEmailRevealed = false;
       state.emailTouched = false;
       var emailInput = document.getElementById('userEmail');
       var fb = document.getElementById('emailFeedback');
@@ -1374,6 +1433,7 @@
     updateCharCounters();
     var bcbpStatus = document.getElementById('bcbpStatus');
     if (bcbpStatus) { bcbpStatus.textContent = ''; bcbpStatus.classList.remove('is-ok'); }
+    hideBcbpNamePrompt();
     stopBcbpCamera();
     global.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -1452,6 +1512,11 @@
     var consentPublish = document.getElementById('consentPublish').checked;
     var hasCapsuleMessage = cfg.TIME_CAPSULE_ENABLED && futureMessage.length > 0;
     var consentCapsule = hasCapsuleMessage ? capsuleCb.checked : false;
+    var marketingCb = document.getElementById('consentMarketing');
+    var consentMarketing = !!(marketingCb && marketingCb.checked);
+    var originInput = document.getElementById('originCity');
+    var originVal = originInput ? originInput.value.trim() : '';
+    var needsEmail = hasCapsuleMessage || consentMarketing;
     var consentPrivacy = document.getElementById('consentPrivacy').checked;
     var consentShowName = displayName.length > 0;
     var websiteHp = document.getElementById('websiteField').value;
@@ -1514,16 +1579,16 @@
     }
 
     // If visitor entered a 5-year capsule message, BOTH valid email AND capsule consent are mandatory
-    if (hasCapsuleMessage) {
+    if (needsEmail) {
       state.emailTouched = true;
       if (!validateEmailField(true)) {
         showFormError(t('errEmailRequired'), emailInput);
         return;
       }
-      if (!consentCapsule) {
-        showFormError(t('errCapsuleConsentRequired'), capsuleCb);
-        return;
-      }
+    }
+    if (hasCapsuleMessage && !consentCapsule) {
+      showFormError(t('errCapsuleConsentRequired'), capsuleCb);
+      return;
     }
 
     if (!consentPublish) {
@@ -1546,7 +1611,7 @@
       submissionId: submissionId,
       website: websiteHp,
       displayName: displayName,
-      email: consentCapsule ? emailVal : '',
+      email: needsEmail ? emailVal : '',
       dateOfTravel: String(yearVal),
       monthOfTravel: monthVal,
       reason: reasonVal,
@@ -1560,6 +1625,8 @@
       messageToFutureSelf: consentCapsule ? futureMessage : '',
       consentToPublish: true,
       consentToEmailIn5Years: consentCapsule,
+      consentToMarketing: consentMarketing,
+      origin: originVal,
       consentToShowName: consentShowName,
       pairedWithId: state.pairedWithId || ''
     };
@@ -1577,6 +1644,7 @@
       lon: destLon,
       displayName: displayName,
       hasCapsule: consentCapsule,
+      origin: originVal,
       featured: false,
       pairedWithId: state.pairedWithId || '',
       timestamp: new Date().toISOString()
@@ -1656,7 +1724,7 @@
 
   function applyTimeCapsuleFlag() {
     if (cfg.TIME_CAPSULE_ENABLED) return;
-    document.getElementById('capsule-intro-section').classList.add('is-hidden');
+    var introSec = document.getElementById('capsule-intro-section'); if (introSec) introSec.classList.add('is-hidden');
     document.getElementById('groupCapsuleHeading').classList.add('is-hidden');
     document.getElementById('capsuleFieldsWrap').classList.add('is-hidden');
     document.getElementById('consentCapsuleRow').classList.add('is-hidden');
@@ -1753,27 +1821,58 @@
           bcbpStatus.textContent = t('bcbpCameraHint');
           bcbpStatus.classList.remove('is-ok');
         }
-        activeCameraSession = bcbpMod.startCameraScan(
-          videoEl,
-          function (parsed) {
+        activeCameraSession = bcbpMod.startCameraScan(videoEl, {
+          onParsed: function (result) {
             stopBcbpCamera();
-            applyBcbpResult(parsed);
+            applyBcbpResult(result);
           },
-          function () {
-            stopBcbpCamera();
-            if (bcbpStatus) {
-              bcbpStatus.textContent = t('bcbpCameraError');
-              bcbpStatus.classList.remove('is-ok');
+          onStatus: function (statusCode) {
+            if (statusCode === 'searching') {
+              setBcbpStatus(t('bcbpCameraHint'), false);
+            } else if (statusCode === 'no_barcode_yet') {
+              setBcbpStatus(t('bcbpCameraNoBarcodeYet'), false);
+            } else if (statusCode === 'baggage_tag') {
+              setBcbpStatus(t('bcbpBaggageTag'), false);
+            } else if (statusCode === 'not_bcbp') {
+              setBcbpStatus(t('bcbpNotBcbp'), false);
             }
+          },
+          onError: function () {
+            stopBcbpCamera();
+            setBcbpStatus(t('bcbpCameraError'), false);
           }
-        );
+        });
       });
     }
 
     if (bcbpStopBtn) {
       bcbpStopBtn.addEventListener('click', function () {
         stopBcbpCamera();
-        if (bcbpStatus) bcbpStatus.textContent = '';
+        setBcbpStatus('', false);
+      });
+    }
+
+    var bcbpUseNameBtn = document.getElementById('bcbpUseNameBtn');
+    var bcbpSkipNameBtn = document.getElementById('bcbpSkipNameBtn');
+    if (bcbpUseNameBtn) {
+      bcbpUseNameBtn.addEventListener('click', function () {
+        var nameInput = document.getElementById('displayName');
+        if (nameInput && pendingBcbpName) {
+          nameInput.value = pendingBcbpName;
+        }
+        hideBcbpNamePrompt();
+      });
+    }
+    if (bcbpSkipNameBtn) {
+      bcbpSkipNameBtn.addEventListener('click', function () {
+        hideBcbpNamePrompt();
+      });
+    }
+
+    var marketingCbEl = document.getElementById('consentMarketing');
+    if (marketingCbEl) {
+      marketingCbEl.addEventListener('change', function () {
+        syncCapsuleEmailVisibility();
       });
     }
 

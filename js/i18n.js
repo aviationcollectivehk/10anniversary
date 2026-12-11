@@ -74,21 +74,32 @@
       viewOnMapBtn: 'View your story on the map →',
       bcbpTitle: 'Have an old boarding pass or screenshot? (optional)',
       bcbpLocalTag: 'NEVER UPLOADED · ON-DEVICE ONLY',
-      bcbpDesc: 'Your photo or screenshot is never uploaded. Everything stays strictly on your device to read the destination and month from a PDF417, Aztec, or QR code; your name, booking reference, and image are discarded immediately.',
+      bcbpDesc: 'Your photo or screenshot is never uploaded. Everything stays strictly on your device to read the destination, month, and optional year from a boarding pass barcode (PDF417, Aztec, or QR). Your booking reference and image are discarded immediately, and your name is never filled in unless you choose to use it.',
       bcbpCameraBtn: 'Scan with camera',
       bcbpPhotoBtn: 'Import from photos / screenshot',
       bcbpStopCameraBtn: 'Stop camera',
       bcbpReading: 'Reading barcode locally on your device...',
-      bcbpCameraHint: 'Point your camera at the boarding pass barcode.',
-      bcbpSuccess: function (cityLabel, monthLabel) {
-        var detail = monthLabel ? (cityLabel + ' · ' + monthLabel) : cityLabel;
-        return 'Autofilled ' + detail + '. Enter the travel year below (name and booking reference were discarded).';
+      bcbpCameraHint: 'Scanning... hold the boarding pass barcode steady in good light.',
+      bcbpCameraNoBarcodeYet: 'No barcode detected yet. Move slightly back, reduce glare, or use "Import from photos / screenshot".',
+      bcbpBaggageTag: 'Detected a baggage tag barcode. Baggage tags only store a 10-digit tracking number (not your destination or date). Select your city below or scan a boarding pass instead.',
+      bcbpNotBcbp: 'Barcode detected, but it is not a standard boarding pass code. Point at the PDF417, Aztec, or QR code on your boarding pass.',
+      bcbpNamePrompt: function (name) { return 'Use "' + name + '" as your display name?'; },
+      bcbpUseNameBtn: 'Use name',
+      bcbpSkipNameBtn: 'No, stay anonymous',
+      bcbpSuccess: function (cityLabel, monthLabel, yearVal) {
+        var parts = [cityLabel];
+        if (monthLabel) parts.push(monthLabel);
+        if (yearVal) parts.push(yearVal);
+        var tail = yearVal
+          ? 'Please confirm the year below (booking reference was discarded).'
+          : 'Enter the travel year below (booking reference was discarded).';
+        return 'Autofilled ' + parts.join(' · ') + '. ' + tail;
       },
       bcbpUnknownAirport: function (code, monthLabel) {
         var tail = monthLabel ? (' and ' + monthLabel) : '';
         return 'Read airport code ' + code + tail + ' locally. Please confirm your city and year below (name and booking reference were discarded).';
       },
-      bcbpNotFound: 'No standard boarding pass barcode found in that image. You can still select your city below.',
+      bcbpNotFound: 'No barcode detected in that image. Try a clearer crop, or select your city below.',
       bcbpCameraError: 'Camera unavailable here. Try "Import from photos / screenshot" instead.',
       heroEyebrow: '10th anniversary · Thursday 17 December 2026',
       heroTitle: 'Some Paper Still Travels',
@@ -204,10 +215,12 @@
       requiredLegend: 'Required',
       groupWhereWhen: 'Where, when and why',
       groupWhatHappened: 'Your story',
-      groupCapsule: '5-year time capsule',
+      groupCapsule: '5-year time capsule (optional)',
       q7Label: 'Your name (optional)',
       q7Hint: 'Leave blank to stay anonymous. If you fill this in, this is the name shown on the map, in the list, and on your shareable card.',
       q4Label: 'Where did you go?',
+      q4FromLabel: 'Where did you fly from? (optional)',
+      q4FromPlaceholder: 'e.g. HKG, Sydney, London',
       q4Hint: 'City, not an exact address.',
       q4SearchPlaceholder: 'Search a city, airport code, or region',
       q4PopularHeader: 'Popular around the world · Type to search 200+ cities',
@@ -236,12 +249,13 @@
       q5Hint: 'Only you will see it, when we email it back in December 2031. Typing a note reveals your email field below.',
       q6Label: 'Your email',
       q6Placeholder: 'name@example.com',
-      q6Hint: 'Used only to return your 5-year time capsule in December 2031. Never published or shared.',
+      q6Hint: 'Used to return your 5-year time capsule in December 2031, and only for occasional updates if you opt in below. Never published or sold.',
       emailValidOk: 'Looks good. Ready to return in 5 years.',
-      emailErrEmpty: 'Enter your email address so we can send your 5-year time capsule back to you.',
+      emailErrEmpty: 'Enter your email address for your time capsule or optional updates.',
       emailErrFormat: 'Please enter a valid email address (for example, name@domain.com).',
       consentPublish: 'I consent to the publication of my public submission fields on the archive map.',
-      consentCapsule: 'I consent to Aviation Collective HK retaining my email address solely to return my 5-year time capsule in December 2031.',
+      consentCapsule: 'I consent to Aviation Collective HK retaining my email address to return my 5-year time capsule in December 2031.',
+      consentMarketing: 'Keep me updated with occasional news, events, and stories from Aviation Collective HK (optional).',
       privacyAckPrefix: 'I have read and acknowledge the ',
       privacyAckLink: 'Submission Terms and Privacy Notice',
       privacyAckSuffix: '.',
@@ -288,13 +302,13 @@
       privacyPublicText: 'When you submit a story, the following fields are published on the public map, archive list, and downloadable travel card: travel year, travel chapter, destination city, your story text, how it feels now, and your chosen display name (if provided). Leaving the display name blank keeps your submission completely anonymous.',
       privacyPrivateLabel: '2. Private & Non-Published Information',
       privacyPrivateText: 'Your travel month, email address, and 5-year time capsule message are strictly private. They are never published on the map, never rendered on shareable cards, and never exposed in public data reads. If you use the optional boarding pass scanner or photo/screenshot import, the image is processed strictly inside your browser on your own device and is never uploaded, transmitted, or stored on any server. Please do not type booking references (PNRs), ticket barcodes, passport numbers, or exact residential addresses into your story.',
-      privacyConsentLabel: '3. Five-Year Time Capsule & Separate Consents',
-      privacyConsentText: 'Consent to publish your public story fields is entirely separate from consenting to the 5-year time capsule email return. You may participate in the public archive without providing an email address.',
-      privacyCapsuleLine: 'Where you opt in to the time capsule, Aviation Collective HK will retain your email address and private note solely for scheduled return delivery in December 2031, and will never use your email for marketing or share it with third parties.',
+      privacyConsentLabel: '3. Five-Year Time Capsule, Optional Marketing & Separate Consents',
+      privacyConsentText: 'Consent to publish your public story fields is separate from consenting to the 5-year time capsule return and from opting in to occasional updates. You may participate in the public archive without providing an email address.',
+      privacyCapsuleLine: 'Where you opt in to the time capsule, Aviation Collective HK will retain your email address and private note to return your note in December 2031. We will only send occasional news, events, or stories if you separately tick the optional marketing checkbox. You may unsubscribe or request deletion at any time, and we never sell or share your email with third parties.',
       privacyModerationLabel: '4. Editorial Curation & Content Standards',
       privacyModerationText: 'By submitting a public story, you grant Aviation Collective HK a non-exclusive right to display, archive, and feature your submitted public text across its 10th anniversary portal and editorial channels (with your display name or anonymously, as chosen). Aviation Collective HK reserves the right to remove submissions containing personal identifying data, links, or inappropriate content.',
       privacyStorageLabel: '5. Data Handling & Retention',
-      privacyStorageText: 'Submissions are stored in a private Google Workspace spreadsheet managed by Aviation Collective HK. Passport stamp progress on this page is stored locally in your browser only and is never transmitted to our servers.',
+      privacyStorageText: 'Submissions are stored in a private Google Workspace spreadsheet managed by Aviation Collective HK.',
       privacyDeletionLabel: '6. Access, Correction & Deletion Requests',
       privacyDeletionText: 'You may request to edit, hide, or permanently delete your published story, private time capsule note, or stored email address at any time before delivery by emailing enquiries.aviationcollective@gmail.com with your destination city, travel year, or story link.',
       footerContact: 'Contact',
@@ -316,21 +330,32 @@
       viewOnMapBtn: '在地圖上查看你的故事 →',
       bcbpTitle: '手邊有舊登機證或截圖？（選填）',
       bcbpLocalTag: '絕不上傳 · 僅於本機讀取',
-      bcbpDesc: '你的相片或截圖絕不會上傳。所有條碼（PDF417、Aztec 或 QR）均只在你的裝置本機讀取目的地與月份，乘客姓名、訂位編號及圖片會即時捨棄，絕不傳送至伺服器。',
+      bcbpDesc: '你的相片或截圖絕不會上傳。所有登機證條碼（PDF417、Aztec 或 QR）均只在你的裝置本機讀取目的地、月份及可選年份；訂位編號及圖片會即時捨棄，除非你主動同意，否則不會填入你的姓名。',
       bcbpCameraBtn: '相機掃描條碼',
       bcbpPhotoBtn: '從相簿／截圖匯入',
       bcbpStopCameraBtn: '關閉相機',
       bcbpReading: '正在於本機讀取條碼……',
-      bcbpCameraHint: '請將鏡頭對準登機證條碼。',
-      bcbpSuccess: function (cityLabel, monthLabel) {
-        var detail = monthLabel ? (cityLabel + ' · ' + monthLabel) : cityLabel;
-        return '已自動填入 ' + detail + '。請在下方輸入年份（姓名與訂位編號已即時捨棄）。';
+      bcbpCameraHint: '正在掃描……請在光線充足下將登機證條碼保持平穩。',
+      bcbpCameraNoBarcodeYet: '暫時未偵測到條碼。請稍微拉遠鏡頭、減少反光，或改用「從相簿／截圖匯入」。',
+      bcbpBaggageTag: '偵測到行李牌條碼。行李牌條碼只儲存 10 位行李追蹤編號，不包含目的地或日期，請在下方選擇城市或改為掃描登機證。',
+      bcbpNotBcbp: '已讀取條碼，但並非標準登機證條碼。請對準登機證上的 PDF417、Aztec 或 QR 條碼。',
+      bcbpNamePrompt: function (name) { return '要使用「' + name + '」作為顯示名稱嗎？'; },
+      bcbpUseNameBtn: '使用名稱',
+      bcbpSkipNameBtn: '不了，保持匿名',
+      bcbpSuccess: function (cityLabel, monthLabel, yearVal) {
+        var parts = [cityLabel];
+        if (monthLabel) parts.push(monthLabel);
+        if (yearVal) parts.push(yearVal);
+        var tail = yearVal
+          ? '請在下方核對年份（訂位編號已即時捨棄）。'
+          : '請在下方輸入年份（訂位編號已即時捨棄）。';
+        return '已自動填入 ' + parts.join(' · ') + '。' + tail;
       },
       bcbpUnknownAirport: function (code, monthLabel) {
         var tail = monthLabel ? (' 及 ' + monthLabel) : '';
         return '已於本機讀取機場代碼 ' + code + tail + '，請在下方確認城市與年份（姓名與訂位編號已即時捨棄）。';
       },
-      bcbpNotFound: '在圖片中未能辨識標準登機證條碼，你仍可直接在下方搜尋城市。',
+      bcbpNotFound: '在圖片中未能偵測到條碼。請嘗試較清晰的裁切圖片，或直接在下方搜尋城市。',
       bcbpCameraError: '此瀏覽器未能開啟鏡頭，請改用「從相簿／截圖匯入」。',
       heroEyebrow: '十週年紀念 · 2026 年 12 月 17 日星期四',
       heroTitle: '紙上重逢',
@@ -446,10 +471,12 @@
       requiredLegend: '為必填',
       groupWhereWhen: '地點、時間與原因',
       groupWhatHappened: '你的故事',
-      groupCapsule: '五年時間囊',
+      groupCapsule: '五年時間囊（選填）',
       q7Label: '你的名字（選填）',
       q7Hint: '留空即為匿名。如果你填寫了，這就是顯示在地圖、列表和分享卡上的名字。',
       q4Label: '你去了哪裡？',
+      q4FromLabel: '你從哪裡出發？（選填）',
+      q4FromPlaceholder: '例如：HKG、悉尼、倫敦',
       q4Hint: '城市就可以，不用確實地址。',
       q4SearchPlaceholder: '搜尋城市、機場代碼或地區',
       q4PopularHeader: '世界各地熱門城市 · 輸入搜尋超過 200 個目的地',
@@ -478,12 +505,13 @@
       q5Hint: '只有你會看到，在 2031 年 12 月電郵寄回給你時。輸入訊息後會顯示下方的電郵欄位。',
       q6Label: '你的電郵',
       q6Placeholder: 'name@example.com',
-      q6Hint: '只用作五年後（2031 年 12 月）寄回時間囊，絕不公開或分享。',
+      q6Hint: '用作五年後（2031 年 12 月）寄回時間囊；僅在下方勾選訂閱時方會寄送偶爾更新。絕不公開或出售。',
       emailValidOk: '電郵格式正確，五年後見。',
-      emailErrEmpty: '請輸入你的電郵地址，讓我們在五年後寄回時間囊。',
+      emailErrEmpty: '請輸入你的電郵地址，以便寄回時間囊或接收可選更新。',
       emailErrFormat: '請輸入有效的電郵地址（例如 name@domain.com）。',
       consentPublish: '本人同意將上述公開欄位發佈於旅程地圖及檔案中。',
-      consentCapsule: '本人同意 Aviation Collective HK 保存本人電郵地址，僅作 2031 年 12 月寄回五年時間囊之用。',
+      consentCapsule: '本人同意 Aviation Collective HK 保存本人電郵地址，作 2031 年 12 月寄回五年時間囊之用。',
+      consentMarketing: '接收 Aviation Collective HK 的最新消息、活動及故事電郵（選填）。',
       privacyAckPrefix: '本人已閱讀並知悉',
       privacyAckLink: '提交條款及私隱聲明',
       privacyAckSuffix: '。',
@@ -530,13 +558,13 @@
       privacyPublicText: '提交故事後，以下資料將會公開顯示於地圖、故事檔案及可下載旅程卡上：出發年份、旅程類別、目的地城市、故事內容、現在的感受，以及你選擇填寫的顯示名稱。如將名稱留空，你的提交將完全保持匿名。',
       privacyPrivateLabel: '2. 保密及不會公開的資料',
       privacyPrivateText: '出發月份、電郵地址及五年時間囊訊息屬嚴格保密資料，絕不會顯示於公開地圖或分享卡上，亦不會於公開資料讀取中回傳。如你使用選填的登機證掃描或相片／截圖匯入功能，圖片全程僅於你的瀏覽器本機處理，絕不會上傳、傳送或保存於任何伺服器。請勿在故事文字中填寫訂位編號（PNR）、機票條碼、護照號碼或確實住址。',
-      privacyConsentLabel: '3. 五年時間囊與獨立授權',
-      privacyConsentText: '同意公開地圖欄位與選擇五年後電郵寄回屬兩項完全獨立的授權。你可以只參與公開檔案，而毋須提供電郵地址。',
-      privacyCapsuleLine: '如你選擇啟用五年時間囊，Aviation Collective HK 僅會保存你的電郵地址及私密留話，並於 2031 年 12 月寄回給你，絕不用作推廣或轉交第三方。',
+      privacyConsentLabel: '3. 五年時間囊、可選推廣訊息與獨立授權',
+      privacyConsentText: '同意公開地圖欄位、選擇五年後電郵寄回及接收最新消息均屬完全獨立的選項。你可以只參與公開檔案，而毋須提供電郵地址。',
+      privacyCapsuleLine: '如你選擇啟用五年時間囊，Aviation Collective HK 會保存你的電郵地址及私密留話，並於 2031 年 12 月寄回給你。除非你另行勾選下方的可選推廣電郵選項，否則我們不會向你發送最新消息或活動邀請。你可隨時取消訂閱或要求刪除資料，我們絕不向第三方出售或轉讓你的電郵。',
       privacyModerationLabel: '4. 編輯精選與內容審核',
       privacyModerationText: '提交公開故事即代表你授予 Aviation Collective HK 非獨家權利，於十週年網站及官方編輯頻道展示、存檔及精選你的公開文字（按你的選擇署名或匿名）。如內容包含個人敏感資料、連結或不當文字，Aviation Collective HK 保留移除的權利。',
       privacyStorageLabel: '5. 資料保存與瀏覽器紀錄',
-      privacyStorageText: '所有提交紀錄均存放於 Aviation Collective HK 管理的私人 Google Workspace 試算表中。本頁的護照印章收集進度只保存於你的瀏覽器本機，不會傳送至伺服器。',
+      privacyStorageText: '所有提交紀錄均存放於 Aviation Collective HK 管理的私人 Google Workspace 試算表中。',
       privacyDeletionLabel: '6. 查閱、更正及刪除要求',
       privacyDeletionText: '你可隨時於寄回前要求更正、隱藏或永久刪除已發佈的故事、時間囊留話或已儲存的電郵地址。請電郵至 enquiries.aviationcollective@gmail.com，並註明目的地城市、出發年份或故事連結。',
       footerContact: '聯絡我們',

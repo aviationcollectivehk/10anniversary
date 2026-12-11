@@ -358,13 +358,13 @@
     ctx.fillText('ACHK · 10', 0, -21);
 
     ctx.fillStyle = theme.stampCode;
-    ctx.font = '700 24px "SFMono-Regular", Consolas, monospace';
+    ctx.font = '700 24px "Inter", -apple-system, BlinkMacSystemFont, sans-serif';
     ctx.fillText(code || 'PAPER', 0, 8);
 
     ctx.fillStyle = theme.stampText;
     var yrStr = String(year || '2026').trim();
     var stampYearLabel = (yrStr && yrStr !== '2026' && /^\d{4}$/.test(yrStr)) ? (yrStr + ' → 26') : (yrStr || '2026');
-    ctx.font = '600 ' + (stampYearLabel.length > 6 ? '11.5px' : '14px') + ' "SFMono-Regular", Consolas, monospace';
+    ctx.font = '600 ' + (stampYearLabel.length > 6 ? '11.5px' : '14px') + ' "Inter", -apple-system, BlinkMacSystemFont, sans-serif';
     ctx.fillText(stampYearLabel, 0, 29);
 
     ctx.restore();
@@ -489,7 +489,7 @@
 
       if (iataCode) {
         ctx.save();
-        ctx.font = '600 28px "SFMono-Regular", Consolas, "Inter", monospace';
+        ctx.font = '600 28px "Inter", -apple-system, BlinkMacSystemFont, sans-serif';
         var codeW = ctx.measureText(iataCode).width;
         var pillW = codeW + 36;
         var pillH = 52;
@@ -602,21 +602,33 @@
         var lon = parseFloat(dot.lon);
         var routeStr = '';
         if (!isNaN(lat) && !isNaN(lon)) {
-          var km = haversineKm(HKG_LAT, HKG_LON, lat, lon);
-          if (iataCode === 'HKG' || km < 50) {
+          var originRaw = String(dot.origin || '').trim();
+          var originCodeMatch = originRaw.match(/\(([A-Z]{3})\)/i) || originRaw.match(/^([A-Z]{3})$/i);
+          var originCode = originCodeMatch ? originCodeMatch[1].toUpperCase() : '';
+          var citiesRef = global.ACHK_CITIES || {};
+          var originCityObj = originCode && citiesRef.byCode ? citiesRef.byCode[originCode] : (originRaw && citiesRef.findCity ? citiesRef.findCity(originRaw) : null);
+          var fromLat = originCityObj ? originCityObj.lat : HKG_LAT;
+          var fromLon = originCityObj ? originCityObj.lon : HKG_LON;
+          var fromToken = originCityObj ? originCityObj.code : (originCode || (originRaw ? originRaw.toUpperCase().slice(0, 12) : 'HKG'));
+          var km = haversineKm(fromLat, fromLon, lat, lon);
+          if (!originRaw && (iataCode === 'HKG' || km < 50)) {
             routeStr = lang === 'zh-Hant' ? '香港 · 出發的地方' : 'HONG KONG  ·  WHERE IT BEGAN';
           } else {
             var destToken = iataCode || destLabel.toUpperCase().slice(0, 12);
-            routeStr = lang === 'zh-Hant'
-              ? ('HKG → ' + destToken + '  ·  距離 ' + formatKm(km) + ' 公里')
-              : ('HKG → ' + destToken + '  ·  ' + formatKm(km) + ' KM AWAY');
+            if (originRaw && !originCityObj) {
+              routeStr = fromToken + ' → ' + destToken;
+            } else {
+              routeStr = lang === 'zh-Hant'
+                ? (fromToken + ' → ' + destToken + '  ·  距離 ' + formatKm(km) + ' 公里')
+                : (fromToken + ' → ' + destToken + '  ·  ' + formatKm(km) + ' KM AWAY');
+            }
           }
         } else {
           routeStr = lang === 'zh-Hant' ? '紙上重逢 · 旅程紀錄' : 'ARCHIVAL JOURNEY RECORD';
         }
 
         ctx.fillStyle = theme.accentDeep;
-        ctx.font = '600 20px "SFMono-Regular", Consolas, "Inter", monospace';
+        ctx.font = '600 20px "Inter", -apple-system, BlinkMacSystemFont, sans-serif';
         ctx.fillText(routeStr, padX + 20, stripY + 31);
 
         var rightTag = lang === 'zh-Hant' ? '紙上重逢' : 'PAPER ARCHIVE';

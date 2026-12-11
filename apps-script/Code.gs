@@ -45,7 +45,9 @@ var SUBMISSIONS_HEADERS = [
   'Submission ID',
   'Sent at',
   'Featured',
-  'Paired with ID'
+  'Paired with ID',
+  'Marketing Opt-In',
+  'Origin'
 ];
 
 var AUDIT_HEADERS = ['Date', 'Submission ID', 'Action', 'By'];
@@ -344,12 +346,15 @@ function handleSubmit(body) {
   }
 
   var consentCapsule = body.consentToEmailIn5Years === true;
-  var email = consentCapsule ? sanitizeCell(body.email, 120) : '';
+  var consentMarketing = body.consentToMarketing === true;
+  var needsEmail = consentCapsule || consentMarketing;
+  var email = needsEmail ? sanitizeCell(body.email, 120) : '';
   var futureMsg = consentCapsule ? sanitizeCell(body.messageToFutureSelf, 200) : '';
-  if (consentCapsule) {
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || !futureMsg) {
-      return jsonResponse({ ok: false, error: 'Valid email and message required for time capsule' });
-    }
+  if (needsEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+    return jsonResponse({ ok: false, error: 'Valid email address required' });
+  }
+  if (consentCapsule && !futureMsg) {
+    return jsonResponse({ ok: false, error: 'Message required for time capsule' });
   }
 
   var consentShowName = body.consentToShowName === true;
@@ -362,6 +367,7 @@ function handleSubmit(body) {
 
   var submissionId = sanitizeCell(body.submissionId, 80) || Utilities.getUuid();
   var pairedWithId = sanitizeCell(body.pairedWithId, 80);
+  var originPlace = sanitizeCell(body.origin, 40);
 
   var returnDateObj = new Date(now.getTime());
   returnDateObj.setFullYear(returnDateObj.getFullYear() + 5);
@@ -409,7 +415,9 @@ function handleSubmit(body) {
       submissionId,
       '',
       '',
-      pairedWithId
+      pairedWithId,
+      consentMarketing ? 'Yes' : 'No',
+      originPlace
     ]);
 
     cache.put(hourKey, String(currentCount + 1), 3600);
