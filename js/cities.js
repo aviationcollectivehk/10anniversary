@@ -185,10 +185,22 @@
     return parts.join(' ');
   }
 
+  var POPULAR_CODES = ['NRT', 'LHR', 'TPE', 'SYD', 'YVR', 'CDG', 'JFK', 'ICN', 'SIN', 'BKK', 'MEL', 'ZRH', 'DXB', 'KEF', 'CPT', 'HKG'];
+
+  function getPopularCities(limit) {
+    var max = limit || 16;
+    var list = [];
+    for (var i = 0; i < POPULAR_CODES.length && list.length < max; i++) {
+      var c = CITY_BY_CODE[POPULAR_CODES[i]];
+      if (c) list.push(c);
+    }
+    return list;
+  }
+
   function searchCities(query, limit) {
     var max = limit || 10;
     var q = String(query || '').trim().toLowerCase();
-    if (!q) return CITIES.slice(0, max);
+    if (!q) return getPopularCities(limit || 16);
 
     var ranked = [];
     for (var i = 0; i < CITIES.length; i++) {
@@ -223,6 +235,7 @@
   }
 
   global.ACHK_CITIES = {
+    getPopularCities: getPopularCities,
     searchCities: searchCities,
     formatDropdownOption: formatDropdownOption,
     list: CITIES,

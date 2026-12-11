@@ -1,4 +1,4 @@
-/* 3 clearly marked EXAMPLE rows only (fake names, no real emails) for local testing.
+/* 4 clearly marked EXAMPLE rows only (fake names, no real emails) for local testing.
    Replace with real invited seed entries in your Google Sheet before launch. */
 (function (global) {
   'use strict';
@@ -16,6 +16,8 @@
       lat: 35.7720,
       lon: 140.3929,
       displayName: 'Example Reader A',
+      featured: true,
+      pairedWithId: '',
       timestamp: '2026-12-11T09:00:00Z'
     },
     {
@@ -29,8 +31,26 @@
       destinationCode: 'TPE',
       lat: 25.0797,
       lon: 121.2342,
-      displayName: '',
+      displayName: 'Example Reader B',
+      featured: false,
+      pairedWithId: '',
       timestamp: '2026-12-11T08:30:00Z'
+    },
+    {
+      submissionId: 'example-dot-004',
+      year: '2019',
+      reason: 'Saying goodbye',
+      reasonDetail: '',
+      whatHappened: '[EXAMPLE] Same winter rain outside Taoyuan, different reason. I kept the stub folded inside a paperback I never finished on the flight back.',
+      howItFeelsNow: '[EXAMPLE] Grateful we had that last weekend before everything changed.',
+      destination: 'Taipei, Taiwan region (TPE)',
+      destinationCode: 'TPE',
+      lat: 25.0797,
+      lon: 121.2342,
+      displayName: '',
+      featured: false,
+      pairedWithId: 'example-dot-002',
+      timestamp: '2026-12-11T08:20:00Z'
     },
     {
       submissionId: 'example-dot-003',
@@ -44,6 +64,8 @@
       lat: 51.4700,
       lon: -0.4543,
       displayName: 'Example Reader C',
+      featured: false,
+      pairedWithId: '',
       timestamp: '2026-12-11T08:00:00Z'
     }
   ];

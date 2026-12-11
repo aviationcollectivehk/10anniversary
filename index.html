@@ -13,6 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+TC:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
   <link rel="stylesheet" href="assets/styles.css">
 </head>
 <body>
@@ -32,22 +33,73 @@
         </nav>
         <div class="lang-switcher" role="group" aria-label="Language">
           <button type="button" class="lang-btn is-active" id="langEnBtn" data-lang="en">EN</button>
-          <button type="button" class="lang-btn" id="langZhBtn" data-lang="zh-Hant">繁</button>
+          <button type="button" class="lang-btn" id="langZhBtn" data-lang="zh-Hant">TC</button>
         </div>
       </div>
     </div>
   </header>
 
   <main id="top" class="page-main">
-    <!-- Hero: strictly single-language -->
-    <section class="hero-section" aria-labelledby="heroHeading">
-      <p class="hero-eyebrow" data-i18n="heroEyebrow">10th anniversary · Thursday 17 December 2026</p>
-      <h1 id="heroHeading" class="hero-title" data-i18n="heroTitle">Some Paper Still Travels</h1>
-      <p class="hero-line" data-i18n="heroLine">Ten years. Ten pieces of paper. The rhythm is still travelling.</p>
-      <p class="hero-desc" data-i18n="heroDesc">Find a faded boarding pass, a luggage tag, a ticket stub, or just a trip you had forgotten. Add its story to the map.</p>
-      <div class="hero-actions">
-        <a href="#add-dot-section" id="heroCtaBtn" class="btn-primary" data-i18n="heroCta">Add your story</a>
-        <a href="#map-section" class="btn-secondary" data-i18n="heroSecondaryCta">Explore the map</a>
+    <!-- Editorial 2-column Hero: Hook + Tangible Boarding-Pass Keepsake Preview -->
+    <section class="hero-grid" aria-labelledby="heroHeading">
+      <div class="hero-copy">
+        <p class="hero-eyebrow" data-i18n="heroEyebrow">10th anniversary · Thursday 17 December 2026</p>
+        <h1 id="heroHeading" class="hero-title" data-i18n="heroTitle">Some Paper Still Travels</h1>
+        <p class="hero-line" data-i18n="heroLine">You threw away the receipts. Somehow, that boarding pass stayed.</p>
+        <p class="hero-desc" data-i18n="heroDesc">To a stranger, it's just a faded piece of paper. To you, it's a story. Pin where it took you, keep a custom travel card, and seal a quiet note for December 2031.</p>
+        <div class="hero-actions">
+          <a href="#add-dot-section" id="heroCtaBtn" class="btn-primary" data-i18n="heroCta">Pin a journey</a>
+          <a href="#map-section" class="btn-secondary" data-i18n="heroSecondaryCta">Explore the map</a>
+        </div>
+      </div>
+
+      <aside class="hero-specimen-wrap" aria-label="Example keepsake boarding pass">
+        <div class="specimen-pass" id="heroSpecimenCard">
+          <div class="specimen-top-bar"></div>
+          <div class="specimen-head">
+            <span class="specimen-tag" id="specimenTag" data-i18n="specimenBadge">KEEPSAKE TRAVEL CARD</span>
+            <span class="specimen-iata" id="specimenIata">NRT</span>
+          </div>
+          <div class="specimen-dest-row">
+            <span class="specimen-dest" id="specimenDest" data-i18n="specimenDest">Tokyo</span>
+            <span class="specimen-meta" id="specimenMeta" data-i18n="specimenMeta">2019 · First solo trip</span>
+          </div>
+          <div class="specimen-perf" aria-hidden="true"></div>
+          <p class="specimen-quote" id="specimenQuote" data-i18n="specimenQuote">"Window seat 42A, landing in rain after three years away."</p>
+          <div class="specimen-route-bar">
+            <span class="specimen-route-code" id="specimenRouteCode">HKG &rarr; NRT · 2,963 km away</span>
+          </div>
+          <div class="specimen-foot">
+            <span class="specimen-capsule-pill" id="specimenCapsule" data-i18n="specimenCapsule">5-YEAR CAPSULE SEALED</span>
+            <button type="button" id="specimenNextBtn" class="specimen-next-btn is-hidden" data-i18n="specimenNextBtn">Next memory</button>
+            <span class="specimen-stamp" id="specimenStamp">ACHK · 10</span>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- 3-Step Campaign Mechanics Strip -->
+    <section class="steps-strip" aria-label="How the archive works">
+      <div class="step-item">
+        <span class="step-num" data-i18n="step1Num">01</span>
+        <div>
+          <p class="step-title" data-i18n="step1Title">Pin a past route</p>
+          <p class="step-desc" data-i18n="step1Desc">Any city, any year, anonymous or signed.</p>
+        </div>
+      </div>
+      <div class="step-item">
+        <span class="step-num" data-i18n="step2Num">02</span>
+        <div>
+          <p class="step-title" data-i18n="step2Title">Get your route card</p>
+          <p class="step-desc" data-i18n="step2Desc">A custom boarding pass with distance and flight path.</p>
+        </div>
+      </div>
+      <div class="step-item">
+        <span class="step-num" data-i18n="step3Num">03</span>
+        <div>
+          <p class="step-title" data-i18n="step3Title">Seal a 5-year note</p>
+          <p class="step-desc" data-i18n="step3Desc">Optional private email returned in December 2031.</p>
+        </div>
       </div>
     </section>
 
@@ -57,10 +109,17 @@
     <!-- Map + Stories List -->
     <section id="map-section" class="section-card" aria-labelledby="mapHeading">
       <div class="section-header-row">
-        <h2 id="mapHeading" class="section-title" data-i18n="mapTitle">The map</h2>
-        <span id="dotsCounter" class="dots-counter">0 stories so far</span>
+        <div class="section-title-cluster">
+          <h2 id="mapHeading" class="section-title" data-i18n="mapTitle">The map</h2>
+          <div class="view-mode-switch" role="group" aria-label="View mode">
+            <button type="button" id="viewMapBtn" class="view-mode-btn is-active" data-view="map" data-i18n="viewMap">Map</button>
+            <button type="button" id="viewArchiveBtn" class="view-mode-btn" data-view="archive" data-i18n="viewArchive">Archive</button>
+          </div>
+        </div>
+        <span id="dotsCounter" class="dots-counter is-hidden"></span>
       </div>
 
+      <div id="mapVisualWrap">
       <div class="map-controls">
         <div class="continent-scroll-wrap">
           <div class="continent-group" id="continentButtons" role="group" aria-label="Regions"></div>
@@ -82,6 +141,16 @@
           <button type="button" id="cityPanelClose" class="btn-secondary" data-i18n="closePanel">Close</button>
         </div>
         <div id="cityPanelDots" class="dots-list"></div>
+        <div class="city-panel-cta-wrap">
+          <button type="button" id="cityPanelAddBtn" class="btn-link city-panel-add-btn"></button>
+        </div>
+      </div>
+      </div>
+
+      <!-- Threshold-gated Archive Highlights (appears once STORY_COUNTER_MIN_THRESHOLD is reached) -->
+      <div id="archiveInsightsBlock" class="archive-insights-block is-hidden">
+        <h3 class="sub-heading" data-i18n="insightsTitle">From the archive so far</h3>
+        <div id="archiveInsightsGrid" class="archive-insights-grid"></div>
       </div>
 
       <!-- Top 5 Cities -->
@@ -90,12 +159,14 @@
         <ul id="topCitiesList" class="top-cities-list"></ul>
       </div>
 
-      <!-- Latest Stories List -->
+      <!-- Latest Stories List + Chapter Filter Chips -->
       <div class="latest-dots-block">
         <div class="sub-heading-row">
           <h3 class="sub-heading" data-i18n="latestStoriesTitle">Latest stories</h3>
           <button type="button" id="randomStoryBtn" class="btn-link is-hidden" data-i18n="randomStoryBtn">Read a random story</button>
         </div>
+        <div id="yearFilterBar" class="year-filter-bar is-hidden" role="group" aria-label="Filter by year"></div>
+        <div id="chapterFilterBar" class="chapter-filter-bar is-hidden" role="group" aria-label="Filter stories"></div>
         <div id="latestDotsList" class="dots-list"></div>
         <div id="loadMoreWrap" class="load-more-wrap is-hidden">
           <button type="button" id="loadMoreBtn" class="btn-secondary" data-i18n="loadMore">Load more</button>
@@ -103,10 +174,13 @@
       </div>
     </section>
 
-    <!-- Digital Time Capsule Intro (directly above form) -->
+    <!-- 5-Year Time Capsule Intro (sealed-envelope ritual card directly above form) -->
     <section id="capsule-intro-section" class="capsule-intro-card" aria-labelledby="capsuleIntroHeading">
-      <h2 id="capsuleIntroHeading" class="section-title" data-i18n="capsuleIntroTitle">Digital time capsule</h2>
-      <p class="capsule-intro-body" data-i18n="capsuleIntroBody">Write a short note to yourself for December 2031. Five years from now, we will quietly email it back to you. It stays completely private, and never appears on the map.</p>
+      <div class="capsule-intro-head">
+        <h2 id="capsuleIntroHeading" class="section-title" data-i18n="capsuleIntroTitle">5-year time capsule</h2>
+        <span class="capsule-year-stamp" data-i18n="capsuleStamp">2026 &rarr; 2031</span>
+      </div>
+      <p class="capsule-intro-body" data-i18n="capsuleIntroBody">Five years is a long time to carry a memory. Write a quiet note to the person you will be in December 2031. We will hold it privately and email it back when the time comes. It never appears on the map.</p>
     </section>
 
     <!-- Submit Form & Post-Submit Shareable Card -->
@@ -114,6 +188,17 @@
       <h2 id="formHeading" class="section-title" data-i18n="formTitle">Add your story</h2>
       <p class="form-intro" data-i18n="formInvitation">Share a memory from any past journey. Never include a current boarding pass or booking reference.</p>
       <p class="required-legend"><span class="req-star" aria-hidden="true">*</span> <span data-i18n="requiredLegend">Required</span></p>
+
+      <!-- Private Companion Link Context Card (?with=<storyId>) -->
+      <div id="companionBanner" class="companion-banner is-hidden" aria-live="polite">
+        <div class="companion-banner-head">
+          <span class="companion-eyebrow" data-i18n="companionEyebrow">YOUR SIDE OF THE STORY</span>
+          <button type="button" id="companionClearBtn" class="btn-link companion-clear-btn" data-i18n="companionClear">Write a different trip</button>
+        </div>
+        <p id="companionIntro" class="companion-intro"></p>
+        <p id="companionQuote" class="companion-quote"></p>
+        <p class="companion-hint" data-i18n="companionHint">The destination and year are filled in below. Add your side of the same journey.</p>
+      </div>
 
       <form id="dotForm" class="portal-form" novalidate>
         <!-- Honeypot -->
@@ -139,7 +224,7 @@
             <p class="form-hint" data-i18n="q4Hint">City, not an exact address.</p>
             <div class="city-picker">
               <div class="city-search-wrap">
-                <input type="text" id="citySearchInput" class="form-input city-search-input" autocomplete="off" aria-autocomplete="list" aria-expanded="false" aria-controls="cityDropdown" placeholder="Search a city, region, or country">
+                <input type="text" id="citySearchInput" class="form-input city-search-input" autocomplete="off" aria-autocomplete="list" aria-expanded="false" aria-controls="cityDropdown" placeholder="Search a city, airport code, or region">
                 <button type="button" id="cityClearBtn" class="city-clear-btn is-hidden" aria-label="Clear">&times;</button>
               </div>
               <div id="cityDropdown" class="city-dropdown is-hidden" role="listbox"></div>
@@ -167,6 +252,9 @@
             </div>
           </div>
 
+          <!-- Live Boarding-Pass Route Telemetry Preview (appears once city is picked) -->
+          <div id="liveRoutePreview" class="live-route-preview is-hidden" aria-live="polite"></div>
+
           <!-- Reason to travel -->
           <div class="form-field">
             <label class="form-label" for="travelReason"><span data-i18n="q2Label">Why did you travel?</span><span class="req-star" aria-hidden="true">*</span></label>
@@ -186,6 +274,7 @@
           <div class="form-field">
             <label class="form-label" for="whatHappened"><span data-i18n="q3Label">What happened?</span><span class="req-star" aria-hidden="true">*</span></label>
             <p class="form-hint" data-i18n="q3Hint">A date, a seat, a route, a flavour, a feeling. Up to 280 characters.</p>
+            <div id="memorySparkBar" class="memory-spark-bar" role="group" aria-label="Story prompts"></div>
             <textarea id="whatHappened" name="whatHappened" class="form-textarea" maxlength="280" rows="4" required></textarea>
             <span id="whatHappenedCount" class="char-count">0 / 280</span>
           </div>
@@ -198,22 +287,23 @@
           </div>
         </div>
 
-        <!-- Group 3: December 2031 time capsule & consents -->
+        <!-- Group 3: 5-year time capsule & consents -->
         <div class="form-group-block">
-          <h3 class="form-group-heading" id="groupCapsuleHeading" data-i18n="groupCapsule">December 2031 time capsule</h3>
+          <h3 class="form-group-heading" id="groupCapsuleHeading" data-i18n="groupCapsule">5-year time capsule</h3>
 
           <div id="capsuleFieldsWrap" class="form-field" style="gap: 16px;">
             <div class="form-field">
-              <label class="form-label" for="futureMessage" data-i18n="q5Label">A message to your future self for December 2031 (optional)</label>
-              <p class="form-hint" data-i18n="q5Hint">Only you will see it, when we email it back. Typing a message unlocks your email field below.</p>
-              <p class="capsule-form-note" data-i18n="capsuleFormNote">Leave a note here if you would like us to email it back in December 2031.</p>
+              <label class="form-label" for="futureMessage" data-i18n="q5Label">A note to yourself in 5 years (optional)</label>
+              <p class="form-hint" data-i18n="q5Hint">Only you will see it, when we email it back in December 2031. Typing a note reveals your email field below.</p>
+              <p class="capsule-form-note" data-i18n="capsuleFormNote">Write a note below and we will email it back to you in 5 years (December 2031).</p>
+              <div id="capsuleSparkBar" class="memory-spark-bar" role="group" aria-label="Time capsule prompts"></div>
               <textarea id="futureMessage" name="futureMessage" class="form-textarea" maxlength="200" rows="3"></textarea>
               <span id="futureMessageCount" class="char-count">0 / 200</span>
             </div>
 
             <div id="emailFieldWrap" class="form-field capsule-email-reveal is-hidden">
               <label class="form-label" for="userEmail"><span data-i18n="q6Label">Your email</span><span id="emailReqStar" class="req-star is-hidden" aria-hidden="true">*</span></label>
-              <p class="form-hint" data-i18n="q6Hint">Used only for your December 2031 return. Never published or shared.</p>
+              <p class="form-hint" data-i18n="q6Hint">Used only to return your 5-year time capsule in December 2031. Never published or shared.</p>
               <input type="email" id="userEmail" name="userEmail" class="form-input" maxlength="120" autocomplete="email" inputmode="email" placeholder="name@example.com" aria-describedby="emailFeedback">
               <p id="emailFeedback" class="field-feedback" aria-live="polite"></p>
             </div>
@@ -227,11 +317,11 @@
             </label>
             <label class="consent-item is-hidden" id="consentCapsuleRow">
               <input type="checkbox" id="consentCapsule" name="consentCapsule">
-              <span data-i18n="consentCapsule">Email my time-capsule message back to me in December 2031.</span>
+              <span><span data-i18n="consentCapsule">Email my 5-year time capsule back to me in December 2031.</span><span class="req-star" aria-hidden="true">*</span></span>
             </label>
             <label class="consent-item consent-item-privacy">
               <input type="checkbox" id="consentPrivacy" name="consentPrivacy" required>
-              <span><span data-i18n="privacyAckPrefix">I have read the </span><a href="#privacy" data-i18n="privacyAckLink">How it works and privacy</a><span data-i18n="privacyAckSuffix"> notice.</span><span class="req-star" aria-hidden="true">*</span></span>
+              <span><span data-i18n="privacyAckPrefix">I understand </span><a href="#privacy" data-i18n="privacyAckLink">how stories and privacy work</a><span data-i18n="privacyAckSuffix">.</span><span class="req-star" aria-hidden="true">*</span></span>
             </label>
           </div>
         </div>
@@ -240,22 +330,28 @@
 
         <div class="submit-wrap">
           <button type="submit" id="submitBtn" class="btn-primary" disabled data-i18n="submitBtn">Add your story</button>
-          <p id="submitDisabledHint" class="submit-disabled-hint" data-i18n="submitHintDisabled">Tick the privacy notice box above to enable submission.</p>
+          <p id="submitDisabledHint" class="submit-disabled-hint" data-i18n="submitHintDisabled">Tick the privacy box above to enable submission.</p>
         </div>
       </form>
 
-      <!-- Post-submit Thank-you + 9:16 / 4:5 Shareable Card Preview -->
+      <!-- Post-submit Thank-you + 9:16 / 4:5 Shareable Boarding-Pass Card Preview -->
       <div id="thankYouBox" class="thank-you-box is-hidden" aria-live="polite">
         <p id="thankYouMessage" class="thank-you-message"></p>
         <div class="card-preview-wrap">
-          <h3 class="sub-heading" data-i18n="cardTitle">Your shareable card</h3>
+          <h3 class="sub-heading" data-i18n="cardTitle">Your boarding-pass card</h3>
           <div class="card-format-tabs" role="group" aria-label="Card format">
             <button type="button" id="postFmtStoryBtn" class="card-format-btn is-active" data-i18n="cardFormatStory">Story (9:16)</button>
             <button type="button" id="postFmtFeedBtn" class="card-format-btn" data-i18n="cardFormatFeed">Feed (4:5)</button>
           </div>
+          <div class="card-theme-row" id="postThemeRow" role="group" aria-label="Card paper style">
+            <button type="button" class="theme-swatch-btn is-active" data-card-theme="paper"><span class="swatch-dot swatch-paper"></span><span data-i18n="themePaper">Warm Paper</span></button>
+            <button type="button" class="theme-swatch-btn" data-card-theme="dusk"><span class="swatch-dot swatch-dusk"></span><span data-i18n="themeDusk">Skyline Dusk</span></button>
+            <button type="button" class="theme-swatch-btn" data-card-theme="golden"><span class="swatch-dot swatch-golden"></span><span data-i18n="themeGolden">Golden Hour</span></button>
+          </div>
           <canvas id="postSubmitCanvas" class="card-preview-canvas" width="1080" height="1920"></canvas>
           <div class="card-actions">
             <button type="button" id="postShareStoryBtn" class="btn-primary" data-i18n="shareStoryBtn">Share to Instagram Story</button>
+            <button type="button" id="postInviteFriendBtn" class="btn-secondary" data-i18n="inviteFriendBtn">Send to someone you flew with</button>
             <button type="button" id="postDownloadBtn" class="btn-secondary" data-i18n="cardDownload">Download card</button>
             <button type="button" id="postCopyBtn" class="btn-secondary" data-i18n="cardCopyText">Copy card text</button>
           </div>
@@ -265,9 +361,9 @@
       </div>
     </section>
 
-    <!-- How it works and privacy -->
+    <!-- Stories and privacy -->
     <section id="privacy" class="privacy-section" aria-labelledby="privacyHeading">
-      <h2 id="privacyHeading" data-i18n="privacyTitle">How it works and privacy</h2>
+      <h2 id="privacyHeading" data-i18n="privacyTitle">Stories and privacy</h2>
       <p><strong data-i18n="privacyPublicLabel">What is public:</strong> <span data-i18n="privacyPublicText"></span></p>
       <p><strong data-i18n="privacyPrivateLabel">What stays private:</strong> <span data-i18n="privacyPrivateText"></span></p>
       <p><strong data-i18n="privacyConsentLabel">Two separate consents:</strong> <span data-i18n="privacyConsentText"></span></p>
@@ -302,6 +398,11 @@
         <h3 id="shareModalTitle" class="city-panel-title" data-i18n="shareModalTitle">Share this story</h3>
         <button type="button" id="shareModalClose" class="btn-secondary" data-i18n="closePanel">Close</button>
       </div>
+      <div class="card-theme-row" id="modalThemeRow" role="group" aria-label="Card paper style">
+        <button type="button" class="theme-swatch-btn is-active" data-modal-theme="paper"><span class="swatch-dot swatch-paper"></span><span data-i18n="themePaper">Warm Paper</span></button>
+        <button type="button" class="theme-swatch-btn" data-modal-theme="dusk"><span class="swatch-dot swatch-dusk"></span><span data-i18n="themeDusk">Skyline Dusk</span></button>
+        <button type="button" class="theme-swatch-btn" data-modal-theme="golden"><span class="swatch-dot swatch-golden"></span><span data-i18n="themeGolden">Golden Hour</span></button>
+      </div>
       <img id="shareModalPreview" class="modal-preview-img" alt="Shareable travel card preview">
       <div class="modal-actions">
         <button type="button" id="modalShareStoryBtn" class="btn-primary" data-i18n="shareStoryBtn">Share to Instagram Story</button>
@@ -309,17 +410,20 @@
           <button type="button" id="modalDownloadStoryBtn" class="btn-secondary" data-i18n="shareDownloadStory">Instagram Story (9:16)</button>
           <button type="button" id="modalDownloadFeedBtn" class="btn-secondary" data-i18n="shareDownloadFeed">Feed post (4:5)</button>
         </div>
+        <button type="button" id="modalInviteFriendBtn" class="btn-secondary" data-i18n="inviteFriendBtn">Send to someone from this trip</button>
         <button type="button" id="modalCopyLinkBtn" class="btn-secondary" data-i18n="shareCopyLinkBtn">Copy link</button>
       </div>
       <div id="shareModalStatus" class="inline-status" aria-live="polite"></div>
     </div>
   </div>
 
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script src="js/config.js"></script>
   <script src="js/i18n.js"></script>
   <script src="js/cities.js"></script>
   <script src="js/seed-examples.js"></script>
   <script src="js/map-svg.js"></script>
+  <script src="js/map-leaflet.js"></script>
   <script src="js/card.js"></script>
   <script src="js/app.js"></script>
 </body>

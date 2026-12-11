@@ -17,7 +17,7 @@ var SUBMISSIONS_TAB = 'Submissions';
 var AUDIT_TAB = 'Admin Audit Log';
 var HEALTH_TAB = 'Capsule Health Log';
 
-var PUBLIC_CACHE_KEY = 'achk_public_dots_v1';
+var PUBLIC_CACHE_KEY = 'achk_public_dots_v2';
 var PUBLIC_CACHE_TTL_SEC = 300; // 5 minutes
 var RATE_LIMIT_MAX_PER_HOUR = 200;
 var MAX_PUBLIC_DOTS = 500;
@@ -43,7 +43,9 @@ var SUBMISSIONS_HEADERS = [
   'Return date',
   'Status',
   'Submission ID',
-  'Sent at'
+  'Sent at',
+  'Featured',
+  'Paired with ID'
 ];
 
 var AUDIT_HEADERS = ['Date', 'Submission ID', 'Action', 'By'];
@@ -62,6 +64,10 @@ function setupSheets() {
   if (subSheet.getLastRow() === 0) {
     subSheet.appendRow(SUBMISSIONS_HEADERS);
     subSheet.setFrozenRows(1);
+  } else if (subSheet.getLastColumn() < SUBMISSIONS_HEADERS.length) {
+    for (var colIdx = subSheet.getLastColumn(); colIdx < SUBMISSIONS_HEADERS.length; colIdx++) {
+      subSheet.getRange(1, colIdx + 1).setValue(SUBMISSIONS_HEADERS[colIdx]);
+    }
   }
 
   var auditSheet = ss.getSheetByName(AUDIT_TAB);
@@ -247,7 +253,9 @@ function doGet(e) {
       lat: row[9] === '' ? '' : Number(row[9]),
       lon: row[10] === '' ? '' : Number(row[10]),
       displayName: showName ? String(row[1] || '') : '',
-      timestamp: row[0] instanceof Date ? row[0].toISOString() : String(row[0] || '')
+      timestamp: row[0] instanceof Date ? row[0].toISOString() : String(row[0] || ''),
+      featured: row.length > 20 && (row[20] === true || /^(yes|true|1|y)$/i.test(String(row[20] || '').trim())),
+      pairedWithId: row.length > 21 ? String(row[21] || '').trim() : ''
     });
 
     if (dots.length >= MAX_PUBLIC_DOTS) break;
@@ -353,6 +361,7 @@ function handleSubmit(body) {
   if (lon !== '' && (isNaN(lon) || lon < -180 || lon > 180)) lon = '';
 
   var submissionId = sanitizeCell(body.submissionId, 80) || Utilities.getUuid();
+  var pairedWithId = sanitizeCell(body.pairedWithId, 80);
 
   var returnDateObj = new Date(now.getTime());
   returnDateObj.setFullYear(returnDateObj.getFullYear() + 5);
@@ -398,7 +407,9 @@ function handleSubmit(body) {
       returnDateStr,
       'approved',
       submissionId,
-      ''
+      '',
+      '',
+      pairedWithId
     ]);
 
     cache.put(hourKey, String(currentCount + 1), 3600);

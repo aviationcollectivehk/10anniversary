@@ -53,6 +53,10 @@
     ACHK_SITE_URL: 'https://aviationcollective.wixsite.com/achk/',
     CONTACT_EMAIL: 'enquiries.aviationcollective@gmail.com',
 
+    /* Hide the story counter ticker until total published stories reach this threshold.
+       Set to 0 to always show, or raise/lower anytime. */
+    STORY_COUNTER_MIN_THRESHOLD: 15,
+
     /* Feature flags */
     TIME_CAPSULE_ENABLED: true
   };

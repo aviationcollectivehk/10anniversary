@@ -1,4 +1,4 @@
-/* Main controller for Some Paper Still Travels / 紙上重逢 */
+/* Main controller for Some Paper Still Travels */
 (function (global) {
   'use strict';
 
@@ -9,6 +9,12 @@
     lang: 'en',
     dots: [],
     visibleCount: PAGE_SIZE,
+    activeChapter: 'ALL',
+    activeYear: 'ALL',
+    viewMode: 'map',
+    pairedWithId: '',
+    specimenInitialized: false,
+    companionApplied: false,
     selectedCityKey: null,
     selectedDestination: null,
     isOtherDestination: false,
@@ -16,6 +22,9 @@
     isSubmitting: false,
     submittedDot: null,
     postCardFormat: '9:16',
+    postCardTheme: 'paper',
+    modalCardTheme: 'paper',
+    specimenIndex: 0,
     modalDot: null,
     capsuleEmailRevealed: false,
     emailTouched: false,
@@ -43,6 +52,19 @@
       .replace(/'/g, '&#39;');
   }
 
+  function highlightMatchHtml(text, query) {
+    var s = String(text || '');
+    var q = String(query || '').trim();
+    if (!q) return escapeHtml(s);
+    var idx = s.toLowerCase().indexOf(q.toLowerCase());
+    if (idx === -1) return escapeHtml(s);
+    return (
+      escapeHtml(s.slice(0, idx)) +
+      '<mark class="city-match">' + escapeHtml(s.slice(idx, idx + q.length)) + '</mark>' +
+      escapeHtml(s.slice(idx + q.length))
+    );
+  }
+
   function generateUuid() {
     if (global.crypto && typeof global.crypto.randomUUID === 'function') {
       return global.crypto.randomUUID();
@@ -56,12 +78,23 @@
     return p === 'file:' || h === 'localhost' || h === '127.0.0.1' || h === '::1';
   }
 
+  function detectDeviceLang() {
+    var nav = global.navigator || {};
+    var primary = '';
+    if (Array.isArray(nav.languages) && nav.languages.length) {
+      primary = String(nav.languages[0] || '');
+    } else if (nav.language) {
+      primary = String(nav.language || '');
+    }
+    return primary.toLowerCase().indexOf('zh') === 0 ? 'zh-Hant' : 'en';
+  }
+
   function getSavedLang() {
     try {
       var v = global.localStorage.getItem(STORAGE_LANG_KEY);
       if (v === 'zh-Hant' || v === 'en') return v;
     } catch (e) {}
-    return 'en';
+    return detectDeviceLang();
   }
 
   function saveLang(lang) {
@@ -80,12 +113,23 @@
     return citiesMod.normalizeDestinationText(dot.destination || '');
   }
 
+  function formatCityInputLabel(cityObj) {
+    if (!cityObj) return '';
+    return state.lang === 'zh-Hant'
+      ? cityObj.zhCity + '，' + cityObj.zhRegion + ' (' + cityObj.code + ')'
+      : cityObj.city + ', ' + cityObj.region + ' (' + cityObj.code + ')';
+  }
+
   function applyLanguage() {
     document.documentElement.lang = state.lang === 'zh-Hant' ? 'zh-Hant-HK' : 'en-GB';
     document.title = t('pageTitle');
 
-    document.getElementById('langEnBtn').classList.toggle('is-active', state.lang === 'en');
-    document.getElementById('langZhBtn').classList.toggle('is-active', state.lang === 'zh-Hant');
+    var enBtn = document.getElementById('langEnBtn');
+    var zhBtn = document.getElementById('langZhBtn');
+    enBtn.classList.toggle('is-active', state.lang === 'en');
+    zhBtn.classList.toggle('is-active', state.lang === 'zh-Hant');
+    // Strictly English-only header in EN mode ("EN | TC"), Chinese toggle ("EN | 繁") in ZH mode
+    zhBtn.textContent = t('langSwitchOther');
 
     document.querySelectorAll('[data-i18n]').forEach(function (el) {
       var key = el.getAttribute('data-i18n');
@@ -103,18 +147,35 @@
     document.getElementById('howItFeelsNow').placeholder = t('q3bPlaceholder');
     document.getElementById('userEmail').placeholder = t('q6Placeholder');
 
+    // Keep selected city input strictly single-language on toggle
+    var cityInput = document.getElementById('citySearchInput');
+    if (state.selectedDestination && cityInput) {
+      cityInput.value = formatCityInputLabel(state.selectedDestination);
+    } else if (state.isOtherDestination && cityInput) {
+      cityInput.value = t('q4OtherOption');
+    }
+
     var zoomInBtn = document.getElementById('zoomInBtn');
     var zoomOutBtn = document.getElementById('zoomOutBtn');
     if (zoomInBtn) zoomInBtn.setAttribute('aria-label', t('zoomIn'));
     if (zoomOutBtn) zoomOutBtn.setAttribute('aria-label', t('zoomOut'));
 
+    renderMemorySparks();
+    renderCapsuleSparks();
+    renderHeroSpecimen();
     populateMonths();
     populateReasons();
     renderContinentButtons();
     renderMediaSlot();
     renderStoriesCounter();
+    if (mapCtrl) mapCtrl.render(state.dots, state.lang);
+    renderArchiveInsights();
+    applyViewMode();
     renderTopCities();
+    renderYearFilters();
+    renderChapterFilters();
     renderLatestList();
+    refreshCompanionBannerText();
     if (state.selectedCityKey) {
       openCityPanelByKey(state.selectedCityKey, false);
     }
@@ -127,7 +188,108 @@
     if (state.emailTouched) {
       validateEmailField(true);
     }
+    updateLiveRoutePreview();
     updateCharCounters();
+  }
+
+  function renderHeroSpecimen() {
+    var tagEl = document.getElementById('specimenTag');
+    var iataEl = document.getElementById('specimenIata');
+    var destEl = document.getElementById('specimenDest');
+    var metaEl = document.getElementById('specimenMeta');
+    var quoteEl = document.getElementById('specimenQuote');
+    var routeEl = document.getElementById('specimenRouteCode');
+    var capEl = document.getElementById('specimenCapsule');
+    var nextBtn = document.getElementById('specimenNextBtn');
+    var stampEl = document.getElementById('specimenStamp');
+    if (!destEl || !quoteEl) return;
+
+    if (!state.dots.length) {
+      if (tagEl) tagEl.textContent = t('specimenBadge');
+      if (iataEl) iataEl.textContent = 'NRT';
+      destEl.textContent = t('specimenDest');
+      if (metaEl) metaEl.textContent = t('specimenMeta');
+      quoteEl.textContent = t('specimenQuote');
+      if (routeEl) routeEl.textContent = t('routePreviewAway')('NRT', '2,963');
+      if (capEl) capEl.classList.remove('is-hidden');
+      if (nextBtn) nextBtn.classList.add('is-hidden');
+      if (stampEl) stampEl.classList.remove('is-hidden');
+      return;
+    }
+
+    if (!state.specimenInitialized) {
+      var featuredIdx = -1;
+      for (var fi = 0; fi < state.dots.length; fi++) {
+        if (state.dots[fi].featured) {
+          featuredIdx = fi;
+          break;
+        }
+      }
+      state.specimenIndex = featuredIdx >= 0 ? featuredIdx : 0;
+      state.specimenInitialized = true;
+    }
+
+    var idx = state.specimenIndex % state.dots.length;
+    var dot = state.dots[idx];
+    var cityObj = citiesMod.findCity(dot.destinationCode || dot.destination);
+    var destName = cityObj
+      ? (state.lang === 'zh-Hant' ? cityObj.zhCity : cityObj.city)
+      : String(dot.destination || '').split(',')[0].trim();
+    var code = cityObj ? cityObj.code : (dot.destinationCode || 'HKG');
+    var reason = i18n.getReasonLabel(dot.reason, state.lang);
+
+    var specCard = document.getElementById('heroSpecimenCard');
+    if (specCard) specCard.setAttribute('data-specimen-id', dot.submissionId || '');
+
+    if (tagEl) {
+      tagEl.textContent = dot.featured ? t('specimenTodayBadge') : t('specimenArchiveBadge');
+      tagEl.classList.toggle('is-featured', Boolean(dot.featured));
+    }
+    if (iataEl) iataEl.textContent = code;
+    destEl.textContent = destName;
+    if (metaEl) metaEl.textContent = dot.year + (reason ? ' · ' + reason : '');
+    quoteEl.textContent = '“' + cardMod.truncateStory(dot.whatHappened, 110) + '”';
+
+    var lat = parseFloat(dot.lat);
+    var lon = parseFloat(dot.lon);
+    if (routeEl) {
+      if (!isNaN(lat) && !isNaN(lon) && cardMod.haversineKm) {
+        var km = cardMod.haversineKm(22.308, 113.9185, lat, lon);
+        if (code === 'HKG' || km < 50) {
+          routeEl.textContent = t('routePreviewHome');
+        } else {
+          var kmStr = String(km).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+          routeEl.textContent = t('routePreviewAway')(code, kmStr);
+        }
+      } else {
+        routeEl.textContent = destName + ' · ' + dot.year;
+      }
+    }
+
+    if (capEl) capEl.classList.add('is-hidden');
+    if (nextBtn) {
+      nextBtn.textContent = t('specimenNextBtn');
+      nextBtn.classList.toggle('is-hidden', state.dots.length < 2);
+    }
+    if (stampEl) stampEl.classList.remove('is-hidden');
+  }
+
+  function renderCapsuleSparks() {
+    var bar = document.getElementById('capsuleSparkBar');
+    if (!bar) return;
+    var sparks = t('capsuleSparks') || [];
+    bar.innerHTML = sparks.map(function (label) {
+      return '<button type="button" class="spark-chip" data-capsule-spark="' + escapeHtml(label) + '">' + escapeHtml(label) + '</button>';
+    }).join('');
+  }
+
+  function renderMemorySparks() {
+    var bar = document.getElementById('memorySparkBar');
+    if (!bar) return;
+    var sparks = t('memorySparks') || [];
+    bar.innerHTML = sparks.map(function (label) {
+      return '<button type="button" class="spark-chip" data-spark="' + escapeHtml(label) + '">' + escapeHtml(label) + '</button>';
+    }).join('');
   }
 
   function populateMonths() {
@@ -195,7 +357,42 @@
 
   function renderStoriesCounter() {
     var el = document.getElementById('dotsCounter');
-    el.textContent = t('storiesCount')(state.dots.length);
+    if (!el) return;
+    var total = state.dots.length;
+    var minThreshold = typeof cfg.STORY_COUNTER_MIN_THRESHOLD === 'number'
+      ? cfg.STORY_COUNTER_MIN_THRESHOLD
+      : 15;
+    if (total < minThreshold) {
+      el.classList.add('is-hidden');
+      el.textContent = '';
+      return;
+    }
+    el.classList.remove('is-hidden');
+    var citySet = {};
+    var minYear = null;
+    var maxYear = null;
+    state.dots.forEach(function (d) {
+      var key = (d.destinationCode || d.destination || '').toLowerCase().trim();
+      if (key) citySet[key] = true;
+      var yr = parseInt(d.year, 10);
+      if (!isNaN(yr) && yr >= 1940 && yr <= 2026) {
+        if (minYear === null || yr < minYear) minYear = yr;
+        if (maxYear === null || yr > maxYear) maxYear = yr;
+      }
+    });
+    var citiesCount = Object.keys(citySet).length;
+    el.textContent = t('storiesCount')(total, citiesCount, minYear, maxYear);
+  }
+
+  function findCompanionDot(dot) {
+    if (!dot || !dot.submissionId) return null;
+    for (var i = 0; i < state.dots.length; i++) {
+      var other = state.dots[i];
+      if (!other || other.submissionId === dot.submissionId) continue;
+      if (dot.pairedWithId && other.submissionId === dot.pairedWithId) return other;
+      if (other.pairedWithId && other.pairedWithId === dot.submissionId) return other;
+    }
+    return null;
   }
 
   function renderDotEntryHtml(dot, truncateTo140) {
@@ -207,21 +404,96 @@
     var stampText = (dot.destinationCode ? dot.destinationCode + ' · ' : '') + dot.year;
     var story = truncateTo140 ? cardMod.truncateStory(dot.whatHappened, 140) : dot.whatHappened;
     var nameHtml = dot.displayName ? '<span>' + escapeHtml(dot.displayName) + '</span>' : '<span></span>';
+    var featuredHtml = dot.featured ? '<span class="dot-featured-tag">' + escapeHtml(t('featuredTag')) + '</span>' : '';
+    var companion = findCompanionDot(dot);
+    var pairedHtml = companion
+      ? (
+          '<div class="dot-paired-strip">' +
+            '<span class="dot-paired-label">' + escapeHtml(t('pairedBadge')) + '</span>' +
+            '<button type="button" class="btn-link dot-paired-jump" data-jump-id="' + escapeHtml(companion.submissionId) + '">' + escapeHtml(t('pairedJumpLink')) + '</button>' +
+          '</div>'
+        )
+      : '';
     return (
-      '<article class="dot-entry" id="dot-' + escapeHtml(dot.submissionId) + '" data-dot-id="' + escapeHtml(dot.submissionId) + '">' +
+      '<article class="dot-entry' + (dot.featured ? ' is-featured-entry' : '') + '" id="dot-' + escapeHtml(dot.submissionId) + '" data-dot-id="' + escapeHtml(dot.submissionId) + '">' +
         '<div class="dot-meta">' +
           '<span class="dot-stamp">' + escapeHtml(stampText) + '</span>' +
           '<span class="dot-dest">' + escapeHtml(dest) + '</span>' +
           '<span>' + escapeHtml(reason) + '</span>' +
+          featuredHtml +
         '</div>' +
         '<p class="dot-story">' + escapeHtml(story) + '</p>' +
         (dot.howItFeelsNow ? '<p class="dot-feeling"><strong>' + escapeHtml(t('feelsNowLabel')) + '</strong> ' + escapeHtml(dot.howItFeelsNow) + '</p>' : '') +
+        pairedHtml +
         '<div class="dot-footer">' +
           nameHtml +
           '<button type="button" class="btn-link share-dot-btn" data-share-id="' + escapeHtml(dot.submissionId) + '">' + escapeHtml(t('shareBtn')) + '</button>' +
         '</div>' +
       '</article>'
     );
+  }
+
+  function renderArchiveInsights() {
+    var block = document.getElementById('archiveInsightsBlock');
+    var grid = document.getElementById('archiveInsightsGrid');
+    if (!block || !grid) return;
+    var minThreshold = typeof cfg.STORY_COUNTER_MIN_THRESHOLD === 'number'
+      ? cfg.STORY_COUNTER_MIN_THRESHOLD
+      : 15;
+    if (state.dots.length < minThreshold) {
+      block.classList.add('is-hidden');
+      grid.innerHTML = '';
+      return;
+    }
+
+    var cityCounts = {};
+    var reasonCounts = {};
+    var minYear = null;
+    var maxYear = null;
+    state.dots.forEach(function (d) {
+      var cityObj = citiesMod.findCity(d.destinationCode || d.destination);
+      var cKey = cityObj ? cityObj.code : String(d.destination || '').split(',')[0].trim();
+      var cLabel = cityObj
+        ? (state.lang === 'zh-Hant' ? cityObj.zhCity : cityObj.city)
+        : String(d.destination || '').split(',')[0].trim();
+      if (cKey) {
+        if (!cityCounts[cKey]) cityCounts[cKey] = { label: cLabel, count: 0 };
+        cityCounts[cKey].count += 1;
+      }
+      if (d.reason) {
+        reasonCounts[d.reason] = (reasonCounts[d.reason] || 0) + 1;
+      }
+      var yr = parseInt(d.year, 10);
+      if (!isNaN(yr) && yr >= 1940 && yr <= 2026) {
+        if (minYear === null || yr < minYear) minYear = yr;
+        if (maxYear === null || yr > maxYear) maxYear = yr;
+      }
+    });
+
+    var topCity = Object.keys(cityCounts).sort(function (a, b) { return cityCounts[b].count - cityCounts[a].count; })[0];
+    var topReason = Object.keys(reasonCounts).sort(function (a, b) { return reasonCounts[b] - reasonCounts[a]; })[0];
+    var spanVal = (minYear && maxYear)
+      ? (minYear === maxYear ? String(minYear) : minYear + '-' + maxYear)
+      : String(state.dots.length);
+
+    var cards = [];
+    if (topCity) {
+      cards.push({ label: t('insightTopPlaceLabel'), value: cityCounts[topCity].label });
+    }
+    if (topReason) {
+      cards.push({ label: t('insightTopChapterLabel'), value: i18n.getReasonLabel(topReason, state.lang) });
+    }
+    cards.push({ label: t('insightSpanLabel'), value: spanVal });
+
+    grid.innerHTML = cards.map(function (c) {
+      return (
+        '<div class="insight-tile">' +
+          '<span class="insight-label">' + escapeHtml(c.label) + '</span>' +
+          '<span class="insight-value">' + escapeHtml(c.value) + '</span>' +
+        '</div>'
+      );
+    }).join('');
+    block.classList.remove('is-hidden');
   }
 
   function renderTopCities() {
@@ -251,6 +523,94 @@
     }).join('');
   }
 
+  function renderChapterFilters() {
+    var bar = document.getElementById('chapterFilterBar');
+    if (!bar) return;
+    if (state.dots.length < 3) {
+      bar.classList.add('is-hidden');
+      bar.innerHTML = '';
+      state.activeChapter = 'ALL';
+      return;
+    }
+    var counts = {};
+    state.dots.forEach(function (d) {
+      if (d.reason) counts[d.reason] = (counts[d.reason] || 0) + 1;
+    });
+    var topReasons = Object.keys(counts).sort(function (a, b) {
+      return counts[b] - counts[a];
+    }).slice(0, 5);
+
+    if (topReasons.length < 2) {
+      bar.classList.add('is-hidden');
+      bar.innerHTML = '';
+      state.activeChapter = 'ALL';
+      return;
+    }
+
+    if (state.activeChapter !== 'ALL' && !counts[state.activeChapter]) {
+      state.activeChapter = 'ALL';
+    }
+
+    bar.classList.remove('is-hidden');
+    var html = '<button type="button" class="chapter-pill' + (state.activeChapter === 'ALL' ? ' is-active' : '') + '" data-chapter="ALL">' + escapeHtml(t('filterAll')) + '</button>';
+    topReasons.forEach(function (rId) {
+      var active = state.activeChapter === rId ? ' is-active' : '';
+      html += '<button type="button" class="chapter-pill' + active + '" data-chapter="' + escapeHtml(rId) + '">' + escapeHtml(i18n.getReasonLabel(rId, state.lang)) + '</button>';
+    });
+    bar.innerHTML = html;
+  }
+
+  function applyViewMode() {
+    var mapWrap = document.getElementById('mapVisualWrap');
+    var mapBtn = document.getElementById('viewMapBtn');
+    var archBtn = document.getElementById('viewArchiveBtn');
+    var heading = document.getElementById('mapHeading');
+    var isArchive = state.viewMode === 'archive';
+    if (mapWrap) mapWrap.classList.toggle('is-hidden', isArchive);
+    if (mapBtn) mapBtn.classList.toggle('is-active', !isArchive);
+    if (archBtn) archBtn.classList.toggle('is-active', isArchive);
+    if (heading) heading.textContent = isArchive ? t('archiveTitle') : t('mapTitle');
+  }
+
+  function renderYearFilters() {
+    var bar = document.getElementById('yearFilterBar');
+    if (!bar) return;
+    var yearSet = {};
+    state.dots.forEach(function (d) {
+      var yr = parseInt(d.year, 10);
+      if (!isNaN(yr) && yr >= 1940 && yr <= 2026) {
+        yearSet[String(yr)] = true;
+      }
+    });
+    var years = Object.keys(yearSet).sort(function (a, b) {
+      return parseInt(b, 10) - parseInt(a, 10);
+    });
+    if (years.length < 2) {
+      bar.classList.add('is-hidden');
+      bar.innerHTML = '';
+      state.activeYear = 'ALL';
+      return;
+    }
+    if (state.activeYear !== 'ALL' && !yearSet[state.activeYear]) {
+      state.activeYear = 'ALL';
+    }
+    bar.classList.remove('is-hidden');
+    var html = '<button type="button" class="year-pill' + (state.activeYear === 'ALL' ? ' is-active' : '') + '" data-year="ALL">' + escapeHtml(t('filterAllYears')) + '</button>';
+    years.forEach(function (yr) {
+      var active = state.activeYear === yr ? ' is-active' : '';
+      html += '<button type="button" class="year-pill' + active + '" data-year="' + escapeHtml(yr) + '">' + escapeHtml(yr) + '</button>';
+    });
+    bar.innerHTML = html;
+  }
+
+  function getFilteredDots() {
+    return state.dots.filter(function (d) {
+      if (state.activeYear !== 'ALL' && String(d.year) !== state.activeYear) return false;
+      if (state.activeChapter !== 'ALL' && d.reason !== state.activeChapter) return false;
+      return true;
+    });
+  }
+
   function renderLatestList() {
     var listEl = document.getElementById('latestDotsList');
     var loadWrap = document.getElementById('loadMoreWrap');
@@ -263,11 +623,17 @@
       loadWrap.classList.add('is-hidden');
       return;
     }
-    var slice = state.dots.slice(0, state.visibleCount);
+    var filtered = getFilteredDots();
+    if (!filtered.length) {
+      listEl.innerHTML = '<p class="form-hint">' + escapeHtml(t('emptyFilterStories')) + '</p>';
+      loadWrap.classList.add('is-hidden');
+      return;
+    }
+    var slice = filtered.slice(0, state.visibleCount);
     listEl.innerHTML = slice.map(function (dot) {
       return renderDotEntryHtml(dot, false);
     }).join('');
-    if (state.dots.length > state.visibleCount) {
+    if (filtered.length > state.visibleCount) {
       loadWrap.classList.remove('is-hidden');
     } else {
       loadWrap.classList.add('is-hidden');
@@ -294,9 +660,55 @@
     mapCtrl.setActiveCityKey(found.key);
     var cityName = state.lang === 'zh-Hant' ? found.cityZh : found.cityEn;
     document.getElementById('cityPanelTitle').textContent = t('cityPanelHeading')(found.count, cityName);
-    document.getElementById('cityPanelDots').innerHTML = found.dots.map(function (dot) {
-      return renderDotEntryHtml(dot, true);
-    }).join('');
+    var cpAddBtn = document.getElementById('cityPanelAddBtn');
+    if (cpAddBtn) {
+      cpAddBtn.textContent = t('cityPanelAddCta')(cityName);
+      cpAddBtn.setAttribute('data-prefill-city', found.code || '');
+    }
+    var byYear = {};
+    found.dots.forEach(function (dot) {
+      var yr = String(dot.year || '').trim() || 'Other';
+      if (!byYear[yr]) byYear[yr] = [];
+      byYear[yr].push(dot);
+    });
+    var sortedYears = Object.keys(byYear).sort(function (a, b) {
+      var na = parseInt(a, 10);
+      var nb = parseInt(b, 10);
+      if (isNaN(na) && isNaN(nb)) return 0;
+      if (isNaN(na)) return 1;
+      if (isNaN(nb)) return -1;
+      return nb - na;
+    });
+
+    var useYearGroups = sortedYears.length > 1 || (sortedYears.length === 1 && byYear[sortedYears[0]].length >= 2);
+    if (!useYearGroups) {
+      document.getElementById('cityPanelDots').innerHTML = found.dots.map(function (dot) {
+        return renderDotEntryHtml(dot, true);
+      }).join('');
+    } else {
+      document.getElementById('cityPanelDots').innerHTML = sortedYears.map(function (yr) {
+        var yrDots = byYear[yr];
+        var reasonSet = {};
+        yrDots.forEach(function (d) {
+          if (d.reason) reasonSet[d.reason] = true;
+        });
+        var distinctReasons = Object.keys(reasonSet).length;
+        var noteHtml = yrDots.length >= 2 && /^\d{4}$/.test(yr)
+          ? '<p class="city-year-note">' + escapeHtml(t('cityYearSameNote')(yrDots.length, cityName, yr, distinctReasons)) + '</p>'
+          : '';
+        return (
+          '<div class="city-year-group">' +
+            '<div class="city-year-head">' +
+              '<span class="city-year-label">' + escapeHtml(yr) + '</span>' +
+              noteHtml +
+            '</div>' +
+            '<div class="dots-list">' +
+              yrDots.map(function (dot) { return renderDotEntryHtml(dot, true); }).join('') +
+            '</div>' +
+          '</div>'
+        );
+      }).join('');
+    }
     panel.classList.remove('is-hidden');
     if (shouldScroll) {
       panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -307,7 +719,7 @@
     renderStoriesCounter();
     var mapStage = document.getElementById('mapStage');
     var mapFallback = document.getElementById('mapFallback');
-    var ok = mapCtrl && mapCtrl.render(state.dots);
+    var ok = mapCtrl && mapCtrl.render(state.dots, state.lang);
     if (!ok) {
       mapStage.classList.add('is-hidden');
       mapFallback.classList.remove('is-hidden');
@@ -315,12 +727,25 @@
       mapStage.classList.remove('is-hidden');
       mapFallback.classList.add('is-hidden');
     }
+    renderHeroSpecimen();
+    renderArchiveInsights();
+    applyViewMode();
     renderTopCities();
+    renderYearFilters();
+    renderChapterFilters();
     renderLatestList();
+    handleCompanionQueryParam();
     handleHashDeepLink();
   }
 
   function highlightStoryById(targetId) {
+    if (state.activeChapter !== 'ALL' || state.activeYear !== 'ALL') {
+      state.activeChapter = 'ALL';
+      state.activeYear = 'ALL';
+      renderYearFilters();
+      renderChapterFilters();
+      renderLatestList();
+    }
     var idx = -1;
     for (var i = 0; i < state.dots.length; i++) {
       if (state.dots[i].submissionId === targetId) {
@@ -343,13 +768,77 @@
     }
   }
 
+  function getQueryParam(name) {
+    var search = (global.location && global.location.search) || '';
+    if (!search) return '';
+    if (typeof URLSearchParams === 'function') {
+      return new URLSearchParams(search).get(name) || '';
+    }
+    var m = search.match(new RegExp('[?&]' + name + '=([^&]+)'));
+    return m ? decodeURIComponent(m[1]) : '';
+  }
+
+  function refreshCompanionBannerText() {
+    var banner = document.getElementById('companionBanner');
+    if (!banner || !state.pairedWithId) return;
+    var dot = findDotById(state.pairedWithId);
+    if (!dot) {
+      banner.classList.add('is-hidden');
+      return;
+    }
+    var cityObj = citiesMod.findCity(dot.destinationCode || dot.destination);
+    var cityName = cityObj
+      ? (state.lang === 'zh-Hant' ? cityObj.zhCity : cityObj.city)
+      : String(dot.destination || '').split(',')[0].trim();
+    var introEl = document.getElementById('companionIntro');
+    var quoteEl = document.getElementById('companionQuote');
+    if (introEl) introEl.textContent = t('companionIntro')(dot.displayName || '', cityName, dot.year);
+    if (quoteEl) quoteEl.textContent = '“' + cardMod.truncateStory(dot.whatHappened, 140) + '”';
+    banner.classList.remove('is-hidden');
+  }
+
+  function clearCompanionMode() {
+    state.pairedWithId = '';
+    var banner = document.getElementById('companionBanner');
+    if (banner) banner.classList.add('is-hidden');
+    if (global.history && typeof global.history.replaceState === 'function') {
+      try {
+        global.history.replaceState(null, '', global.location.pathname + (global.location.hash || ''));
+      } catch (e) {}
+    }
+  }
+
+  function handleCompanionQueryParam() {
+    if (state.companionApplied) return;
+    var withId = getQueryParam('with');
+    if (!withId) return;
+    var dot = findDotById(withId);
+    if (!dot) return;
+    state.companionApplied = true;
+    state.pairedWithId = dot.submissionId;
+    refreshCompanionBannerText();
+    if (dot.destinationCode && citiesMod.byCode[dot.destinationCode]) {
+      selectCityByCode(dot.destinationCode);
+    }
+    var yrInput = document.getElementById('travelYear');
+    if (yrInput && dot.year && !yrInput.value) {
+      yrInput.value = dot.year;
+    }
+    var formSec = document.getElementById('add-dot-section');
+    if (formSec) {
+      setTimeout(function () {
+        formSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 120);
+    }
+  }
+
   function handleHashDeepLink() {
     var hash = global.location.hash || '';
     if (hash.indexOf('#dot-') !== 0) return;
     highlightStoryById(hash.slice(5));
   }
 
-  /* Large Searchable City Selector with keyboard navigation & clear button */
+  /* Floating Searchable City Selector: strictly single-language display + popular HK destinations + match highlight */
   function syncCityClearBtn() {
     var input = document.getElementById('citySearchInput');
     var clearBtn = document.getElementById('cityClearBtn');
@@ -382,22 +871,28 @@
   function renderCityDropdown(query) {
     var dd = document.getElementById('cityDropdown');
     var input = document.getElementById('citySearchInput');
-    var matches = citiesMod.searchCities(query, 10);
+    var q = String(query || '').trim();
+    var matches = citiesMod.searchCities(q, q ? 12 : 16);
     state.dropdownFocusIndex = -1;
 
     var html = '';
+    if (!q && matches.length) {
+      html += '<div class="city-dropdown-header">' + escapeHtml(t('q4PopularHeader')) + '</div>';
+    }
     if (!matches.length) {
       html += '<div class="city-option city-option-empty">' + escapeHtml(t('q4NoMatch')) + '</div>';
     } else {
       matches.forEach(function (c) {
         var sel = state.selectedDestination && state.selectedDestination.code === c.code ? ' is-selected' : '';
+        var primaryName = state.lang === 'zh-Hant' ? (c.zhCity || c.city) : c.city;
+        var subRegion = state.lang === 'zh-Hant' ? (c.zhRegion || c.region) : c.region;
         html +=
           '<button type="button" class="city-option' + sel + '" data-city-code="' + escapeHtml(c.code) + '" role="option">' +
             '<span class="city-opt-names">' +
-              '<span class="city-opt-en">' + escapeHtml(c.city) + '</span>' +
-              '<span class="city-opt-zh">' + escapeHtml(c.zhCity) + '</span>' +
+              '<span class="city-opt-primary">' + highlightMatchHtml(primaryName, q) + '</span>' +
+              '<span class="city-opt-region">' + highlightMatchHtml(subRegion, q) + '</span>' +
             '</span>' +
-            '<span class="city-opt-iata">' + escapeHtml(c.code) + '</span>' +
+            '<span class="city-opt-iata">' + highlightMatchHtml(c.code, q) + '</span>' +
           '</button>';
       });
     }
@@ -405,6 +900,32 @@
     dd.innerHTML = html;
     dd.classList.remove('is-hidden');
     if (input) input.setAttribute('aria-expanded', 'true');
+  }
+
+  function updateLiveRoutePreview() {
+    var el = document.getElementById('liveRoutePreview');
+    if (!el) return;
+    var c = state.selectedDestination;
+    if (!c || typeof c.lat !== 'number' || typeof c.lon !== 'number') {
+      el.classList.add('is-hidden');
+      el.innerHTML = '';
+      return;
+    }
+    var yrEl = document.getElementById('travelYear');
+    var yr = yrEl ? yrEl.value.trim() : '';
+    var km = cardMod.haversineKm ? cardMod.haversineKm(22.308, 113.9185, c.lat, c.lon) : 0;
+    var line = '';
+    if (c.code === 'HKG' || km < 50) {
+      line = t('routePreviewHome');
+    } else {
+      var kmStr = String(km).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      line = t('routePreviewAway')(c.code, kmStr);
+    }
+    if (yr && yr.length === 4) {
+      line += '  ·  ' + yr;
+    }
+    el.innerHTML = '<span class="live-route-dot" aria-hidden="true"></span><span>' + escapeHtml(line) + '</span>';
+    el.classList.remove('is-hidden');
   }
 
   function selectCityByCode(code) {
@@ -419,6 +940,7 @@
       input.value = t('q4OtherOption');
       syncCityClearBtn();
       otherBox.classList.remove('is-hidden');
+      updateLiveRoutePreview();
       document.getElementById('otherCityInput').focus();
       return;
     }
@@ -427,9 +949,10 @@
     if (!cityObj) return;
     state.selectedDestination = cityObj;
     state.isOtherDestination = false;
-    input.value = citiesMod.formatDropdownOption(cityObj);
+    input.value = formatCityInputLabel(cityObj);
     syncCityClearBtn();
     otherBox.classList.add('is-hidden');
+    updateLiveRoutePreview();
   }
 
   /* Validation helpers */
@@ -463,11 +986,11 @@
   function validateEmailField(showFeedback) {
     var input = document.getElementById('userEmail');
     var fb = document.getElementById('emailFeedback');
-    var cb = document.getElementById('consentCapsule');
+    var fm = document.getElementById('futureMessage');
     if (!input || !fb) return true;
 
     var val = input.value.trim();
-    var required = cb && cb.checked;
+    var required = cfg.TIME_CAPSULE_ENABLED && fm && fm.value.trim().length > 0;
 
     input.classList.remove('is-invalid', 'is-valid');
     fb.classList.remove('is-error', 'is-ok');
@@ -527,17 +1050,18 @@
   }
 
   function syncEmailRequiredStar() {
-    var cb = document.getElementById('consentCapsule');
+    var fm = document.getElementById('futureMessage');
     var star = document.getElementById('emailReqStar');
-    if (cb && star) {
-      star.classList.toggle('is-hidden', !cb.checked);
+    var hasMsg = fm && fm.value.trim().length > 0;
+    if (star) {
+      star.classList.toggle('is-hidden', !hasMsg);
     }
     if (state.emailTouched) {
       validateEmailField(true);
     }
   }
 
-  /* Reveal Q6 Email + capsule opt-in ONLY when visitor enters text in Q5 (2031 message) */
+  /* Reveal Q6 Email + mandatory capsule consent ONLY when visitor enters text in Q5 */
   function syncCapsuleEmailVisibility() {
     if (!cfg.TIME_CAPSULE_ENABLED) return;
     var fm = document.getElementById('futureMessage');
@@ -590,7 +1114,11 @@
     canvas.height = fmt === '4:5' ? 1350 : 1920;
     document.getElementById('postFmtStoryBtn').classList.toggle('is-active', fmt === '9:16');
     document.getElementById('postFmtFeedBtn').classList.toggle('is-active', fmt === '4:5');
-    cardMod.renderCardCanvas(dot, state.lang, fmt, function (rendered) {
+    var th = state.postCardTheme || 'paper';
+    document.querySelectorAll('#postThemeRow [data-card-theme]').forEach(function (b) {
+      b.classList.toggle('is-active', b.getAttribute('data-card-theme') === th);
+    });
+    cardMod.renderCardCanvas(dot, state.lang, fmt, th, function (rendered) {
       var ctx = canvas.getContext('2d');
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(rendered, 0, 0);
@@ -606,7 +1134,11 @@
 
   function renderShareModalPreview(dot) {
     var img = document.getElementById('shareModalPreview');
-    cardMod.renderCardCanvas(dot, state.lang, '9:16', function (canvas) {
+    var mth = state.modalCardTheme || 'paper';
+    document.querySelectorAll('#modalThemeRow [data-modal-theme]').forEach(function (b) {
+      b.classList.toggle('is-active', b.getAttribute('data-modal-theme') === mth);
+    });
+    cardMod.renderCardCanvas(dot, state.lang, '9:16', mth, function (canvas) {
       img.src = canvas.toDataURL('image/png');
     });
   }
@@ -623,6 +1155,30 @@
     return null;
   }
 
+  function inviteFriendForDot(dot, statusEl) {
+    if (!dot) return;
+    var cityObj = citiesMod.findCity(dot.destinationCode || dot.destination);
+    var cityName = cityObj
+      ? (state.lang === 'zh-Hant' ? cityObj.zhCity : cityObj.city)
+      : String(dot.destination || '').split(',')[0].trim();
+    var shareUrl = global.location.origin + global.location.pathname + '?with=' + encodeURIComponent(dot.submissionId) + '#add-dot-section';
+    var text = t('inviteFriendText')(cityName, dot.year, shareUrl);
+
+    if (navigator.share) {
+      navigator.share({
+        title: t('pageTitle'),
+        text: text,
+        url: shareUrl
+      }).catch(function () {});
+      return;
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        if (statusEl) statusEl.textContent = t('inviteFriendCopied');
+      });
+    }
+  }
+
   function resetFormForAnotherStory() {
     var form = document.getElementById('dotForm');
     form.reset();
@@ -632,6 +1188,7 @@
     state.isOtherDestination = false;
     state.capsuleEmailRevealed = false;
     state.emailTouched = false;
+    clearCompanionMode();
     document.getElementById('otherCityBox').classList.add('is-hidden');
     document.getElementById('thankYouBox').classList.add('is-hidden');
     document.getElementById('postCardStatus').textContent = '';
@@ -677,6 +1234,8 @@
               lat: d.lat === '' || d.lat === null || typeof d.lat === 'undefined' ? '' : parseFloat(d.lat),
               lon: d.lon === '' || d.lon === null || typeof d.lon === 'undefined' ? '' : parseFloat(d.lon),
               displayName: d.displayName || '',
+              featured: Boolean(d.featured),
+              pairedWithId: d.pairedWithId || '',
               timestamp: d.timestamp || ''
             };
           });
@@ -707,6 +1266,7 @@
     var feelsInput = document.getElementById('howItFeelsNow');
     var futureInput = document.getElementById('futureMessage');
     var emailInput = document.getElementById('userEmail');
+    var capsuleCb = document.getElementById('consentCapsule');
 
     var yearVal = parseInt(yearInput.value, 10);
     var monthVal = document.getElementById('travelMonth').value;
@@ -717,9 +1277,8 @@
     var futureMessage = futureInput.value.trim();
     var emailVal = emailInput.value.trim();
     var consentPublish = document.getElementById('consentPublish').checked;
-    var consentCapsule = cfg.TIME_CAPSULE_ENABLED && futureMessage.length > 0
-      ? document.getElementById('consentCapsule').checked
-      : false;
+    var hasCapsuleMessage = cfg.TIME_CAPSULE_ENABLED && futureMessage.length > 0;
+    var consentCapsule = hasCapsuleMessage ? capsuleCb.checked : false;
     var consentPrivacy = document.getElementById('consentPrivacy').checked;
     var consentShowName = displayName.length > 0;
     var websiteHp = document.getElementById('websiteField').value;
@@ -781,14 +1340,15 @@
       return;
     }
 
-    if (consentCapsule) {
+    // If visitor entered a 5-year capsule message, BOTH valid email AND capsule consent are mandatory
+    if (hasCapsuleMessage) {
       state.emailTouched = true;
       if (!validateEmailField(true)) {
         showFormError(t('errEmailRequired'), emailInput);
         return;
       }
-      if (!futureMessage) {
-        showFormError(t('errCapsuleNeedsMessage'), futureInput);
+      if (!consentCapsule) {
+        showFormError(t('errCapsuleConsentRequired'), capsuleCb);
         return;
       }
     }
@@ -827,7 +1387,8 @@
       messageToFutureSelf: consentCapsule ? futureMessage : '',
       consentToPublish: true,
       consentToEmailIn5Years: consentCapsule,
-      consentToShowName: consentShowName
+      consentToShowName: consentShowName,
+      pairedWithId: state.pairedWithId || ''
     };
 
     var publicDot = {
@@ -842,6 +1403,9 @@
       lat: destLat,
       lon: destLon,
       displayName: displayName,
+      hasCapsule: consentCapsule,
+      featured: false,
+      pairedWithId: state.pairedWithId || '',
       timestamp: new Date().toISOString()
     };
 
@@ -958,6 +1522,111 @@
       mapCtrl.zoomToContinent(cont);
     });
 
+    var specNext = document.getElementById('specimenNextBtn');
+    if (specNext) {
+      specNext.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (state.dots.length < 2) return;
+        state.specimenIndex = (state.specimenIndex + 1) % state.dots.length;
+        renderHeroSpecimen();
+      });
+    }
+
+    var specCard = document.getElementById('heroSpecimenCard');
+    if (specCard) {
+      specCard.addEventListener('click', function (e) {
+        if (e.target.closest('#specimenNextBtn')) return;
+        var sid = specCard.getAttribute('data-specimen-id');
+        if (sid) highlightStoryById(sid);
+      });
+    }
+
+    var viewMapBtn = document.getElementById('viewMapBtn');
+    var viewArchiveBtn = document.getElementById('viewArchiveBtn');
+    if (viewMapBtn) {
+      viewMapBtn.addEventListener('click', function () {
+        state.viewMode = 'map';
+        applyViewMode();
+        if (mapCtrl) mapCtrl.render(state.dots, state.lang);
+      });
+    }
+    if (viewArchiveBtn) {
+      viewArchiveBtn.addEventListener('click', function () {
+        state.viewMode = 'archive';
+        applyViewMode();
+      });
+    }
+
+    var yearBar = document.getElementById('yearFilterBar');
+    if (yearBar) {
+      yearBar.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-year]');
+        if (!btn) return;
+        state.activeYear = btn.getAttribute('data-year') || 'ALL';
+        state.visibleCount = PAGE_SIZE;
+        renderYearFilters();
+        renderLatestList();
+      });
+    }
+
+    var compClear = document.getElementById('companionClearBtn');
+    if (compClear) {
+      compClear.addEventListener('click', clearCompanionMode);
+    }
+
+    var cpAdd = document.getElementById('cityPanelAddBtn');
+    if (cpAdd) {
+      cpAdd.addEventListener('click', function () {
+        var code = cpAdd.getAttribute('data-prefill-city');
+        if (code && citiesMod.byCode[code]) {
+          selectCityByCode(code);
+        }
+        var formSec = document.getElementById('add-dot-section');
+        if (formSec) formSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        var yrInput = document.getElementById('travelYear');
+        if (yrInput) setTimeout(function () { yrInput.focus(); }, 350);
+      });
+    }
+
+    var capSparkBar = document.getElementById('capsuleSparkBar');
+    if (capSparkBar) {
+      capSparkBar.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-capsule-spark]');
+        if (!btn) return;
+        var promptText = btn.getAttribute('data-capsule-spark');
+        var fm = document.getElementById('futureMessage');
+        if (!fm) return;
+        if (!fm.value.trim()) {
+          fm.value = promptText + ' ';
+          updateCharCounters();
+          syncCapsuleEmailVisibility();
+        } else {
+          fm.placeholder = promptText;
+        }
+        fm.focus();
+      });
+    }
+
+    var postThemeRow = document.getElementById('postThemeRow');
+    if (postThemeRow) {
+      postThemeRow.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-card-theme]');
+        if (!btn || !state.submittedDot) return;
+        state.postCardTheme = btn.getAttribute('data-card-theme') || 'paper';
+        renderPostSubmitCard(state.submittedDot);
+      });
+    }
+
+    var modalThemeRow = document.getElementById('modalThemeRow');
+    if (modalThemeRow) {
+      modalThemeRow.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-modal-theme]');
+        if (!btn || !state.modalDot) return;
+        state.modalCardTheme = btn.getAttribute('data-modal-theme') || 'paper';
+        renderShareModalPreview(state.modalDot);
+      });
+    }
+
     document.getElementById('cityPanelClose').addEventListener('click', function () {
       document.getElementById('cityPanel').classList.add('is-hidden');
       state.selectedCityKey = null;
@@ -968,6 +1637,15 @@
       var btn = e.target.closest('[data-top-city]');
       if (!btn) return;
       openCityPanelByKey(btn.getAttribute('data-top-city'), true);
+    });
+
+    document.getElementById('chapterFilterBar').addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-chapter]');
+      if (!btn) return;
+      state.activeChapter = btn.getAttribute('data-chapter') || 'ALL';
+      state.visibleCount = PAGE_SIZE;
+      renderChapterFilters();
+      renderLatestList();
     });
 
     document.getElementById('randomStoryBtn').addEventListener('click', function () {
@@ -981,13 +1659,14 @@
       renderLatestList();
     });
 
-    // Searchable city picker with 150ms debounce + keyboard navigation + clear button
+    // Floating searchable city picker with 150ms debounce + keyboard navigation + clear button
     var cityInput = document.getElementById('citySearchInput');
     var cityDropdown = document.getElementById('cityDropdown');
     var cityClearBtn = document.getElementById('cityClearBtn');
 
     cityInput.addEventListener('focus', function () {
-      renderCityDropdown(state.isOtherDestination ? '' : cityInput.value);
+      var query = state.selectedDestination || state.isOtherDestination ? '' : cityInput.value;
+      renderCityDropdown(query);
     });
     cityInput.addEventListener('input', function () {
       state.selectedDestination = null;
@@ -995,6 +1674,7 @@
       cityInput.classList.remove('is-invalid');
       syncCityClearBtn();
       document.getElementById('otherCityBox').classList.add('is-hidden');
+      updateLiveRoutePreview();
       clearTimeout(citySearchTimer);
       citySearchTimer = setTimeout(function () {
         renderCityDropdown(cityInput.value);
@@ -1024,6 +1704,7 @@
       state.isOtherDestination = false;
       document.getElementById('otherCityBox').classList.add('is-hidden');
       syncCityClearBtn();
+      updateLiveRoutePreview();
       cityInput.focus();
       renderCityDropdown('');
     });
@@ -1072,9 +1753,28 @@
       if (el) {
         el.addEventListener('input', function () {
           el.classList.remove('is-invalid');
+          if (id === 'travelYear') updateLiveRoutePreview();
         });
       }
     });
+
+    var sparkBar = document.getElementById('memorySparkBar');
+    if (sparkBar) {
+      sparkBar.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-spark]');
+        if (!btn) return;
+        var promptText = btn.getAttribute('data-spark');
+        var wh = document.getElementById('whatHappened');
+        if (!wh) return;
+        if (!wh.value.trim()) {
+          wh.value = promptText + ': ';
+          updateCharCounters();
+        } else {
+          wh.placeholder = promptText + '...';
+        }
+        wh.focus();
+      });
+    }
 
     ['whatHappened', 'howItFeelsNow', 'futureMessage'].forEach(function (id) {
       var el = document.getElementById(id);
@@ -1083,7 +1783,7 @@
 
     document.getElementById('dotForm').addEventListener('submit', handleFormSubmit);
 
-    // Post-submit card format toggle & actions
+    // Post-submit card format toggle & viral share actions
     document.getElementById('postFmtStoryBtn').addEventListener('click', function () {
       if (!state.submittedDot) return;
       state.postCardFormat = '9:16';
@@ -1096,15 +1796,18 @@
     });
     document.getElementById('postShareStoryBtn').addEventListener('click', function () {
       if (!state.submittedDot) return;
-      cardMod.shareToStoryOrFallback(state.submittedDot, state.lang, function () {
+      cardMod.shareToStoryOrFallback(state.submittedDot, state.lang, state.postCardTheme || 'paper', function () {
         document.getElementById('postCardStatus').textContent = t('shareStoryFallback');
       });
+    });
+    document.getElementById('postInviteFriendBtn').addEventListener('click', function () {
+      inviteFriendForDot(state.submittedDot, document.getElementById('postCardStatus'));
     });
     document.getElementById('postDownloadBtn').addEventListener('click', function () {
       if (!state.submittedDot) return;
       var fmt = state.postCardFormat || '9:16';
       var suffix = fmt === '4:5' ? '4x5' : '9x16';
-      cardMod.renderCardCanvas(state.submittedDot, state.lang, fmt, function (canvas) {
+      cardMod.renderCardCanvas(state.submittedDot, state.lang, fmt, state.postCardTheme || 'paper', function (canvas) {
         var name = 'achk-paper-' + (state.submittedDot.destinationCode || 'story').toLowerCase() + '-' + state.submittedDot.year + '-' + suffix + '.png';
         cardMod.downloadCanvas(canvas, name);
       });
@@ -1121,6 +1824,11 @@
     document.getElementById('addAnotherBtn').addEventListener('click', resetFormForAnotherStory);
 
     document.addEventListener('click', function (e) {
+      var jumpBtn = e.target.closest('[data-jump-id]');
+      if (jumpBtn) {
+        highlightStoryById(jumpBtn.getAttribute('data-jump-id'));
+        return;
+      }
       var btn = e.target.closest('[data-share-id]');
       if (!btn) return;
       var dot = findDotById(btn.getAttribute('data-share-id'));
@@ -1137,14 +1845,14 @@
 
     document.getElementById('modalShareStoryBtn').addEventListener('click', function () {
       if (!state.modalDot) return;
-      cardMod.shareToStoryOrFallback(state.modalDot, state.lang, function () {
+      cardMod.shareToStoryOrFallback(state.modalDot, state.lang, state.modalCardTheme || 'paper', function () {
         document.getElementById('shareModalStatus').textContent = t('shareStoryFallback');
       });
     });
 
     document.getElementById('modalDownloadStoryBtn').addEventListener('click', function () {
       if (!state.modalDot) return;
-      cardMod.renderCardCanvas(state.modalDot, state.lang, '9:16', function (canvas) {
+      cardMod.renderCardCanvas(state.modalDot, state.lang, '9:16', state.modalCardTheme || 'paper', function (canvas) {
         var name = 'achk-paper-' + (state.modalDot.destinationCode || 'story').toLowerCase() + '-' + state.modalDot.year + '-9x16.png';
         cardMod.downloadCanvas(canvas, name);
       });
@@ -1152,11 +1860,18 @@
 
     document.getElementById('modalDownloadFeedBtn').addEventListener('click', function () {
       if (!state.modalDot) return;
-      cardMod.renderCardCanvas(state.modalDot, state.lang, '4:5', function (canvas) {
+      cardMod.renderCardCanvas(state.modalDot, state.lang, '4:5', state.modalCardTheme || 'paper', function (canvas) {
         var name = 'achk-paper-' + (state.modalDot.destinationCode || 'story').toLowerCase() + '-' + state.modalDot.year + '-4x5.png';
         cardMod.downloadCanvas(canvas, name);
       });
     });
+
+    var modalInviteBtn = document.getElementById('modalInviteFriendBtn');
+    if (modalInviteBtn) {
+      modalInviteBtn.addEventListener('click', function () {
+        inviteFriendForDot(state.modalDot, document.getElementById('shareModalStatus'));
+      });
+    }
 
     document.getElementById('modalCopyLinkBtn').addEventListener('click', function () {
       if (!state.modalDot) return;
