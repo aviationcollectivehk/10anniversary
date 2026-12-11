@@ -19,28 +19,26 @@
 <body>
   <header class="site-header">
     <div class="header-inner">
-      <a href="#top" class="header-lockup" aria-label="Aviation Collective HK 10th Anniversary">
-        <img src="assets/achk-logo-coloured-cropped.png" alt="Aviation Collective HK" class="header-lockup-logo" onerror="this.style.display='none';this.nextElementSibling.style.display='none';this.nextElementSibling.nextElementSibling.style.display='none';this.parentElement.querySelector('.brand-wordmark-fallback').classList.remove('is-hidden');">
-        <span class="header-lockup-divider" aria-hidden="true"></span>
-        <img src="assets/10-anni-aviation-blue.png" alt="10" class="header-lockup-anni">
+      <a href="#top" class="header-lockup" aria-label="Aviation Collective HK">
+        <img src="assets/achk-logo-coloured-cropped.png" alt="Aviation Collective HK" class="header-lockup-logo" onerror="this.style.display='none';this.parentElement.querySelector('.brand-wordmark-fallback').classList.remove('is-hidden');">
         <span class="brand-wordmark-fallback is-hidden" data-i18n="brandName">Aviation Collective HK</span>
       </a>
       <div class="header-right">
         <nav class="header-nav" aria-label="Primary">
           <a href="#map-section" class="header-nav-link" data-i18n="navMap">The map</a>
-          <a href="#privacy" class="header-nav-link" data-i18n="navPrivacy">Privacy</a>
+          <a href="#privacy" class="header-nav-link" data-open-privacy data-i18n="navPrivacy">Privacy</a>
           <a href="#add-dot-section" id="navAddLink" class="nav-cta-btn" data-i18n="navAdd">Add your story</a>
         </nav>
         <div class="lang-switcher" role="group" aria-label="Language">
-          <button type="button" class="lang-btn is-active" id="langEnBtn" data-lang="en">EN</button>
-          <button type="button" class="lang-btn" id="langZhBtn" data-lang="zh-Hant">TC</button>
+          <button type="button" class="lang-btn is-active" id="langEnBtn" data-lang="en">EN</button><span class="lang-sep" aria-hidden="true">/</span><button type="button" class="lang-btn" id="langZhBtn" data-lang="zh-Hant">TC</button>
         </div>
       </div>
     </div>
   </header>
 
   <main id="top" class="page-main">
-    <!-- Editorial 2-column Hero: Hook + Tangible Boarding-Pass Keepsake Preview -->
+    <div id="exploreView" class="page-view">
+    <!-- Editorial 2-column Hero -->
     <section class="hero-grid" aria-labelledby="heroHeading">
       <div class="hero-copy">
         <p class="hero-eyebrow" data-i18n="heroEyebrow">10th anniversary · Thursday 17 December 2026</p>
@@ -53,26 +51,22 @@
         </div>
       </div>
 
-      <aside class="hero-specimen-wrap" aria-label="Example keepsake boarding pass">
-        <div class="specimen-pass" id="heroSpecimenCard">
-          <div class="specimen-top-bar"></div>
-          <div class="specimen-head">
-            <span class="specimen-tag" id="specimenTag" data-i18n="specimenBadge">KEEPSAKE TRAVEL CARD</span>
-            <span class="specimen-iata" id="specimenIata">NRT</span>
+      <aside class="hero-mark-wrap" aria-label="Aviation Collective HK 10th Anniversary">
+        <div class="hero-anni-lockup">
+          <img src="assets/10-anni-aviation-blue.png" alt="10" class="hero-anni-emblem">
+          <p class="hero-anni-years">2016 &middot; 2026</p>
+          <p class="hero-anni-caption" data-i18n="heroAnniCaption">Ten years of Aviation Collective HK</p>
+        </div>
+        <div class="hero-featured-excerpt is-hidden" id="heroSpecimenCard">
+          <div class="hero-featured-head">
+            <span class="specimen-tag" id="specimenTag" data-i18n="specimenTodayBadge">TODAY'S PAPER</span>
+            <span class="hero-featured-meta" id="specimenMeta"></span>
           </div>
-          <div class="specimen-dest-row">
-            <span class="specimen-dest" id="specimenDest" data-i18n="specimenDest">Tokyo</span>
-            <span class="specimen-meta" id="specimenMeta" data-i18n="specimenMeta">2019 · First solo trip</span>
-          </div>
-          <div class="specimen-perf" aria-hidden="true"></div>
-          <p class="specimen-quote" id="specimenQuote" data-i18n="specimenQuote">"Window seat 42A, landing in rain after three years away."</p>
-          <div class="specimen-route-bar">
-            <span class="specimen-route-code" id="specimenRouteCode">HKG &rarr; NRT · 2,963 km away</span>
-          </div>
-          <div class="specimen-foot">
-            <span class="specimen-capsule-pill" id="specimenCapsule" data-i18n="specimenCapsule">5-YEAR CAPSULE SEALED</span>
+          <p class="hero-featured-dest" id="specimenDest"></p>
+          <p class="hero-featured-quote" id="specimenQuote"></p>
+          <div class="hero-featured-foot">
+            <span class="hero-featured-route" id="specimenRouteCode"></span>
             <button type="button" id="specimenNextBtn" class="specimen-next-btn is-hidden" data-i18n="specimenNextBtn">Next memory</button>
-            <span class="specimen-stamp" id="specimenStamp">ACHK · 10</span>
           </div>
         </div>
       </aside>
@@ -172,13 +166,31 @@
           <button type="button" id="loadMoreBtn" class="btn-secondary" data-i18n="loadMore">Load more</button>
         </div>
       </div>
+
+      <!-- Quiet Archival Passport Stamps (client-side exploration record) -->
+      <div id="passportStampsBlock" class="passport-stamps-block" aria-labelledby="stampsHeading">
+        <div class="passport-stamps-head">
+          <div>
+            <h3 id="stampsHeading" class="sub-heading" data-i18n="stampsTitle">Your passport stamps</h3>
+            <p class="passport-stamps-desc" data-i18n="stampsDesc">Quiet marks collected as you read stories, explore regions, and leave a trace.</p>
+          </div>
+          <span id="stampsProgress" class="passport-stamps-progress"></span>
+        </div>
+        <div id="passportStampsGrid" class="passport-stamps-grid"></div>
+      </div>
     </section>
 
-    <!-- 5-Year Time Capsule Intro (sealed-envelope ritual card directly above form) -->
+    </div>
+
+    <div id="submitView" class="page-view is-hidden">
+      <div class="submit-view-topbar">
+        <button type="button" id="backToExploreBtn" class="btn-link back-to-explore-btn" data-i18n="backToMapBtn">&larr; Back to the map</button>
+      </div>
+    <!-- 5-Year Time Capsule Intro -->
     <section id="capsule-intro-section" class="capsule-intro-card" aria-labelledby="capsuleIntroHeading">
       <div class="capsule-intro-head">
-        <h2 id="capsuleIntroHeading" class="section-title" data-i18n="capsuleIntroTitle">5-year time capsule</h2>
-        <span class="capsule-year-stamp" data-i18n="capsuleStamp">2026 &rarr; 2031</span>
+        <h2 id="capsuleIntroHeading" class="section-title" data-i18n="capsuleIntroTitle">A note for five years from now</h2>
+        <span class="capsule-year-label" data-i18n="capsuleStamp">FIVE-YEAR RETURN · DEC 2031</span>
       </div>
       <p class="capsule-intro-body" data-i18n="capsuleIntroBody">Five years is a long time to carry a memory. Write a quiet note to the person you will be in December 2031. We will hold it privately and email it back when the time comes. It never appears on the map.</p>
     </section>
@@ -216,6 +228,25 @@
             <label class="form-label" for="displayName" data-i18n="q7Label">Your name (optional)</label>
             <p class="form-hint" data-i18n="q7Hint">Leave blank to stay anonymous. If you fill this in, this is the name shown on the map, in the list, and on your shareable card.</p>
             <input type="text" id="displayName" name="displayName" class="form-input" maxlength="40" autocomplete="name">
+          </div>
+
+          <!-- Optional Local-Only Boarding Pass Barcode / Photo Autofill (IATA BCBP) -->
+          <div class="bcbp-scanner-box" id="bcbpBox">
+            <div class="bcbp-head">
+              <span class="bcbp-title" data-i18n="bcbpTitle">Have an old boarding pass or screenshot? (optional)</span>
+              <span class="bcbp-local-badge" data-i18n="bcbpLocalTag">NEVER UPLOADED · ON-DEVICE ONLY</span>
+            </div>
+            <p class="bcbp-desc" data-i18n="bcbpDesc">Your photo or screenshot is never uploaded. Everything stays strictly on your device to read the destination and month from a PDF417, Aztec, or QR code; your name, booking reference, and image are discarded immediately.</p>
+            <div class="bcbp-actions">
+              <button type="button" id="bcbpPhotoBtn" class="btn-secondary bcbp-btn" data-i18n="bcbpPhotoBtn">Import from photos / screenshot</button>
+              <button type="button" id="bcbpCameraBtn" class="btn-secondary bcbp-btn" data-i18n="bcbpCameraBtn">Scan with camera</button>
+              <input type="file" id="bcbpFileInput" accept="image/*" class="is-hidden" aria-label="Import boarding pass photo or screenshot">
+            </div>
+            <div id="bcbpCameraWrap" class="bcbp-camera-wrap is-hidden">
+              <video id="bcbpVideo" class="bcbp-video" playsinline muted></video>
+              <button type="button" id="bcbpStopCameraBtn" class="btn-secondary bcbp-stop-btn" data-i18n="bcbpStopCameraBtn">Stop camera</button>
+            </div>
+            <p id="bcbpStatus" class="bcbp-status" aria-live="polite"></p>
           </div>
 
           <!-- Destination (universal, placed high up in the form) -->
@@ -321,7 +352,7 @@
             </label>
             <label class="consent-item consent-item-privacy">
               <input type="checkbox" id="consentPrivacy" name="consentPrivacy" required>
-              <span><span data-i18n="privacyAckPrefix">I understand </span><a href="#privacy" data-i18n="privacyAckLink">how stories and privacy work</a><span data-i18n="privacyAckSuffix">.</span><span class="req-star" aria-hidden="true">*</span></span>
+              <span><span data-i18n="privacyAckPrefix">I have read and acknowledge the </span><a href="#privacy" data-open-privacy data-i18n="privacyAckLink">Submission Terms and Privacy Notice</a><span data-i18n="privacyAckSuffix">.</span><span class="req-star" aria-hidden="true">*</span></span>
             </label>
           </div>
         </div>
@@ -356,20 +387,53 @@
             <button type="button" id="postCopyBtn" class="btn-secondary" data-i18n="cardCopyText">Copy card text</button>
           </div>
           <div id="postCardStatus" class="inline-status"></div>
-          <button type="button" id="addAnotherBtn" class="btn-link" data-i18n="addAnotherBtn">Add another story</button>
+          <div class="thank-you-footer-links">
+            <button type="button" id="viewOnMapBtn" class="btn-link" data-i18n="viewOnMapBtn">View your story on the map &rarr;</button>
+            <button type="button" id="addAnotherBtn" class="btn-link" data-i18n="addAnotherBtn">Add another story</button>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- Stories and privacy -->
-    <section id="privacy" class="privacy-section" aria-labelledby="privacyHeading">
-      <h2 id="privacyHeading" data-i18n="privacyTitle">Stories and privacy</h2>
-      <p><strong data-i18n="privacyPublicLabel">What is public:</strong> <span data-i18n="privacyPublicText"></span></p>
-      <p><strong data-i18n="privacyPrivateLabel">What stays private:</strong> <span data-i18n="privacyPrivateText"></span></p>
-      <p><strong data-i18n="privacyConsentLabel">Two separate consents:</strong> <span data-i18n="privacyConsentText"></span></p>
-      <p id="privacyCapsulePara" data-i18n="privacyCapsuleLine"></p>
-      <p><strong data-i18n="privacyDeletionLabel">Deletion requests:</strong> <span data-i18n="privacyDeletionText"></span></p>
-    </section>
+
+
+    </div>
+
+    <!-- Collapsible Submission Terms & Privacy Notice (collapsed by default) -->
+    <details id="privacy" class="privacy-accordion">
+      <summary class="privacy-accordion-summary">
+        <span class="privacy-accordion-title" data-i18n="privacyTitle">Submission Terms &amp; Privacy Notice</span>
+        <span class="privacy-accordion-cue" data-i18n="privacyToggleCue">Read terms</span>
+      </summary>
+      <div class="privacy-accordion-body">
+        <p class="privacy-effective" data-i18n="privacyEffective">Aviation Collective HK · 10th Anniversary Archive</p>
+        <div class="privacy-clause">
+          <h3 data-i18n="privacyPublicLabel">1. Public Archive Fields &amp; Anonymity</h3>
+          <p data-i18n="privacyPublicText"></p>
+        </div>
+        <div class="privacy-clause">
+          <h3 data-i18n="privacyPrivateLabel">2. Private &amp; Non-Published Information</h3>
+          <p data-i18n="privacyPrivateText"></p>
+        </div>
+        <div class="privacy-clause" id="privacyCapsulePara">
+          <h3 data-i18n="privacyConsentLabel">3. Five-Year Time Capsule &amp; Separate Consents</h3>
+          <p data-i18n="privacyConsentText"></p>
+          <p data-i18n="privacyCapsuleLine"></p>
+        </div>
+        <div class="privacy-clause">
+          <h3 data-i18n="privacyModerationLabel">4. Editorial Curation &amp; Content Standards</h3>
+          <p data-i18n="privacyModerationText"></p>
+        </div>
+        <div class="privacy-clause">
+          <h3 data-i18n="privacyStorageLabel">5. Data Handling &amp; Retention</h3>
+          <p data-i18n="privacyStorageText"></p>
+        </div>
+        <div class="privacy-clause">
+          <h3 data-i18n="privacyDeletionLabel">6. Access, Correction &amp; Deletion Requests</h3>
+          <p data-i18n="privacyDeletionText"></p>
+        </div>
+      </div>
+    </details>
   </main>
 
   <!-- Touchdown-style Dark Azure Footer -->
@@ -382,6 +446,7 @@
         </a>
         <span class="footer-divider" aria-hidden="true"></span>
         <div class="footer-links">
+          <a href="#privacy" data-open-privacy data-i18n="navPrivacy">Privacy</a>
           <a href="mailto:enquiries.aviationcollective@gmail.com" data-i18n="footerContact">Contact</a>
           <a href="https://aviationcollective.wixsite.com/achk/" id="footerSiteLink" target="_blank" rel="noopener noreferrer" data-i18n="footerOfficialSite">Official Website</a>
           <a href="https://achk-resourcehub.vercel.app/" id="footerHubLink" target="_blank" rel="noopener noreferrer" data-i18n="footerResourceHub">Resource Hub</a>
@@ -425,6 +490,7 @@
   <script src="js/map-svg.js"></script>
   <script src="js/map-leaflet.js"></script>
   <script src="js/card.js"></script>
+  <script src="js/bcbp.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

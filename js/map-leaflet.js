@@ -3,14 +3,14 @@
 (function (global) {
   'use strict';
 
-  var CONTINENT_BOUNDS = {
-    'World': [[-48, -155], [70, 175]],
-    'Asia': [[-8, 62], [58, 152]],
-    'Europe': [[35, -12], [64, 38]],
-    'North America': [[14, -140], [60, -56]],
-    'Oceania': [[-46, 110], [0, 179]],
-    'South America': [[-54, -84], [12, -34]],
-    'Africa': [[-35, -18], [37, 52]]
+  var CONTINENT_VIEWS = {
+    'World': { center: [22, 18], zoom: 1.5 },
+    'Asia': { center: [26, 108], zoom: 3.5 },
+    'Europe': { center: [50, 12], zoom: 4 },
+    'North America': { center: [40, -98], zoom: 3.5 },
+    'Oceania': { center: [-25, 138], zoom: 3.5 },
+    'South America': { center: [-18, -60], zoom: 3.5 },
+    'Africa': { center: [4, 20], zoom: 3.5 }
   };
 
   function getAirportContinent(lat, lon) {
@@ -109,21 +109,24 @@
         containerEl.innerHTML = '<div class="leaflet-map-canvas" aria-label="World map of travel stories"></div>';
         var el = containerEl.querySelector('.leaflet-map-canvas');
         map = global.L.map(el, {
-          center: [24, 30],
-          zoom: 2,
-          minZoom: 2,
+          center: [22, 18],
+          zoom: 1.5,
+          minZoom: 1.5,
           maxZoom: 5,
-          maxBounds: [[-62, -180], [82, 180]],
-          maxBoundsViscosity: 0.9,
+          zoomSnap: 0.5,
+          zoomDelta: 0.5,
+          maxBounds: [[-68, -195], [84, 195]],
+          maxBoundsViscosity: 0.75,
           zoomControl: false,
           scrollWheelZoom: false,
+          doubleClickZoom: true,
           attributionControl: true
         });
 
         map.attributionControl.setPrefix('');
 
         var tileLayer = global.L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
-          minZoom: 2,
+          minZoom: 1,
           maxZoom: 5,
           noWrap: true,
           attribution: 'Tiles &copy; Esri'
@@ -142,7 +145,12 @@
         tileLayer.addTo(map);
         arcLayer = global.L.layerGroup().addTo(map);
         pinLayer = global.L.layerGroup().addTo(map);
-        map.fitBounds(CONTINENT_BOUNDS.World, { padding: [10, 10] });
+        var onZoomChange = (options && options.onZoomChange) || function () {};
+        map.on('zoomend', function () {
+          onZoomChange(map.getZoom(), map.getMinZoom(), map.getMaxZoom());
+        });
+        map.setView(CONTINENT_VIEWS.World.center, CONTINENT_VIEWS.World.zoom, { animate: false });
+        onZoomChange(map.getZoom(), map.getMinZoom(), map.getMaxZoom());
         return true;
       } catch (err) {
         if (global.ACHK_MAP_SVG) {
@@ -229,18 +237,18 @@
 
     function zoomIn() {
       if (fallbackCtrl) return fallbackCtrl.zoomIn();
-      if (map) map.zoomIn();
+      if (map) map.setZoom(Math.min(map.getMaxZoom(), map.getZoom() + 0.5), { animate: true });
     }
 
     function zoomOut() {
       if (fallbackCtrl) return fallbackCtrl.zoomOut();
-      if (map) map.zoomOut();
+      if (map) map.setZoom(Math.max(map.getMinZoom(), map.getZoom() - 0.5), { animate: true });
     }
 
     function reset() {
       focusedContinent = null;
       if (fallbackCtrl) return fallbackCtrl.reset();
-      if (map) map.flyToBounds(CONTINENT_BOUNDS.World, { padding: [10, 10], duration: 0.5 });
+      if (map) map.setView(CONTINENT_VIEWS.World.center, CONTINENT_VIEWS.World.zoom, { animate: true });
     }
 
     function zoomToContinent(name) {
@@ -249,13 +257,13 @@
         reset();
         return;
       }
-      var b = CONTINENT_BOUNDS[name];
-      if (!b || !map) {
+      var v = CONTINENT_VIEWS[name];
+      if (!v || !map) {
         reset();
         return;
       }
       focusedContinent = name;
-      map.flyToBounds(b, { padding: [14, 14], maxZoom: 5, duration: 0.55 });
+      map.setView(v.center, v.zoom, { animate: true });
     }
 
     function setActiveCityKey(key) {
@@ -277,6 +285,13 @@
       zoomToContinent: zoomToContinent,
       setActiveCityKey: setActiveCityKey,
       getGroups: getGroups,
+      invalidateSize: function () {
+        if (map) {
+          setTimeout(function () {
+            try { map.invalidateSize(); } catch (e) {}
+          }, 60);
+        }
+      },
       getFocusedContinent: function () { return focusedContinent; }
     };
   }

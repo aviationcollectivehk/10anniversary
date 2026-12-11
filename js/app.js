@@ -3,6 +3,7 @@
   'use strict';
 
   var STORAGE_LANG_KEY = 'achk_lang';
+  var STORAGE_STAMPS_KEY = 'achk_stamps_v1';
   var PAGE_SIZE = 10;
 
   var state = {
@@ -12,6 +13,7 @@
     activeChapter: 'ALL',
     activeYear: 'ALL',
     viewMode: 'map',
+    pageView: 'explore',
     pairedWithId: '',
     specimenInitialized: false,
     companionApplied: false,
@@ -37,6 +39,8 @@
   var i18n = global.ACHK_I18N;
   var citiesMod = global.ACHK_CITIES;
   var cardMod = global.ACHK_CARD;
+  var bcbpMod = global.ACHK_BCBP;
+  var activeCameraSession = null;
 
   function t(key) {
     var dict = i18n.COPY[state.lang] || i18n.COPY.en;
@@ -101,6 +105,94 @@
     try {
       global.localStorage.setItem(STORAGE_LANG_KEY, lang);
     } catch (e) {}
+  }
+
+  function loadStampProgress() {
+    var empty = { reads: [], regions: [], submitted: false };
+    try {
+      var raw = global.localStorage.getItem(STORAGE_STAMPS_KEY);
+      if (!raw) return empty;
+      var parsed = JSON.parse(raw);
+      return {
+        reads: Array.isArray(parsed.reads) ? parsed.reads : [],
+        regions: Array.isArray(parsed.regions) ? parsed.regions : [],
+        submitted: Boolean(parsed.submitted)
+      };
+    } catch (e) {
+      return empty;
+    }
+  }
+
+  function saveStampProgress(prog) {
+    try {
+      global.localStorage.setItem(STORAGE_STAMPS_KEY, JSON.stringify(prog));
+    } catch (e) {}
+  }
+
+  function recordStampRead(key) {
+    if (!key) return;
+    var prog = loadStampProgress();
+    if (prog.reads.indexOf(key) === -1) {
+      prog.reads.push(key);
+      saveStampProgress(prog);
+      renderPassportStamps();
+    }
+  }
+
+  function recordStampRegion(continent) {
+    if (!continent || continent === 'World') return;
+    var prog = loadStampProgress();
+    if (prog.regions.indexOf(continent) === -1) {
+      prog.regions.push(continent);
+      saveStampProgress(prog);
+      renderPassportStamps();
+    }
+  }
+
+  function recordStampSubmitted() {
+    var prog = loadStampProgress();
+    if (!prog.submitted) {
+      prog.submitted = true;
+      saveStampProgress(prog);
+      renderPassportStamps();
+    }
+  }
+
+  function renderPassportStamps() {
+    var grid = document.getElementById('passportStampsGrid');
+    var progEl = document.getElementById('stampsProgress');
+    if (!grid) return;
+    var prog = loadStampProgress();
+    var unlocked = {
+      read1: prog.reads.length >= 1,
+      read5: prog.reads.length >= 5,
+      regions3: prog.regions.length >= 3,
+      submitted: prog.submitted
+    };
+    var defs = t('stamps') || [];
+    var earnedCount = 0;
+    grid.innerHTML = defs.map(function (st) {
+      var isEarned = Boolean(unlocked[st.id]);
+      if (isEarned) earnedCount += 1;
+      return (
+        '<div class="passport-stamp-card' + (isEarned ? ' is-earned' : '') + '">' +
+          '<div class="passport-stamp-seal" aria-hidden="true">' +
+            '<svg viewBox="0 0 88 88" class="passport-stamp-svg">' +
+              '<circle cx="44" cy="44" r="39" fill="none" stroke="currentColor" stroke-width="1.6" />' +
+              '<circle cx="44" cy="44" r="33" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="3 2.5" />' +
+              '<text x="44" y="34" text-anchor="middle" font-size="8" font-weight="600" letter-spacing="1.2" fill="currentColor">ACHK · 10</text>' +
+              '<text x="44" y="51" text-anchor="middle" font-size="10.5" font-weight="700" letter-spacing="0.8" fill="currentColor">' + escapeHtml(st.code) + '</text>' +
+              '<text x="44" y="64" text-anchor="middle" font-size="7.5" font-weight="500" letter-spacing="1" fill="currentColor">2016-2026</text>' +
+            '</svg>' +
+          '</div>' +
+          '<p class="passport-stamp-title">' + escapeHtml(st.title) + '</p>' +
+          '<p class="passport-stamp-desc">' + escapeHtml(st.desc) + '</p>' +
+        '</div>'
+      );
+    }).join('');
+    if (progEl && typeof t('stampsProgress') === 'function') {
+      progEl.textContent = t('stampsProgress')(earnedCount, defs.length);
+    }
   }
 
   function formatDestinationForDisplay(dot) {
@@ -176,6 +268,7 @@
     renderChapterFilters();
     renderLatestList();
     refreshCompanionBannerText();
+    renderPassportStamps();
     if (state.selectedCityKey) {
       openCityPanelByKey(state.selectedCityKey, false);
     }
@@ -204,18 +297,12 @@
     var stampEl = document.getElementById('specimenStamp');
     if (!destEl || !quoteEl) return;
 
+    var specCardWrap = document.getElementById('heroSpecimenCard');
     if (!state.dots.length) {
-      if (tagEl) tagEl.textContent = t('specimenBadge');
-      if (iataEl) iataEl.textContent = 'NRT';
-      destEl.textContent = t('specimenDest');
-      if (metaEl) metaEl.textContent = t('specimenMeta');
-      quoteEl.textContent = t('specimenQuote');
-      if (routeEl) routeEl.textContent = t('routePreviewAway')('NRT', '2,963');
-      if (capEl) capEl.classList.remove('is-hidden');
-      if (nextBtn) nextBtn.classList.add('is-hidden');
-      if (stampEl) stampEl.classList.remove('is-hidden');
+      if (specCardWrap) specCardWrap.classList.add('is-hidden');
       return;
     }
+    if (specCardWrap) specCardWrap.classList.remove('is-hidden');
 
     if (!state.specimenInitialized) {
       var featuredIdx = -1;
@@ -560,6 +647,85 @@
     bar.innerHTML = html;
   }
 
+  function stopBcbpCamera() {
+    if (activeCameraSession) {
+      try { activeCameraSession.stop(); } catch (e) {}
+      activeCameraSession = null;
+    }
+    var camWrap = document.getElementById('bcbpCameraWrap');
+    if (camWrap) camWrap.classList.add('is-hidden');
+  }
+
+  function setPageView(view, shouldScroll) {
+    var target = view === 'submit' ? 'submit' : 'explore';
+    if (target !== 'submit') {
+      stopBcbpCamera();
+    }
+    state.pageView = target;
+    var exploreEl = document.getElementById('exploreView');
+    var submitEl = document.getElementById('submitView');
+    if (exploreEl) exploreEl.classList.toggle('is-hidden', target === 'submit');
+    if (submitEl) submitEl.classList.toggle('is-hidden', target !== 'submit');
+
+    if (target === 'explore' && mapCtrl && typeof mapCtrl.invalidateSize === 'function') {
+      mapCtrl.invalidateSize();
+    }
+    if (shouldScroll !== false) {
+      global.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+
+  function getMonthLabel(monthCode) {
+    if (!monthCode) return '';
+    var list = i18n.MONTHS[state.lang] || i18n.MONTHS.en;
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].value === monthCode) return list[i].label;
+    }
+    return '';
+  }
+
+  function applyBcbpResult(parsed) {
+    var statusEl = document.getElementById('bcbpStatus');
+    if (!parsed || !parsed.destinationCode) {
+      if (statusEl) {
+        statusEl.textContent = t('bcbpNotFound');
+        statusEl.classList.remove('is-ok');
+      }
+      return;
+    }
+
+    var monthSelect = document.getElementById('travelMonth');
+    if (monthSelect && parsed.month) {
+      monthSelect.value = parsed.month;
+    }
+    var monthLabel = getMonthLabel(parsed.month);
+
+    var matched = citiesMod.byCode[parsed.destinationCode] || citiesMod.findCity(parsed.destinationCode);
+    if (matched) {
+      selectCityByCode(matched.code);
+      var cityLabel = (state.lang === 'zh-Hant' ? matched.zhCity : matched.city) + ' (' + matched.code + ')';
+      if (statusEl) {
+        statusEl.textContent = t('bcbpSuccess')(cityLabel, monthLabel);
+        statusEl.classList.add('is-ok');
+      }
+    } else {
+      var cityInput = document.getElementById('citySearchInput');
+      if (cityInput) {
+        cityInput.value = parsed.destinationCode;
+        syncCityClearBtn();
+      }
+      if (statusEl) {
+        statusEl.textContent = t('bcbpUnknownAirport')(parsed.destinationCode, monthLabel);
+        statusEl.classList.add('is-ok');
+      }
+    }
+
+    var yrInput = document.getElementById('travelYear');
+    if (yrInput && !yrInput.value) {
+      setTimeout(function () { yrInput.focus(); }, 180);
+    }
+  }
+
   function applyViewMode() {
     var mapWrap = document.getElementById('mapVisualWrap');
     var mapBtn = document.getElementById('viewMapBtn');
@@ -657,6 +823,8 @@
       return;
     }
     state.selectedCityKey = found.key;
+    recordStampRead('city:' + found.key);
+    if (found.continent) recordStampRegion(found.continent);
     mapCtrl.setActiveCityKey(found.key);
     var cityName = state.lang === 'zh-Hant' ? found.cityZh : found.cityEn;
     document.getElementById('cityPanelTitle').textContent = t('cityPanelHeading')(found.count, cityName);
@@ -761,6 +929,7 @@
     document.querySelectorAll('.dot-entry.is-highlighted').forEach(function (n) {
       n.classList.remove('is-highlighted');
     });
+    recordStampRead('dot:' + targetId);
     var el = document.getElementById('dot-' + targetId);
     if (el) {
       el.classList.add('is-highlighted');
@@ -824,18 +993,19 @@
     if (yrInput && dot.year && !yrInput.value) {
       yrInput.value = dot.year;
     }
-    var formSec = document.getElementById('add-dot-section');
-    if (formSec) {
-      setTimeout(function () {
-        formSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 120);
-    }
+    setPageView('submit', true);
   }
 
   function handleHashDeepLink() {
     var hash = global.location.hash || '';
-    if (hash.indexOf('#dot-') !== 0) return;
-    highlightStoryById(hash.slice(5));
+    if (hash === '#add' || hash === '#add-dot-section') {
+      setPageView('submit', false);
+      return;
+    }
+    if (hash.indexOf('#dot-') === 0) {
+      setPageView('explore', false);
+      highlightStoryById(hash.slice(5));
+    }
   }
 
   /* Floating Searchable City Selector: strictly single-language display + popular HK destinations + match highlight */
@@ -1202,7 +1372,10 @@
     syncCapsuleEmailVisibility();
     syncSubmitAvailability();
     updateCharCounters();
-    document.getElementById('add-dot-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    var bcbpStatus = document.getElementById('bcbpStatus');
+    if (bcbpStatus) { bcbpStatus.textContent = ''; bcbpStatus.classList.remove('is-ok'); }
+    stopBcbpCamera();
+    global.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   /* Data loading: show examples ONLY on localhost when WEB_APP_URL is empty */
@@ -1413,6 +1586,7 @@
       state.submittedDot = publicDot;
       state.postCardFormat = '9:16';
       state.dots.unshift(publicDot);
+      recordStampSubmitted();
       renderMapAndLists();
 
       document.getElementById('dotForm').classList.add('is-hidden');
@@ -1501,6 +1675,108 @@
       applyLanguage();
     });
 
+    // Top-level Explore vs Add a story view navigation
+    ['navAddLink', 'heroCtaBtn'].forEach(function (btnId) {
+      var el = document.getElementById(btnId);
+      if (!el) return;
+      el.addEventListener('click', function (e) {
+        if (cfg.FALLBACK_GOOGLE_FORM_URL) return;
+        e.preventDefault();
+        setPageView('submit', true);
+      });
+    });
+
+    var backBtn = document.getElementById('backToExploreBtn');
+    if (backBtn) {
+      backBtn.addEventListener('click', function () {
+        setPageView('explore', true);
+      });
+    }
+
+    var viewOnMapBtn = document.getElementById('viewOnMapBtn');
+    if (viewOnMapBtn) {
+      viewOnMapBtn.addEventListener('click', function () {
+        var sid = state.submittedDot && state.submittedDot.submissionId;
+        setPageView('explore', false);
+        if (sid) {
+          setTimeout(function () { highlightStoryById(sid); }, 100);
+        } else {
+          global.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      });
+    }
+
+    document.querySelectorAll('a[href="#map-section"], a[href="#top"]').forEach(function (link) {
+      link.addEventListener('click', function (e) {
+        if (state.pageView === 'submit') {
+          e.preventDefault();
+          setPageView('explore', true);
+        }
+      });
+    });
+
+    // Local-only IATA BCBP boarding pass barcode scanner & photo/screenshot import
+    var bcbpPhotoBtn = document.getElementById('bcbpPhotoBtn');
+    var bcbpFileInput = document.getElementById('bcbpFileInput');
+    var bcbpCameraBtn = document.getElementById('bcbpCameraBtn');
+    var bcbpStopBtn = document.getElementById('bcbpStopCameraBtn');
+    var bcbpStatus = document.getElementById('bcbpStatus');
+
+    if (bcbpPhotoBtn && bcbpFileInput && bcbpMod) {
+      bcbpPhotoBtn.addEventListener('click', function () {
+        stopBcbpCamera();
+        bcbpFileInput.value = '';
+        bcbpFileInput.click();
+      });
+      bcbpFileInput.addEventListener('change', function () {
+        var file = bcbpFileInput.files && bcbpFileInput.files[0];
+        if (!file) return;
+        if (bcbpStatus) {
+          bcbpStatus.textContent = t('bcbpReading');
+          bcbpStatus.classList.remove('is-ok');
+        }
+        bcbpMod.decodeImageFile(file).then(function (parsed) {
+          bcbpFileInput.value = '';
+          applyBcbpResult(parsed);
+        });
+      });
+    }
+
+    if (bcbpCameraBtn && bcbpMod) {
+      bcbpCameraBtn.addEventListener('click', function () {
+        stopBcbpCamera();
+        var camWrap = document.getElementById('bcbpCameraWrap');
+        var videoEl = document.getElementById('bcbpVideo');
+        if (!camWrap || !videoEl) return;
+        camWrap.classList.remove('is-hidden');
+        if (bcbpStatus) {
+          bcbpStatus.textContent = t('bcbpCameraHint');
+          bcbpStatus.classList.remove('is-ok');
+        }
+        activeCameraSession = bcbpMod.startCameraScan(
+          videoEl,
+          function (parsed) {
+            stopBcbpCamera();
+            applyBcbpResult(parsed);
+          },
+          function () {
+            stopBcbpCamera();
+            if (bcbpStatus) {
+              bcbpStatus.textContent = t('bcbpCameraError');
+              bcbpStatus.classList.remove('is-ok');
+            }
+          }
+        );
+      });
+    }
+
+    if (bcbpStopBtn) {
+      bcbpStopBtn.addEventListener('click', function () {
+        stopBcbpCamera();
+        if (bcbpStatus) bcbpStatus.textContent = '';
+      });
+    }
+
     document.getElementById('zoomInBtn').addEventListener('click', function () {
       if (mapCtrl) mapCtrl.zoomIn();
     });
@@ -1519,6 +1795,7 @@
       var cont = btn.getAttribute('data-continent');
       state.activeContinent = cont;
       renderContinentButtons();
+      recordStampRegion(cont);
       mapCtrl.zoomToContinent(cont);
     });
 
@@ -1581,10 +1858,9 @@
         if (code && citiesMod.byCode[code]) {
           selectCityByCode(code);
         }
-        var formSec = document.getElementById('add-dot-section');
-        if (formSec) formSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        setPageView('submit', true);
         var yrInput = document.getElementById('travelYear');
-        if (yrInput) setTimeout(function () { yrInput.focus(); }, 350);
+        if (yrInput) setTimeout(function () { yrInput.focus(); }, 280);
       });
     }
 
@@ -1824,6 +2100,16 @@
     document.getElementById('addAnotherBtn').addEventListener('click', resetFormForAnotherStory);
 
     document.addEventListener('click', function (e) {
+      var privLink = e.target.closest('[data-open-privacy]');
+      if (privLink) {
+        e.preventDefault();
+        var det = document.getElementById('privacy');
+        if (det) {
+          det.open = true;
+          det.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        return;
+      }
       var jumpBtn = e.target.closest('[data-jump-id]');
       if (jumpBtn) {
         highlightStoryById(jumpBtn.getAttribute('data-jump-id'));
@@ -1898,6 +2184,12 @@
     mapCtrl = global.ACHK_MAP.createMapController(document.getElementById('mapStage'), {
       onSelectCity: function (group) {
         openCityPanelByKey(group.key, true);
+      },
+      onZoomChange: function (zoom, minZ, maxZ) {
+        var zin = document.getElementById('zoomInBtn');
+        var zout = document.getElementById('zoomOutBtn');
+        if (zin) zin.disabled = zoom >= maxZ;
+        if (zout) zout.disabled = zoom <= minZ;
       }
     });
 
