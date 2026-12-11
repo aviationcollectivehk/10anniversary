@@ -1,5 +1,5 @@
 /**
- * Aviation Collective HK — Some Paper Still Travels / 紙上重逢
+ * Aviation Collective HK - Some Paper Still Travels / 紙上重逢
  * Google Apps Script Web App backend (Google Sheets data store)
  *
  * Setup:
@@ -551,12 +551,11 @@ function sendDueTimeCapsules(includeTomorrowForTest) {
       var dest = String(row[8] || '');
       var subject = 'Some Paper Still Travels / 紙上重逢: Your message from 2026';
       var bodyText =
-        'Five years ago, in December 2026, you added a dot to Some Paper Still Travels / 紙上重逢 for ' + dest + ' (' + year + ') and asked Aviation Collective HK to email this message back to you.\n\n' +
+        'Five years ago, in December 2026, you added a story to Some Paper Still Travels / 紙上重逢 for ' + dest + ' (' + year + ') and asked Aviation Collective HK to email this message back to you.\n\n' +
         'Your message to your future self:\n' +
         '----------------------------------------\n' +
         message + '\n' +
         '----------------------------------------\n\n' +
-        'We filter the noise, so you can find your rhythm.\n' +
         'Aviation Collective HK\n' +
         'Contact / deletion requests: ' + CONTACT_EMAIL;
 

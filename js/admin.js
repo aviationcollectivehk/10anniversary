@@ -111,8 +111,8 @@
     var action = btn.getAttribute('data-mod-action');
     var subId = btn.getAttribute('data-mod-id');
     var confirmMsg = action === 'hidden'
-      ? 'Hide this dot? It will disappear from the map.'
-      : 'Delete this dot? This cannot be undone from the portal. The row stays in the Sheet, marked deleted.';
+      ? 'Hide this story? It will disappear from the map.'
+      : 'Delete this story? This cannot be undone from the portal. The row stays in the Sheet, marked deleted.';
     if (!global.confirm(confirmMsg)) return;
 
     btn.disabled = true;

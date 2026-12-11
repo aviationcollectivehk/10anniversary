@@ -1,4 +1,4 @@
-/* Aviation Collective HK — Some Paper Still Travels / 紙上重逢
+/* Aviation Collective HK - Some Paper Still Travels / 紙上重逢
    Built-in city selector table and place normalisation helpers. */
 (function (global) {
   'use strict';

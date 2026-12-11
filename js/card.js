@@ -112,10 +112,10 @@
         '<circle cx="' + pt.x.toFixed(1) + '" cy="' + pt.y.toFixed(1) + '" r="4.5" fill="#258FBC" />' +
         '<circle cx="' + pt.x.toFixed(1) + '" cy="' + pt.y.toFixed(1) + '" r="2.1" fill="#FFFFFF" />';
     }
-    var landSvg = mapMod.WORLD_LAND_GROUPS.replace(/class="map-land"/g, 'fill="#D8CFC0"');
+    var landSvg = mapMod.WORLD_LAND_GROUPS.replace(/class="map-land"/g, 'fill="#DDE7EE" stroke="#B9CBD8" stroke-width="0.4"');
     var svg =
       '<svg xmlns="http://www.w3.org/2000/svg" width="900" height="335" viewBox="0 6 360 134">' +
-        '<rect x="0" y="6" width="360" height="134" rx="8" fill="#F3ECE0" />' +
+        '<rect x="0" y="6" width="360" height="134" rx="8" fill="#F8FAFC" />' +
         landSvg +
         pinSvg +
       '</svg>';
@@ -271,7 +271,7 @@
 
       ctx.fillStyle = '#6B7684';
       ctx.font = '400 22px "Inter", "PingFang HK", "Noto Sans TC", sans-serif';
-      var rightText = lang === 'zh-Hant' ? '掌航此刻' : 'Navigate the Moment';
+      var rightText = lang === 'zh-Hant' ? '紙上重逢' : 'Some Paper Still Travels';
       var tw = ctx.measureText(rightText).width;
       ctx.fillText(rightText, W - padX - tw, footerY);
 
@@ -321,7 +321,7 @@
 
   function shareToStoryOrFallback(dot, lang, onFallbackSaved) {
     renderCardCanvas(dot, lang, '9:16', function (canvas) {
-      var filename = 'achk-paper-' + (dot.destinationCode || 'dot').toLowerCase() + '-' + (dot.year || 'story') + '-9x16.png';
+      var filename = 'achk-paper-' + (dot.destinationCode || 'story').toLowerCase() + '-' + (dot.year || 'story') + '-9x16.png';
       if (navigator.share && navigator.canShare && canvas.toBlob) {
         canvas.toBlob(function (blob) {
           if (!blob) {

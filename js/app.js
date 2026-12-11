@@ -15,7 +15,8 @@
     activeContinent: 'World',
     isSubmitting: false,
     submittedDot: null,
-    modalDot: null
+    modalDot: null,
+    capsuleEmailRevealed: false
   };
 
   var mapCtrl = null;
@@ -96,11 +97,16 @@
     document.getElementById('citySearchInput').placeholder = t('q4SearchPlaceholder');
     document.getElementById('otherCityInput').placeholder = t('q4OtherInputPlaceholder');
 
+    var zoomInBtn = document.getElementById('zoomInBtn');
+    var zoomOutBtn = document.getElementById('zoomOutBtn');
+    if (zoomInBtn) zoomInBtn.setAttribute('aria-label', t('zoomIn'));
+    if (zoomOutBtn) zoomOutBtn.setAttribute('aria-label', t('zoomOut'));
+
     populateMonths();
     populateReasons();
     renderContinentButtons();
     renderMediaSlot();
-    renderDotsCounter();
+    renderStoriesCounter();
     renderTopCities();
     renderLatestList();
     if (state.selectedCityKey) {
@@ -178,9 +184,9 @@
     }).join('');
   }
 
-  function renderDotsCounter() {
+  function renderStoriesCounter() {
     var el = document.getElementById('dotsCounter');
-    el.textContent = t('dotsCount')(state.dots.length);
+    el.textContent = t('storiesCount')(state.dots.length);
   }
 
   function renderDotEntryHtml(dot, truncateTo140) {
@@ -239,7 +245,7 @@
     var listEl = document.getElementById('latestDotsList');
     var loadWrap = document.getElementById('loadMoreWrap');
     if (!state.dots.length) {
-      listEl.innerHTML = '<p class="form-hint">' + escapeHtml(t('emptyDots')) + '</p>';
+      listEl.innerHTML = '<p class="form-hint">' + escapeHtml(t('emptyStories')) + '</p>';
       loadWrap.classList.add('is-hidden');
       return;
     }
@@ -281,7 +287,7 @@
   }
 
   function renderMapAndLists() {
-    renderDotsCounter();
+    renderStoriesCounter();
     var mapStage = document.getElementById('mapStage');
     var mapFallback = document.getElementById('mapFallback');
     var ok = mapCtrl && mapCtrl.render(state.dots);
@@ -320,22 +326,28 @@
     }
   }
 
-  /* Searchable City Selector: city-first top 10, no region/country text shown in dropdown */
+  /* Large Searchable City Selector: city EN (18px), city ZH (16px), IATA (14px), top 10 only */
   function renderCityDropdown(query) {
     var dd = document.getElementById('cityDropdown');
     var matches = citiesMod.searchCities(query, 10);
 
     var html = '';
     if (!matches.length) {
-      html += '<div class="city-option" style="cursor:default;color:var(--ui-caption);">' + escapeHtml(t('q4NoMatch')) + '</div>';
+      html += '<div class="city-option city-option-empty">' + escapeHtml(t('q4NoMatch')) + '</div>';
     } else {
       matches.forEach(function (c) {
-        var label = citiesMod.formatDropdownOption(c);
         var sel = state.selectedDestination && state.selectedDestination.code === c.code ? ' is-selected' : '';
-        html += '<button type="button" class="city-option' + sel + '" data-city-code="' + escapeHtml(c.code) + '">' + escapeHtml(label) + '</button>';
+        html +=
+          '<button type="button" class="city-option' + sel + '" data-city-code="' + escapeHtml(c.code) + '" role="option">' +
+            '<span class="city-opt-names">' +
+              '<span class="city-opt-en">' + escapeHtml(c.city) + '</span>' +
+              '<span class="city-opt-zh">' + escapeHtml(c.zhCity) + '</span>' +
+            '</span>' +
+            '<span class="city-opt-iata">' + escapeHtml(c.code) + '</span>' +
+          '</button>';
       });
     }
-    html += '<button type="button" class="city-option city-option-other" data-city-code="__OTHER__">' + escapeHtml(t('q4OtherOption')) + '</button>';
+    html += '<button type="button" class="city-option city-option-other" data-city-code="__OTHER__" role="option">' + escapeHtml(t('q4OtherOption')) + '</button>';
     dd.innerHTML = html;
     dd.classList.remove('is-hidden');
   }
@@ -405,6 +417,40 @@
     if (cb && star) {
       star.classList.toggle('is-hidden', !cb.checked);
     }
+  }
+
+  /* Reveal Q6 Email + capsule opt-in ONLY when visitor enters text in Q5 (2031 message) */
+  function syncCapsuleEmailVisibility() {
+    if (!cfg.TIME_CAPSULE_ENABLED) return;
+    var fm = document.getElementById('futureMessage');
+    var emailWrap = document.getElementById('emailFieldWrap');
+    var capsuleRow = document.getElementById('consentCapsuleRow');
+    var capsuleCb = document.getElementById('consentCapsule');
+    if (!fm || !emailWrap || !capsuleRow || !capsuleCb) return;
+
+    var hasMessage = fm.value.trim().length > 0;
+    if (hasMessage) {
+      emailWrap.classList.remove('is-hidden');
+      capsuleRow.classList.remove('is-hidden');
+      if (!state.capsuleEmailRevealed) {
+        capsuleCb.checked = true;
+        state.capsuleEmailRevealed = true;
+      }
+    } else {
+      emailWrap.classList.add('is-hidden');
+      capsuleRow.classList.add('is-hidden');
+      capsuleCb.checked = false;
+      state.capsuleEmailRevealed = false;
+    }
+    syncEmailRequiredStar();
+  }
+
+  /* Submit button disabled until Privacy-read checkbox is checked (Change 9) */
+  function syncSubmitAvailability() {
+    var privacyCb = document.getElementById('consentPrivacy');
+    var submitBtn = document.getElementById('submitBtn');
+    if (!privacyCb || !submitBtn) return;
+    submitBtn.disabled = state.isSubmitting || !privacyCb.checked;
   }
 
   function renderPostSubmitCard(dot) {
@@ -487,6 +533,7 @@
     if (state.isSubmitting) return;
     clearFormError();
 
+    var displayName = document.getElementById('displayName').value.trim();
     var yearVal = parseInt(document.getElementById('travelYear').value, 10);
     var monthVal = document.getElementById('travelMonth').value;
     var reasonVal = document.getElementById('travelReason').value;
@@ -495,10 +542,12 @@
     var howItFeelsNow = document.getElementById('howItFeelsNow').value.trim();
     var futureMessage = document.getElementById('futureMessage').value.trim();
     var emailVal = document.getElementById('userEmail').value.trim();
-    var displayName = document.getElementById('displayName').value.trim();
     var consentPublish = document.getElementById('consentPublish').checked;
-    var consentCapsule = cfg.TIME_CAPSULE_ENABLED ? document.getElementById('consentCapsule').checked : false;
-    var consentShowName = document.getElementById('consentShowName').checked;
+    var consentCapsule = cfg.TIME_CAPSULE_ENABLED && futureMessage.length > 0
+      ? document.getElementById('consentCapsule').checked
+      : false;
+    var consentPrivacy = document.getElementById('consentPrivacy').checked;
+    var consentShowName = displayName.length > 0;
     var websiteHp = document.getElementById('websiteField').value;
 
     if (isNaN(yearVal) || yearVal < 1940 || yearVal > 2026) {
@@ -557,6 +606,10 @@
       showFormError(t('errConsentPublish'));
       return;
     }
+    if (!consentPrivacy) {
+      showFormError(t('errPrivacyAck'));
+      return;
+    }
     if (consentCapsule) {
       if (!isValidEmail(emailVal)) {
         showFormError(t('errEmailRequired'));
@@ -607,7 +660,7 @@
       destinationCode: destCode,
       lat: destLat,
       lon: destLon,
-      displayName: consentShowName ? displayName : '',
+      displayName: displayName,
       timestamp: new Date().toISOString()
     };
 
@@ -618,7 +671,7 @@
 
       document.getElementById('dotForm').classList.add('is-hidden');
       document.getElementById('thankYouBox').classList.remove('is-hidden');
-      document.getElementById('thankYouMessage').textContent = cfg.TIME_CAPSULE_ENABLED
+      document.getElementById('thankYouMessage').textContent = (cfg.TIME_CAPSULE_ENABLED && consentCapsule)
         ? t('thankYouCapsule')
         : t('thankYouNoCapsule');
       renderPostSubmitCard(publicDot);
@@ -626,8 +679,8 @@
 
     function finishError(customMsg) {
       state.isSubmitting = false;
-      submitBtn.disabled = false;
       submitBtn.textContent = t('submitBtn');
+      syncSubmitAvailability();
       showFormError(customMsg || t('submitError'));
     }
 
@@ -681,6 +734,7 @@
 
   function applyTimeCapsuleFlag() {
     if (cfg.TIME_CAPSULE_ENABLED) return;
+    document.getElementById('capsule-intro-section').classList.add('is-hidden');
     document.getElementById('capsuleFieldsWrap').classList.add('is-hidden');
     document.getElementById('consentCapsuleRow').classList.add('is-hidden');
     document.getElementById('privacyCapsulePara').classList.add('is-hidden');
@@ -762,10 +816,20 @@
       }
     });
 
-    // Dynamic * on Q6 email when capsule checkbox toggles
+    // Dynamic email reveal when 2031 message has input
+    var fmEl = document.getElementById('futureMessage');
+    if (fmEl) {
+      fmEl.addEventListener('input', syncCapsuleEmailVisibility);
+    }
+
     var capsuleCb = document.getElementById('consentCapsule');
     if (capsuleCb) {
       capsuleCb.addEventListener('change', syncEmailRequiredStar);
+    }
+
+    var privacyCb = document.getElementById('consentPrivacy');
+    if (privacyCb) {
+      privacyCb.addEventListener('change', syncSubmitAvailability);
     }
 
     ['whatHappened', 'howItFeelsNow', 'futureMessage'].forEach(function (id) {
@@ -778,7 +842,7 @@
     document.getElementById('postDownloadBtn').addEventListener('click', function () {
       if (!state.submittedDot) return;
       cardMod.renderCardCanvas(state.submittedDot, state.lang, '4:5', function (canvas) {
-        var name = 'achk-paper-' + (state.submittedDot.destinationCode || 'dot').toLowerCase() + '-' + state.submittedDot.year + '-4x5.png';
+        var name = 'achk-paper-' + (state.submittedDot.destinationCode || 'story').toLowerCase() + '-' + state.submittedDot.year + '-4x5.png';
         cardMod.downloadCanvas(canvas, name);
       });
     });
@@ -817,7 +881,7 @@
     document.getElementById('modalDownloadStoryBtn').addEventListener('click', function () {
       if (!state.modalDot) return;
       cardMod.renderCardCanvas(state.modalDot, state.lang, '9:16', function (canvas) {
-        var name = 'achk-paper-' + (state.modalDot.destinationCode || 'dot').toLowerCase() + '-' + state.modalDot.year + '-9x16.png';
+        var name = 'achk-paper-' + (state.modalDot.destinationCode || 'story').toLowerCase() + '-' + state.modalDot.year + '-9x16.png';
         cardMod.downloadCanvas(canvas, name);
       });
     });
@@ -825,7 +889,7 @@
     document.getElementById('modalDownloadFeedBtn').addEventListener('click', function () {
       if (!state.modalDot) return;
       cardMod.renderCardCanvas(state.modalDot, state.lang, '4:5', function (canvas) {
-        var name = 'achk-paper-' + (state.modalDot.destinationCode || 'dot').toLowerCase() + '-' + state.modalDot.year + '-4x5.png';
+        var name = 'achk-paper-' + (state.modalDot.destinationCode || 'story').toLowerCase() + '-' + state.modalDot.year + '-4x5.png';
         cardMod.downloadCanvas(canvas, name);
       });
     });
@@ -848,7 +912,8 @@
 
     applyFallbackFormSwitch();
     applyTimeCapsuleFlag();
-    syncEmailRequiredStar();
+    syncCapsuleEmailVisibility();
+    syncSubmitAvailability();
 
     mapCtrl = global.ACHK_MAP.createMapController(document.getElementById('mapStage'), {
       onSelectCity: function (group) {

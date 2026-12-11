@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#F8FAFC">
   <title>Some Paper Still Travels / 紙上重逢 | Aviation Collective HK</title>
-  <meta name="description" content="Find a faded boarding pass, a luggage tag, a ticket stub. Add its dot to the map. Aviation Collective HK 10th anniversary.">
+  <meta name="description" content="Find a faded boarding pass, a luggage tag, a ticket stub, or just a trip you had forgotten. Add its story to the map.">
   <meta property="og:title" content="Some Paper Still Travels / 紙上重逢 | Aviation Collective HK">
-  <meta property="og:description" content="Ten years. Ten pieces of paper. The rhythm is still travelling. Add your dot to the map.">
+  <meta property="og:description" content="Ten years. Ten pieces of paper. The rhythm is still travelling. Add your story to the map.">
   <meta property="og:image" content="assets/og-thumbnail.png">
   <link rel="icon" type="image/png" href="assets/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,15 +18,17 @@
 <body>
   <header class="site-header">
     <div class="header-inner">
-      <a href="#top" class="achk-logo-link" aria-label="Aviation Collective HK">
-        <img src="assets/achk-logo-coloured-cropped.png" alt="Aviation Collective HK" class="achk-logo-img" onerror="this.style.display='none';this.nextElementSibling.classList.remove('is-hidden');">
+      <a href="#top" class="header-lockup" aria-label="Aviation Collective HK 10th Anniversary">
+        <img src="assets/achk-logo-coloured-cropped.png" alt="Aviation Collective HK" class="header-lockup-logo" onerror="this.style.display='none';this.nextElementSibling.style.display='none';this.nextElementSibling.nextElementSibling.style.display='none';this.parentElement.querySelector('.brand-wordmark-fallback').classList.remove('is-hidden');">
+        <span class="header-lockup-divider" aria-hidden="true"></span>
+        <img src="assets/10-anni-aviation-blue.png" alt="10" class="header-lockup-anni">
         <span class="brand-wordmark-fallback is-hidden" data-i18n="brandName">Aviation Collective HK</span>
       </a>
       <div class="header-right">
         <nav class="header-nav" aria-label="Primary">
-          <a href="#map-section" data-i18n="navMap">The map</a>
-          <a href="#privacy-section" data-i18n="navPrivacy">Privacy</a>
-          <a href="#add-dot-section" id="navAddLink" class="nav-cta-btn" data-i18n="navAdd">Add your dot</a>
+          <a href="#map-section" class="header-nav-link" data-i18n="navMap">The map</a>
+          <a href="#privacy" class="header-nav-link" data-i18n="navPrivacy">Privacy</a>
+          <a href="#add-dot-section" id="navAddLink" class="nav-cta-btn" data-i18n="navAdd">Add your story</a>
         </nav>
         <div class="lang-switcher" role="group" aria-label="Language">
           <button type="button" class="lang-btn is-active" id="langEnBtn" data-lang="en">EN</button>
@@ -37,31 +39,26 @@
   </header>
 
   <main id="top" class="page-main">
-    <!-- 2. Hero with Cathay-inspired logo lockup -->
+    <!-- Hero: starts directly with H1 -->
     <section class="hero-section" aria-labelledby="heroHeading">
-      <div class="hero-lockup" aria-label="Aviation Collective HK 10th Anniversary">
-        <img src="assets/achk-logo-coloured-cropped.png" alt="Aviation Collective HK" class="hero-lockup-logo">
-        <span class="hero-lockup-divider" aria-hidden="true"></span>
-        <img src="assets/10-anni-aviation-blue.png" alt="10" class="hero-lockup-anni">
-      </div>
       <h1 id="heroHeading" class="hero-title" data-i18n="heroTitle">Some Paper Still Travels</h1>
       <p class="hero-title-zh" data-i18n="heroSubtitleZh">紙上重逢</p>
       <p class="hero-line" data-i18n="heroLine">Ten years. Ten pieces of paper. The rhythm is still travelling.</p>
       <p class="hero-date-line" data-i18n="heroDateLine">Thursday 17 December 2026 · ten years of Aviation Collective HK.</p>
-      <p class="hero-desc" data-i18n="heroDesc">Find a faded boarding pass, a luggage tag, a ticket stub. Add its dot to the map.</p>
+      <p class="hero-desc" data-i18n="heroDesc">Find a faded boarding pass, a luggage tag, a ticket stub, or just a trip you had forgotten. Add its story to the map.</p>
       <div class="hero-actions">
-        <a href="#add-dot-section" id="heroCtaBtn" class="btn-primary" data-i18n="heroCta">Add your dot</a>
+        <a href="#add-dot-section" id="heroCtaBtn" class="btn-primary" data-i18n="heroCta">Add your story</a>
       </div>
     </section>
 
-    <!-- 2b. Flexible Multimedia Placeholder Slot -->
+    <!-- Flexible Multimedia Placeholder Slot -->
     <section id="mediaSlotSection" class="media-slot" aria-label="Campaign media"></section>
 
-    <!-- 3. Map + List -->
+    <!-- Map + Stories List -->
     <section id="map-section" class="section-card" aria-labelledby="mapHeading">
       <div class="section-header-row">
         <h2 id="mapHeading" class="section-title" data-i18n="mapTitle">The map</h2>
-        <span id="dotsCounter" class="dots-counter">0 dots so far</span>
+        <span id="dotsCounter" class="dots-counter">0 stories so far</span>
       </div>
 
       <div class="map-controls">
@@ -89,13 +86,13 @@
 
       <!-- Top 5 Cities -->
       <div id="mostDotsBlock" class="most-dots-block is-hidden">
-        <h3 class="sub-heading" data-i18n="mostDotsTitle">Most dots</h3>
+        <h3 class="sub-heading" data-i18n="mostStoriesTitle">Most stories</h3>
         <ul id="topCitiesList" class="top-cities-list"></ul>
       </div>
 
-      <!-- Latest Dots List -->
+      <!-- Latest Stories List -->
       <div class="latest-dots-block">
-        <h3 class="sub-heading" data-i18n="latestDotsTitle">Latest dots</h3>
+        <h3 class="sub-heading" data-i18n="latestStoriesTitle">Latest stories</h3>
         <div id="latestDotsList" class="dots-list"></div>
         <div id="loadMoreWrap" class="load-more-wrap is-hidden">
           <button type="button" id="loadMoreBtn" class="btn-secondary" data-i18n="loadMore">Load more</button>
@@ -103,10 +100,16 @@
       </div>
     </section>
 
-    <!-- 4. Submit Form (3 labelled groups) & 5. Post-Submit Shareable Card -->
+    <!-- Digital Time Capsule Intro (directly above form) -->
+    <section id="capsule-intro-section" class="capsule-intro-card" aria-labelledby="capsuleIntroHeading">
+      <h2 id="capsuleIntroHeading" class="section-title" data-i18n="capsuleIntroTitle">Digital time capsule</h2>
+      <p class="capsule-intro-body" data-i18n="capsuleIntroBody">Leave a message for December 2031. If you opt in, we will email it back to you in December 2031, five years from now. Your message and your email stay private. No email, no capsule.</p>
+    </section>
+
+    <!-- Submit Form & Post-Submit Shareable Card -->
     <section id="add-dot-section" class="section-card" aria-labelledby="formHeading">
-      <h2 id="formHeading" class="section-title" data-i18n="formTitle">Add your dot</h2>
-      <p class="form-intro" data-i18n="formInvitation">Find a faded boarding pass, a luggage tag, a ticket stub. Add its dot to the map.</p>
+      <h2 id="formHeading" class="section-title" data-i18n="formTitle">Add your story</h2>
+      <p class="form-intro" data-i18n="formInvitation">Share a memory from any past journey. Never include a current boarding pass or booking reference.</p>
       <p class="required-legend"><span class="req-star" aria-hidden="true">*</span> <span data-i18n="requiredLegend">Required</span></p>
 
       <form id="dotForm" class="portal-form" novalidate>
@@ -116,11 +119,18 @@
           <input type="text" id="websiteField" name="website" tabindex="-1" autocomplete="off">
         </div>
 
-        <!-- Group 1: When and why -->
+        <!-- Group 1: Who, when and why (Name field first) -->
         <div class="form-group-block">
-          <h3 class="form-group-heading" data-i18n="groupWhenWhy">When and why</h3>
+          <h3 class="form-group-heading" data-i18n="groupWhenWhy">Who, when and why</h3>
 
-          <!-- Q1 Date of travel (year required + month optional in same question) -->
+          <!-- Name (first field; filling it = display) -->
+          <div class="form-field">
+            <label class="form-label" for="displayName" data-i18n="q7Label">Your name (optional)</label>
+            <p class="form-hint" data-i18n="q7Hint">Leave blank to stay anonymous. If you fill this in, this is the name shown on the map, in the list, and on your shareable card.</p>
+            <input type="text" id="displayName" name="displayName" class="form-input" maxlength="40" autocomplete="name">
+          </div>
+
+          <!-- Q1 Date of travel (year required + month optional) -->
           <div class="form-field">
             <span class="form-label"><span data-i18n="q1Label">When did you travel?</span><span class="req-star" aria-hidden="true">*</span></span>
             <p class="form-hint" data-i18n="q1Hint">Year only is shown on the map.</p>
@@ -163,22 +173,22 @@
           <!-- Q3b How it feels now -->
           <div class="form-field">
             <label class="form-label" for="howItFeelsNow"><span data-i18n="q3bLabel">How does it feel now?</span><span class="req-star" aria-hidden="true">*</span></label>
-            <p class="form-hint" data-i18n="q3bHint">Looking back at that paper, what do you feel?</p>
+            <p class="form-hint" data-i18n="q3bHint">Looking back at that trip, what do you feel?</p>
             <textarea id="howItFeelsNow" name="howItFeelsNow" class="form-textarea" maxlength="140" rows="2" required></textarea>
             <span id="howItFeelsNowCount" class="char-count">0 / 140</span>
           </div>
         </div>
 
-        <!-- Group 3: Where and who -->
+        <!-- Group 3: Where and 2031 time capsule -->
         <div class="form-group-block">
-          <h3 class="form-group-heading" data-i18n="groupWhereWho">Where and who</h3>
+          <h3 class="form-group-heading" data-i18n="groupWhereCapsule">Where and 2031 time capsule</h3>
 
-          <!-- Q4 Destination -->
+          <!-- Q4 Destination (large searchable selector) -->
           <div class="form-field">
             <label class="form-label" for="citySearchInput"><span data-i18n="q4Label">Where did you go?</span><span class="req-star" aria-hidden="true">*</span></label>
             <p class="form-hint" data-i18n="q4Hint">City, not an exact address.</p>
             <div class="city-picker">
-              <input type="text" id="citySearchInput" class="form-input" autocomplete="off" placeholder="Search by city, IATA code, or region (e.g. Taipei, NRT, 東京, Japan)">
+              <input type="text" id="citySearchInput" class="form-input city-search-input" autocomplete="off" placeholder="Search a city, region, or country">
               <div id="cityDropdown" class="city-dropdown is-hidden" role="listbox"></div>
             </div>
             <div id="otherCityBox" class="other-city-box is-hidden">
@@ -188,27 +198,21 @@
             </div>
           </div>
 
-          <!-- Q5 + Q6 Time Capsule Pair -->
-          <div id="capsuleFieldsWrap" class="form-field" style="gap: 20px;">
+          <!-- Q5 + Q6 Time Capsule Pair (Q6 email reveals only when Q5 has input) -->
+          <div id="capsuleFieldsWrap" class="form-field" style="gap: 16px;">
             <div class="form-field">
-              <label class="form-label" for="futureMessage" data-i18n="q5Label">A message to your future self (optional)</label>
-              <p class="form-hint" data-i18n="q5Hint">Only you will see it, when we email it back.</p>
+              <label class="form-label" for="futureMessage" data-i18n="q5Label">A message to your future self for December 2031 (optional)</label>
+              <p class="form-hint" data-i18n="q5Hint">Only you will see it, when we email it back. Enter a message to unlock the email field.</p>
+              <p class="capsule-form-note" data-i18n="capsuleFormNote">We will email your message back in December 2031, if you opt in.</p>
               <textarea id="futureMessage" name="futureMessage" class="form-textarea" maxlength="200" rows="3"></textarea>
               <span id="futureMessageCount" class="char-count">0 / 200</span>
             </div>
 
-            <div class="form-field">
+            <div id="emailFieldWrap" class="form-field capsule-email-reveal is-hidden">
               <label class="form-label" for="userEmail"><span data-i18n="q6Label">Your email</span><span id="emailReqStar" class="req-star is-hidden" aria-hidden="true">*</span></label>
               <p class="form-hint" data-i18n="q6Hint">Only for the return in December 2031. We never publish it.</p>
               <input type="email" id="userEmail" name="userEmail" class="form-input" maxlength="120" autocomplete="email">
             </div>
-          </div>
-
-          <!-- Q7 Display name -->
-          <div class="form-field">
-            <label class="form-label" for="displayName" data-i18n="q7Label">Your name (optional)</label>
-            <p class="form-hint" data-i18n="q7Hint">Leave blank to stay anonymous.</p>
-            <input type="text" id="displayName" name="displayName" class="form-input" maxlength="40" autocomplete="name">
           </div>
 
           <!-- Consents -->
@@ -217,13 +221,13 @@
               <input type="checkbox" id="consentPublish" name="consentPublish" required>
               <span><span data-i18n="consentPublish">I consent to publish the public fields above on the map.</span><span class="req-star" aria-hidden="true">*</span></span>
             </label>
-            <label class="consent-item" id="consentCapsuleRow">
+            <label class="consent-item is-hidden" id="consentCapsuleRow">
               <input type="checkbox" id="consentCapsule" name="consentCapsule">
               <span data-i18n="consentCapsule">Email my time-capsule message back to me in December 2031.</span>
             </label>
-            <label class="consent-item">
-              <input type="checkbox" id="consentShowName" name="consentShowName">
-              <span data-i18n="consentShowName">Show my display name on the map and on my shareable card.</span>
+            <label class="consent-item consent-item-privacy">
+              <input type="checkbox" id="consentPrivacy" name="consentPrivacy" required>
+              <span><span data-i18n="privacyAckPrefix">I have read the </span><a href="#privacy" data-i18n="privacyAckLink">How it works and privacy</a><span data-i18n="privacyAckSuffix"> notice.</span><span class="req-star" aria-hidden="true">*</span></span>
             </label>
           </div>
         </div>
@@ -231,7 +235,7 @@
         <div id="formErrorBox" class="form-error-box is-hidden" role="alert"></div>
 
         <div>
-          <button type="submit" id="submitBtn" class="btn-primary" data-i18n="submitBtn">Add your dot</button>
+          <button type="submit" id="submitBtn" class="btn-primary" disabled data-i18n="submitBtn">Add your story</button>
         </div>
       </form>
 
@@ -250,8 +254,8 @@
       </div>
     </section>
 
-    <!-- 6. How it works / privacy -->
-    <section id="privacy-section" class="privacy-section" aria-labelledby="privacyHeading">
+    <!-- How it works and privacy -->
+    <section id="privacy" class="privacy-section" aria-labelledby="privacyHeading">
       <h2 id="privacyHeading" data-i18n="privacyTitle">How it works and privacy</h2>
       <p><strong data-i18n="privacyPublicLabel">What is public:</strong> <span data-i18n="privacyPublicText"></span></p>
       <p><strong data-i18n="privacyPrivateLabel">What stays private:</strong> <span data-i18n="privacyPrivateText"></span></p>
@@ -261,29 +265,30 @@
     </section>
   </main>
 
-  <!-- 8. Footer -->
+  <!-- Touchdown-style Dark Azure Footer -->
   <footer class="site-footer">
     <div class="footer-inner">
-      <a href="#top" class="achk-logo-link" aria-label="Aviation Collective HK">
-        <img src="assets/achk-logo-coloured-cropped.png" alt="Aviation Collective HK" class="achk-footer-logo-img" onerror="this.style.display='none';this.nextElementSibling.classList.remove('is-hidden');">
-        <span class="brand-wordmark-fallback is-hidden" data-i18n="brandName">Aviation Collective HK</span>
-      </a>
-      <p class="footer-tagline" data-i18n="footerBrandLine">We filter the noise, so you can find your rhythm.</p>
-      <div class="footer-bottom">
-        <span data-i18n="footerCopyright">© 2026 Aviation Collective HK</span>
+      <div class="footer-top">
+        <a href="#top" class="footer-logo-link" aria-label="Aviation Collective HK">
+          <img src="assets/achk-logo-white.png" alt="Aviation Collective HK" class="achk-footer-logo-img" onerror="this.style.display='none';this.nextElementSibling.classList.remove('is-hidden');">
+          <span class="brand-wordmark-fallback is-hidden" style="color:#FFFFFF;" data-i18n="brandName">Aviation Collective HK</span>
+        </a>
+        <span class="footer-divider" aria-hidden="true"></span>
         <div class="footer-links">
-          <a href="https://achk-resourcehub.vercel.app" id="footerHubLink" target="_blank" rel="noopener noreferrer" data-i18n="footerHub">ACHK Resource Hub</a>
-          <a href="https://aviationcollective.wixsite.com/achk/" id="footerSiteLink" target="_blank" rel="noopener noreferrer" data-i18n="footerSite">Aviation Collective HK</a>
+          <a href="mailto:enquiries.aviationcollective@gmail.com" data-i18n="footerContact">Contact</a>
+          <a href="https://aviationcollective.wixsite.com/achk/" id="footerSiteLink" target="_blank" rel="noopener noreferrer" data-i18n="footerOfficialSite">Official Website</a>
+          <a href="https://achk-resourcehub.vercel.app/" id="footerHubLink" target="_blank" rel="noopener noreferrer" data-i18n="footerResourceHub">Resource Hub</a>
         </div>
       </div>
+      <p class="footer-copyright" data-i18n="footerCopyright">© 2026 Aviation Collective HK</p>
     </div>
   </footer>
 
-  <!-- Share Modal for every dot -->
+  <!-- Share Modal for every story -->
   <div id="shareModal" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
     <div class="modal-panel">
       <div class="modal-header">
-        <h3 id="shareModalTitle" class="city-panel-title" data-i18n="shareModalTitle">Share this dot</h3>
+        <h3 id="shareModalTitle" class="city-panel-title" data-i18n="shareModalTitle">Share this story</h3>
         <button type="button" id="shareModalClose" class="btn-secondary" data-i18n="closePanel">Close</button>
       </div>
       <img id="shareModalPreview" class="modal-preview-img" alt="Shareable travel card preview">
