@@ -21,7 +21,7 @@
     /* Flexible multimedia slot below the hero button, above the map.
        mode: 'placeholder' | 'video' | 'image' | 'hidden' */
     MEDIA_SLOT: {
-      mode: 'placeholder',
+      mode: 'hidden',
       src: '',
       poster: '',
       aspect: '9/16',

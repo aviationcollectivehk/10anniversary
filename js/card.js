@@ -712,6 +712,7 @@
 
   global.ACHK_CARD = {
     THEMES: THEMES,
+    truncateStory: truncateStory,
     haversineKm: haversineKm,
     getDisplayDomain: getDisplayDomain,
     renderCardCanvas: renderCardCanvas,

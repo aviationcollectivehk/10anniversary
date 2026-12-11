@@ -174,11 +174,38 @@ function normalizeDestination(dest) {
   return normalizeRegionText(s);
 }
 
+var BLOCKED_EN_PATTERNS = [
+  /\b(?:fuck(?:ing|ed|er|ers|s)?|motherfuck(?:er|ers|ing)?|cunt(?:s)?|bitch(?:es|ing)?|cocksuck(?:er|ers|ing)?|blowjob(?:s)?|handjob(?:s)?|porn(?:ography)?|hentai|nigg(?:er|ers|a|as)|chink(?:s)?|faggot(?:s)?|retard(?:ed)?|rape(?:d|ist)?|kill\s+yourself|kys)\b/i,
+  /\b(?:liberate\s+hong\s*kong|revolution\s+of\s+our\s+times|five\s+demands|hong\s*kong\s+independence|free\s+hong\s*kong|stand\s+with\s+hong\s*kong|taiwan\s+independence|free\s+tibet|free\s+uyghur|tiananmen\s+(?:square\s+)?massacre|tank\s+man|xi\s+jinping|winnie\s+the\s+pooh|falun\s+gong|umbrella\s+(?:movement|revolution)|occupy\s+central|ccp)\b/i
+];
+
+var BLOCKED_CJK_TERMS = [
+  '屌', '撚', '柒', '鳩', '屄', '雞掰', '靠北', '操你', '草泥馬', '草泥马', '肏',
+  '幹你娘', '干你娘', '他媽的', '他妈的', '媽的逼', '妈的逼', '傻逼', '煞筆', '煞笔',
+  '死全家', '仆街', '咸家鏟', '冚家鏟', '含撚', '食屎', '色情', '約炮', '约炮', '裸聊', '支那',
+  '光復香港', '光复香港', '時代革命', '时代革命', '五大訴求', '五大诉求', '缺一不可',
+  '香港獨立', '香港独立', '港獨', '港独', '台灣獨立', '台湾独立', '台獨', '台独',
+  '藏獨', '藏独', '疆獨', '疆独', '反送中', '黑暴', '願榮光歸香港', '愿荣光归香港',
+  '八九六四', '六四事件', '天安門事件', '天安门事件', '天安門大屠殺', '天安门大屠杀',
+  '習近平', '习近平', '小熊維尼', '小熊维尼', '共產黨', '共产党', '中共',
+  '國安法', '国安法', '基本法23條', '基本法23条', '法輪功', '法轮功',
+  '白紙革命', '白纸革命', '雨傘運動', '雨伞运动', '雨傘革命', '雨伞革命',
+  '佔中', '占中', '黎智英', '黃之鋒', '黄之锋', '周庭', '林鄭', '林郑', '李家超'
+];
+
 function containsBlockedPattern(text) {
   var s = String(text || '');
+  if (!s) return false;
   if (/https?:\/\/|www\./i.test(s)) return true;
   if (/\b(?:PNR|BOOKING\s*REF|RECORD\s*LOCATOR|E-?TICKET|PASSPORT)\b\s*[:#-]?\s*[A-Z0-9]{5,}/i.test(s)) return true;
   if (/^M1[A-Z]+\/[A-Z]+/i.test(s.trim())) return true;
+  for (var i = 0; i < BLOCKED_EN_PATTERNS.length; i++) {
+    if (BLOCKED_EN_PATTERNS[i].test(s)) return true;
+  }
+  var compact = s.replace(/[\s\-_.,·•|/\\*]+/g, '');
+  for (var j = 0; j < BLOCKED_CJK_TERMS.length; j++) {
+    if (compact.indexOf(BLOCKED_CJK_TERMS[j]) !== -1) return true;
+  }
   return false;
 }
 
@@ -332,7 +359,7 @@ function handleSubmit(body) {
   if (!whatHappened || !howItFeelsNow) {
     return jsonResponse({ ok: false, error: 'Story and feeling required' });
   }
-  if (containsBlockedPattern(whatHappened) || containsBlockedPattern(howItFeelsNow)) {
+  if (containsBlockedPattern(whatHappened) || containsBlockedPattern(howItFeelsNow) || containsBlockedPattern(reasonDetail) || containsBlockedPattern(body.displayName) || containsBlockedPattern(body.destination)) {
     return jsonResponse({ ok: false, error: 'blocked content detected' });
   }
 

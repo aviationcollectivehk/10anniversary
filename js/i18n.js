@@ -92,7 +92,7 @@
         if (monthLabel) parts.push(monthLabel);
         if (yearVal) parts.push(yearVal);
         var tail = yearVal
-          ? 'Please confirm the year below (booking reference was discarded).'
+          ? 'Booking reference was discarded.'
           : 'Enter the travel year below (booking reference was discarded).';
         return 'Autofilled ' + parts.join(' · ') + '. ' + tail;
       },
@@ -102,9 +102,9 @@
       },
       bcbpNotFound: 'No barcode detected in that image. Try a clearer crop, or select your city below.',
       bcbpCameraError: 'Camera unavailable here. Try "Import from photos / screenshot" instead.',
-      heroEyebrow: 'Aviation Collective HK · Tenth Year',
+      heroEyebrow: 'A Decade of Aviation Collective HK',
       heroTitle: 'Some Paper Still Travels',
-      heroLine: 'Receipts fade. Boarding passes stay.',
+      heroLine: 'The ink fades. The story stays.',
       heroDesc: 'To a stranger, it is just a faded piece of paper. To you, it is a story. Pin where it took you, keep a custom travel card, and seal a quiet note for December 2031.',
       heroCta: 'Leave a boarding pass',
       specimenBadge: 'KEEPSAKE TRAVEL CARD',
@@ -149,7 +149,7 @@
       step3Num: '03',
       step3Title: 'The 2031 Letter',
       step3Desc: 'A quiet note held privately until December 2031.',
-      manifestoQuote: 'Ten years. Thousands of departures. Every ticket was a turning point.',
+      manifestoQuote: 'Ten years of departures, homecomings, and the seats we still remember.',
       routePreviewHome: 'Hong Kong · Where it began',
       routePreviewAway: function (code, kmStr) { return 'HKG → ' + code + '  ·  ' + kmStr + ' km away'; },
       insightsTitle: 'From the archive so far',
@@ -202,6 +202,7 @@
       },
       closePanel: 'Close',
       latestStoriesTitle: 'Latest stories',
+      archiveDisclaimer: 'Stories in this archive are submitted by readers and reflect their own memories and views. While Aviation Collective HK endeavours to review and moderate entries, we are not responsible for the accuracy or content of user submissions.',
       filterAll: 'All',
       randomStoryBtn: 'Read a random story',
       emptyStories: 'The archive opens here. Yours could be the first paper on the map.',
@@ -221,7 +222,7 @@
       capsuleFormNote: 'Write a note below and we will email it back to you in 5 years (December 2031).',
       formTitle: 'Add your story',
       formInvitation: 'Share a memory from any past journey. Never include a current boarding pass or booking reference.',
-      formReassurance: 'Takes under 2 minutes · Anonymous by default · Instant keepsake card',
+      formReassurance: 'Anonymous by default · Write at your own pace · Instant keepsake card',
       requiredLegend: 'Required',
       groupWhereWhen: 'Where, when and why',
       groupWhatHappened: 'Your story',
@@ -234,7 +235,8 @@
       q4Hint: 'City, not an exact address.',
       q4SearchPlaceholder: 'Search a city, airport code, or region',
       q4PopularHeader: 'Popular around the world · Type to search 200+ cities',
-      memorySparks: ['The flight I left home', 'First time flying back', 'Window seat I still remember', 'A boarding pass I never threw away'],
+      memorySparksLabel: 'Need a starting point?',
+      memorySparks: ['The flight I left home', 'First time flying back', 'Window seat I still remember', 'A boarding pass I never threw away', 'Saying goodbye at the gate', 'First solo landing', 'An unplanned detour', 'A flight that changed everything'],
       q4OtherOption: 'Other (city not listed)',
       q4OtherInputLabel: 'Enter city or place name',
       q4OtherInputPlaceholder: 'e.g. Tromsø, Naoshima, Luang Prabang',
@@ -246,6 +248,9 @@
       q1MonthLabel: 'Month (optional)',
       q1YearPlaceholder: 'e.g. 2018',
       q2Label: 'Why did you travel?',
+      q2OtherLabel: 'What was this trip for?',
+      q2OtherPlaceholder: 'e.g. Working holiday, Medical trip, Running a marathon',
+      errOtherReason: 'Please tell us briefly what this trip was for.',
       q2Placeholder: 'Select a reason',
       q2DetailLabel: 'A short subtitle or who you travelled with (optional, max 40 characters)',
       q2DetailPlaceholder: 'e.g. With Mum, First winter snow, Before moving away',
@@ -280,7 +285,7 @@
       errYear: 'Please enter a valid travel year (1940 to 2026).',
       errReason: 'Please select a reason to travel.',
       errWhatHappened: 'Please share what happened (up to 280 characters).',
-      errWhatHappenedBlocked: 'Please remove links, booking references, or sensitive numbers from your story.',
+      errWhatHappenedBlocked: 'Please remove links, booking codes, explicit language, or sensitive political terms before submitting.',
       errFeelsNow: 'Please share how it feels now (up to 140 characters).',
       errDestination: 'Please select a destination city, or choose Other and enter a place name.',
       errConsentPublish: 'Please tick the box to agree to publish your story and acknowledge the Privacy Notice.',
@@ -326,6 +331,14 @@
       footerContact: 'Contact',
       footerOfficialSite: 'Official Website',
       footerResourceHub: 'Resource Hub',
+      footerColCampaign: '10th Anniversary',
+      footerColAchk: 'Aviation Collective HK',
+      footerLinkAdd: 'Leave a boarding pass',
+      footerLinkMap: 'Explore the archive',
+      footerColCampaign: '十週年企劃',
+      footerColAchk: 'Aviation Collective HK',
+      footerLinkAdd: '留下你的登機證',
+      footerLinkMap: '瀏覽故事檔案',
       footerCopyright: '© 2026 Aviation Collective HK',
       charsRemaining: function (used, max) {
         return used + ' / ' + max;
@@ -360,7 +373,7 @@
         if (monthLabel) parts.push(monthLabel);
         if (yearVal) parts.push(yearVal);
         var tail = yearVal
-          ? '請在下方核對年份（訂位編號已即時捨棄）。'
+          ? '訂位編號已即時捨棄。'
           : '請在下方輸入年份（訂位編號已即時捨棄）。';
         return '已自動填入 ' + parts.join(' · ') + '。' + tail;
       },
@@ -370,9 +383,9 @@
       },
       bcbpNotFound: '在圖片中未能偵測到條碼。請嘗試較清晰的裁切圖片，或直接在下方搜尋城市。',
       bcbpCameraError: '此瀏覽器未能開啟鏡頭，請改用「從相簿／截圖匯入」。',
-      heroEyebrow: 'Aviation Collective HK · 第十年',
+      heroEyebrow: 'Aviation Collective HK · 十週年紀念',
       heroTitle: '紙上重逢',
-      heroLine: '收據會褪色，登機證卻留了下來。',
+      heroLine: '字跡會淡，但那趟旅程一直都在。',
       heroDesc: '對陌生人來說，那只是一張褪色的紙。對你來說，那是一個故事。記下它帶你去過的地方，帶走專屬旅程卡，並封存一封給 2031 年 12 月的信。',
       heroCta: '留下一張登機證',
       specimenBadge: '專屬分享卡預覽',
@@ -417,7 +430,7 @@
       step3Num: '03',
       step3Title: '給 2031 的信',
       step3Desc: '一封靜靜保管至 2031 年 12 月的私密留話。',
-      manifestoQuote: '十年，無數次起飛。每一張紙，都曾經是一段轉折。',
+      manifestoQuote: '十年來，無數次起飛、歸來，與至今仍記得的那個座位。',
       routePreviewHome: '香港 · 出發的地方',
       routePreviewAway: function (code, kmStr) { return 'HKG → ' + code + '  ·  距離 ' + kmStr + ' 公里'; },
       insightsTitle: '檔案裡的故事片段',
@@ -470,6 +483,7 @@
       },
       closePanel: '關閉',
       latestStoriesTitle: '最新故事',
+      archiveDisclaimer: '此檔案內的故事均由讀者自行提交，僅代表提交者個人記憶及意見。Aviation Collective HK 會盡力審核及管理內容，惟不會就讀者提交內容的準確性或觀點承擔責任。',
       filterAll: '全部',
       randomStoryBtn: '隨機看一個故事',
       emptyStories: '檔案從這裡開始。你的登機證可以是地圖上的第一張。',
@@ -489,7 +503,7 @@
       capsuleFormNote: '在下方寫下給五年後自己的話，我們會在 2031 年 12 月電郵寄回給你。',
       formTitle: '分享你的故事',
       formInvitation: '記下一段屬於過去旅程的片段。請勿分享仍在使用的登機證或訂位編號。',
-      formReassurance: '不到兩分鐘 · 預設匿名 · 完成即獲專屬旅程卡',
+      formReassurance: '預設匿名 · 隨心慢慢寫 · 完成即獲專屬旅程卡',
       requiredLegend: '為必填',
       groupWhereWhen: '地點、時間與原因',
       groupWhatHappened: '你的故事',
@@ -502,7 +516,8 @@
       q4Hint: '城市就可以，不用確實地址。',
       q4SearchPlaceholder: '搜尋城市、機場代碼或地區',
       q4PopularHeader: '世界各地熱門城市 · 輸入搜尋超過 200 個目的地',
-      memorySparks: ['那次離開香港的航班', '第一次買機票回家', '至今記得的那個靠窗位', '一張一直捨不得掉的登機證'],
+      memorySparksLabel: '不知從何寫起？點選靈感：',
+      memorySparks: ['那次離開香港的航班', '第一次買機票回家', '至今記得的那個靠窗位', '一張一直捨不得掉的登機證', '在登機閘口說再見', '第一次獨自降落', '一次意料之外的繞道', '一班改變了一切的航班'],
       q4OtherOption: '其他（列表中未見的城市）',
       q4OtherInputLabel: '輸入城市或地點名稱',
       q4OtherInputPlaceholder: '例如：特羅姆瑟、直島、琅勃拉邦',
@@ -514,6 +529,9 @@
       q1MonthLabel: '月份（可選）',
       q1YearPlaceholder: '例如 2018',
       q2Label: '你為什麼出發？',
+      q2OtherLabel: '這趟旅程是為了什麼？',
+      q2OtherPlaceholder: '例如：工作假期、覆診、跑馬拉松',
+      errOtherReason: '請簡短填寫這趟旅程的原因。',
       q2Placeholder: '選擇出發原因',
       q2DetailLabel: '簡短副題或同行的人（選填，最多 40 字）',
       q2DetailPlaceholder: '例如：與媽媽同行、第一次看雪、移居之前',
@@ -548,7 +566,7 @@
       errYear: '請輸入有效的出發年份（1940 至 2026）。',
       errReason: '請選擇出發原因。',
       errWhatHappened: '請填寫發生了什麼事（最多 280 字）。',
-      errWhatHappenedBlocked: '請勿在內容中加入網址、訂位編號或敏感號碼。',
+      errWhatHappenedBlocked: '提交前請移除網址、訂位編號、不雅字眼或敏感政治字詞。',
       errFeelsNow: '請填寫現在的感覺（最多 140 字）。',
       errDestination: '請選擇目的地城市，或選擇「其他」並填寫地點名稱。',
       errConsentPublish: '請先勾選同意發佈故事並確認私隱聲明。',

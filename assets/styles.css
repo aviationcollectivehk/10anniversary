@@ -4157,3 +4157,441 @@ summary:focus-visible {
   font-weight: 500;
   color: var(--brand-azure);
 }
+
+
+/* ==========================================================================
+   v26 Visual, UI & UX Polish Layer
+   ========================================================================== */
+
+/* 1. Resource Hub Segmented EN / TC Language Toggle */
+.lang-switcher.achk-lang-toggle {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  background-color: #EFECE6;
+  border: 1px solid var(--ui-line);
+  border-radius: 9999px;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.lang-btn.achk-lang-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--ui-caption);
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1;
+  min-height: 32px;
+  padding: 0.4rem 0.68rem;
+  border-radius: 9999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.lang-btn.achk-lang-btn:hover {
+  color: var(--ui-title);
+}
+
+.lang-btn.achk-lang-btn.is-active {
+  background-color: #FFFFFF;
+  color: var(--brand-aviation);
+  box-shadow: 0 1px 3px rgba(13, 31, 45, 0.10);
+}
+
+/* 2. Crisp Segmented Pill Control for Map / Archive Switch */
+.view-mode-switch {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  background: #EFECE6;
+  border: 1px solid var(--ui-line);
+  border-radius: 9999px;
+  gap: 2px;
+  border-bottom: 1px solid var(--ui-line);
+}
+
+.view-mode-btn {
+  border: none !important;
+  border-bottom: none !important;
+  background: transparent;
+  color: var(--ui-caption);
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  font-weight: 500;
+  min-height: 38px;
+  padding: 0 16px;
+  border-radius: 9999px !important;
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.view-mode-btn:hover {
+  color: var(--ui-title);
+}
+
+.view-mode-btn.is-active {
+  background: #FFFFFF !important;
+  color: var(--brand-aviation) !important;
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(13, 31, 45, 0.10);
+}
+
+/* 3. Tighter Editorial Manifesto Band + Clean Architectural Waypoint Divider */
+.manifesto-band {
+  padding: 36px 0 28px;
+}
+
+.manifesto-quote {
+  font-size: clamp(1.25rem, 2.4vw, 1.65rem);
+  max-width: 640px;
+  margin: 0 auto 20px;
+  letter-spacing: -0.02em;
+}
+
+.flight-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  max-width: 280px;
+  margin: 0 auto;
+}
+
+.flight-divider-node {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  border: 1.5px solid var(--brand-aviation);
+  opacity: 0.55;
+  flex-shrink: 0;
+}
+
+.flight-divider-line {
+  flex: 1 1 auto;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(13, 133, 178, 0.18), rgba(13, 133, 178, 0.42), rgba(13, 133, 178, 0.18));
+}
+
+.flight-divider-diamond {
+  width: 7px;
+  height: 7px;
+  background: var(--brand-aviation);
+  transform: rotate(45deg);
+  border-radius: 1px;
+  opacity: 0.8;
+  flex-shrink: 0;
+}
+
+/* 4. Refined City Autocomplete Dropdown & Native Select Chevron */
+.city-dropdown {
+  padding: 6px;
+  border: 1px solid rgba(13, 31, 45, 0.12);
+  border-radius: 14px;
+  background: #FFFFFF;
+  box-shadow: 0 16px 40px rgba(13, 31, 45, 0.12), 0 2px 6px rgba(13, 31, 45, 0.04);
+  max-height: 310px;
+}
+
+.city-dropdown-header {
+  padding: 6px 10px 8px;
+  margin-bottom: 2px;
+  font-size: 0.69rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ui-caption);
+  background: transparent;
+  border-bottom: 1px solid var(--ui-line-soft);
+}
+
+.city-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 12px;
+  border: none;
+  border-bottom: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ui-title);
+  font-size: 0.94rem;
+  cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.city-option:hover,
+.city-option:focus-visible,
+.city-option.is-active {
+  background: rgba(13, 133, 178, 0.08);
+  color: var(--ui-title);
+}
+
+.city-option-code {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #EEF6FA;
+  border: 1px solid rgba(13, 133, 178, 0.16);
+  color: var(--brand-aviation);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  flex-shrink: 0;
+}
+
+.city-option-other {
+  margin-top: 4px;
+  border-top: 1px solid var(--ui-line-soft);
+  border-radius: 0 0 8px 8px;
+  color: var(--brand-aviation);
+  font-weight: 500;
+}
+
+.form-select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 40px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235B6B7A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 16px 16px;
+}
+
+/* 5. Upgraded Story Prompt Chips UI */
+.spark-section {
+  margin: 2px 0 8px;
+}
+
+.spark-label {
+  margin: 0 0 8px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ui-caption);
+  letter-spacing: 0.01em;
+}
+
+.memory-spark-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.spark-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #FCFBF9;
+  border: 1px solid var(--ui-line);
+  color: var(--ui-body);
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 500;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 9999px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+}
+
+.spark-chip::before {
+  content: '+';
+  color: var(--brand-aviation);
+  font-weight: 600;
+  font-size: 0.86rem;
+  line-height: 1;
+}
+
+.spark-chip:hover {
+  border-color: var(--brand-aviation);
+  color: var(--brand-aviation);
+  background: #FFFFFF;
+  transform: translateY(-1px);
+}
+
+.spark-chip:active {
+  transform: translateY(0);
+}
+
+/* 6. KR-Style Compact Azure Footer */
+.kr-site-footer {
+  background-color: #1D6C8F;
+  color: #FFFFFF;
+  padding: 22px 32px;
+  margin-top: 56px;
+  border-top: 1px solid rgba(29, 108, 143, 0.3);
+}
+
+@media (min-width: 768px) {
+  .kr-site-footer {
+    padding: 22px 56px;
+  }
+}
+
+.kr-footer-main {
+  max-width: 1600px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+@media (min-width: 768px) {
+  .kr-footer-main {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+.kr-footer-left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+@media (min-width: 768px) {
+  .kr-footer-left {
+    flex-direction: row;
+    align-items: center;
+    gap: 24px;
+  }
+}
+
+.kr-footer-logo-link {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  flex-shrink: 0;
+  transition: opacity 0.15s ease;
+}
+
+.kr-footer-logo-link:hover {
+  opacity: 0.9;
+}
+
+.kr-footer-logo-img {
+  height: 31px;
+  width: auto;
+  object-fit: contain;
+  display: block;
+}
+
+@media (min-width: 768px) {
+  .kr-footer-logo-img {
+    height: 33px;
+  }
+}
+
+.kr-footer-vsep {
+  display: none;
+  width: 1px;
+  height: 24px;
+  background-color: rgba(255, 255, 255, 0.25);
+  flex-shrink: 0;
+}
+
+@media (min-width: 768px) {
+  .kr-footer-vsep {
+    display: block;
+  }
+}
+
+.kr-footer-links {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+@media (min-width: 768px) {
+  .kr-footer-links {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 24px;
+  }
+}
+
+.kr-footer-link {
+  color: rgba(255, 255, 255, 0.9);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.kr-footer-link:hover {
+  color: #FFFFFF;
+  text-decoration: underline;
+}
+
+.kr-footer-socials {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 20px;
+  color: #FFFFFF;
+  flex-shrink: 0;
+}
+
+@media (min-width: 768px) {
+  .kr-footer-socials {
+    justify-content: flex-end;
+  }
+}
+
+.kr-footer-social {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #FFFFFF;
+  transition: opacity 0.15s ease;
+}
+
+.kr-footer-social:hover {
+  opacity: 0.8;
+}
+
+.kr-footer-social svg {
+  width: 22px;
+  height: 22px;
+  display: block;
+}
+
+.kr-footer-social-x svg {
+  width: 19px;
+  height: 19px;
+}
+
+.kr-footer-bottom {
+  max-width: 1600px;
+  margin: 20px auto 0;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.kr-footer-note {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.55);
+  font-weight: 400;
+}
+
+/* Live Archive Reader-Submissions Disclaimer */
+.archive-disclaimer {
+  margin: -4px 0 16px;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--ui-caption);
+}

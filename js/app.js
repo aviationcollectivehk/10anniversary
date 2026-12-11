@@ -220,6 +220,8 @@
     var zhBtn = document.getElementById('langZhBtn');
     enBtn.classList.toggle('is-active', state.lang === 'en');
     zhBtn.classList.toggle('is-active', state.lang === 'zh-Hant');
+    enBtn.setAttribute('aria-pressed', state.lang === 'en' ? 'true' : 'false');
+    zhBtn.setAttribute('aria-pressed', state.lang === 'zh-Hant' ? 'true' : 'false');
     // Strictly English-only header in EN mode ("EN | TC"), Chinese toggle ("EN | 繁") in ZH mode
     zhBtn.textContent = t('langSwitchOther');
 
@@ -233,6 +235,8 @@
 
     document.getElementById('travelYear').placeholder = t('q1YearPlaceholder');
     document.getElementById('travelReasonDetail').placeholder = t('q2DetailPlaceholder');
+    var otherReasonEl = document.getElementById('otherReasonInput');
+    if (otherReasonEl) otherReasonEl.placeholder = t('q2OtherPlaceholder');
     document.getElementById('citySearchInput').placeholder = t('q4SearchPlaceholder');
     document.getElementById('otherCityInput').placeholder = t('q4OtherInputPlaceholder');
     document.getElementById('whatHappened').placeholder = t('q3Placeholder');
@@ -371,7 +375,8 @@
     if (iataEl) iataEl.textContent = code;
     destEl.textContent = destName;
     if (metaEl) metaEl.textContent = dot.year + (reason ? ' · ' + reason : '');
-    quoteEl.textContent = '“' + cardMod.truncateStory(dot.whatHappened, 110) + '”';
+    var truncFn = (cardMod && typeof cardMod.truncateStory === 'function') ? cardMod.truncateStory : function (s, m) { var str = String(s || '').trim(); return str.length <= m ? str : str.slice(0, m - 1).trim() + '…'; };
+    quoteEl.textContent = '“' + truncFn(dot.whatHappened, 110) + '”';
 
     if (routeEl) {
       var originRaw = String(dot.origin || '').trim();
@@ -1286,11 +1291,38 @@
 
 
   /* Validation helpers */
+  var BLOCKED_EN_PATTERNS = [
+    /\b(?:fuck(?:ing|ed|er|ers|s)?|motherfuck(?:er|ers|ing)?|cunt(?:s)?|bitch(?:es|ing)?|cocksuck(?:er|ers|ing)?|blowjob(?:s)?|handjob(?:s)?|porn(?:ography)?|hentai|nigg(?:er|ers|a|as)|chink(?:s)?|faggot(?:s)?|retard(?:ed)?|rape(?:d|ist)?|kill\s+yourself|kys)\b/i,
+    /\b(?:liberate\s+hong\s*kong|revolution\s+of\s+our\s+times|five\s+demands|hong\s*kong\s+independence|free\s+hong\s*kong|stand\s+with\s+hong\s*kong|taiwan\s+independence|free\s+tibet|free\s+uyghur|tiananmen\s+(?:square\s+)?massacre|tank\s+man|xi\s+jinping|winnie\s+the\s+pooh|falun\s+gong|umbrella\s+(?:movement|revolution)|occupy\s+central|ccp)\b/i
+  ];
+
+  var BLOCKED_CJK_TERMS = [
+    '屌', '撚', '柒', '鳩', '屄', '雞掰', '靠北', '操你', '草泥馬', '草泥马', '肏',
+    '幹你娘', '干你娘', '他媽的', '他妈的', '媽的逼', '妈的逼', '傻逼', '煞筆', '煞笔',
+    '死全家', '仆街', '咸家鏟', '冚家鏟', '含撚', '食屎', '色情', '約炮', '约炮', '裸聊', '支那',
+    '光復香港', '光复香港', '時代革命', '时代革命', '五大訴求', '五大诉求', '缺一不可',
+    '香港獨立', '香港独立', '港獨', '港独', '台灣獨立', '台湾独立', '台獨', '台独',
+    '藏獨', '藏独', '疆獨', '疆独', '反送中', '黑暴', '願榮光歸香港', '愿荣光归香港',
+    '八九六四', '六四事件', '天安門事件', '天安门事件', '天安門大屠殺', '天安门大屠杀',
+    '習近平', '习近平', '小熊維尼', '小熊维尼', '共產黨', '共产党', '中共',
+    '國安法', '国安法', '基本法23條', '基本法23条', '法輪功', '法轮功',
+    '白紙革命', '白纸革命', '雨傘運動', '雨伞运动', '雨傘革命', '雨伞革命',
+    '佔中', '占中', '黎智英', '黃之鋒', '黄之锋', '周庭', '林鄭', '林郑', '李家超'
+  ];
+
   function containsBlockedContent(text) {
     var s = String(text || '');
+    if (!s) return false;
     if (/https?:\/\/|www\./i.test(s)) return true;
     if (/\b(?:PNR|BOOKING\s*REF|RECORD\s*LOCATOR|E-?TICKET|PASSPORT)\b\s*[:#-]?\s*[A-Z0-9]{5,}/i.test(s)) return true;
     if (/^M1[A-Z]+\/[A-Z]+/i.test(s.trim())) return true;
+    for (var i = 0; i < BLOCKED_EN_PATTERNS.length; i++) {
+      if (BLOCKED_EN_PATTERNS[i].test(s)) return true;
+    }
+    var compact = s.replace(/[\s\-_.,·•|/\\*]+/g, '');
+    for (var j = 0; j < BLOCKED_CJK_TERMS.length; j++) {
+      if (compact.indexOf(BLOCKED_CJK_TERMS[j]) !== -1) return true;
+    }
     return false;
   }
 
@@ -1549,8 +1581,7 @@
     syncOriginClearBtn();
     syncCapsuleEmailVisibility();
     syncSubmitAvailability();
-    initScrollProgress();
-    initHeroPassThemes();
+    syncOtherReasonVisibility();
     updateCharCounters();
     var bcbpStatus = document.getElementById('bcbpStatus');
     if (bcbpStatus) { bcbpStatus.textContent = ''; bcbpStatus.classList.remove('is-ok'); }
@@ -1626,7 +1657,20 @@
     var yearVal = parseInt(yearInput.value, 10);
     var monthVal = document.getElementById('travelMonth').value;
     var reasonVal = reasonInput.value;
-    var reasonDetail = document.getElementById('travelReasonDetail').value.trim();
+    var reasonDetailRaw = document.getElementById('travelReasonDetail').value.trim();
+    var otherReasonInput = document.getElementById('otherReasonInput');
+    var otherReasonVal = otherReasonInput ? otherReasonInput.value.trim() : '';
+    if (reasonVal === 'Other' && !otherReasonVal) {
+      if (otherReasonInput) {
+        otherReasonInput.classList.add('is-invalid');
+        otherReasonInput.focus();
+      }
+      showFormError(t('errOtherReason'));
+      return;
+    }
+    var reasonDetail = reasonVal === 'Other'
+      ? (reasonDetailRaw ? (otherReasonVal + ' · ' + reasonDetailRaw) : otherReasonVal)
+      : reasonDetailRaw;
     var whatHappened = whatInput.value.trim();
     var howItFeelsNow = feelsInput.value.trim();
     var futureMessage = futureInput.value.trim();
@@ -1696,6 +1740,18 @@
     }
     if (containsBlockedContent(howItFeelsNow)) {
       showFormError(t('errWhatHappenedBlocked'), feelsInput);
+      return;
+    }
+    if (displayName && containsBlockedContent(displayName)) {
+      showFormError(t('errWhatHappenedBlocked'), document.getElementById('displayName'));
+      return;
+    }
+    if (reasonDetail && containsBlockedContent(reasonDetail)) {
+      showFormError(t('errWhatHappenedBlocked'), document.getElementById('travelReasonDetail'));
+      return;
+    }
+    if (state.isOtherDestination && containsBlockedContent(destText)) {
+      showFormError(t('errWhatHappenedBlocked'), otherCityInput);
       return;
     }
 
@@ -1769,11 +1825,12 @@
     };
 
     function finishSuccess() {
+      state.isSubmitting = false;
       state.submittedDot = publicDot;
       state.postCardFormat = '9:16';
       state.dots.unshift(publicDot);
-      recordStampSubmitted();
-      renderMapAndLists();
+      try { recordStampSubmitted(); } catch (e) {}
+      try { renderMapAndLists(); } catch (e) {}
 
       document.getElementById('dotForm').classList.add('is-hidden');
       var ty = document.getElementById('thankYouBox');
@@ -1781,7 +1838,7 @@
       document.getElementById('thankYouMessage').textContent = (cfg.TIME_CAPSULE_ENABLED && consentCapsule)
         ? t('thankYouCapsule')
         : t('thankYouNoCapsule');
-      renderPostSubmitCard(publicDot);
+      try { renderPostSubmitCard(publicDot); } catch (e) {}
       ty.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
@@ -2294,7 +2351,9 @@
       privacyCb.addEventListener('change', syncSubmitAvailability);
     }
 
-    ['travelYear', 'travelReason', 'whatHappened', 'howItFeelsNow', 'otherCityInput'].forEach(function (id) {
+    var reasonSelectEl = document.getElementById('travelReason');
+    if (reasonSelectEl) reasonSelectEl.addEventListener('change', syncOtherReasonVisibility);
+    ['travelYear', 'travelReason', 'otherReasonInput', 'whatHappened', 'howItFeelsNow', 'otherCityInput'].forEach(function (id) {
       var el = document.getElementById(id);
       if (el) {
         el.addEventListener('input', function () {
@@ -2479,19 +2538,51 @@
 
 
 
+  function syncOtherReasonVisibility() {
+    var sel = document.getElementById('travelReason');
+    var box = document.getElementById('otherReasonBox');
+    var inp = document.getElementById('otherReasonInput');
+    if (!sel || !box) return;
+    var isOther = sel.value === 'Other';
+    box.classList.toggle('is-hidden', !isOther);
+    if (inp) {
+      inp.required = isOther;
+      if (!isOther) {
+        inp.value = '';
+        inp.classList.remove('is-invalid');
+      }
+    }
+  }
+
+  function initFooterAccordions() {
+    var sections = document.querySelectorAll('#siteFooter [data-footer-accordion]');
+    sections.forEach(function (section) {
+      var trigger = section.querySelector('.achk-footer-trigger');
+      if (!trigger) return;
+      trigger.addEventListener('click', function () {
+        var isOpen = section.classList.toggle('is-open');
+        trigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      });
+    });
+  }
+
   function initHeroPassThemes() {
     var group = document.getElementById('heroPassThemes');
     var card = document.querySelector('.hero-pass-card');
-    if (!group || !card) return;
+    if (!group || !card || group._achkBound) return;
+    group._achkBound = true;
     group.addEventListener('click', function (e) {
       var btn = e.target.closest('[data-hero-theme]');
       if (!btn) return;
+      e.preventDefault();
       e.stopPropagation();
       var th = btn.getAttribute('data-hero-theme') || 'paper';
       card.classList.remove('is-theme-paper', 'is-theme-dusk', 'is-theme-golden');
       card.classList.add('is-theme-' + th);
       group.querySelectorAll('[data-hero-theme]').forEach(function (b) {
-        b.classList.toggle('is-active', b === btn);
+        var active = b === btn;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
       });
       state.postCardTheme = th;
       state.modalCardTheme = th;
@@ -2536,6 +2627,10 @@
     });
 
     bindEvents();
+    initScrollProgress();
+    initHeroPassThemes();
+    initFooterAccordions();
+    syncOtherReasonVisibility();
     applyLanguage();
     fetchDotsFromBackend();
 
