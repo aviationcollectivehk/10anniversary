@@ -3388,3 +3388,772 @@ h1, h2, h3 {
 .bcbp-name-skip {
   color: var(--ui-caption);
 }
+
+
+/* ==========================================================================
+   v19 Visual Redesign: Crisp Aviation Editorial Palette, Unified Hero Pass Card,
+   Cropped Footer Logo & Refined Card Swatches
+   ========================================================================== */
+:root {
+  --brand-aviation: #0D85B2;
+  --brand-azure: #145E80;
+  --brand-azure-hover: #0E455F;
+  --ui-title: #0F172A;
+  --ui-body: #334155;
+  --ui-caption: #64748B;
+  --ui-subtle: #94A3B8;
+  --ui-line: #E2E8F0;
+  --ui-line-soft: #F1F5F9;
+  --ui-bg: #F7F8FA;
+  --ui-card: #FFFFFF;
+  --ui-paper-tint: #F8FAFC;
+  --sepia-accent: #64748B;
+}
+
+.site-header {
+  background-color: rgba(255, 255, 255, 0.96);
+  border-bottom: 1px solid var(--ui-line);
+}
+
+.hero-grid {
+  align-items: center;
+  gap: 36px;
+}
+
+.hero-eyebrow {
+  color: var(--brand-aviation);
+  font-weight: 600;
+  letter-spacing: 0.09em;
+}
+
+.hero-title {
+  color: var(--ui-title);
+  letter-spacing: -0.025em;
+}
+
+.hero-mark-wrap {
+  align-items: flex-end;
+  gap: 0;
+}
+
+.hero-pass-card {
+  width: 100%;
+  max-width: 360px;
+  background: var(--ui-card);
+  border: 1px solid var(--ui-line);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06), 0 2px 6px rgba(15, 23, 42, 0.03);
+}
+
+.hero-pass-top {
+  background: linear-gradient(135deg, #0D85B2 0%, #102A3A 100%);
+  color: #FFFFFF;
+  padding: 20px 22px;
+}
+
+.hero-pass-brand {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.hero-pass-ten {
+  height: 44px;
+  width: auto;
+  display: block;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.hero-pass-titles {
+  min-width: 0;
+}
+
+.hero-pass-badge {
+  margin: 0 0 3px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #B8E4F7;
+}
+
+.hero-pass-caption {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #FFFFFF;
+}
+
+.hero-pass-perf {
+  position: relative;
+  height: 1px;
+  background: repeating-linear-gradient(
+    to right,
+    #CBD5E1 0 6px,
+    transparent 6px 12px
+  );
+}
+
+.hero-pass-perf::before,
+.hero-pass-perf::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--ui-bg);
+  border: 1px solid var(--ui-line);
+  transform: translateY(-50%);
+}
+
+.hero-pass-perf::before { left: -8px; }
+.hero-pass-perf::after { right: -8px; }
+
+.hero-pass-card .hero-featured-excerpt {
+  max-width: none;
+  border: none;
+  border-left: none;
+  border-radius: 0;
+  padding: 18px 22px 20px;
+  background: var(--ui-card);
+  box-shadow: none;
+}
+
+.hero-pass-card .hero-featured-excerpt:hover {
+  background: #FAFBFD;
+}
+
+.hero-pass-card .specimen-tag {
+  color: var(--brand-aviation);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+}
+
+.hero-pass-card .hero-featured-dest {
+  font-size: 1.32rem;
+  margin-bottom: 8px;
+}
+
+.hero-pass-card .hero-featured-quote {
+  color: var(--ui-body);
+  font-size: 0.92rem;
+  line-height: 1.55;
+  margin-bottom: 12px;
+}
+
+.hero-pass-card .hero-featured-foot {
+  border-top: 1px solid var(--ui-line-soft);
+  padding-top: 10px;
+}
+
+.steps-strip {
+  background: var(--ui-card);
+  border: 1px solid var(--ui-line);
+  border-radius: 14px;
+  padding: 20px 24px;
+}
+
+.section-card {
+  border: 1px solid var(--ui-line);
+  border-radius: 16px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+}
+
+.swatch-paper {
+  background: #FFFFFF;
+  border: 1.5px solid #CBD5E1;
+}
+
+.swatch-dusk {
+  background: #102A3A;
+}
+
+.swatch-golden {
+  background: #1C222A;
+  box-shadow: inset 0 0 0 2px #D9A760;
+}
+
+.achk-footer-logo-img {
+  height: 36px;
+  width: auto;
+  max-width: none;
+  display: block;
+  object-fit: contain;
+}
+
+@media (max-width: 760px) {
+  .hero-mark-wrap {
+    align-items: stretch;
+  }
+  .hero-pass-card {
+    max-width: none;
+  }
+  .achk-footer-logo-img {
+    height: 30px;
+  }
+}
+
+
+/* v20 Collapsible Boarding-Pass Scanner & Form Polish */
+.bcbp-accordion {
+  background: var(--ui-paper-tint);
+  border: 1px solid var(--ui-line);
+  border-radius: 12px;
+  padding: 0;
+  margin-bottom: 6px;
+}
+
+.bcbp-accordion-summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 16px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.bcbp-accordion-summary::-webkit-details-marker {
+  display: none;
+}
+
+.bcbp-summary-cue {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--brand-aviation);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.bcbp-accordion[open] .bcbp-accordion-summary {
+  border-bottom: 1px solid var(--ui-line);
+}
+
+.bcbp-accordion-body {
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+
+/* ==========================================================================
+   v21 Editorial Campaign Craft (10-Character Design Panel Refactor)
+   - Warm archival paper surface (#F5F3EE) + subtle SVG cotton grain
+   - Monumental display typography + asymmetric 1.25fr / 0.95fr editorial grid
+   - Hairline-ruled editorial chapter index + pull-quote + SVG flight divider
+   - 8px spacing scale, unified radii, 44px touch targets, focus-visible & reduced-motion
+   ========================================================================== */
+:root {
+  --brand-aviation: #0D85B2;
+  --brand-azure: #145E80;
+  --brand-azure-hover: #0E455F;
+  --ui-title: #0D1F2D;
+  --ui-body: #273746;
+  --ui-caption: #52606D;
+  --ui-subtle: #7B8794;
+  --ui-line: #E2DFD7;
+  --ui-line-soft: #EDEAE3;
+  --ui-bg: #F5F3EE;
+  --ui-card: #FCFBF9;
+  --ui-paper-tint: #F7F5F0;
+  --radius-card: 12px;
+  --radius-ctrl: 8px;
+}
+
+body {
+  background-color: var(--ui-bg);
+  color: var(--ui-body);
+  position: relative;
+}
+
+/* Whisper-subtle tactile cotton paper grain (pure CSS SVG data URI) */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 99;
+  opacity: 0.028;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Scroll progress hairline */
+.scroll-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2px;
+  width: 0%;
+  background: var(--brand-aviation);
+  z-index: 60;
+  pointer-events: none;
+  transition: width 0.08s linear;
+}
+
+/* Unified keyboard focus-visible rings */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--brand-aviation);
+  outline-offset: 2px;
+}
+
+.site-header {
+  background-color: rgba(252, 251, 249, 0.94);
+  border-bottom: 1px solid var(--ui-line);
+}
+
+.page-main {
+  padding: 56px 24px 80px;
+  gap: 48px;
+}
+
+/* Asymmetric editorial hero */
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.95fr);
+  align-items: center;
+  gap: 48px;
+  padding: 8px 0 16px;
+}
+
+.hero-eyebrow {
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--brand-aviation);
+  margin: 0 0 16px;
+}
+
+.hero-title {
+  font-family: var(--font-display);
+  font-size: clamp(2.15rem, 6.2vw, 4.25rem);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  color: var(--ui-title);
+  margin: 0 0 24px;
+  overflow-wrap: break-word;
+}
+
+.hero-line {
+  font-size: clamp(1.12rem, 2.2vw, 1.32rem);
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--ui-title);
+  margin: 0 0 12px;
+  max-width: 34ch;
+}
+
+.hero-desc {
+  font-size: 0.98rem;
+  line-height: 1.65;
+  color: var(--ui-caption);
+  margin: 0 0 32px;
+  max-width: 46ch;
+}
+
+.hero-actions {
+  gap: 12px 16px;
+}
+
+.btn-primary,
+.btn-secondary,
+.map-ctrl-btn,
+.view-mode-btn,
+.card-format-btn,
+.theme-swatch-btn,
+.bcbp-accordion-summary {
+  min-height: 44px;
+  border-radius: var(--radius-ctrl);
+}
+
+.btn-primary {
+  padding: 0 24px;
+  box-shadow: 0 2px 8px rgba(13, 133, 178, 0.18);
+  transition: background-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(13, 133, 178, 0.24);
+}
+
+.btn-primary:active {
+  transform: translateY(0);
+}
+
+/* Art-directed hero boarding pass with geometric SVG flight-arc watermark */
+.hero-pass-card {
+  border-radius: var(--radius-card);
+  background: var(--ui-card);
+  border: 1px solid var(--ui-line);
+  box-shadow: 0 16px 36px rgba(13, 31, 45, 0.07), 0 2px 6px rgba(13, 31, 45, 0.03);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.hero-pass-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 22px 44px rgba(13, 31, 45, 0.10), 0 4px 10px rgba(13, 31, 45, 0.04);
+}
+
+.hero-pass-top {
+  position: relative;
+  overflow: hidden;
+  padding: 24px;
+}
+
+.hero-pass-watermark {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: #FFFFFF;
+  pointer-events: none;
+}
+
+.hero-pass-brand {
+  position: relative;
+  z-index: 1;
+}
+
+/* Open editorial hairline chapter index (replaces boxed SaaS 3-column widget) */
+.steps-strip {
+  background: transparent;
+  border: none;
+  border-top: 1px solid var(--ui-line);
+  border-bottom: 1px solid var(--ui-line);
+  border-radius: 0;
+  padding: 24px 0;
+  gap: 24px;
+}
+
+.step-num {
+  font-variant-numeric: tabular-nums;
+  color: var(--brand-aviation);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.step-title {
+  color: var(--ui-title);
+  font-weight: 600;
+}
+
+.step-desc {
+  color: var(--ui-caption);
+}
+
+/* Manifesto pull-quote + pure SVG flight horizon divider */
+.manifesto-band {
+  text-align: center;
+  padding: 8px 16px;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.manifesto-quote {
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 3vw, 1.85rem);
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+  color: var(--ui-title);
+  margin: 0 0 24px;
+}
+
+.flight-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  color: var(--brand-aviation);
+}
+
+.flight-divider-line {
+  flex: 1 1 auto;
+  max-width: 140px;
+  height: 1px;
+  background: repeating-linear-gradient(
+    to right,
+    var(--ui-line) 0 5px,
+    transparent 5px 10px
+  );
+}
+
+.flight-divider-plane {
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+
+.section-card,
+.bcbp-accordion {
+  background: var(--ui-card);
+  border: 1px solid var(--ui-line);
+  border-radius: var(--radius-card);
+}
+
+/* Subtle editorial entrance animation */
+@keyframes editorialRise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.reveal-stagger-1 { animation: editorialRise 0.45s ease-out both; }
+.reveal-stagger-2 { animation: editorialRise 0.55s ease-out 0.06s both; }
+.reveal-stagger-3 { animation: editorialRise 0.55s ease-out 0.12s both; }
+.reveal-stagger-4 { animation: editorialRise 0.55s ease-out 0.18s both; }
+
+/* 375px mobile & small viewport protection */
+@media (max-width: 760px) {
+  .page-main {
+    padding: 32px 16px 64px;
+    gap: 32px;
+  }
+  .hero-grid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+    padding: 0;
+  }
+  .hero-title {
+    font-size: clamp(2rem, 8.8vw, 2.75rem);
+    margin-bottom: 16px;
+  }
+  .hero-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .hero-actions .btn-primary,
+  .hero-actions .btn-secondary {
+    width: 100%;
+  }
+  .manifesto-band {
+    padding: 4px 8px;
+  }
+}
+
+/* Accessibility: respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .reveal-stagger-1,
+  .reveal-stagger-2,
+  .reveal-stagger-3,
+  .reveal-stagger-4 {
+    animation: none !important;
+  }
+  .btn-primary,
+  .hero-pass-card,
+  .scroll-progress-bar {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+
+/* ==========================================================================
+   v23 In-Portal Organic Hooks (Equal Post-Submit Pair, Quiet Card Invites,
+   Scarcity Empty-State Invitations)
+   ========================================================================== */
+.card-actions-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+  max-width: 480px;
+}
+
+.btn-companion {
+  background-color: var(--ui-title);
+  color: #FFFFFF;
+}
+
+.btn-companion:hover {
+  background-color: var(--brand-azure);
+  color: #FFFFFF;
+}
+
+.card-actions-secondary {
+  margin-top: 4px;
+  text-align: center;
+}
+
+.dot-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.dot-footer-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+}
+
+.dot-invite-city,
+.dot-invite-friend {
+  font-size: 0.82rem;
+  color: var(--ui-caption);
+  min-height: 36px;
+}
+
+.dot-invite-city:hover,
+.dot-invite-friend:hover {
+  color: var(--brand-aviation);
+}
+
+.dot-inline-status {
+  font-size: 0.8rem;
+  color: var(--brand-azure);
+  min-height: 0;
+}
+
+.dot-inline-status:not(:empty) {
+  margin-top: 6px;
+}
+
+.empty-invite-box {
+  padding: 24px 20px;
+  background: var(--ui-paper-tint);
+  border: 1px dashed var(--ui-line);
+  border-radius: var(--radius-card);
+  text-align: center;
+}
+
+.empty-invite-text {
+  margin: 0 0 8px;
+  font-size: 0.96rem;
+  color: var(--ui-body);
+}
+
+.empty-invite-btn {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--brand-aviation);
+}
+
+@media (max-width: 560px) {
+  .card-actions-pair {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* ==========================================================================
+   v25 Interactive Hero Card Theme Preview & Form Reassurance Polish
+   ========================================================================== */
+.hero-pass-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  transition: background 0.22s ease;
+}
+
+.hero-pass-themes {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(9, 25, 36, 0.26);
+  padding: 5px 7px;
+  border-radius: 9999px;
+  flex-shrink: 0;
+}
+
+.hero-theme-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.55);
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.hero-theme-dot:hover {
+  transform: scale(1.12);
+}
+
+.hero-theme-dot.is-active {
+  border-color: #FFFFFF;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35);
+}
+
+.hero-theme-dot.dot-paper { background: #FCFBF9; }
+.hero-theme-dot.dot-dusk { background: #102A3A; }
+.hero-theme-dot.dot-golden { background: #1C222A; box-shadow: inset 0 0 0 2px #D9A760; }
+
+/* Live hero card theme switching (mirrors js/card.js palettes) */
+.hero-pass-card.is-theme-dusk {
+  background: #102A3A;
+  border-color: rgba(137, 195, 225, 0.28);
+}
+
+.hero-pass-card.is-theme-dusk .hero-pass-top {
+  background: linear-gradient(135deg, #14374D 0%, #091924 100%);
+}
+
+.hero-pass-card.is-theme-dusk .hero-featured-excerpt,
+.hero-pass-card.is-theme-dusk .hero-featured-excerpt:hover {
+  background: #102A3A;
+}
+
+.hero-pass-card.is-theme-dusk .hero-featured-dest { color: #FFFFFF; }
+.hero-pass-card.is-theme-dusk .hero-featured-quote { color: #E2E8F0; }
+.hero-pass-card.is-theme-dusk .hero-featured-meta,
+.hero-pass-card.is-theme-dusk .hero-featured-route { color: #94A3B8; }
+.hero-pass-card.is-theme-dusk .specimen-tag,
+.hero-pass-card.is-theme-dusk .specimen-next-btn { color: #89C3E1; }
+.hero-pass-card.is-theme-dusk .hero-featured-foot { border-top-color: rgba(255, 255, 255, 0.12); }
+
+.hero-pass-card.is-theme-golden {
+  background: #1C222A;
+  border-color: rgba(217, 167, 96, 0.32);
+}
+
+.hero-pass-card.is-theme-golden .hero-pass-top {
+  background: linear-gradient(135deg, #27303C 0%, #12161B 100%);
+}
+
+.hero-pass-card.is-theme-golden .hero-pass-badge {
+  color: #ECC88E;
+}
+
+.hero-pass-card.is-theme-golden .hero-featured-excerpt,
+.hero-pass-card.is-theme-golden .hero-featured-excerpt:hover {
+  background: #1C222A;
+}
+
+.hero-pass-card.is-theme-golden .hero-featured-dest { color: #F8FAFC; }
+.hero-pass-card.is-theme-golden .hero-featured-quote { color: #E2E8F0; }
+.hero-pass-card.is-theme-golden .hero-featured-meta,
+.hero-pass-card.is-theme-golden .hero-featured-route { color: #94A3B8; }
+.hero-pass-card.is-theme-golden .specimen-tag,
+.hero-pass-card.is-theme-golden .specimen-next-btn { color: #D9A760; }
+.hero-pass-card.is-theme-golden .hero-featured-foot { border-top-color: rgba(255, 255, 255, 0.12); }
+
+.form-reassurance {
+  margin: -6px 0 14px;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--brand-azure);
+}

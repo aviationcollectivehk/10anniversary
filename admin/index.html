@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#F8FAFC">
+  <meta name="theme-color" content="#F7F8FA">
   <title>Moderation | Aviation Collective HK</title>
   <link rel="icon" type="image/png" href="../assets/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,11 +12,54 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/styles.css">
   <style>
+    .admin-header-logo {
+      height: 28px;
+      width: auto;
+      display: block;
+      object-fit: contain;
+    }
+    .admin-header-ten {
+      height: 22px;
+      width: auto;
+      display: block;
+      object-fit: contain;
+    }
+    .admin-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .admin-search-input {
+      flex: 1 1 240px;
+      min-width: 200px;
+    }
+    .admin-filter-tabs {
+      display: inline-flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .admin-filter-btn {
+      border: 1px solid var(--ui-line);
+      background: var(--ui-card);
+      color: var(--ui-body);
+      border-radius: 9999px;
+      padding: 6px 13px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .admin-filter-btn.is-active {
+      background: var(--brand-aviation);
+      border-color: var(--brand-aviation);
+      color: #FFFFFF;
+    }
     .admin-status-badge {
       display: inline-block;
       padding: 2px 10px;
       border-radius: 9999px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 600;
       text-transform: uppercase;
     }
@@ -25,6 +68,17 @@
     .status-deleted { background: #FEF2F2; color: #991B1B; }
     .status-sent { background: #EFF6FF; color: #1E40AF; }
     .admin-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+    .btn-approve {
+      background: #065F46;
+      color: #FFFFFF;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .btn-approve:hover { background: #047857; }
     .btn-danger {
       background: #991B1B;
       color: #FFFFFF;
@@ -41,8 +95,12 @@
 <body>
   <header class="site-header">
     <div class="header-inner">
-      <img src="../assets/achk-logo-coloured-cropped.png" alt="Aviation Collective HK" class="achk-logo-img" onerror="this.style.display='none';this.nextElementSibling.classList.remove('is-hidden');">
-      <span class="brand-wordmark-fallback is-hidden">Aviation Collective HK</span>
+      <a href="../" class="header-lockup" aria-label="Aviation Collective HK 10th Anniversary">
+        <img src="../assets/achk-logo-coloured-cropped.png" alt="Aviation Collective HK" class="admin-header-logo" onerror="this.style.display='none';this.nextElementSibling.classList.remove('is-hidden');">
+        <span class="brand-wordmark-fallback is-hidden">Aviation Collective HK</span>
+        <span class="header-lockup-sep" aria-hidden="true"></span>
+        <img src="../assets/10-anni-aviation-blue-cropped.png" alt="10th Anniversary" class="admin-header-ten">
+      </a>
       <span class="form-hint">Portal moderation</span>
     </div>
   </header>
@@ -50,7 +108,7 @@
   <main class="page-main">
     <section id="authCard" class="section-card">
       <h1 class="section-title" style="margin-bottom: 12px;">Admin access</h1>
-      <p class="form-hint" style="margin-bottom: 18px;">Enter the passcode configured in Google Apps Script. Private emails and time-capsule messages are not displayed here.</p>
+      <p class="form-hint" style="margin-bottom: 18px;">Enter the admin passcode to review submitted stories. Private emails and time-capsule messages are not displayed here.</p>
       <form id="adminLoginForm" class="portal-form">
         <div class="form-field">
           <label class="form-label" for="adminPasscode">Passcode</label>
@@ -69,6 +127,15 @@
         <div style="display:flex; gap:10px; align-items:center;">
           <span id="adminCount" class="dots-counter">0 entries</span>
           <button type="button" id="adminRefreshBtn" class="btn-secondary">Refresh</button>
+        </div>
+      </div>
+      <div class="admin-toolbar">
+        <input type="search" id="adminSearchInput" class="form-input admin-search-input" placeholder="Search city, year, name, story, reason, or ID..." aria-label="Search entries">
+        <div class="admin-filter-tabs" id="adminFilterTabs" role="group" aria-label="Filter by status">
+          <button type="button" class="admin-filter-btn is-active" data-status-filter="all">All</button>
+          <button type="button" class="admin-filter-btn" data-status-filter="approved">Approved</button>
+          <button type="button" class="admin-filter-btn" data-status-filter="hidden">Hidden</button>
+          <button type="button" class="admin-filter-btn" data-status-filter="deleted">Deleted</button>
         </div>
       </div>
       <div id="adminActionStatus" class="inline-status" style="margin-bottom:12px;"></div>

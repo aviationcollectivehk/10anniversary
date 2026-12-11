@@ -110,9 +110,9 @@
     if (!cityObj) return '';
     var codesStr = cityObj.codes.join('/');
     if (lang === 'zh-Hant') {
-      return cityObj.zhCity + '，' + cityObj.zhRegion + ' (' + codesStr + ')';
+      return (cityObj.zhCity || cityObj.city) + ' (' + codesStr + ')';
     }
-    return cityObj.city + ', ' + cityObj.region + ' (' + codesStr + ')';
+    return cityObj.city + ' (' + codesStr + ')';
   }
 
   function formatCityShort(cityObj, lang) {
@@ -185,7 +185,7 @@
     return parts.join(' ');
   }
 
-  var POPULAR_CODES = ['NRT', 'LHR', 'TPE', 'SYD', 'YVR', 'CDG', 'JFK', 'ICN', 'SIN', 'BKK', 'MEL', 'ZRH', 'DXB', 'KEF', 'CPT', 'HKG'];
+  var POPULAR_CODES = ['HKG', 'NRT', 'KIX', 'TPE', 'ICN', 'BKK', 'SIN', 'LHR', 'SYD', 'MEL', 'YVR', 'JFK', 'LAX', 'CDG', 'DXB', 'PVG'];
 
   function getPopularCities(limit) {
     var max = limit || 16;

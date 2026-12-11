@@ -19,6 +19,8 @@
     companionApplied: false,
     selectedCityKey: null,
     selectedDestination: null,
+    selectedOrigin: null,
+    originDropdownFocusIndex: -1,
     isOtherDestination: false,
     activeContinent: 'World',
     isSubmitting: false,
@@ -182,7 +184,7 @@
               '<circle cx="44" cy="44" r="33" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="3 2.5" />' +
               '<text x="44" y="34" text-anchor="middle" font-size="8" font-weight="600" letter-spacing="1.2" fill="currentColor">ACHK · 10</text>' +
               '<text x="44" y="51" text-anchor="middle" font-size="10.5" font-weight="700" letter-spacing="0.8" fill="currentColor">' + escapeHtml(st.code) + '</text>' +
-              '<text x="44" y="64" text-anchor="middle" font-size="7.5" font-weight="500" letter-spacing="1" fill="currentColor">2016-2026</text>' +
+              '<text x="44" y="64" text-anchor="middle" font-size="7.5" font-weight="500" letter-spacing="1" fill="currentColor">10 YEARS</text>' +
             '</svg>' +
           '</div>' +
           '<p class="passport-stamp-title">' + escapeHtml(st.title) + '</p>' +
@@ -199,17 +201,15 @@
     var cityObj = citiesMod.findCity(dot.destinationCode || dot.destination);
     if (cityObj) {
       return state.lang === 'zh-Hant'
-        ? cityObj.zhCity + '，' + cityObj.zhRegion
-        : cityObj.city + ', ' + cityObj.region;
+        ? (cityObj.zhCity || cityObj.city)
+        : cityObj.city;
     }
     return citiesMod.normalizeDestinationText(dot.destination || '');
   }
 
   function formatCityInputLabel(cityObj) {
     if (!cityObj) return '';
-    return state.lang === 'zh-Hant'
-      ? cityObj.zhCity + '，' + cityObj.zhRegion + ' (' + cityObj.code + ')'
-      : cityObj.city + ', ' + cityObj.region + ' (' + cityObj.code + ')';
+    return (state.lang === 'zh-Hant' ? (cityObj.zhCity || cityObj.city) : cityObj.city) + ' (' + cityObj.code + ')';
   }
 
   function applyLanguage() {
@@ -239,7 +239,12 @@
     document.getElementById('howItFeelsNow').placeholder = t('q3bPlaceholder');
     document.getElementById('userEmail').placeholder = t('q6Placeholder');
     var originEl = document.getElementById('originCity');
-    if (originEl) originEl.placeholder = t('q4FromPlaceholder');
+    if (originEl) {
+      originEl.placeholder = t('q4FromPlaceholder');
+      if (state.selectedOrigin) {
+        originEl.value = formatCityInputLabel(state.selectedOrigin);
+      }
+    }
 
     // Keep selected city input strictly single-language on toggle
     var cityInput = document.getElementById('citySearchInput');
@@ -265,7 +270,6 @@
     if (mapCtrl) mapCtrl.render(state.dots, state.lang);
     renderArchiveInsights();
     applyViewMode();
-    renderTopCities();
     renderYearFilters();
     renderChapterFilters();
     renderLatestList();
@@ -287,6 +291,33 @@
     updateCharCounters();
   }
 
+  function getHkDayInfo() {
+    var hkMs = Date.now() + 8 * 3600 * 1000;
+    var hkDate = new Date(hkMs);
+    var dayNumber = Math.floor(hkMs / 86400000);
+    var monthsEn = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+    var m = hkDate.getUTCMonth();
+    var d = hkDate.getUTCDate();
+    return {
+      dayNumber: dayNumber,
+      labelEn: d + ' ' + monthsEn[m],
+      labelZh: (m + 1) + ' 月 ' + d + ' 日'
+    };
+  }
+
+  function getTodaysPaperIndex() {
+    if (!state.dots.length) return -1;
+    var featuredIndices = [];
+    for (var fi = 0; fi < state.dots.length; fi++) {
+      if (state.dots[fi].featured) featuredIndices.push(fi);
+    }
+    var dayInfo = getHkDayInfo();
+    if (featuredIndices.length > 0) {
+      return featuredIndices[dayInfo.dayNumber % featuredIndices.length];
+    }
+    return dayInfo.dayNumber % state.dots.length;
+  }
+
   function renderHeroSpecimen() {
     var tagEl = document.getElementById('specimenTag');
     var iataEl = document.getElementById('specimenIata');
@@ -301,55 +332,60 @@
 
     var specCardWrap = document.getElementById('heroSpecimenCard');
     if (!state.dots.length) {
-      if (specCardWrap) specCardWrap.classList.add('is-hidden');
+      // Keep built-in specimen visible while live archive loads (zero blank void)
+      if (specCardWrap) specCardWrap.classList.remove('is-hidden');
+      if (tagEl) tagEl.textContent = t('specimenArchiveBadge');
       return;
     }
     if (specCardWrap) specCardWrap.classList.remove('is-hidden');
 
+    var todaysIdx = getTodaysPaperIndex();
     if (!state.specimenInitialized) {
-      var featuredIdx = -1;
-      for (var fi = 0; fi < state.dots.length; fi++) {
-        if (state.dots[fi].featured) {
-          featuredIdx = fi;
-          break;
-        }
-      }
-      state.specimenIndex = featuredIdx >= 0 ? featuredIdx : 0;
+      state.specimenIndex = todaysIdx >= 0 ? todaysIdx : 0;
       state.specimenInitialized = true;
     }
 
     var idx = state.specimenIndex % state.dots.length;
     var dot = state.dots[idx];
+    var isTodaysPick = (idx === todaysIdx) && (state.dots.length >= 2 || Boolean(dot.featured));
+    var dayInfo = getHkDayInfo();
     var cityObj = citiesMod.findCity(dot.destinationCode || dot.destination);
     var destName = cityObj
       ? (state.lang === 'zh-Hant' ? cityObj.zhCity : cityObj.city)
       : String(dot.destination || '').split(',')[0].trim();
-    var code = cityObj ? cityObj.code : (dot.destinationCode || 'HKG');
+    var code = cityObj ? cityObj.code : (dot.destinationCode || '');
     var reason = i18n.getReasonLabel(dot.reason, state.lang);
 
     var specCard = document.getElementById('heroSpecimenCard');
     if (specCard) specCard.setAttribute('data-specimen-id', dot.submissionId || '');
 
     if (tagEl) {
-      tagEl.textContent = dot.featured ? t('specimenTodayBadge') : t('specimenArchiveBadge');
-      tagEl.classList.toggle('is-featured', Boolean(dot.featured));
+      if (isTodaysPick) {
+        var dateLabel = state.lang === 'zh-Hant' ? dayInfo.labelZh : dayInfo.labelEn;
+        tagEl.textContent = t('specimenTodayBadge') + ' · ' + dateLabel;
+      } else {
+        tagEl.textContent = t('specimenArchiveBadge');
+      }
+      tagEl.classList.toggle('is-featured', Boolean(isTodaysPick));
     }
     if (iataEl) iataEl.textContent = code;
     destEl.textContent = destName;
     if (metaEl) metaEl.textContent = dot.year + (reason ? ' · ' + reason : '');
     quoteEl.textContent = '“' + cardMod.truncateStory(dot.whatHappened, 110) + '”';
 
-    var lat = parseFloat(dot.lat);
-    var lon = parseFloat(dot.lon);
     if (routeEl) {
-      if (!isNaN(lat) && !isNaN(lon) && cardMod.haversineKm) {
-        var km = cardMod.haversineKm(22.308, 113.9185, lat, lon);
-        if (code === 'HKG' || km < 50) {
-          routeEl.textContent = t('routePreviewHome');
-        } else {
-          var kmStr = String(km).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-          routeEl.textContent = t('routePreviewAway')(code, kmStr);
-        }
+      var originRaw = String(dot.origin || '').trim();
+      var originObj = originRaw ? (citiesMod.findCity(originRaw) || null) : null;
+      var lat = parseFloat(dot.lat);
+      var lon = parseFloat(dot.lon);
+      if (originObj && !isNaN(lat) && !isNaN(lon) && cardMod.haversineKm && code) {
+        var km = cardMod.haversineKm(originObj.lat, originObj.lon, lat, lon);
+        var kmStr = String(km).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        routeEl.textContent = km >= 50
+          ? (originObj.code + ' → ' + code + ' · ' + kmStr + (state.lang === 'zh-Hant' ? ' 公里' : ' km'))
+          : (code + ' · ' + dot.year);
+      } else if (code) {
+        routeEl.textContent = code + ' · ' + dot.year;
       } else {
         routeEl.textContent = destName + ' · ' + dot.year;
       }
@@ -516,8 +552,15 @@
         pairedHtml +
         '<div class="dot-footer">' +
           nameHtml +
-          '<button type="button" class="btn-link share-dot-btn" data-share-id="' + escapeHtml(dot.submissionId) + '">' + escapeHtml(t('shareBtn')) + '</button>' +
+          '<div class="dot-footer-actions">' +
+            (dot.destinationCode
+              ? '<button type="button" class="btn-link dot-invite-city" data-prefill-city="' + escapeHtml(dot.destinationCode) + '">' + escapeHtml(t('cardAddCityLink')(dest)) + '</button>'
+              : '') +
+            '<button type="button" class="btn-link dot-invite-friend" data-invite-id="' + escapeHtml(dot.submissionId) + '">' + escapeHtml(t('cardInviteShort')) + '</button>' +
+            '<button type="button" class="btn-link share-dot-btn" data-share-id="' + escapeHtml(dot.submissionId) + '">' + escapeHtml(t('shareBtn')) + '</button>' +
+          '</div>' +
         '</div>' +
+        '<div class="dot-inline-status" data-invite-status="' + escapeHtml(dot.submissionId) + '" aria-live="polite"></div>' +
       '</article>'
     );
   }
@@ -583,33 +626,6 @@
       );
     }).join('');
     block.classList.remove('is-hidden');
-  }
-
-  function renderTopCities() {
-    var block = document.getElementById('mostDotsBlock');
-    var listEl = document.getElementById('topCitiesList');
-    if (!mapCtrl) {
-      block.classList.add('is-hidden');
-      return;
-    }
-    var groups = mapCtrl.getGroups().slice().sort(function (a, b) {
-      return b.count - a.count;
-    }).slice(0, 5);
-    if (!groups.length) {
-      block.classList.add('is-hidden');
-      return;
-    }
-    block.classList.remove('is-hidden');
-    listEl.innerHTML = groups.map(function (g) {
-      var label = state.lang === 'zh-Hant' ? g.cityZh : g.cityEn;
-      return (
-        '<li>' +
-          '<button type="button" class="top-city-chip" data-top-city="' + escapeHtml(g.key) + '">' +
-            escapeHtml(label) + ' <span class="top-city-count">' + g.count + '</span>' +
-          '</button>' +
-        '</li>'
-      );
-    }).join('');
   }
 
   function renderChapterFilters() {
@@ -745,10 +761,14 @@
     }
     var originInput = document.getElementById('originCity');
     if (originInput && parsed.origin) {
-      var matchedOrigin = citiesMod.byCode[parsed.origin];
-      originInput.value = matchedOrigin
-        ? ((state.lang === 'zh-Hant' ? matchedOrigin.zhCity : matchedOrigin.city) + ' (' + matchedOrigin.code + ')')
-        : parsed.origin;
+      var matchedOrigin = citiesMod.byCode[parsed.origin] || citiesMod.findCity(parsed.origin);
+      if (matchedOrigin) {
+        selectOriginByCode(matchedOrigin.code);
+      } else {
+        state.selectedOrigin = null;
+        originInput.value = parsed.origin;
+        syncOriginClearBtn();
+      }
     }
     var monthLabel = getMonthLabel(parsed.month);
 
@@ -834,13 +854,33 @@
       randomBtn.classList.toggle('is-hidden', state.dots.length < 2);
     }
     if (!state.dots.length) {
-      listEl.innerHTML = '<p class="form-hint">' + escapeHtml(t('emptyStories')) + '</p>';
+      listEl.innerHTML =
+        '<div class="empty-invite-box">' +
+          '<p class="empty-invite-text">' + escapeHtml(t('emptyStories')) + '</p>' +
+          '<button type="button" class="btn-link empty-invite-btn" data-open-submit="1">' + escapeHtml(t('emptyChapterCta')) + '</button>' +
+        '</div>';
       loadWrap.classList.add('is-hidden');
       return;
     }
     var filtered = getFilteredDots();
     if (!filtered.length) {
-      listEl.innerHTML = '<p class="form-hint">' + escapeHtml(t('emptyFilterStories')) + '</p>';
+      var msg = t('emptyFilterStories');
+      var cta = t('emptyChapterCta');
+      var attrs = 'data-open-submit="1"';
+      if (state.activeYear !== 'ALL') {
+        msg = t('emptyYearPrompt')(state.activeYear);
+        cta = t('emptyYearCta')(state.activeYear);
+        attrs = 'data-prefill-year="' + escapeHtml(state.activeYear) + '"';
+      } else if (state.activeChapter !== 'ALL') {
+        var chLabel = i18n.getReasonLabel(state.activeChapter, state.lang);
+        msg = t('emptyChapterPrompt')(chLabel);
+        attrs = 'data-prefill-reason="' + escapeHtml(state.activeChapter) + '"';
+      }
+      listEl.innerHTML =
+        '<div class="empty-invite-box">' +
+          '<p class="empty-invite-text">' + escapeHtml(msg) + '</p>' +
+          '<button type="button" class="btn-link empty-invite-btn" ' + attrs + '>' + escapeHtml(cta) + '</button>' +
+        '</div>';
       loadWrap.classList.add('is-hidden');
       return;
     }
@@ -947,7 +987,6 @@
     renderHeroSpecimen();
     renderArchiveInsights();
     applyViewMode();
-    renderTopCities();
     renderYearFilters();
     renderChapterFilters();
     renderLatestList();
@@ -1104,12 +1143,10 @@
       matches.forEach(function (c) {
         var sel = state.selectedDestination && state.selectedDestination.code === c.code ? ' is-selected' : '';
         var primaryName = state.lang === 'zh-Hant' ? (c.zhCity || c.city) : c.city;
-        var subRegion = state.lang === 'zh-Hant' ? (c.zhRegion || c.region) : c.region;
         html +=
           '<button type="button" class="city-option' + sel + '" data-city-code="' + escapeHtml(c.code) + '" role="option">' +
             '<span class="city-opt-names">' +
               '<span class="city-opt-primary">' + highlightMatchHtml(primaryName, q) + '</span>' +
-              '<span class="city-opt-region">' + highlightMatchHtml(subRegion, q) + '</span>' +
             '</span>' +
             '<span class="city-opt-iata">' + highlightMatchHtml(c.code, q) + '</span>' +
           '</button>';
@@ -1155,6 +1192,7 @@
 
     if (code === '__OTHER__') {
       state.selectedDestination = null;
+    state.selectedOrigin = null;
       state.isOtherDestination = true;
       input.value = t('q4OtherOption');
       syncCityClearBtn();
@@ -1173,6 +1211,79 @@
     otherBox.classList.add('is-hidden');
     updateLiveRoutePreview();
   }
+
+  function syncOriginClearBtn() {
+    var input = document.getElementById('originCity');
+    var clearBtn = document.getElementById('originClearBtn');
+    if (input && clearBtn) {
+      clearBtn.classList.toggle('is-hidden', !input.value.trim());
+    }
+  }
+
+  function closeOriginDropdown() {
+    var dd = document.getElementById('originDropdown');
+    var input = document.getElementById('originCity');
+    if (dd) dd.classList.add('is-hidden');
+    if (input) input.setAttribute('aria-expanded', 'false');
+    state.originDropdownFocusIndex = -1;
+  }
+
+  function updateOriginDropdownFocus(newIdx) {
+    var dd = document.getElementById('originDropdown');
+    if (!dd) return;
+    var opts = dd.querySelectorAll('button[data-origin-code]');
+    if (!opts.length) return;
+    state.originDropdownFocusIndex = ((newIdx % opts.length) + opts.length) % opts.length;
+    opts.forEach(function (el, i) {
+      el.classList.toggle('is-focused', i === state.originDropdownFocusIndex);
+      if (i === state.originDropdownFocusIndex) {
+        el.scrollIntoView({ block: 'nearest' });
+      }
+    });
+  }
+
+  function renderOriginDropdown(query) {
+    var dd = document.getElementById('originDropdown');
+    var input = document.getElementById('originCity');
+    if (!dd || !input) return;
+    var q = String(query || '').trim();
+    var matches = citiesMod.searchCities(q, q ? 12 : 16);
+    state.originDropdownFocusIndex = -1;
+
+    var html = '';
+    if (!q && matches.length) {
+      html += '<div class="city-dropdown-header">' + escapeHtml(t('q4PopularHeader')) + '</div>';
+    }
+    if (!matches.length) {
+      html += '<div class="city-option city-option-empty">' + escapeHtml(t('q4NoMatch')) + '</div>';
+    } else {
+      matches.forEach(function (c) {
+        var sel = state.selectedOrigin && state.selectedOrigin.code === c.code ? ' is-selected' : '';
+        var primaryName = state.lang === 'zh-Hant' ? (c.zhCity || c.city) : c.city;
+        html +=
+          '<button type="button" class="city-option' + sel + '" data-origin-code="' + escapeHtml(c.code) + '" role="option">' +
+            '<span class="city-opt-names">' +
+              '<span class="city-opt-primary">' + highlightMatchHtml(primaryName, q) + '</span>' +
+            '</span>' +
+            '<span class="city-opt-iata">' + highlightMatchHtml(c.code, q) + '</span>' +
+          '</button>';
+      });
+    }
+    dd.innerHTML = html;
+    dd.classList.remove('is-hidden');
+    input.setAttribute('aria-expanded', 'true');
+  }
+
+  function selectOriginByCode(code) {
+    var input = document.getElementById('originCity');
+    closeOriginDropdown();
+    var cityObj = citiesMod.byCode[code];
+    if (!cityObj || !input) return;
+    state.selectedOrigin = cityObj;
+    input.value = formatCityInputLabel(cityObj);
+    syncOriginClearBtn();
+  }
+
 
   /* Validation helpers */
   function containsBlockedContent(text) {
@@ -1324,16 +1435,9 @@
     syncEmailRequiredStar();
   }
 
-  /* Submit button disabled until Privacy-read checkbox is checked */
   function syncSubmitAvailability() {
-    var privacyCb = document.getElementById('consentPrivacy');
     var submitBtn = document.getElementById('submitBtn');
-    var hint = document.getElementById('submitDisabledHint');
-    if (!privacyCb || !submitBtn) return;
-    submitBtn.disabled = state.isSubmitting || !privacyCb.checked;
-    if (hint) {
-      hint.classList.toggle('is-hidden', privacyCb.checked || state.isSubmitting);
-    }
+    if (submitBtn) submitBtn.disabled = Boolean(state.isSubmitting);
   }
 
   function renderPostSubmitCard(dot) {
@@ -1384,6 +1488,31 @@
     return null;
   }
 
+  function copyTextToClipboard(text, onDone) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        if (onDone) onDone();
+      }).catch(function () {
+        fallbackCopy(text, onDone);
+      });
+      return;
+    }
+    fallbackCopy(text, onDone);
+  }
+
+  function fallbackCopy(text, onDone) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    if (onDone) onDone();
+  }
+
   function inviteFriendForDot(dot, statusEl) {
     if (!dot) return;
     var cityObj = citiesMod.findCity(dot.destinationCode || dot.destination);
@@ -1392,20 +1521,9 @@
       : String(dot.destination || '').split(',')[0].trim();
     var shareUrl = global.location.origin + global.location.pathname + '?with=' + encodeURIComponent(dot.submissionId) + '#add-dot-section';
     var text = t('inviteFriendText')(cityName, dot.year, shareUrl);
-
-    if (navigator.share) {
-      navigator.share({
-        title: t('pageTitle'),
-        text: text,
-        url: shareUrl
-      }).catch(function () {});
-      return;
-    }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function () {
-        if (statusEl) statusEl.textContent = t('inviteFriendCopied');
-      });
-    }
+    copyTextToClipboard(text, function () {
+      if (statusEl) statusEl.textContent = t('inviteFriendCopied');
+    });
   }
 
   function resetFormForAnotherStory() {
@@ -1428,8 +1546,11 @@
     document.getElementById('submitBtn').textContent = t('submitBtn');
     clearFormError();
     syncCityClearBtn();
+    syncOriginClearBtn();
     syncCapsuleEmailVisibility();
     syncSubmitAvailability();
+    initScrollProgress();
+    initHeroPassThemes();
     updateCharCounters();
     var bcbpStatus = document.getElementById('bcbpStatus');
     if (bcbpStatus) { bcbpStatus.textContent = ''; bcbpStatus.classList.remove('is-ok'); }
@@ -1464,6 +1585,7 @@
               howItFeelsNow: d.howItFeelsNow || '',
               destination: citiesMod.normalizeDestinationText(d.destination || ''),
               destinationCode: d.destinationCode || '',
+              origin: d.origin || '',
               lat: d.lat === '' || d.lat === null || typeof d.lat === 'undefined' ? '' : parseFloat(d.lat),
               lon: d.lon === '' || d.lon === null || typeof d.lon === 'undefined' ? '' : parseFloat(d.lon),
               displayName: d.displayName || '',
@@ -1517,7 +1639,6 @@
     var originInput = document.getElementById('originCity');
     var originVal = originInput ? originInput.value.trim() : '';
     var needsEmail = hasCapsuleMessage || consentMarketing;
-    var consentPrivacy = document.getElementById('consentPrivacy').checked;
     var consentShowName = displayName.length > 0;
     var websiteHp = document.getElementById('websiteField').value;
 
@@ -1535,7 +1656,7 @@
       }
       destText = citiesMod.normalizeDestinationText(otherName);
     } else if (state.selectedDestination) {
-      destText = state.selectedDestination.city + ', ' + state.selectedDestination.region + ' (' + state.selectedDestination.code + ')';
+      destText = state.selectedDestination.city + ' (' + state.selectedDestination.code + ')';
       destCode = state.selectedDestination.code;
       destLat = state.selectedDestination.lat;
       destLon = state.selectedDestination.lon;
@@ -1543,7 +1664,7 @@
       var typed = cityInput.value.trim();
       var matched = citiesMod.findCity(typed);
       if (matched) {
-        destText = matched.city + ', ' + matched.region + ' (' + matched.code + ')';
+        destText = matched.city + ' (' + matched.code + ')';
         destCode = matched.code;
         destLat = matched.lat;
         destLon = matched.lon;
@@ -1595,10 +1716,7 @@
       showFormError(t('errConsentPublish'), document.getElementById('consentPublish'));
       return;
     }
-    if (!consentPrivacy) {
-      showFormError(t('errPrivacyAck'), document.getElementById('consentPrivacy'));
-      return;
-    }
+
 
     state.isSubmitting = true;
     var submitBtn = document.getElementById('submitBtn');
@@ -2008,11 +2126,7 @@
       if (mapCtrl) mapCtrl.setActiveCityKey(null);
     });
 
-    document.getElementById('topCitiesList').addEventListener('click', function (e) {
-      var btn = e.target.closest('[data-top-city]');
-      if (!btn) return;
-      openCityPanelByKey(btn.getAttribute('data-top-city'), true);
-    });
+
 
     document.getElementById('chapterFilterBar').addEventListener('click', function (e) {
       var btn = e.target.closest('[data-chapter]');
@@ -2088,8 +2202,65 @@
       if (!opt) return;
       selectCityByCode(opt.getAttribute('data-city-code'));
     });
+    var originInput = document.getElementById('originCity');
+    var originDropdown = document.getElementById('originDropdown');
+    var originClearBtn = document.getElementById('originClearBtn');
+    var originSearchTimer = null;
+
+    if (originInput && originDropdown) {
+      originInput.addEventListener('focus', function () {
+        var query = state.selectedOrigin ? '' : originInput.value;
+        renderOriginDropdown(query);
+      });
+      originInput.addEventListener('input', function () {
+        state.selectedOrigin = null;
+        syncOriginClearBtn();
+        clearTimeout(originSearchTimer);
+        originSearchTimer = setTimeout(function () {
+          renderOriginDropdown(originInput.value);
+        }, 150);
+      });
+      originInput.addEventListener('keydown', function (e) {
+        if (originDropdown.classList.contains('is-hidden')) return;
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          updateOriginDropdownFocus(state.originDropdownFocusIndex + 1);
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          updateOriginDropdownFocus(state.originDropdownFocusIndex - 1);
+        } else if (e.key === 'Enter') {
+          var opts = originDropdown.querySelectorAll('button[data-origin-code]');
+          if (state.originDropdownFocusIndex >= 0 && opts[state.originDropdownFocusIndex]) {
+            e.preventDefault();
+            selectOriginByCode(opts[state.originDropdownFocusIndex].getAttribute('data-origin-code'));
+          }
+        } else if (e.key === 'Escape') {
+          closeOriginDropdown();
+        }
+      });
+      if (originClearBtn) {
+        originClearBtn.addEventListener('click', function () {
+          originInput.value = '';
+          state.selectedOrigin = null;
+          syncOriginClearBtn();
+          originInput.focus();
+          renderOriginDropdown('');
+        });
+      }
+      originDropdown.addEventListener('click', function (e) {
+        var opt = e.target.closest('[data-origin-code]');
+        if (!opt) return;
+        selectOriginByCode(opt.getAttribute('data-origin-code'));
+      });
+    }
+
     document.addEventListener('click', function (e) {
       if (!e.target.closest('.city-picker')) {
+        closeCityDropdown();
+        closeOriginDropdown();
+      } else if (!e.target.closest('.origin-picker')) {
+        closeOriginDropdown();
+      } else {
         closeCityDropdown();
       }
     });
@@ -2171,7 +2342,7 @@
     });
     document.getElementById('postShareStoryBtn').addEventListener('click', function () {
       if (!state.submittedDot) return;
-      cardMod.shareToStoryOrFallback(state.submittedDot, state.lang, state.postCardTheme || 'paper', function () {
+      cardMod.shareToStoryOrFallback(state.submittedDot, state.lang, state.postCardTheme || 'paper', state.postCardFormat || '9:16', function () {
         document.getElementById('postCardStatus').textContent = t('shareStoryFallback');
       });
     });
@@ -2187,15 +2358,16 @@
         cardMod.downloadCanvas(canvas, name);
       });
     });
-    document.getElementById('postCopyBtn').addEventListener('click', function () {
-      if (!state.submittedDot) return;
-      var text = cardMod.formatCardCopyText(state.submittedDot, state.lang);
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(function () {
+    var postCopyBtn = document.getElementById('postCopyBtn');
+    if (postCopyBtn) {
+      postCopyBtn.addEventListener('click', function () {
+        if (!state.submittedDot) return;
+        var text = cardMod.formatCardCopyText(state.submittedDot, state.lang);
+        copyTextToClipboard(text, function () {
           document.getElementById('postCardStatus').textContent = t('cardCopied');
         });
-      }
-    });
+      });
+    }
     document.getElementById('addAnotherBtn').addEventListener('click', resetFormForAnotherStory);
 
     document.addEventListener('click', function (e) {
@@ -2214,6 +2386,42 @@
         highlightStoryById(jumpBtn.getAttribute('data-jump-id'));
         return;
       }
+      var inviteBtn = e.target.closest('[data-invite-id]');
+      if (inviteBtn) {
+        var invId = inviteBtn.getAttribute('data-invite-id');
+        var invDot = findDotById(invId);
+        var invStatus = document.querySelector('[data-invite-status="' + invId + '"]');
+        if (invDot) inviteFriendForDot(invDot, invStatus);
+        return;
+      }
+      var preCityBtn = e.target.closest('.dot-invite-city[data-prefill-city]');
+      if (preCityBtn) {
+        var pCode = preCityBtn.getAttribute('data-prefill-city');
+        setPageView('submit', true);
+        if (pCode) selectCityByCode(pCode);
+        return;
+      }
+      var preYearBtn = e.target.closest('[data-prefill-year]');
+      if (preYearBtn) {
+        var pYr = preYearBtn.getAttribute('data-prefill-year');
+        setPageView('submit', true);
+        var yrEl = document.getElementById('travelYear');
+        if (yrEl && pYr) yrEl.value = pYr;
+        return;
+      }
+      var preReasonBtn = e.target.closest('[data-prefill-reason]');
+      if (preReasonBtn) {
+        var pR = preReasonBtn.getAttribute('data-prefill-reason');
+        setPageView('submit', true);
+        var rEl = document.getElementById('travelReason');
+        if (rEl && pR) rEl.value = pR;
+        return;
+      }
+      var openSubBtn = e.target.closest('[data-open-submit]');
+      if (openSubBtn) {
+        setPageView('submit', true);
+        return;
+      }
       var btn = e.target.closest('[data-share-id]');
       if (!btn) return;
       var dot = findDotById(btn.getAttribute('data-share-id'));
@@ -2230,7 +2438,7 @@
 
     document.getElementById('modalShareStoryBtn').addEventListener('click', function () {
       if (!state.modalDot) return;
-      cardMod.shareToStoryOrFallback(state.modalDot, state.lang, state.modalCardTheme || 'paper', function () {
+      cardMod.shareToStoryOrFallback(state.modalDot, state.lang, state.modalCardTheme || 'paper', '9:16', function () {
         document.getElementById('shareModalStatus').textContent = t('shareStoryFallback');
       });
     });
@@ -2267,6 +2475,41 @@
         });
       }
     });
+  }
+
+
+
+  function initHeroPassThemes() {
+    var group = document.getElementById('heroPassThemes');
+    var card = document.querySelector('.hero-pass-card');
+    if (!group || !card) return;
+    group.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-hero-theme]');
+      if (!btn) return;
+      e.stopPropagation();
+      var th = btn.getAttribute('data-hero-theme') || 'paper';
+      card.classList.remove('is-theme-paper', 'is-theme-dusk', 'is-theme-golden');
+      card.classList.add('is-theme-' + th);
+      group.querySelectorAll('[data-hero-theme]').forEach(function (b) {
+        b.classList.toggle('is-active', b === btn);
+      });
+      state.postCardTheme = th;
+      state.modalCardTheme = th;
+    });
+  }
+
+  function initScrollProgress() {
+    var bar = document.getElementById('scrollProgressBar');
+    if (!bar) return;
+    function updateBar() {
+      var doc = document.documentElement;
+      var maxScroll = (doc.scrollHeight || 0) - (global.innerHeight || 0);
+      var pct = maxScroll > 0 ? Math.min(100, Math.max(0, (global.scrollY / maxScroll) * 100)) : 0;
+      bar.style.width = pct.toFixed(1) + '%';
+    }
+    global.addEventListener('scroll', updateBar, { passive: true });
+    global.addEventListener('resize', updateBar, { passive: true });
+    updateBar();
   }
 
   function init() {

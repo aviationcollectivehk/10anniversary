@@ -1,10 +1,12 @@
-/* Hidden admin moderation controller (passcode verified server-side in Apps Script) */
+/* Hidden admin moderation controller (passcode verified server-side) */
 (function (global) {
   'use strict';
 
   var cfg = global.ACHK_PORTAL_CONFIG || {};
   var passcodeCache = '';
   var entries = [];
+  var searchQuery = '';
+  var statusFilter = 'all';
 
   function escapeHtml(str) {
     return String(str || '')
@@ -17,7 +19,7 @@
 
   function postAdmin(payload) {
     if (!cfg.WEB_APP_URL) {
-      return Promise.reject(new Error('WEB_APP_URL is not configured in js/config.js.'));
+      return Promise.reject(new Error('Portal backend URL is not configured.'));
     }
     return fetch(cfg.WEB_APP_URL + '?', {
       method: 'POST',
@@ -30,15 +32,54 @@
     });
   }
 
+  function getFilteredEntries() {
+    var q = searchQuery.trim().toLowerCase();
+    return entries.filter(function (row) {
+      var st = String(row.status || 'approved').toLowerCase();
+      if (statusFilter !== 'all' && st !== statusFilter) return false;
+      if (!q) return true;
+      var blob = [
+        row.destination,
+        row.origin,
+        row.year,
+        row.displayName,
+        row.reason,
+        row.whatHappened,
+        row.howItFeelsNow,
+        row.submissionId,
+        st
+      ].join(' ').toLowerCase();
+      return blob.indexOf(q) !== -1;
+    });
+  }
+
   function renderEntries() {
     var listEl = document.getElementById('adminEntries');
-    document.getElementById('adminCount').textContent = entries.length + ' entries';
-    if (!entries.length) {
-      listEl.innerHTML = '<p class="form-hint">No entries found.</p>';
+    var filtered = getFilteredEntries();
+    var countEl = document.getElementById('adminCount');
+    if (searchQuery.trim() || statusFilter !== 'all') {
+      countEl.textContent = filtered.length + ' of ' + entries.length + (entries.length === 1 ? ' entry' : ' entries');
+    } else {
+      countEl.textContent = entries.length + (entries.length === 1 ? ' entry' : ' entries');
+    }
+
+    if (!filtered.length) {
+      listEl.innerHTML = '<p class="form-hint">No matching entries found.</p>';
       return;
     }
-    listEl.innerHTML = entries.map(function (row) {
+
+    listEl.innerHTML = filtered.map(function (row) {
       var st = String(row.status || 'approved').toLowerCase();
+      var actions = '';
+      if (st !== 'approved') {
+        actions += '<button type="button" class="btn-approve" data-mod-action="approved" data-mod-id="' + escapeHtml(row.submissionId) + '">Approve</button>';
+      }
+      if (st !== 'hidden') {
+        actions += '<button type="button" class="btn-secondary" data-mod-action="hidden" data-mod-id="' + escapeHtml(row.submissionId) + '">Hide</button>';
+      }
+      if (st !== 'deleted') {
+        actions += '<button type="button" class="btn-danger" data-mod-action="deleted" data-mod-id="' + escapeHtml(row.submissionId) + '">Delete</button>';
+      }
       return (
         '<article class="dot-entry">' +
           '<div class="dot-meta">' +
@@ -54,10 +95,7 @@
             '<span>Time: ' + escapeHtml(row.timestamp) + '</span>' +
             (row.displayName ? '<span>Name: ' + escapeHtml(row.displayName) + '</span>' : '<span>Anonymous</span>') +
           '</div>' +
-          '<div class="admin-actions">' +
-            '<button type="button" class="btn-secondary" data-mod-action="hidden" data-mod-id="' + escapeHtml(row.submissionId) + '">Hide</button>' +
-            '<button type="button" class="btn-danger" data-mod-action="deleted" data-mod-id="' + escapeHtml(row.submissionId) + '">Delete</button>' +
-          '</div>' +
+          '<div class="admin-actions">' + actions + '</div>' +
         '</article>'
       );
     }).join('');
@@ -91,7 +129,7 @@
     loadList()
       .catch(function (err) {
         passcodeCache = '';
-        errBox.textContent = err.message || 'Invalid passcode or backend unavailable.';
+        errBox.textContent = err.message || 'Invalid passcode or service unavailable.';
         errBox.classList.remove('is-hidden');
       })
       .finally(function () {
@@ -105,14 +143,37 @@
     });
   });
 
+  var searchInput = document.getElementById('adminSearchInput');
+  if (searchInput) {
+    searchInput.addEventListener('input', function () {
+      searchQuery = searchInput.value;
+      renderEntries();
+    });
+  }
+
+  var filterTabs = document.getElementById('adminFilterTabs');
+  if (filterTabs) {
+    filterTabs.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-status-filter]');
+      if (!btn) return;
+      statusFilter = btn.getAttribute('data-status-filter') || 'all';
+      filterTabs.querySelectorAll('.admin-filter-btn').forEach(function (b) {
+        b.classList.toggle('is-active', b === btn);
+      });
+      renderEntries();
+    });
+  }
+
   document.getElementById('adminEntries').addEventListener('click', function (e) {
     var btn = e.target.closest('[data-mod-action]');
     if (!btn) return;
     var action = btn.getAttribute('data-mod-action');
     var subId = btn.getAttribute('data-mod-id');
-    var confirmMsg = action === 'hidden'
-      ? 'Hide this story? It will disappear from the map.'
-      : 'Delete this story? This cannot be undone from the portal. The row stays in the Sheet, marked deleted.';
+    var confirmMsg = action === 'approved'
+      ? 'Approve this story so it appears publicly on the map?'
+      : action === 'hidden'
+        ? 'Hide this story? It will disappear from the map.'
+        : 'Delete this story? It will be permanently removed from public view.';
     if (!global.confirm(confirmMsg)) return;
 
     btn.disabled = true;

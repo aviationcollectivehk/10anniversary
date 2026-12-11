@@ -1,129 +1,104 @@
-/* In-browser archival keepsake travel card generator
-   Canvas 1080x1920 (9:16 Instagram Story) & 1080x1350 (4:5 Feed)
-   3 curated editorial paper themes: 'paper' (Warm Paper), 'dusk' (Skyline Dusk), 'linen' (Linen Sand)
-   Features auto-framed destination route drawing from HKG, poetic distance line,
-   tilted circular archival passport stamp, perforated tear line, and optional 5-year capsule badge. */
+/* In-browser archival keepsake travel card generator (v20)
+   Canvas 1080x1920 (9:16 Instagram Story with 260px top/bottom safe margins)
+   & 1080x1350 (4:5 Feed post).
+   3 editorial themes: 'paper' (Warm Paper), 'dusk' (Aviation Azure), 'golden' (Evening Horizon).
+   All themes display the cropped ACHK + 10th anniversary lockup, honest route/destination strip,
+   and dynamic live site domain. */
 (function (global) {
   'use strict';
 
-  var HKG_LAT = 22.308;
-  var HKG_LON = 113.9185;
   var cachedLogoColoured = null;
   var cachedLogoWhite = null;
-  var cachedAnniImg = null;
+  var cachedAnniBlue = null;
+  var cachedAnniWhite = null;
   var assetsLoaded = false;
   var assetQueue = [];
 
   var THEMES = {
     paper: {
-      outerBg: '#EFECE3',
-      cardBg: '#FAF8F2',
-      frameStroke: '#DDDAD0',
-      topBar: '#258FBC',
-      titleInk: '#191F28',
-      bodyInk: '#1F2630',
-      subInk: '#333D4B',
-      mutedInk: '#64707D',
-      accentInk: '#258FBC',
-      accentDeep: '#1D6C8F',
-      sepiaInk: '#7D735A',
-      pillBg: '#FFFFFF',
-      pillStroke: '#258FBC',
+      outerBg: '#EEF2F6',
+      cardBg: '#FFFFFF',
+      cardShadow: 'rgba(15, 23, 42, 0.08)',
+      frameStroke: '#E2E8F0',
+      topBar: '#0D85B2',
+      titleInk: '#0F172A',
+      bodyInk: '#1E293B',
+      subInk: '#475569',
+      mutedInk: '#64748B',
+      accentInk: '#0D85B2',
+      accentDeep: '#145E80',
+      divider: '#E2E8F0',
+      perfStroke: '#CBD5E1',
+      routeBg: '#F8FAFC',
+      routeStroke: '#E2E8F0',
+      arcColor: '#0D85B2',
+      arcMuted: '#CBD5E1',
       capsuleBg: '#EBF6FC',
-      capsuleStroke: '#89C3E1',
-      capsuleInk: '#1D6C8F',
-      perfStroke: '#DCD9CE',
-      mapOcean: '#EFF5F9',
-      mapOceanStroke: '#D2DCE4',
-      mapGrat: '#DFEAf2',
-      mapLand: '#E7E4DA',
-      mapLandStroke: '#B5B1A4',
-      arcColor: '#258FBC',
-      arcArrow: '#1D6C8F',
-      pinHalo: 'rgba(37,143,188,0.22)',
-      pinCore: '#258FBC',
-      pinBorder: '#FFFFFF',
-      stripBg: '#FFFFFF',
-      stampRing: 'rgba(125, 115, 90, 0.58)',
-      stampText: 'rgba(125, 115, 90, 0.85)',
-      stampCode: 'rgba(29, 108, 143, 0.90)',
+      capsuleStroke: '#B8DFF2',
+      capsuleInk: '#145E80',
       useWhiteLogo: false
     },
     dusk: {
-      outerBg: '#123F54',
-      cardBg: '#185470',
-      frameStroke: 'rgba(255, 255, 255, 0.18)',
+      outerBg: '#091924',
+      cardBg: '#102A3A',
+      cardShadow: 'rgba(0, 0, 0, 0.34)',
+      frameStroke: 'rgba(137, 195, 225, 0.22)',
       topBar: '#89C3E1',
       titleInk: '#FFFFFF',
-      bodyInk: '#F4F8FB',
-      subInk: '#DCEAF2',
-      mutedInk: 'rgba(255, 255, 255, 0.72)',
+      bodyInk: '#F1F5F9',
+      subInk: '#CBD5E1',
+      mutedInk: '#94A3B8',
       accentInk: '#89C3E1',
-      accentDeep: '#B5DEF2',
-      sepiaInk: '#D8CDB4',
-      pillBg: 'rgba(255, 255, 255, 0.10)',
-      pillStroke: 'rgba(137, 195, 225, 0.65)',
-      capsuleBg: 'rgba(137, 195, 225, 0.18)',
-      capsuleStroke: 'rgba(137, 195, 225, 0.55)',
-      capsuleInk: '#E3F4FC',
-      perfStroke: 'rgba(255, 255, 255, 0.24)',
-      mapOcean: '#12435A',
-      mapOceanStroke: 'rgba(255, 255, 255, 0.16)',
-      mapGrat: 'rgba(255, 255, 255, 0.08)',
-      mapLand: '#216686',
-      mapLandStroke: 'rgba(137, 195, 225, 0.35)',
+      accentDeep: '#BAE6FD',
+      divider: 'rgba(255, 255, 255, 0.14)',
+      perfStroke: 'rgba(137, 195, 225, 0.28)',
+      routeBg: '#0C212E',
+      routeStroke: 'rgba(137, 195, 225, 0.18)',
       arcColor: '#89C3E1',
-      arcArrow: '#FFFFFF',
-      pinHalo: 'rgba(137, 195, 225, 0.32)',
-      pinCore: '#89C3E1',
-      pinBorder: '#185470',
-      stripBg: '#134760',
-      stampRing: 'rgba(216, 205, 180, 0.55)',
-      stampText: 'rgba(216, 205, 180, 0.85)',
-      stampCode: '#FFFFFF',
+      arcMuted: 'rgba(137, 195, 225, 0.28)',
+      capsuleBg: 'rgba(137, 195, 225, 0.14)',
+      capsuleStroke: 'rgba(137, 195, 225, 0.42)',
+      capsuleInk: '#E0F2FE',
       useWhiteLogo: true
     },
     golden: {
-      outerBg: '#332419',
-      cardBg: '#422F20',
-      frameStroke: 'rgba(244, 217, 178, 0.22)',
-      topBar: '#E0A458',
-      titleInk: '#FBF5EA',
-      bodyInk: '#F5ECDD',
-      subInk: '#E3D2BA',
-      mutedInk: 'rgba(245, 236, 221, 0.72)',
-      accentInk: '#E0A458',
-      accentDeep: '#F2C585',
-      sepiaInk: '#D5B58B',
-      pillBg: 'rgba(224, 164, 88, 0.14)',
-      pillStroke: 'rgba(224, 164, 88, 0.68)',
-      capsuleBg: 'rgba(224, 164, 88, 0.18)',
-      capsuleStroke: 'rgba(224, 164, 88, 0.55)',
-      capsuleInk: '#F7DFB9',
-      perfStroke: 'rgba(244, 217, 178, 0.25)',
-      mapOcean: '#352519',
-      mapOceanStroke: 'rgba(244, 217, 178, 0.16)',
-      mapGrat: 'rgba(244, 217, 178, 0.08)',
-      mapLand: '#523B29',
-      mapLandStroke: 'rgba(224, 164, 88, 0.36)',
-      arcColor: '#E0A458',
-      arcArrow: '#FBF5EA',
-      pinHalo: 'rgba(224, 164, 88, 0.32)',
-      pinCore: '#E0A458',
-      pinBorder: '#422F20',
-      stripBg: '#37271B',
-      stampRing: 'rgba(224, 164, 88, 0.58)',
-      stampText: 'rgba(242, 197, 133, 0.88)',
-      stampCode: '#FBF5EA',
+      outerBg: '#12161B',
+      cardBg: '#1C222A',
+      cardShadow: 'rgba(0, 0, 0, 0.38)',
+      frameStroke: 'rgba(217, 167, 96, 0.24)',
+      topBar: '#D9A760',
+      titleInk: '#F8FAFC',
+      bodyInk: '#E2E8F0',
+      subInk: '#CBD5E1',
+      mutedInk: '#94A3B8',
+      accentInk: '#D9A760',
+      accentDeep: '#ECC88E',
+      divider: 'rgba(255, 255, 255, 0.12)',
+      perfStroke: 'rgba(217, 167, 96, 0.28)',
+      routeBg: '#161B22',
+      routeStroke: 'rgba(217, 167, 96, 0.20)',
+      arcColor: '#D9A760',
+      arcMuted: 'rgba(217, 167, 96, 0.28)',
+      capsuleBg: 'rgba(217, 167, 96, 0.14)',
+      capsuleStroke: 'rgba(217, 167, 96, 0.42)',
+      capsuleInk: '#F3D8A8',
       useWhiteLogo: true
     }
   };
 
-  function loadImageOnce(src, fallbackSrc, cb) {
-    if (!src) {
-      cb(null);
-      return;
+  function getDisplayDomain() {
+    var cfg = global.ACHK_PORTAL_CONFIG || {};
+    if (cfg.SITE_DISPLAY_DOMAIN && String(cfg.SITE_DISPLAY_DOMAIN).trim()) {
+      return String(cfg.SITE_DISPLAY_DOMAIN).trim().replace(/^https?:\/\//i, '').replace(/\/+$/, '');
     }
+    if (global.location && global.location.host && global.location.host.indexOf('localhost') === -1 && global.location.host.indexOf('127.0.0.1') === -1) {
+      return global.location.host;
+    }
+    return 'Aviation Collective HK';
+  }
+
+  function loadImageOnce(src, fallbackSrc, cb) {
+    if (!src) { cb(null); return; }
     var img = new Image();
     img.crossOrigin = 'anonymous';
     img.onload = function () { cb(img); };
@@ -143,7 +118,7 @@
 
   function loadBrandAssets(cb) {
     if (assetsLoaded) {
-      cb(cachedLogoColoured, cachedLogoWhite, cachedAnniImg);
+      cb(cachedLogoColoured, cachedLogoWhite, cachedAnniBlue, cachedAnniWhite);
       return;
     }
     assetQueue.push(cb);
@@ -151,39 +126,35 @@
 
     var cfg = global.ACHK_PORTAL_CONFIG || {};
     var logoCfg = cfg.CARD_LOGO || {};
-    var anniCfg = cfg.CARD_ANNI_MARK || {};
-    var pending = 3;
+    var pending = 4;
 
     function doneOne() {
       pending -= 1;
       if (pending <= 0) {
         assetsLoaded = true;
-        var q = assetQueue.slice();
-        assetQueue = [];
-        q.forEach(function (fn) {
-          fn(cachedLogoColoured, cachedLogoWhite, cachedAnniImg);
+        assetQueue.forEach(function (fn) {
+          fn(cachedLogoColoured, cachedLogoWhite, cachedAnniBlue, cachedAnniWhite);
         });
+        assetQueue = [];
       }
     }
 
-    loadImageOnce(logoCfg.src, logoCfg.fallbackSrc, function (img) {
+    loadImageOnce(logoCfg.src || 'assets/achk-logo-coloured-cropped.png', logoCfg.fallbackSrc || 'assets/achk-logo.png', function (img) {
       cachedLogoColoured = img;
       doneOne();
     });
-    loadImageOnce('assets/achk-logo-white.png', null, function (img) {
+    loadImageOnce('assets/achk-logo-white-cropped.png', 'assets/achk-logo-white.png', function (img) {
       cachedLogoWhite = img;
       doneOne();
     });
-    loadImageOnce(anniCfg.src, null, function (img) {
-      cachedAnniImg = img;
+    loadImageOnce('assets/10-anni-aviation-blue-cropped.png', 'assets/10-anni-aviation-blue.png', function (img) {
+      cachedAnniBlue = img;
       doneOne();
     });
-  }
-
-  function truncateStory(text, maxLen) {
-    var s = String(text || '').trim();
-    if (s.length <= maxLen) return s;
-    return s.slice(0, maxLen).trim() + '…';
+    loadImageOnce('assets/10-anni-white-cropped.png', 'assets/10-anni-white.png', function (img) {
+      cachedAnniWhite = img;
+      doneOne();
+    });
   }
 
   function haversineKm(lat1, lon1, lat2, lon2) {
@@ -202,185 +173,92 @@
     return String(km).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   }
 
+  function truncateStory(text, maxLen) {
+    var s = String(text || '').trim();
+    if (s.length <= maxLen) return s;
+    return s.slice(0, maxLen - 1).trim() + '…';
+  }
+
   function wrapLines(ctx, text, maxWidth, maxLines) {
-    var chars = Array.from(String(text || '').trim());
+    var s = String(text || '').trim();
+    if (!s) return [];
+    var hasSpaces = /\s/.test(s);
+    var tokens = hasSpaces ? s.split(/(\s+)/) : s.split('');
     var lines = [];
     var current = '';
-    for (var i = 0; i < chars.length; i++) {
-      var ch = chars[i];
-      if (ch === '\n') {
+
+    for (var i = 0; i < tokens.length; i++) {
+      var tok = tokens[i];
+      var test = current + tok;
+      if (ctx.measureText(test).width > maxWidth && current.trim().length > 0) {
         lines.push(current.trim());
-        current = '';
-        if (maxLines && lines.length >= maxLines) break;
-        continue;
-      }
-      var test = current + ch;
-      if (ctx.measureText(test).width > maxWidth && current.length > 0) {
-        var lastSpace = current.lastIndexOf(' ');
-        if (lastSpace > current.length * 0.45 && /[A-Za-z0-9]/.test(ch)) {
-          lines.push(current.slice(0, lastSpace).trim());
-          current = current.slice(lastSpace + 1) + ch;
-        } else {
-          lines.push(current.trim());
-          current = ch === ' ' ? '' : ch;
-        }
+        current = tok.trim() ? tok : '';
         if (maxLines && lines.length >= maxLines) {
-          lines[lines.length - 1] = lines[lines.length - 1].replace(/[.,;:\s]+$/, '') + '…';
+          lines[lines.length - 1] = truncateStory(lines[lines.length - 1], Math.max(4, lines[lines.length - 1].length - 1));
           return lines;
         }
       } else {
         current = test;
       }
     }
-    if (current.trim() && (!maxLines || lines.length < maxLines)) {
-      lines.push(current.trim());
+    if (current.trim()) lines.push(current.trim());
+    if (maxLines && lines.length > maxLines) {
+      lines = lines.slice(0, maxLines);
+      lines[maxLines - 1] = truncateStory(lines[maxLines - 1], Math.max(4, lines[maxLines - 1].length - 1));
     }
     return lines;
   }
 
-  /* Auto-framed destination route drawing SVG themed to match the selected paper stock */
-  function buildRouteDrawingDataUrl(dot, theme) {
-    var mapMod = global.ACHK_MAP_SVG || global.ACHK_MAP;
-    if (!mapMod || !mapMod.projectCoords) return null;
-
-    var lat = parseFloat(dot.lat);
-    var lon = parseFloat(dot.lon);
-    var hasCoords = !isNaN(lat) && !isNaN(lon);
-    var mw = mapMod.MAP_W || 360;
-    var mh = mapMod.MAP_H || 161.9;
-    var aspect = mw / mh;
-
-    var vbX = 0;
-    var vbY = 0;
-    var vbW = mw;
-    var vbH = mh;
-    var routeSvg = '';
-
-    if (hasCoords) {
-      var pHome = mapMod.projectCoords(HKG_LAT, HKG_LON);
-      var pDest = mapMod.projectCoords(lat, lon);
-      var dx = pDest.x - pHome.x;
-      var dy = pDest.y - pHome.y;
-      var dist = Math.sqrt(dx * dx + dy * dy);
-
-      if (dist < 140) {
-        var minX = Math.min(pHome.x, pDest.x);
-        var maxX = Math.max(pHome.x, pDest.x);
-        var minY = Math.min(pHome.y, pDest.y);
-        var maxY = Math.max(pHome.y, pDest.y);
-        var pad = Math.max(32, dist * 0.45);
-        var targetW = Math.max(96, (maxX - minX) + pad * 2);
-        var targetH = Math.max(targetW / aspect, (maxY - minY) + pad * 1.5);
-        targetW = Math.min(mw, Math.max(targetW, targetH * aspect));
-        targetH = targetW / aspect;
-        var midBoxX = (minX + maxX) / 2;
-        var midBoxY = (minY + maxY) / 2 - Math.min(10, dist * 0.08);
-        vbW = targetW;
-        vbH = targetH;
-        vbX = Math.max(0, Math.min(mw - vbW, midBoxX - vbW / 2));
-        vbY = Math.max(0, Math.min(mh - vbH, midBoxY - vbH / 2));
-      }
-
-      var scaleFactor = vbW / mw;
-      var sw = Math.max(0.75, 1.85 * scaleFactor);
-      var dashA = (3.4 * scaleFactor).toFixed(2);
-      var dashB = (2.8 * scaleFactor).toFixed(2);
-      var pinOuterR = (9.5 * scaleFactor).toFixed(2);
-      var pinInnerR = (4.5 * scaleFactor).toFixed(2);
-      var pinStroke = (1.5 * scaleFactor).toFixed(2);
-
-      if (dist > 3.5) {
-        var cx = (pHome.x + pDest.x) / 2;
-        var cy = Math.max(6, (pHome.y + pDest.y) / 2 - Math.min(34, dist * 0.28));
-        routeSvg +=
-          '<path d="M' + pHome.x.toFixed(1) + ',' + pHome.y.toFixed(1) +
-          ' Q' + cx.toFixed(1) + ',' + cy.toFixed(1) +
-          ' ' + pDest.x.toFixed(1) + ',' + pDest.y.toFixed(1) +
-          '" fill="none" stroke="' + theme.arcColor + '" stroke-width="' + sw.toFixed(2) + '" stroke-dasharray="' + dashA + ' ' + dashB + '" stroke-linecap="round" />';
-
-        var midX = 0.25 * pHome.x + 0.5 * cx + 0.25 * pDest.x;
-        var midY = 0.25 * pHome.y + 0.5 * cy + 0.25 * pDest.y;
-        var angle = Math.atan2(pDest.y - pHome.y, pDest.x - pHome.x) * (180 / Math.PI);
-        var cs = Math.max(0.45, scaleFactor);
-        routeSvg +=
-          '<g transform="translate(' + midX.toFixed(1) + ',' + midY.toFixed(1) + ') rotate(' + angle.toFixed(1) + ') scale(' + cs.toFixed(2) + ')">' +
-            '<path d="M-3.8,-2.8 L4.2,0 L-3.8,2.8 L-2.0,0 Z" fill="' + theme.arcArrow + '" />' +
-          '</g>';
-
-        routeSvg +=
-          '<circle cx="' + pHome.x.toFixed(1) + '" cy="' + pHome.y.toFixed(1) + '" r="' + (3.4 * scaleFactor).toFixed(2) + '" fill="' + theme.pinBorder + '" stroke="' + theme.arcArrow + '" stroke-width="' + pinStroke + '" />';
-      }
-
-      routeSvg +=
-        '<circle cx="' + pDest.x.toFixed(1) + '" cy="' + pDest.y.toFixed(1) + '" r="' + pinOuterR + '" fill="' + theme.pinHalo + '" />' +
-        '<circle cx="' + pDest.x.toFixed(1) + '" cy="' + pDest.y.toFixed(1) + '" r="' + pinInnerR + '" fill="' + theme.pinCore + '" stroke="' + theme.pinBorder + '" stroke-width="' + pinStroke + '" />';
-    }
-
-    var landStrokeW = (0.55 * (vbW / mw)).toFixed(2);
-    var gratSvg = (mapMod.GRATICULE_SVG || '')
-      .replace(/class="map-ocean-globe"/g, 'fill="' + theme.mapOcean + '" stroke="' + theme.mapOceanStroke + '" stroke-width="' + landStrokeW + '"')
-      .replace(/<g class="map-graticule"[^>]*>/g, '<g fill="none" stroke="' + theme.mapGrat + '" stroke-width="' + (0.45 * (vbW / mw)).toFixed(2) + '">');
-    var landSvg = (mapMod.WORLD_LAND_GROUPS || '')
-      .replace(/class="map-land"/g, 'fill="' + theme.mapLand + '" stroke="' + theme.mapLandStroke + '" stroke-width="' + landStrokeW + '"');
-
-    var svg =
-      '<svg xmlns="http://www.w3.org/2000/svg" width="912" height="410" viewBox="' +
-      vbX.toFixed(2) + ' ' + vbY.toFixed(2) + ' ' + vbW.toFixed(2) + ' ' + vbH.toFixed(2) + '">' +
-        '<rect x="' + vbX.toFixed(2) + '" y="' + vbY.toFixed(2) + '" width="' + vbW.toFixed(2) + '" height="' + vbH.toFixed(2) + '" fill="' + theme.mapOcean + '" />' +
-        gratSvg +
-        landSvg +
-        routeSvg +
-      '</svg>';
-    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  function drawRoundedRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
   }
 
-  function drawArchivalPassportStamp(ctx, cx, cy, code, year, theme) {
+  function drawPlaneIcon(ctx, cx, cy, color) {
     ctx.save();
     ctx.translate(cx, cy);
-    ctx.rotate(-0.14);
-
-    ctx.strokeStyle = theme.stampRing;
-    ctx.lineWidth = 2.5;
+    ctx.fillStyle = color;
     ctx.beginPath();
-    ctx.arc(0, 0, 56, 0, Math.PI * 2);
-    ctx.stroke();
-
-    ctx.lineWidth = 1.2;
-    ctx.setLineDash([4, 3]);
-    ctx.beginPath();
-    ctx.arc(0, 0, 48, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    ctx.fillStyle = theme.stampText;
-    ctx.textAlign = 'center';
-    ctx.font = '600 13px "Inter", sans-serif';
-    ctx.fillText('ACHK · 10', 0, -21);
-
-    ctx.fillStyle = theme.stampCode;
-    ctx.font = '700 24px "Inter", -apple-system, BlinkMacSystemFont, sans-serif';
-    ctx.fillText(code || 'PAPER', 0, 8);
-
-    ctx.fillStyle = theme.stampText;
-    var yrStr = String(year || '2026').trim();
-    var stampYearLabel = (yrStr && yrStr !== '2026' && /^\d{4}$/.test(yrStr)) ? (yrStr + ' → 26') : (yrStr || '2026');
-    ctx.font = '600 ' + (stampYearLabel.length > 6 ? '11.5px' : '14px') + ' "Inter", -apple-system, BlinkMacSystemFont, sans-serif';
-    ctx.fillText(stampYearLabel, 0, 29);
-
+    ctx.moveTo(14, 0);
+    ctx.lineTo(-4, -4);
+    ctx.lineTo(-10, -13);
+    ctx.lineTo(-13, -13);
+    ctx.lineTo(-9, -3);
+    ctx.lineTo(-16, -2);
+    ctx.lineTo(-19, -6);
+    ctx.lineTo(-21, -6);
+    ctx.lineTo(-19, 0);
+    ctx.lineTo(-21, 6);
+    ctx.lineTo(-19, 6);
+    ctx.lineTo(-16, 2);
+    ctx.lineTo(-9, 3);
+    ctx.lineTo(-13, 13);
+    ctx.lineTo(-10, 13);
+    ctx.lineTo(-4, 4);
+    ctx.closePath();
+    ctx.fill();
     ctx.restore();
   }
 
-  function drawPerforatedTearLine(ctx, W, y, padX, theme) {
-    var frameX = 36;
+  function drawPerforatedTearLine(ctx, cardX, cardW, y, padX, theme) {
     var notchR = 16;
 
     ctx.save();
     ctx.strokeStyle = theme.perfStroke;
-    ctx.lineWidth = 2.5;
-    ctx.setLineDash([10, 10]);
+    ctx.lineWidth = 2;
+    ctx.setLineDash([8, 9]);
     ctx.beginPath();
-    ctx.moveTo(padX, y);
-    ctx.lineTo(W - padX, y);
+    ctx.moveTo(cardX + padX, y);
+    ctx.lineTo(cardX + cardW - padX, y);
     ctx.stroke();
     ctx.restore();
 
@@ -390,14 +268,125 @@
     ctx.lineWidth = 2;
 
     ctx.beginPath();
-    ctx.arc(frameX, y, notchR, -Math.PI / 2, Math.PI / 2, false);
+    ctx.arc(cardX, y, notchR, -Math.PI / 2, Math.PI / 2, false);
     ctx.fill();
     ctx.stroke();
 
     ctx.beginPath();
-    ctx.arc(W - frameX, y, notchR, Math.PI / 2, -Math.PI / 2, false);
+    ctx.arc(cardX + cardW, y, notchR, Math.PI / 2, -Math.PI / 2, false);
     ctx.fill();
     ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawBoardingPassRouteStrip(ctx, x, y, w, h, fromCode, fromCity, destCode, destCity, kmText, yearStr, theme, lang) {
+    ctx.save();
+    drawRoundedRect(ctx, x, y, w, h, 16);
+    ctx.fillStyle = theme.routeBg;
+    ctx.fill();
+    ctx.strokeStyle = theme.routeStroke;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    var innerPad = 32;
+    var leftX = x + innerPad;
+    var rightX = x + w - innerPad;
+    var midY = y + h * 0.48;
+
+    if (fromCode) {
+      // Full Origin -> Destination route arc
+      ctx.fillStyle = theme.titleInk;
+      ctx.textAlign = 'left';
+      ctx.font = '700 42px "Garet", "Inter", -apple-system, sans-serif';
+      ctx.fillText(fromCode, leftX, midY);
+
+      ctx.fillStyle = theme.mutedInk;
+      ctx.font = '500 19px "Inter", "PingFang HK", "Noto Sans TC", sans-serif';
+      ctx.fillText(fromCity, leftX, midY + 30);
+
+      ctx.fillStyle = theme.titleInk;
+      ctx.textAlign = 'right';
+      ctx.font = '700 42px "Garet", "Inter", -apple-system, sans-serif';
+      ctx.fillText(destCode, rightX, midY);
+
+      ctx.fillStyle = theme.mutedInk;
+      ctx.font = '500 19px "Inter", "PingFang HK", "Noto Sans TC", sans-serif';
+      ctx.fillText(destCity, rightX, midY + 30);
+
+      var arcStartX = leftX + 144;
+      var arcEndX = rightX - 144;
+      if (arcEndX - arcStartX > 90) {
+        var arcMidX = (arcStartX + arcEndX) / 2;
+        var arcBaseY = midY - 12;
+        var arcPeakY = arcBaseY - 32;
+
+        ctx.save();
+        ctx.strokeStyle = theme.arcMuted;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        ctx.moveTo(arcStartX, arcBaseY);
+        ctx.quadraticCurveTo(arcMidX, arcPeakY, arcEndX, arcBaseY);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = theme.arcColor;
+        ctx.beginPath();
+        ctx.arc(arcStartX, arcBaseY, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(arcEndX, arcBaseY, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        var planeY = 0.25 * arcBaseY + 0.5 * arcPeakY + 0.25 * arcBaseY;
+        drawPlaneIcon(ctx, arcMidX, planeY, theme.arcColor);
+
+        ctx.fillStyle = theme.accentDeep;
+        ctx.textAlign = 'center';
+        ctx.font = '600 18px "Inter", "PingFang HK", "Noto Sans TC", sans-serif';
+        ctx.fillText(kmText || (yearStr ? String(yearStr) : '10TH ANNIVERSARY'), arcMidX, midY + 30);
+      }
+    } else {
+      // Honest destination-only boarding pass stub (never invents an unstated origin)
+      ctx.fillStyle = theme.mutedInk;
+      ctx.textAlign = 'left';
+      ctx.font = '600 16px "Inter", "PingFang HK", "Noto Sans TC", sans-serif';
+      ctx.fillText(lang === 'zh-Hant' ? '目的地' : 'DESTINATION', leftX, y + 36);
+
+      ctx.fillStyle = theme.titleInk;
+      ctx.font = '700 42px "Garet", "Inter", -apple-system, sans-serif';
+      ctx.fillText(destCode, leftX, midY + 18);
+
+      ctx.fillStyle = theme.mutedInk;
+      ctx.font = '500 20px "Inter", "PingFang HK", "Noto Sans TC", sans-serif';
+      ctx.fillText(destCity, leftX + 124, midY + 12);
+
+      // Decorative flight line on right side leading to year badge
+      var lineStart = x + w * 0.54;
+      var lineEnd = rightX - 118;
+      if (lineEnd - lineStart > 50) {
+        ctx.save();
+        ctx.strokeStyle = theme.arcMuted;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        ctx.moveTo(lineStart, midY + 4);
+        ctx.lineTo(lineEnd, midY + 4);
+        ctx.stroke();
+        ctx.restore();
+        drawPlaneIcon(ctx, (lineStart + lineEnd) / 2, midY + 4, theme.arcColor);
+      }
+
+      ctx.fillStyle = theme.mutedInk;
+      ctx.textAlign = 'right';
+      ctx.font = '600 16px "Inter", "PingFang HK", "Noto Sans TC", sans-serif';
+      ctx.fillText(lang === 'zh-Hant' ? '年份' : 'YEAR', rightX, y + 36);
+
+      ctx.fillStyle = theme.accentDeep;
+      ctx.font = '700 36px "Garet", "Inter", sans-serif';
+      ctx.fillText(yearStr ? String(yearStr) : '2026', rightX, midY + 18);
+    }
+
     ctx.restore();
   }
 
@@ -418,250 +407,231 @@
     canvas.height = H;
     var ctx = canvas.getContext('2d');
 
-    var padX = 84;
-    var topY = isStory ? 104 : 68;
-    var contentW = W - padX * 2;
+    // Safe-zone framing: Story leaves 260px top & 260px bottom clear for Instagram UI
+    var cardX = 56;
+    var cardW = W - cardX * 2;
+    var cardY = isStory ? 260 : 52;
+    var cardH = isStory ? (H - 520) : (H - 104);
+    var padX = 56;
+    var contentW = cardW - padX * 2;
 
+    // Background mat
     ctx.fillStyle = theme.outerBg;
     ctx.fillRect(0, 0, W, H);
 
+    // Subtle elevation shadow + rounded archival card
+    ctx.save();
+    ctx.shadowColor = theme.cardShadow;
+    ctx.shadowBlur = 40;
+    ctx.shadowOffsetY = 16;
+    drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 24);
     ctx.fillStyle = theme.cardBg;
-    ctx.fillRect(36, 36, W - 72, H - 72);
+    ctx.fill();
+    ctx.restore();
+
+    // Card border + top accent bar
+    ctx.save();
+    drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 24);
+    ctx.clip();
+    ctx.fillStyle = theme.topBar;
+    ctx.fillRect(cardX, cardY, cardW, 10);
+    ctx.restore();
+
+    drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 24);
     ctx.strokeStyle = theme.frameStroke;
     ctx.lineWidth = 2;
-    ctx.strokeRect(36, 36, W - 72, H - 72);
+    ctx.stroke();
 
-    ctx.fillStyle = theme.topBar;
-    ctx.fillRect(36, 36, W - 72, 10);
+    loadBrandAssets(function (logoColoured, logoWhite, anniBlue, anniWhite) {
+      var leftX = cardX + padX;
+      var rightX = cardX + cardW - padX;
+      var y = cardY + (isStory ? 56 : 46);
 
-    function drawRest(logoColoured, logoWhite, anniImg, mapImg) {
-      var y = topY;
+      // Header lockup: cropped ACHK logo + divider + cropped 10 mark (exact optical match on all themes)
       var activeLogo = theme.useWhiteLogo ? (logoWhite || logoColoured) : logoColoured;
+      var activeAnni = theme.useWhiteLogo ? (anniWhite || anniBlue) : anniBlue;
+      var logoH = isStory ? 38 : 34;
 
       if (activeLogo) {
-        var logoH = isStory ? 48 : 42;
         var logoW = Math.round(logoH * (activeLogo.naturalWidth / activeLogo.naturalHeight));
-        ctx.drawImage(activeLogo, padX, y, logoW, logoH);
-        if (anniImg && !theme.useWhiteLogo) {
-          var divX = padX + logoW + 20;
-          ctx.fillStyle = theme.perfStroke;
-          ctx.fillRect(divX, y + 8, 2, logoH - 16);
-          var anniSize = Math.round(logoH * 1.62);
-          var anniX = divX + 20 - Math.round(anniSize * 0.19);
-          var anniY = y - Math.round((anniSize - logoH) / 2) + 2;
-          ctx.drawImage(anniImg, anniX, anniY, anniSize, anniSize);
+        ctx.drawImage(activeLogo, leftX, y, logoW, logoH);
+        if (activeAnni) {
+          var divX = leftX + logoW + 18;
+          ctx.fillStyle = theme.divider;
+          ctx.fillRect(divX, y + 5, 2, logoH - 10);
+          var anniH = Math.round(logoH * 0.94);
+          var anniW = Math.round(anniH * (activeAnni.naturalWidth / activeAnni.naturalHeight));
+          ctx.drawImage(activeAnni, divX + 18, y + Math.round((logoH - anniH) / 2), anniW, anniH);
         }
       }
 
-      // Anniversary date stamp on top right
-      ctx.fillStyle = theme.sepiaInk;
-      ctx.font = '500 22px "Inter", "PingFang HK", "Noto Sans TC", sans-serif';
-      var dateStamp = lang === 'zh-Hant' ? '2026 年 12 月 17 日' : '17 DEC 2026';
-      var dsW = ctx.measureText(dateStamp).width;
-      ctx.fillText(dateStamp, W - padX - dsW, y + (isStory ? 30 : 26));
-
-      y += isStory ? 96 : 74;
-
-      // Single-language campaign eyebrow
+      // Anniversary date stamp top right
       ctx.fillStyle = theme.mutedInk;
-      ctx.font = '500 22px "Inter", "PingFang HK", "Noto Sans TC", sans-serif';
-      ctx.fillText(lang === 'zh-Hant' ? '紙上重逢 · 十週年旅程檔案' : 'SOME PAPER STILL TRAVELS', padX, y);
-      y += isStory ? 74 : 56;
+      ctx.textAlign = 'right';
+      ctx.font = '500 19px "Inter", "PingFang HK", "Noto Sans TC", sans-serif';
+      ctx.fillText(lang === 'zh-Hant' ? '2026 年 12 月 17 日' : '17 DEC 2026', rightX, y + Math.round(logoH * 0.65));
+      ctx.textAlign = 'left';
 
-      // Destination city + IATA badge
-      var cityObj = global.ACHK_CITIES && global.ACHK_CITIES.findCity(dot.destinationCode || dot.destination);
+      y += logoH + (isStory ? 40 : 32);
+
+      // Campaign eyebrow
+      ctx.fillStyle = theme.accentInk;
+      ctx.font = '600 18px "Inter", "PingFang HK", "Noto Sans TC", sans-serif';
+      ctx.fillText(lang === 'zh-Hant' ? '紙上重逢 · 十週年旅程檔案' : 'SOME PAPER STILL TRAVELS', leftX, y);
+      y += isStory ? 62 : 52;
+
+      // Destination city (clean, no country suffix)
+      var citiesRef = global.ACHK_CITIES || {};
+      var cityObj = citiesRef.findCity ? citiesRef.findCity(dot.destinationCode || dot.destination) : null;
       var destLabel = cityObj
         ? (lang === 'zh-Hant' ? cityObj.zhCity : cityObj.city)
         : String(dot.destination || '').split(',')[0].trim();
-      var regionLabel = cityObj
-        ? (lang === 'zh-Hant' ? cityObj.zhRegion : cityObj.region)
-        : '';
-      var iataCode = cityObj ? cityObj.code : (dot.destinationCode || '');
+      var destCode = cityObj ? cityObj.code : (dot.destinationCode || destLabel.toUpperCase().slice(0, 3));
 
       ctx.fillStyle = theme.titleInk;
-      ctx.font = '400 ' + (isStory ? '76px' : '64px') + ' "Garet", "Avenir Next", "PingFang HK", "Noto Sans TC", sans-serif';
-      var destLines = wrapLines(ctx, destLabel, contentW - 148, 2);
-      var firstDestY = y;
+      ctx.font = '700 ' + (isStory ? '66px' : '58px') + ' "Garet", "Avenir Next", "PingFang HK", "Noto Sans TC", sans-serif';
+      var destLines = wrapLines(ctx, destLabel, contentW, 2);
       destLines.forEach(function (line) {
-        ctx.fillText(line, padX, y);
-        y += isStory ? 84 : 72;
+        ctx.fillText(line, leftX, y);
+        y += isStory ? 74 : 64;
       });
 
-      if (iataCode) {
-        ctx.save();
-        ctx.font = '600 28px "Inter", -apple-system, BlinkMacSystemFont, sans-serif';
-        var codeW = ctx.measureText(iataCode).width;
-        var pillW = codeW + 36;
-        var pillH = 52;
-        var pillX = W - padX - pillW;
-        var pillY = firstDestY - 46;
-        ctx.fillStyle = theme.pillBg;
-        ctx.strokeStyle = theme.pillStroke;
-        ctx.lineWidth = 2;
-        ctx.fillRect(pillX, pillY, pillW, pillH);
-        ctx.strokeRect(pillX, pillY, pillW, pillH);
-        ctx.fillStyle = theme.accentDeep;
-        ctx.fillText(iataCode, pillX + 18, pillY + 36);
-        ctx.restore();
-      }
-
-      // Year + Region + Reason
+      // Year + Reason subtitle
       var reasonText = global.ACHK_I18N ? global.ACHK_I18N.getReasonLabel(dot.reason, lang) : dot.reason;
       if (dot.reasonDetail) {
-        reasonText = reasonText + ' (' + dot.reasonDetail + ')';
+        reasonText = reasonText + ' · ' + dot.reasonDetail;
       }
-      var metaParts = [dot.year];
-      if (regionLabel) metaParts.push(regionLabel);
+      var metaParts = [];
+      if (dot.year) metaParts.push(String(dot.year));
       if (reasonText) metaParts.push(reasonText);
 
-      ctx.fillStyle = theme.accentInk;
-      ctx.font = '500 ' + (isStory ? '32px' : '28px') + ' "Inter", "PingFang HK", "Noto Sans TC", sans-serif';
+      ctx.fillStyle = theme.mutedInk;
+      ctx.font = '500 ' + (isStory ? '26px' : '23px') + ' "Inter", "PingFang HK", "Noto Sans TC", sans-serif';
       var metaLines = wrapLines(ctx, metaParts.join('  ·  '), contentW, 2);
       metaLines.forEach(function (line) {
-        ctx.fillText(line, padX, y);
-        y += isStory ? 44 : 38;
+        ctx.fillText(line, leftX, y);
+        y += isStory ? 34 : 30;
       });
 
-      y += isStory ? 26 : 16;
-      drawPerforatedTearLine(ctx, W, y, padX, theme);
-      y += isStory ? 62 : 46;
+      y += isStory ? 22 : 16;
+      drawPerforatedTearLine(ctx, cardX, cardW, y, padX, theme);
+      y += isStory ? 54 : 44;
 
-      // Story body in literary editorial serif
-      var snippet = truncateStory(dot.whatHappened, 140);
+      // Compute route strip anchor first so text never collides with it
+      var footerY = cardY + cardH - (isStory ? 42 : 36);
+      var routeH = isStory ? 138 : 126;
+      var routeY = footerY - routeH - (isStory ? 38 : 30);
+      var maxTextBottom = routeY - 36;
+
+      // Story body (up to 240 chars, cleanly bounded above route strip)
+      var snippet = truncateStory(dot.whatHappened, 240);
+      var storyFontSize = isStory ? 35 : 30;
+      var storyLineH = isStory ? 50 : 42;
       ctx.fillStyle = theme.bodyInk;
-      ctx.font = '400 ' + (isStory ? '40px' : '34px') + ' "Inter", "PingFang HK", "Noto Sans TC", sans-serif';
-      var storyLines = wrapLines(ctx, snippet, contentW, isStory ? 6 : 4);
+      ctx.font = '400 ' + storyFontSize + 'px "Inter", "PingFang HK", "Noto Sans TC", sans-serif';
+      var storyLines = wrapLines(ctx, snippet, contentW, isStory ? 6 : 5);
       storyLines.forEach(function (line) {
-        ctx.fillText(line, padX, y);
-        y += isStory ? 58 : 46;
+        if (y + 10 < maxTextBottom) {
+          ctx.fillText(line, leftX, y);
+          y += storyLineH;
+        }
       });
 
-      // How it feels now (italic editorial serif)
-      if (dot.howItFeelsNow) {
-        y += isStory ? 24 : 14;
-        ctx.fillStyle = theme.sepiaInk;
-        ctx.font = '500 ' + (isStory ? '22px' : '20px') + ' "Inter", "PingFang HK", "Noto Sans TC", sans-serif';
-        ctx.fillText(lang === 'zh-Hant' ? '現在感覺如何' : 'HOW IT FEELS NOW', padX, y);
-        y += isStory ? 42 : 34;
+      // How it feels now
+      if (dot.howItFeelsNow && y + 70 < maxTextBottom) {
+        y += isStory ? 24 : 18;
+        ctx.fillStyle = theme.accentInk;
+        ctx.font = '600 17px "Inter", "PingFang HK", "Noto Sans TC", sans-serif';
+        ctx.fillText(lang === 'zh-Hant' ? '現在感覺如何' : 'HOW IT FEELS NOW', leftX, y);
+        y += isStory ? 34 : 28;
 
         ctx.fillStyle = theme.subInk;
-        ctx.font = '400 ' + (isStory ? '34px' : '28px') + ' "Garet", "Avenir Next", "PingFang HK", "Noto Sans TC", sans-serif';
+        ctx.font = '400 ' + (isStory ? '28px' : '24px') + ' "Inter", "PingFang HK", "Noto Sans TC", sans-serif';
         var feelLines = wrapLines(ctx, dot.howItFeelsNow, contentW, 3);
         feelLines.forEach(function (line) {
-          ctx.fillText(line, padX, y);
-          y += isStory ? 48 : 38;
+          if (y + 10 < maxTextBottom) {
+            ctx.fillText(line, leftX, y);
+            y += isStory ? 38 : 32;
+          }
         });
       }
 
-      // Optional display name + 5-year capsule sealed badge
-      if (dot.displayName || dot.hasCapsule) {
-        y += isStory ? 22 : 14;
+      // Optional display name + 5-year capsule badge
+      if ((dot.displayName || dot.hasCapsule) && y + 26 < maxTextBottom) {
+        y += isStory ? 22 : 16;
         if (dot.displayName) {
           ctx.fillStyle = theme.mutedInk;
-          ctx.font = '500 ' + (isStory ? '26px' : '22px') + ' "Inter", "PingFang HK", "Noto Sans TC", sans-serif';
-          ctx.fillText(dot.displayName, padX, y);
+          ctx.font = '500 22px "Inter", "PingFang HK", "Noto Sans TC", sans-serif';
+          ctx.fillText(dot.displayName, leftX, y);
         }
         if (dot.hasCapsule) {
           var badgeTxt = lang === 'zh-Hant' ? '五年時間囊已封存' : '5-YEAR CAPSULE SEALED';
-          ctx.font = '600 18px "Inter", "PingFang HK", "Noto Sans TC", sans-serif';
-          var bw = ctx.measureText(badgeTxt).width + 26;
-          var bx = W - padX - bw;
-          var by = y - 24;
+          ctx.font = '600 16px "Inter", "PingFang HK", "Noto Sans TC", sans-serif';
+          var bw = ctx.measureText(badgeTxt).width + 24;
+          var bx = rightX - bw;
+          var by = y - 22;
+          drawRoundedRect(ctx, bx, by, bw, 32, 8);
           ctx.fillStyle = theme.capsuleBg;
+          ctx.fill();
           ctx.strokeStyle = theme.capsuleStroke;
           ctx.lineWidth = 1.5;
-          ctx.fillRect(bx, by, bw, 34);
-          ctx.strokeRect(bx, by, bw, 34);
+          ctx.stroke();
           ctx.fillStyle = theme.capsuleInk;
-          ctx.fillText(badgeTxt, bx + 13, by + 23);
+          ctx.fillText(badgeTxt, bx + 12, by + 22);
         }
       }
 
-      // Destination Route Drawing Panel
-      var footerY = H - (isStory ? 92 : 68);
-      var mapW = contentW;
-      var mapH = isStory ? 390 : 276;
-      var telemetryH = 48;
-      var mapY = footerY - mapH - telemetryH - (isStory ? 40 : 26);
+      // Boarding-pass route / destination strip (only shows Origin when user actually provided one)
+      var originRaw = String(dot.origin || '').trim();
+      var fromCode = '';
+      var fromCity = '';
+      var kmText = '';
 
-      if (mapImg) {
-        ctx.drawImage(mapImg, padX, mapY, mapW, mapH);
-        ctx.strokeStyle = theme.frameStroke;
-        ctx.lineWidth = 2;
-        ctx.strokeRect(padX, mapY, mapW, mapH);
+      if (originRaw) {
+        var originCodeMatch = originRaw.match(/\(([A-Z]{3})\)/i) || originRaw.match(/^([A-Z]{3})$/i);
+        var originCode = originCodeMatch ? originCodeMatch[1].toUpperCase() : '';
+        var originCityObj = originCode && citiesRef.byCode
+          ? citiesRef.byCode[originCode]
+          : (citiesRef.findCity ? citiesRef.findCity(originRaw) : null);
 
-        drawArchivalPassportStamp(ctx, padX + mapW - 76, mapY + 72, iataCode, dot.year, theme);
-
-        var stripY = mapY + mapH;
-        ctx.fillStyle = theme.stripBg;
-        ctx.fillRect(padX, stripY, mapW, telemetryH);
-        ctx.strokeStyle = theme.frameStroke;
-        ctx.strokeRect(padX, stripY, mapW, telemetryH);
+        fromCode = originCityObj ? originCityObj.code : (originCode || originRaw.toUpperCase().slice(0, 3));
+        fromCity = originCityObj
+          ? (lang === 'zh-Hant' ? originCityObj.zhCity : originCityObj.city)
+          : originRaw.replace(/\s*\([A-Z]{3}\)\s*/i, '').trim();
 
         var lat = parseFloat(dot.lat);
         var lon = parseFloat(dot.lon);
-        var routeStr = '';
-        if (!isNaN(lat) && !isNaN(lon)) {
-          var originRaw = String(dot.origin || '').trim();
-          var originCodeMatch = originRaw.match(/\(([A-Z]{3})\)/i) || originRaw.match(/^([A-Z]{3})$/i);
-          var originCode = originCodeMatch ? originCodeMatch[1].toUpperCase() : '';
-          var citiesRef = global.ACHK_CITIES || {};
-          var originCityObj = originCode && citiesRef.byCode ? citiesRef.byCode[originCode] : (originRaw && citiesRef.findCity ? citiesRef.findCity(originRaw) : null);
-          var fromLat = originCityObj ? originCityObj.lat : HKG_LAT;
-          var fromLon = originCityObj ? originCityObj.lon : HKG_LON;
-          var fromToken = originCityObj ? originCityObj.code : (originCode || (originRaw ? originRaw.toUpperCase().slice(0, 12) : 'HKG'));
-          var km = haversineKm(fromLat, fromLon, lat, lon);
-          if (!originRaw && (iataCode === 'HKG' || km < 50)) {
-            routeStr = lang === 'zh-Hant' ? '香港 · 出發的地方' : 'HONG KONG  ·  WHERE IT BEGAN';
-          } else {
-            var destToken = iataCode || destLabel.toUpperCase().slice(0, 12);
-            if (originRaw && !originCityObj) {
-              routeStr = fromToken + ' → ' + destToken;
-            } else {
-              routeStr = lang === 'zh-Hant'
-                ? (fromToken + ' → ' + destToken + '  ·  距離 ' + formatKm(km) + ' 公里')
-                : (fromToken + ' → ' + destToken + '  ·  ' + formatKm(km) + ' KM AWAY');
-            }
+        if (originCityObj && !isNaN(lat) && !isNaN(lon)) {
+          var km = haversineKm(originCityObj.lat, originCityObj.lon, lat, lon);
+          if (km >= 50) {
+            kmText = lang === 'zh-Hant' ? (formatKm(km) + ' 公里') : (formatKm(km) + ' KM');
           }
-        } else {
-          routeStr = lang === 'zh-Hant' ? '紙上重逢 · 旅程紀錄' : 'ARCHIVAL JOURNEY RECORD';
         }
-
-        ctx.fillStyle = theme.accentDeep;
-        ctx.font = '600 20px "Inter", -apple-system, BlinkMacSystemFont, sans-serif';
-        ctx.fillText(routeStr, padX + 20, stripY + 31);
-
-        var rightTag = lang === 'zh-Hant' ? '紙上重逢' : 'PAPER ARCHIVE';
-        ctx.fillStyle = theme.sepiaInk;
-        ctx.font = '500 18px "Inter", "PingFang HK", "Noto Sans TC", sans-serif';
-        var rtW = ctx.measureText(rightTag).width;
-        ctx.fillText(rightTag, padX + mapW - rtW - 20, stripY + 30);
       }
 
-      // Footer brand line + URL prompt
-      ctx.fillStyle = theme.titleInk;
-      ctx.font = '500 24px "Inter", "PingFang HK", "Noto Sans TC", sans-serif';
-      ctx.fillText('Aviation Collective HK', padX, footerY);
+      drawBoardingPassRouteStrip(
+        ctx, leftX, routeY, contentW, routeH,
+        fromCode, fromCity, destCode, destLabel,
+        kmText, dot.year, theme, lang
+      );
+
+      // Footer line inside the card (dynamic live domain, never hardcoded)
+      var domain = getDisplayDomain();
+      ctx.fillStyle = theme.mutedInk;
+      ctx.font = '500 19px "Inter", "PingFang HK", "Noto Sans TC", sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('Aviation Collective HK', leftX, footerY);
 
       ctx.fillStyle = theme.accentInk;
-      ctx.font = '500 22px "Inter", "PingFang HK", "Noto Sans TC", sans-serif';
-      var urlText = '10anniversary.vercel.app';
-      var tw = ctx.measureText(urlText).width;
-      ctx.fillText(urlText, W - padX - tw, footerY);
+      ctx.textAlign = 'right';
+      ctx.font = '600 19px "Inter", "PingFang HK", "Noto Sans TC", sans-serif';
+      var ctaFooter = domain === 'Aviation Collective HK'
+        ? (lang === 'zh-Hant' ? '紙上重逢 · 十週年' : 'Some Paper Still Travels')
+        : (lang === 'zh-Hant' ? ('分享你的故事 · ' + domain) : ('Pin yours · ' + domain));
+      ctx.fillText(ctaFooter, rightX, footerY);
+      ctx.textAlign = 'left';
 
       if (callback) callback(canvas);
-    }
-
-    loadBrandAssets(function (logoColoured, logoWhite, anniImg) {
-      var mapDataUrl = buildRouteDrawingDataUrl(dot, theme);
-      if (!mapDataUrl) {
-        drawRest(logoColoured, logoWhite, anniImg, null);
-        return;
-      }
-      var mImg = new Image();
-      mImg.onload = function () { drawRest(logoColoured, logoWhite, anniImg, mImg); };
-      mImg.onerror = function () { drawRest(logoColoured, logoWhite, anniImg, null); };
-      mImg.src = mapDataUrl;
     });
   }
 
@@ -674,66 +644,79 @@
     document.body.removeChild(link);
   }
 
-  function formatCardCopyText(dot, lang) {
-    var cityObj = global.ACHK_CITIES && global.ACHK_CITIES.findCity(dot.destinationCode || dot.destination);
-    var dest = cityObj
-      ? (lang === 'zh-Hant' ? cityObj.zhCity : cityObj.city)
-      : String(dot.destination || '').split(',')[0].trim();
-    var reason = global.ACHK_I18N ? global.ACHK_I18N.getReasonLabel(dot.reason, lang) : dot.reason;
-    var lines = [
-      lang === 'zh-Hant' ? '紙上重逢 · Aviation Collective HK 十週年' : 'Some Paper Still Travels · Aviation Collective HK 10th Anniversary',
-      dest + ' (' + dot.year + ') · ' + reason,
-      truncateStory(dot.whatHappened, 140),
-      dot.howItFeelsNow
-    ];
-    if (dot.displayName) {
-      lines.push(dot.displayName);
-    }
-    lines.push('https://10anniversary.vercel.app/');
-    return lines.filter(Boolean).join('\n');
-  }
-
-  function shareToStoryOrFallback(dot, lang, themeOrFallback, maybeFallback) {
+  function shareToStoryOrFallback(dot, lang, themeOrFallback, formatOrFallback, maybeFallback) {
     var themeKey = 'paper';
-    var onFallbackSaved = themeOrFallback;
-    if (typeof themeOrFallback === 'string') {
-      themeKey = themeOrFallback;
-      onFallbackSaved = maybeFallback;
+    var format = '9:16';
+    var onFallbackDownload = null;
+
+    if (typeof themeOrFallback === 'function') {
+      onFallbackDownload = themeOrFallback;
+    } else {
+      themeKey = THEMES[themeOrFallback] ? themeOrFallback : 'paper';
+      if (typeof formatOrFallback === 'function') {
+        onFallbackDownload = formatOrFallback;
+      } else {
+        format = (formatOrFallback === '4:5') ? '4:5' : '9:16';
+        onFallbackDownload = maybeFallback;
+      }
     }
-    renderCardCanvas(dot, lang, '9:16', themeKey, function (canvas) {
-      var filename = 'achk-paper-' + (dot.destinationCode || 'story').toLowerCase() + '-' + (dot.year || 'story') + '-' + themeKey + '-9x16.png';
-      if (navigator.share && navigator.canShare && canvas.toBlob) {
+
+    var suffix = format === '4:5' ? '4x5' : '9x16';
+    var filename = 'achk-paper-' + (dot.destinationCode || 'story').toLowerCase() + '-' + (dot.year || '2026') + '-' + suffix + '.png';
+    renderCardCanvas(dot, lang, format, themeKey, function (canvas) {
+      if (canvas.toBlob && navigator.share && navigator.canShare) {
         canvas.toBlob(function (blob) {
           if (!blob) {
             downloadCanvas(canvas, filename);
-            if (onFallbackSaved) onFallbackSaved();
+            if (onFallbackDownload) onFallbackDownload();
             return;
           }
           var file = new File([blob], filename, { type: 'image/png' });
-          if (navigator.canShare({ files: [file] })) {
-            navigator.share({
-              files: [file],
-              title: lang === 'zh-Hant' ? '紙上重逢 | Aviation Collective HK' : 'Some Paper Still Travels | Aviation Collective HK'
-            }).catch(function () {});
-          } else {
-            downloadCanvas(canvas, filename);
-            if (onFallbackSaved) onFallbackSaved();
-          }
+          var shareData = {
+            files: [file],
+            title: lang === 'zh-Hant' ? '紙上重逢 · Aviation Collective HK' : 'Some Paper Still Travels · Aviation Collective HK'
+          };
+          try {
+            if (navigator.canShare(shareData)) {
+              navigator.share(shareData).catch(function (err) {
+                if (err && err.name !== 'AbortError') {
+                  downloadCanvas(canvas, filename);
+                  if (onFallbackDownload) onFallbackDownload();
+                }
+              });
+              return;
+            }
+          } catch (e) {}
+          downloadCanvas(canvas, filename);
+          if (onFallbackDownload) onFallbackDownload();
         }, 'image/png');
       } else {
         downloadCanvas(canvas, filename);
-        if (onFallbackSaved) onFallbackSaved();
+        if (onFallbackDownload) onFallbackDownload();
       }
     });
   }
 
+  function formatCardCopyText(dot, lang) {
+    var cityObj = global.ACHK_CITIES && global.ACHK_CITIES.findCity(dot.destinationCode || dot.destination);
+    var dest = cityObj ? (lang === 'zh-Hant' ? cityObj.zhCity : cityObj.city) : dot.destination;
+    var reason = global.ACHK_I18N ? global.ACHK_I18N.getReasonLabel(dot.reason, lang) : dot.reason;
+    var lines = [
+      (lang === 'zh-Hant' ? '紙上重逢' : 'Some Paper Still Travels') + ' | Aviation Collective HK',
+      dest + ' (' + dot.year + ') · ' + reason,
+      dot.whatHappened
+    ];
+    if (dot.howItFeelsNow) lines.push(dot.howItFeelsNow);
+    return lines.join('\n');
+  }
+
   global.ACHK_CARD = {
-    THEMES: ['paper', 'dusk', 'golden'],
+    THEMES: THEMES,
+    haversineKm: haversineKm,
+    getDisplayDomain: getDisplayDomain,
     renderCardCanvas: renderCardCanvas,
     downloadCanvas: downloadCanvas,
-    formatCardCopyText: formatCardCopyText,
     shareToStoryOrFallback: shareToStoryOrFallback,
-    truncateStory: truncateStory,
-    haversineKm: haversineKm
+    formatCardCopyText: formatCardCopyText
   };
 })(window);

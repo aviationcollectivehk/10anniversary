@@ -1,7 +1,7 @@
 /* 100% Client-Side IATA Resolution 792 (BCBP) Boarding Pass Decoder
    Reads PDF417, Aztec, QR, and ITF barcodes strictly in the browser.
-   Extracts Destination IATA code, Travel Month (from Julian day), optional Year
-   (from conditional YDDD block), and optional Passenger Name (opt-in only; default off).
+   Uses 1080p camera constraints and multi-pass rotated/scaled canvas retries for PDF417 reliability.
+   Extracts Destination IATA code, Origin IATA code, Travel Month, optional Year, and opt-in Name.
    Booking reference (PNR), flight number, raw barcode, and image are discarded immediately. */
 (function (global) {
   'use strict';
@@ -36,11 +36,9 @@
   function formatNameTokens(str) {
     var parts = String(str || '').trim().split(/\s+/).filter(Boolean);
     if (!parts.length) return '';
-    // Strip trailing airline honorific (e.g. "JANE MS" or "TAI MAN MR")
     while (parts.length > 1 && HONORIFICS[parts[parts.length - 1].toUpperCase()]) {
       parts.pop();
     }
-    // Also handle concatenated trailing honorific when no space (e.g. "JANEMS" is ambiguous, so only strip spaced tokens)
     return parts.map(toTitleWord).join(' ');
   }
 
@@ -59,30 +57,11 @@
     return formatted.slice(0, 40).trim();
   }
 
-  /**
-   * Detect an IATA Resolution 740 10-digit baggage tag License Plate barcode.
-   * Baggage tag barcodes contain ONLY a 10-digit tracking number (leading digit +
-   * 3-digit airline prefix + 6-digit bag serial), never destination or travel date.
-   */
   function isBaggageTagCode(rawText) {
     var s = String(rawText || '').trim();
     return /^[0-9]{10}$/.test(s);
   }
 
-  /**
-   * Parse an IATA BCBP string (Resolution 792).
-   * Mandatory unique + repeated leg block (minimum 47 chars):
-   *   [0]      Format code ('M')
-   *   [1]      Number of legs ('1'..'9')
-   *   [2..21]  Passenger name (returned only for explicit opt-in; never auto-filled)
-   *   [22]     Electronic ticket indicator
-   *   [23..29] PNR / Operating carrier reference (DISCARDED)
-   *   [30..32] From City Airport Code (3 letters)
-   *   [33..35] To City Airport Code (3 letters)
-   *   [36..38] Operating Carrier Designator (DISCARDED)
-   *   [39..43] Flight Number (DISCARDED)
-   *   [44..46] Date of Flight (Julian Day 001..366 -> Month only)
-   */
   function parseBcbp(rawText) {
     var s = String(rawText || '').replace(/[\r\n]+/g, '');
     if (s.length < 47) return null;
@@ -96,7 +75,6 @@
     var month = julianToMonth(julian);
     var passengerName = parsePassengerName(s.slice(2, 22));
 
-    // Optional IATA Resolution 792 conditional section (> + version + 2-hex len + 3 flags + YDDD date of issue)
     var year = '';
     var condIdx = s.indexOf('>', 58);
     if (condIdx !== -1 && s.length >= condIdx + 11) {
@@ -158,16 +136,14 @@
     return zxingPromise;
   }
 
-  function buildZxingHints(ZX) {
+  function buildZxingHints(ZX, pdf417Only) {
     var hints = new Map();
     if (ZX.DecodeHintType && ZX.BarcodeFormat) {
-      var formats = [
-        ZX.BarcodeFormat.PDF_417,
-        ZX.BarcodeFormat.AZTEC,
-        ZX.BarcodeFormat.QR_CODE
-      ];
-      if (ZX.BarcodeFormat.ITF) formats.push(ZX.BarcodeFormat.ITF);
-      if (ZX.BarcodeFormat.CODE_128) formats.push(ZX.BarcodeFormat.CODE_128);
+      var formats = pdf417Only
+        ? [ZX.BarcodeFormat.PDF_417]
+        : [ZX.BarcodeFormat.PDF_417, ZX.BarcodeFormat.AZTEC, ZX.BarcodeFormat.QR_CODE];
+      if (!pdf417Only && ZX.BarcodeFormat.ITF) formats.push(ZX.BarcodeFormat.ITF);
+      if (!pdf417Only && ZX.BarcodeFormat.CODE_128) formats.push(ZX.BarcodeFormat.CODE_128);
       hints.set(ZX.DecodeHintType.POSSIBLE_FORMATS, formats);
       hints.set(ZX.DecodeHintType.TRY_HARDER, true);
     }
@@ -201,6 +177,49 @@
       });
   }
 
+  function renderTransformedCanvas(img, maxDim, rotateDeg, enhanceContrast) {
+    var nw = img.naturalWidth || img.width;
+    var nh = img.naturalHeight || img.height;
+    var scale = Math.min(1, maxDim / Math.max(nw, nh));
+    var w = Math.max(1, Math.round(nw * scale));
+    var h = Math.max(1, Math.round(nh * scale));
+    var canvas = document.createElement('canvas');
+    var swapped = rotateDeg === 90 || rotateDeg === 270;
+    canvas.width = swapped ? h : w;
+    canvas.height = swapped ? w : h;
+    var ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    if (enhanceContrast) {
+      ctx.filter = 'grayscale(100%) contrast(155%)';
+    }
+    ctx.save();
+    ctx.translate(canvas.width / 2, canvas.height / 2);
+    if (rotateDeg) ctx.rotate((rotateDeg * Math.PI) / 180);
+    ctx.drawImage(img, -w / 2, -h / 2, w, h);
+    ctx.restore();
+    return canvas;
+  }
+
+  function decodeCanvasWithZxing(ZX, canvas, pdf417Only) {
+    return new Promise(function (resolve) {
+      var dataUrl = canvas.toDataURL('image/png');
+      var tempImg = new Image();
+      tempImg.onload = function () {
+        var reader = new ZX.BrowserMultiFormatReader(buildZxingHints(ZX, pdf417Only));
+        reader.decodeFromImageElement(tempImg)
+          .then(function (res) {
+            resolve(res && res.getText ? classifyBarcodeText(res.getText()) : { status: 'no_barcode' });
+          })
+          .catch(function () {
+            resolve({ status: 'no_barcode' });
+          });
+      };
+      tempImg.onerror = function () { resolve({ status: 'no_barcode' }); };
+      tempImg.src = dataUrl;
+    });
+  }
+
   function decodeImageFile(file) {
     return new Promise(function (resolve) {
       if (!file) {
@@ -221,18 +240,47 @@
           }
           loadZxing()
             .then(function (ZX) {
-              var reader = new ZX.BrowserMultiFormatReader(buildZxingHints(ZX));
-              return reader.decodeFromImageElement(img);
-            })
-            .then(function (res) {
-              var zxingRes = res && res.getText ? classifyBarcodeText(res.getText()) : { status: 'no_barcode' };
-              if (zxingRes.status === 'ok') {
-                cleanup(zxingRes);
-              } else if (nativeRes && nativeRes.status !== 'no_barcode') {
-                cleanup(nativeRes);
-              } else {
-                cleanup(zxingRes);
+              var bestNonOk = nativeRes && nativeRes.status !== 'no_barcode' ? nativeRes : { status: 'no_barcode' };
+              // Multi-pass strategy for PDF417 (original, high-contrast 1600px, 90deg rotated)
+              var passes = [
+                function () {
+                  var reader = new ZX.BrowserMultiFormatReader(buildZxingHints(ZX, false));
+                  return reader.decodeFromImageElement(img)
+                    .then(function (r) { return r && r.getText ? classifyBarcodeText(r.getText()) : { status: 'no_barcode' }; })
+                    .catch(function () { return { status: 'no_barcode' }; });
+                },
+                function () {
+                  var c = renderTransformedCanvas(img, 1600, 0, true);
+                  return decodeCanvasWithZxing(ZX, c, true);
+                },
+                function () {
+                  var c = renderTransformedCanvas(img, 1600, 90, true);
+                  return decodeCanvasWithZxing(ZX, c, true);
+                },
+                function () {
+                  var c = renderTransformedCanvas(img, 1200, 90, false);
+                  return decodeCanvasWithZxing(ZX, c, false);
+                }
+              ];
+
+              var idx = 0;
+              function nextPass() {
+                if (idx >= passes.length) {
+                  cleanup(bestNonOk);
+                  return;
+                }
+                passes[idx++]().then(function (res) {
+                  if (res && res.status === 'ok') {
+                    cleanup(res);
+                    return;
+                  }
+                  if (res && res.status !== 'no_barcode' && bestNonOk.status === 'no_barcode') {
+                    bestNonOk = res;
+                  }
+                  nextPass();
+                });
               }
+              nextPass();
             })
             .catch(function () {
               cleanup(nativeRes && nativeRes.status !== 'no_barcode' ? nativeRes : { status: 'no_barcode' });
@@ -247,12 +295,6 @@
     });
   }
 
-  /**
-   * Live camera scanner with clear diagnostic callbacks:
-   *   handlers.onParsed(result)  -> valid BCBP decoded ({ status: 'ok', data })
-   *   handlers.onStatus(code)    -> 'searching' | 'no_barcode_yet' | 'baggage_tag' | 'not_bcbp'
-   *   handlers.onError(code)     -> 'camera_unsupported' | 'camera_denied' | 'decoder_unavailable'
-   */
   function startCameraScan(videoEl, handlers) {
     var cb = typeof handlers === 'function' ? { onParsed: handlers } : (handlers || {});
     var stopped = false;
@@ -324,13 +366,58 @@
 
     if (cb.onStatus) cb.onStatus('searching');
 
+    var hdConstraints = {
+      video: {
+        facingMode: { ideal: 'environment' },
+        width: { ideal: 1920 },
+        height: { ideal: 1080 }
+      },
+      audio: false
+    };
+
+    // Prefer native BarcodeDetector when available on HD stream (faster PDF417 on iOS/Android Chrome), else ZXing HD
+    if (typeof global.BarcodeDetector === 'function') {
+      navigator.mediaDevices.getUserMedia(hdConstraints)
+        .then(function (stream) {
+          if (stopped) {
+            stream.getTracks().forEach(function (tr) { tr.stop(); });
+            return;
+          }
+          activeStream = stream;
+          videoEl.srcObject = stream;
+          videoEl.play();
+          armNoDetectTimer();
+          function tick() {
+            if (stopped) return;
+            detectWithNativeDetector(videoEl).then(function (res) {
+              if (stopped) return;
+              if (res && res.status === 'ok') {
+                handleClassified(res);
+              } else {
+                if (res && (res.status === 'baggage_tag' || res.status === 'not_bcbp')) {
+                  handleClassified(res);
+                }
+                rafTimer = setTimeout(tick, 220);
+              }
+            });
+          }
+          rafTimer = setTimeout(tick, 260);
+        })
+        .catch(function () {
+          if (!stopped && cb.onError) {
+            stop();
+            cb.onError('camera_denied');
+          }
+        });
+      return { stop: stop };
+    }
+
     loadZxing()
       .then(function (ZX) {
         if (stopped) return;
-        zxingReader = new ZX.BrowserMultiFormatReader(buildZxingHints(ZX));
-        var constraints = { video: { facingMode: { ideal: 'environment' } }, audio: false };
+        zxingReader = new ZX.BrowserMultiFormatReader(buildZxingHints(ZX, false));
         armNoDetectTimer();
-        return zxingReader.decodeFromConstraints(constraints, videoEl, function (result) {
+        return zxingReader.decodeFromConstraints(hdConstraints, videoEl, function (result) {
           if (stopped || !result) return;
           var classified = classifyBarcodeText(result.getText ? result.getText() : '');
           handleClassified(classified);
@@ -338,41 +425,8 @@
       })
       .catch(function () {
         if (stopped) return;
-        if (typeof global.BarcodeDetector !== 'function') {
-          stop();
-          if (cb.onError) cb.onError('decoder_unavailable');
-          return;
-        }
-        navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false })
-          .then(function (stream) {
-            if (stopped) {
-              stream.getTracks().forEach(function (tr) { tr.stop(); });
-              return;
-            }
-            activeStream = stream;
-            videoEl.srcObject = stream;
-            videoEl.play();
-            armNoDetectTimer();
-            function tick() {
-              if (stopped) return;
-              detectWithNativeDetector(videoEl).then(function (res) {
-                if (stopped) return;
-                if (res && res.status === 'ok') {
-                  handleClassified(res);
-                } else {
-                  if (res && (res.status === 'baggage_tag' || res.status === 'not_bcbp')) {
-                    handleClassified(res);
-                  }
-                  rafTimer = setTimeout(tick, 350);
-                }
-              });
-            }
-            rafTimer = setTimeout(tick, 400);
-          })
-          .catch(function () {
-            stop();
-            if (cb.onError) cb.onError('camera_denied');
-          });
+        stop();
+        if (cb.onError) cb.onError('camera_denied');
       });
 
     return { stop: stop };
