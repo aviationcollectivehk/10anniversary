@@ -2,7 +2,7 @@
 (function (global) {
   'use strict';
 
-  var FULL_WORLD_BOX = [0, 0, 360, 170];
+  var FULL_WORLD_BOX = [0, 6, 360, 134];
   var MIN_VIEWBOX_WIDTH = 50;
 
   var CONTINENT_ZOOM_BOXES = {
@@ -51,15 +51,15 @@
   }
 
   function clampBox(box) {
-    var aspect = 360 / 170;
+    var aspect = 360 / 134;
     var w = Math.max(MIN_VIEWBOX_WIDTH, Math.min(360, box[2]));
     var h = w / aspect;
-    if (h > 170) {
-      h = 170;
+    if (h > 134) {
+      h = 134;
       w = h * aspect;
     }
     var x = Math.max(0, Math.min(360 - w, box[0]));
-    var y = Math.max(0, Math.min(170 - h, box[1]));
+    var y = Math.max(0, Math.min(140 - h, Math.max(4, box[1])));
     return [x, y, w, h];
   }
 
@@ -260,7 +260,7 @@
       var cx = currentBox[0] + currentBox[2] / 2;
       var cy = currentBox[1] + currentBox[3] / 2;
       var newW = Math.max(MIN_VIEWBOX_WIDTH, Math.min(360, currentBox[2] * factor));
-      var newH = newW * (170 / 360);
+      var newH = newW * (134 / 360);
       var target = clampBox([cx - newW / 2, cy - newH / 2, newW, newH]);
       animateViewBox(target, 420, focusedContinent);
     }
@@ -273,7 +273,7 @@
       }
       var box = CONTINENT_ZOOM_BOXES[continentName];
       if (!box) return;
-      var aspect = 360 / 170;
+      var aspect = 360 / 134;
       var bw = Math.max(MIN_VIEWBOX_WIDTH, box[2]);
       var bh = box[3];
       if (bw / bh < aspect) {
@@ -325,7 +325,7 @@
         var rx = (e.clientX - rect.left) / rect.width;
         var ry = (e.clientY - rect.top) / rect.height;
         var newW = Math.max(MIN_VIEWBOX_WIDTH, Math.min(360, currentBox[2] * factor));
-        var newH = newW * (170 / 360);
+        var newH = newW * (134 / 360);
         var newX = currentBox[0] + (currentBox[2] - newW) * rx;
         var newY = currentBox[1] + (currentBox[3] - newH) * ry;
         applyBoxImmediate([newX, newY, newW, newH]);
@@ -375,7 +375,7 @@
           if (dist < 10) return;
           var scale = pinchStartDist / dist;
           var newW = Math.max(MIN_VIEWBOX_WIDTH, Math.min(360, pinchStartBox[2] * scale));
-          var newH = newW * (170 / 360);
+          var newH = newW * (134 / 360);
           var cx = pinchStartBox[0] + pinchStartBox[2] / 2;
           var cy = pinchStartBox[1] + pinchStartBox[3] / 2;
           applyBoxImmediate([cx - newW / 2, cy - newH / 2, newW, newH]);

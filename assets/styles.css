@@ -1,16 +1,16 @@
-/* Aviation Collective HK — Some Paper Still Travels / 紙上重逢
-   Coherent with ACHK Resource Hub design tokens + cream/sepia campaign accents */
+/* Aviation Collective HK - Some Paper Still Travels / 紙上重逢
+   Redesigned to match ACHK Resource Hub design system */
 
 @font-face {
   font-family: 'Garet';
   src: url('fonts/Garet-Book.woff2') format('woff2');
-  font-weight: 400 700;
+  font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 
 :root {
-  /* ACHK Resource Hub tokens (verbatim) */
+  /* ACHK Resource Hub tokens */
   --brand-aviation: #258FBC;
   --brand-azure: #1D6C8F;
   --brand-azure-hover: #165571;
@@ -23,15 +23,12 @@
   --ui-line: #E5E8EB;
   --ui-bg: #F8FAFC;
   --ui-card: #FFFFFF;
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, Roboto, 'PingFang HK', 'Noto Sans TC', sans-serif;
-  --font-display: 'Garet', 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang HK', 'Noto Sans TC', sans-serif;
 
-  /* Campaign paper & sepia accents (used in hero, map card, and shareable card only) */
-  --paper-cream: #FAF6EE;
-  --paper-cream-deep: #F3ECE0;
-  --paper-border: #E4DACB;
-  --sepia-ink: #7D6A56;
-  --sepia-muted: #9A8772;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, Roboto, 'PingFang HK', 'Noto Sans TC', sans-serif;
+  --font-display: 'Garet', 'Avenir Next', 'Century Gothic', 'PingFang HK', 'Noto Sans TC', sans-serif;
+
+  /* Subtle sepia accent only for card/map micro-details */
+  --sepia-accent: #7D735A;
 }
 
 *,
@@ -52,42 +49,52 @@ body {
   font-family: var(--font-sans);
   background-color: var(--ui-bg);
   color: var(--ui-body);
-  font-size: 16px;
+  font-size: 18px;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
-}
-
-h1, h2, h3 {
-  color: var(--ui-title);
-  margin: 0;
-  line-height: 1.25;
-  letter-spacing: -0.02em;
 }
 
 h1 {
   font-family: var(--font-display);
   font-weight: 400;
+  color: var(--ui-title);
+  margin: 0;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+}
+
+h2, h3 {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  color: var(--ui-title);
+  margin: 0;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
 }
 
 a {
-  color: var(--brand-azure);
+  color: var(--brand-aviation);
   text-decoration: none;
+  transition: color 0.15s ease;
 }
 
 a:hover {
-  color: var(--brand-azure-hover);
+  color: var(--brand-azure);
   text-decoration: underline;
 }
 
-/* Header: sticky, single row, Resource Hub style */
+/* ==========================================================================
+   Header: sticky single-row white bar matching ACHK Resource Hub
+   ========================================================================== */
 .site-header {
   position: sticky;
   top: 0;
   z-index: 40;
   background-color: rgba(255, 255, 255, 0.96);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--ui-line);
 }
 
@@ -95,31 +102,56 @@ a:hover {
   max-width: 960px;
   margin: 0 auto;
   padding: 0 20px;
-  min-height: 60px;
+  min-height: 68px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
 }
 
-.brand-wordmark {
-  font-family: var(--font-display);
-  font-size: 1rem;
-  font-weight: 600;
-  color: var(--ui-title);
-  white-space: nowrap;
+.achk-logo-link {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
   text-decoration: none;
 }
 
-.brand-wordmark:hover {
+.achk-logo-link:hover {
   text-decoration: none;
-  color: var(--brand-azure);
+}
+
+.achk-logo-img {
+  height: 36px;
+  width: auto;
+  max-width: none;
+  display: block;
+  object-fit: contain;
+}
+
+.brand-wordmark-fallback {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 400;
+  color: var(--ui-title);
+  white-space: nowrap;
+}
+
+@media (min-width: 640px) {
+  .achk-logo-img {
+    height: 42px;
+  }
+}
+
+@media (min-width: 1360px) {
+  .achk-logo-img {
+    height: 46px;
+  }
 }
 
 .header-right {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 16px;
 }
 
 .header-nav {
@@ -133,11 +165,30 @@ a:hover {
   font-weight: 500;
   color: var(--ui-body);
   white-space: nowrap;
+  text-decoration: none;
 }
 
 .header-nav a:hover {
-  color: var(--brand-azure);
+  color: var(--brand-aviation);
   text-decoration: none;
+}
+
+.header-nav a.nav-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--brand-aviation);
+  color: #FFFFFF;
+  font-weight: 500;
+  padding: 8px 16px;
+  border-radius: 10px;
+  line-height: 1.2;
+  transition: background-color 0.15s ease;
+}
+
+.header-nav a.nav-cta-btn:hover {
+  background-color: var(--brand-azure);
+  color: #FFFFFF;
 }
 
 .lang-switcher {
@@ -156,7 +207,7 @@ a:hover {
   color: var(--ui-caption);
   font-family: var(--font-sans);
   font-size: 0.82rem;
-  font-weight: 600;
+  font-weight: 500;
   padding: 5px 11px;
   border-radius: 9999px;
   cursor: pointer;
@@ -164,71 +215,115 @@ a:hover {
 }
 
 .lang-btn.is-active {
-  background: var(--brand-azure);
+  background: var(--brand-aviation);
   color: #FFFFFF;
 }
 
-/* Main single-column container */
+/* ==========================================================================
+   Main single-column layout
+   ========================================================================== */
 .page-main {
   flex: 1;
   width: 100%;
   max-width: 960px;
   margin: 0 auto;
-  padding: 36px 20px 72px;
+  padding: 48px 20px 72px;
   display: flex;
   flex-direction: column;
-  gap: 48px;
+  gap: 40px;
 }
 
-/* Hero: cream paper, sepia accent */
+/* ==========================================================================
+   Hero: clean, tight, zero dead space, Cathay-inspired logo lockup
+   ========================================================================== */
 .hero-section {
-  background: var(--paper-cream);
-  border: 1px solid var(--paper-border);
-  border-radius: 16px;
-  padding: 52px 36px;
+  padding: 8px 0 4px;
   text-align: left;
+  max-width: 720px;
+}
+
+.hero-lockup {
+  display: inline-flex;
+  align-items: center;
+  margin-bottom: 32px;
+}
+
+.hero-lockup-logo {
+  height: 48px;
+  width: auto;
+  display: block;
+  object-fit: contain;
+}
+
+.hero-lockup-divider {
+  width: 1px;
+  height: 32px;
+  background-color: var(--ui-line);
+  margin: 0 16px;
+  flex-shrink: 0;
+}
+
+.hero-lockup-anni {
+  height: 48px;
+  width: auto;
+  display: block;
+  object-fit: contain;
 }
 
 .hero-title {
-  font-size: clamp(2rem, 5vw, 3.1rem);
+  font-size: clamp(2.15rem, 5vw, 3.25rem);
+  font-weight: 400;
   color: var(--ui-title);
-  letter-spacing: -0.025em;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .hero-title-zh {
-  font-family: var(--font-sans);
-  font-size: clamp(1.35rem, 3vw, 1.85rem);
-  font-weight: 600;
-  color: var(--sepia-ink);
-  margin: 0 0 24px;
-  letter-spacing: 0.04em;
+  font-family: 'PingFang HK', 'Noto Sans TC', var(--font-sans);
+  font-size: clamp(1.45rem, 3.2vw, 2.05rem);
+  font-weight: 400;
+  color: var(--ui-title);
+  margin: 0 0 22px;
+  letter-spacing: 0.03em;
+  line-height: 1.25;
 }
 
 .hero-line {
-  font-size: 1.12rem;
+  font-size: 1.125rem;
   color: var(--ui-title);
-  margin: 0 0 12px;
-  max-width: 640px;
+  margin: 0 0 10px;
+}
+
+.hero-date-line {
+  font-size: 0.95rem;
+  color: var(--ui-caption);
+  margin: 0 0 14px;
 }
 
 .hero-desc {
   font-size: 1rem;
-  color: var(--ui-caption);
-  margin: 0 0 28px;
-  max-width: 620px;
+  color: var(--ui-body);
+  margin: 0 0 26px;
 }
 
-/* Buttons */
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+/* ==========================================================================
+   Buttons
+   ========================================================================== */
 .btn-primary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background-color: var(--brand-azure);
+  background-color: var(--brand-aviation);
   color: #FFFFFF;
   font-family: var(--font-sans);
   font-size: 0.95rem;
-  font-weight: 600;
+  font-weight: 500;
   padding: 12px 24px;
   border-radius: 10px;
   border: 1px solid transparent;
@@ -239,9 +334,13 @@ a:hover {
 }
 
 .btn-primary:hover {
-  background-color: var(--brand-azure-hover);
+  background-color: var(--brand-azure);
   color: #FFFFFF;
   text-decoration: none;
+}
+
+.btn-primary:active {
+  background-color: var(--brand-azure-hover);
 }
 
 .btn-primary:disabled {
@@ -257,30 +356,30 @@ a:hover {
   color: var(--ui-body);
   font-family: var(--font-sans);
   font-size: 0.9rem;
-  font-weight: 600;
+  font-weight: 500;
   padding: 10px 18px;
   border-radius: 10px;
   border: 1px solid var(--ui-line);
   cursor: pointer;
   text-decoration: none;
   min-height: 40px;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
 .btn-secondary:hover {
   background-color: var(--ui-bg);
-  border-color: #CBD5E1;
-  color: var(--ui-title);
+  border-color: var(--brand-aviation);
+  color: var(--brand-aviation);
   text-decoration: none;
 }
 
 .btn-link {
   background: none;
   border: none;
-  color: var(--brand-azure);
+  color: var(--brand-aviation);
   font-family: var(--font-sans);
   font-size: 0.88rem;
-  font-weight: 600;
+  font-weight: 500;
   padding: 6px 0;
   cursor: pointer;
   text-decoration: underline;
@@ -288,26 +387,20 @@ a:hover {
 }
 
 .btn-link:hover {
-  color: var(--brand-azure-hover);
+  color: var(--brand-azure);
 }
 
-/* Flexible Multimedia Slot */
+/* ==========================================================================
+   Media slot: small plain single-line note in placeholder mode
+   ========================================================================== */
 .media-slot {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  margin-top: -16px;
 }
 
-.media-placeholder-card {
-  width: 100%;
-  background: var(--paper-cream);
-  border: 1px dashed var(--paper-border);
-  border-radius: 14px;
-  padding: 36px 24px;
-  text-align: center;
-  color: var(--sepia-ink);
-  font-size: 0.98rem;
-  font-weight: 500;
+.media-placeholder-note {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--ui-caption);
 }
 
 .media-frame {
@@ -315,8 +408,8 @@ a:hover {
   max-width: 420px;
   border-radius: 14px;
   overflow: hidden;
-  border: 1px solid var(--paper-border);
-  background: var(--paper-cream-deep);
+  border: 1px solid var(--ui-line);
+  background: var(--ui-card);
 }
 
 .media-frame video,
@@ -330,15 +423,17 @@ a:hover {
   margin: 8px 0 0;
   font-size: 0.82rem;
   color: var(--ui-caption);
-  text-align: center;
 }
 
-/* White cards for Map and Form */
+/* ==========================================================================
+   White Cards (Map & Form)
+   ========================================================================== */
 .section-card {
   background: var(--ui-card);
   border: 1px solid var(--ui-line);
   border-radius: 16px;
-  padding: 32px;
+  padding: 28px 32px;
+  box-shadow: 0 1px 2px rgba(25, 31, 40, 0.03);
 }
 
 .section-header-row {
@@ -346,81 +441,108 @@ a:hover {
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 10px 20px;
+  gap: 8px 20px;
   margin-bottom: 18px;
 }
 
 .section-title {
-  font-size: 1.45rem;
-  font-weight: 700;
+  font-size: 1.4rem;
+  font-weight: 500;
   color: var(--ui-title);
 }
 
 .dots-counter {
   font-size: 0.95rem;
-  font-weight: 600;
-  color: var(--brand-azure);
+  font-weight: 500;
+  color: var(--brand-aviation);
 }
 
-.preview-notice {
-  background: var(--paper-cream);
-  border: 1px solid var(--paper-border);
-  border-radius: 10px;
-  padding: 12px 16px;
-  font-size: 0.88rem;
-  color: var(--sepia-ink);
-  margin-bottom: 18px;
-}
-
-/* Map Controls */
+/* ==========================================================================
+   Map Controls & Region Selector Pills
+   ========================================================================== */
 .map-controls {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
+  gap: 12px 16px;
   margin-bottom: 14px;
 }
 
-.zoom-group,
+.continent-scroll-wrap {
+  flex: 1 1 auto;
+  min-width: 0;
+  position: relative;
+}
+
 .continent-group {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
 }
 
-.map-ctrl-btn {
-  background: var(--ui-bg);
-  border: 1px solid var(--ui-line);
-  color: var(--ui-body);
+.region-pill {
+  background: #FFFFFF;
+  border: 1px solid #E5E8EB;
+  color: #333D4B;
   font-family: var(--font-sans);
-  font-size: 0.85rem;
-  font-weight: 600;
-  padding: 8px 13px;
-  min-height: 38px;
-  min-width: 38px;
-  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 8px 16px;
+  border-radius: 9999px;
   cursor: pointer;
+  line-height: 1.25;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
-.map-ctrl-btn:hover {
-  border-color: var(--brand-aviation);
-  color: var(--brand-azure);
+.region-pill:hover {
+  border-color: #258FBC;
+  color: #258FBC;
 }
 
-.map-ctrl-btn.is-active {
-  background: var(--brand-azure);
-  border-color: var(--brand-azure);
+.region-pill.is-active {
+  background: #258FBC;
+  border-color: #258FBC;
   color: #FFFFFF;
 }
 
-/* World Map SVG */
+.zoom-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.map-ctrl-btn {
+  background: #FFFFFF;
+  border: 1px solid #E5E8EB;
+  color: #333D4B;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  padding: 7px 12px;
+  min-height: 36px;
+  min-width: 36px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.map-ctrl-btn:hover {
+  border-color: #258FBC;
+  color: #258FBC;
+}
+
+/* ==========================================================================
+   World Map SVG
+   ========================================================================== */
 .map-stage {
   width: 100%;
   border-radius: 12px;
   overflow: hidden;
-  border: 1px solid var(--paper-border);
-  background: var(--paper-cream);
+  border: 1px solid var(--ui-line);
+  background: #F8FAFC;
   touch-action: manipulation;
 }
 
@@ -432,12 +554,12 @@ a:hover {
 }
 
 .map-ocean {
-  fill: var(--paper-cream);
+  fill: #F8FAFC;
 }
 
 .map-land {
-  fill: #DFD6C7;
-  stroke: #D2C7B5;
+  fill: #E2E8F0;
+  stroke: #CBD5E1;
   stroke-width: 0.25;
 }
 
@@ -446,31 +568,31 @@ a:hover {
 }
 
 .map-pin-outer {
-  fill: rgba(29, 108, 143, 0.32);
+  fill: rgba(37, 143, 188, 0.28);
   transition: fill 0.15s ease;
 }
 
 .map-pin-outer.tier-md {
-  fill: rgba(29, 108, 143, 0.42);
+  fill: rgba(37, 143, 188, 0.38);
 }
 
 .map-pin-outer.tier-lg {
-  fill: rgba(29, 108, 143, 0.52);
+  fill: rgba(37, 143, 188, 0.48);
 }
 
 .map-pin-outer.tier-xl {
-  fill: rgba(29, 108, 143, 0.64);
+  fill: rgba(37, 143, 188, 0.60);
 }
 
 .map-pin-inner {
-  fill: var(--brand-azure);
-  stroke: #FAF6EE;
-  stroke-width: 0.6;
+  fill: var(--brand-aviation);
+  stroke: #FFFFFF;
+  stroke-width: 0.65;
 }
 
 .map-pin-group:hover .map-pin-outer,
 .map-pin-group.is-active .map-pin-outer {
-  fill: rgba(125, 106, 86, 0.55);
+  fill: rgba(29, 108, 143, 0.52);
 }
 
 .map-pin-group.is-active .map-pin-inner {
@@ -480,23 +602,23 @@ a:hover {
 .map-label {
   fill: var(--ui-title);
   paint-order: stroke;
-  stroke: var(--paper-cream);
+  stroke: #F8FAFC;
   stroke-width: 1.2px;
   stroke-linejoin: round;
 }
 
 .map-fallback {
-  padding: 28px 20px;
+  padding: 24px 16px;
   text-align: center;
-  color: var(--sepia-ink);
+  color: var(--ui-caption);
   font-size: 0.95rem;
 }
 
-/* City Detail Panel (on pin click) */
+/* City Detail Panel */
 .city-panel {
   margin-top: 20px;
-  background: var(--paper-cream);
-  border: 1px solid var(--paper-border);
+  background: var(--ui-bg);
+  border: 1px solid var(--ui-line);
   border-radius: 12px;
   padding: 20px;
 }
@@ -510,21 +632,21 @@ a:hover {
 }
 
 .city-panel-title {
-  font-size: 1.08rem;
-  font-weight: 700;
+  font-size: 1.05rem;
+  font-weight: 500;
   color: var(--ui-title);
 }
 
 /* Most Dots Top 5 */
 .most-dots-block {
-  margin-top: 28px;
-  padding-top: 24px;
+  margin-top: 24px;
+  padding-top: 20px;
   border-top: 1px solid var(--ui-line);
 }
 
 .sub-heading {
   font-size: 1rem;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--ui-title);
   margin: 0 0 12px;
 }
@@ -532,7 +654,7 @@ a:hover {
 .top-cities-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -544,33 +666,35 @@ a:hover {
   border-radius: 9999px;
   padding: 7px 14px;
   font-size: 0.88rem;
+  font-weight: 500;
   color: var(--ui-body);
   cursor: pointer;
   font-family: var(--font-sans);
+  transition: border-color 0.15s ease, color 0.15s ease;
 }
 
 .top-city-chip:hover {
   border-color: var(--brand-aviation);
-  color: var(--brand-azure);
+  color: var(--brand-aviation);
 }
 
 .top-city-count {
-  font-weight: 700;
-  color: var(--brand-azure);
-  margin-left: 6px;
+  font-weight: 600;
+  color: var(--brand-aviation);
+  margin-left: 4px;
 }
 
 /* Latest Dots List */
 .latest-dots-block {
-  margin-top: 28px;
-  padding-top: 24px;
+  margin-top: 24px;
+  padding-top: 20px;
   border-top: 1px solid var(--ui-line);
 }
 
 .dots-list {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
 }
 
 .dot-entry {
@@ -581,8 +705,8 @@ a:hover {
 }
 
 .dot-entry.is-highlighted {
-  border-color: var(--brand-azure);
-  background: var(--paper-cream);
+  border-color: var(--brand-aviation);
+  background: #F0F9FF;
 }
 
 .dot-meta {
@@ -596,13 +720,13 @@ a:hover {
 }
 
 .dot-dest {
-  font-weight: 700;
+  font-weight: 600;
   color: var(--ui-title);
 }
 
 .dot-year {
-  font-weight: 600;
-  color: var(--brand-azure);
+  font-weight: 500;
+  color: var(--brand-aviation);
 }
 
 .dot-story {
@@ -615,8 +739,13 @@ a:hover {
 
 .dot-feeling {
   margin: 0 0 10px;
-  font-size: 0.93rem;
-  color: var(--sepia-ink);
+  font-size: 0.92rem;
+  color: var(--ui-body);
+}
+
+.dot-feeling strong {
+  font-weight: 500;
+  color: var(--sepia-accent);
 }
 
 .dot-footer {
@@ -633,17 +762,51 @@ a:hover {
   text-align: center;
 }
 
-/* Form */
+/* ==========================================================================
+   Form: 3 Labelled Groups, Visible Labels, #258FBC Required Markers
+   ========================================================================== */
 .form-intro {
-  margin: 8px 0 24px;
+  margin: 8px 0 6px;
   color: var(--ui-caption);
   font-size: 0.96rem;
+}
+
+.required-legend {
+  margin: 0 0 24px;
+  font-size: 0.86rem;
+  color: var(--ui-caption);
+}
+
+.req-star {
+  color: #258FBC;
+  font-weight: 600;
+  margin-left: 2px;
 }
 
 .portal-form {
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 28px;
+}
+
+.form-group-block {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--ui-line);
+}
+
+.form-group-block:first-of-type {
+  padding-top: 0;
+  border-top: none;
+}
+
+.form-group-heading {
+  font-size: 1.05rem;
+  font-weight: 500;
+  color: var(--ui-title);
+  margin: 0;
 }
 
 .form-field {
@@ -654,12 +817,20 @@ a:hover {
 
 .form-label {
   font-size: 0.95rem;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--ui-title);
 }
 
+.form-sublabel {
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--ui-title);
+  display: block;
+  margin-bottom: 4px;
+}
+
 .form-hint {
-  font-size: 0.85rem;
+  font-size: 0.86rem;
   color: var(--ui-caption);
   margin: 0;
 }
@@ -682,15 +853,15 @@ a:hover {
   border-radius: 10px;
   padding: 11px 14px;
   line-height: 1.45;
-  transition: border-color 0.15s ease;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .form-input:focus,
 .form-select:focus,
 .form-textarea:focus {
   outline: none;
-  border-color: var(--brand-azure);
-  box-shadow: 0 0 0 3px rgba(29, 108, 143, 0.12);
+  border-color: var(--brand-aviation);
+  box-shadow: 0 0 0 3px rgba(37, 143, 188, 0.14);
 }
 
 .form-textarea {
@@ -699,36 +870,24 @@ a:hover {
 }
 
 .char-count {
-  font-size: 0.8rem;
-  color: var(--ui-subtle);
+  font-size: 0.82rem;
+  color: var(--ui-caption);
   text-align: right;
 }
 
-/* Searchable City Picker */
+/* Searchable City Picker (no region/country headings shown) */
 .city-picker {
   position: relative;
 }
 
 .city-dropdown {
   margin-top: 6px;
-  max-height: 240px;
+  max-height: 260px;
   overflow-y: auto;
   border: 1px solid var(--ui-line);
   border-radius: 10px;
   background: var(--ui-card);
   box-shadow: 0 6px 18px rgba(25, 31, 40, 0.08);
-}
-
-.city-region-heading {
-  padding: 6px 12px;
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: var(--ui-caption);
-  background: var(--ui-bg);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  position: sticky;
-  top: 0;
 }
 
 .city-option {
@@ -739,29 +898,29 @@ a:hover {
   background: transparent;
   padding: 10px 14px;
   font-family: var(--font-sans);
-  font-size: 0.93rem;
+  font-size: 0.94rem;
   color: var(--ui-body);
   cursor: pointer;
 }
 
 .city-option:hover,
 .city-option.is-selected {
-  background: var(--paper-cream);
-  color: var(--brand-azure);
+  background: #F0F9FF;
+  color: var(--brand-aviation);
 }
 
 .city-option-other {
   border-top: 1px solid var(--ui-line);
-  font-weight: 600;
-  color: var(--brand-azure);
+  font-weight: 500;
+  color: var(--brand-aviation);
 }
 
 .other-city-box {
   margin-top: 10px;
   padding: 14px;
   border-radius: 10px;
-  background: var(--paper-cream);
-  border: 1px solid var(--paper-border);
+  background: var(--ui-bg);
+  border: 1px solid var(--ui-line);
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -769,7 +928,7 @@ a:hover {
 
 .other-city-note {
   font-size: 0.85rem;
-  color: var(--sepia-ink);
+  color: var(--ui-caption);
   margin: 0;
 }
 
@@ -778,7 +937,7 @@ a:hover {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding-top: 6px;
+  padding-top: 4px;
 }
 
 .consent-item {
@@ -795,7 +954,7 @@ a:hover {
   width: 18px;
   height: 18px;
   flex-shrink: 0;
-  accent-color: var(--brand-azure);
+  accent-color: var(--brand-aviation);
 }
 
 .honeypot-field {
@@ -825,15 +984,15 @@ a:hover {
 }
 
 .thank-you-message {
-  font-size: 1.08rem;
-  font-weight: 600;
+  font-size: 1.05rem;
+  font-weight: 500;
   color: var(--ui-title);
   margin: 0;
 }
 
 .card-preview-wrap {
-  background: var(--paper-cream);
-  border: 1px solid var(--paper-border);
+  background: var(--ui-bg);
+  border: 1px solid var(--ui-line);
   border-radius: 14px;
   padding: 24px;
   display: flex;
@@ -860,40 +1019,46 @@ a:hover {
 
 .inline-status {
   font-size: 0.88rem;
-  color: var(--brand-azure);
+  color: var(--brand-aviation);
   text-align: center;
   min-height: 1.2em;
 }
 
-/* Privacy section (plain text, no card, no icons) */
+/* ==========================================================================
+   Privacy section (plain text, no card, no icons)
+   ========================================================================== */
 .privacy-section {
-  padding: 8px 4px;
+  padding: 8px 0;
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
 .privacy-section h2 {
-  font-size: 1.25rem;
+  font-size: 1.3rem;
+  font-weight: 500;
   margin-bottom: 4px;
 }
 
 .privacy-section p {
   margin: 0;
-  font-size: 0.93rem;
+  font-size: 0.94rem;
   color: var(--ui-caption);
   line-height: 1.65;
 }
 
 .privacy-section strong {
-  color: var(--ui-body);
+  font-weight: 500;
+  color: var(--ui-title);
 }
 
-/* Footer */
+/* ==========================================================================
+   Footer (Resource Hub logo sizing, minimal links)
+   ========================================================================== */
 .site-footer {
   border-top: 1px solid var(--ui-line);
   background: var(--ui-card);
-  padding: 32px 20px;
+  padding: 36px 20px;
   margin-top: auto;
 }
 
@@ -905,16 +1070,22 @@ a:hover {
   gap: 10px;
 }
 
-.footer-brand {
-  font-family: var(--font-display);
-  font-size: 1rem;
-  font-weight: 600;
-  color: var(--ui-title);
+.achk-footer-logo-img {
+  height: 44px;
+  width: auto;
+  object-fit: contain;
+  display: block;
+}
+
+@media (min-width: 768px) {
+  .achk-footer-logo-img {
+    height: 52px;
+  }
 }
 
 .footer-tagline {
-  margin: 0;
-  font-size: 0.92rem;
+  margin: 2px 0 0;
+  font-size: 0.94rem;
   color: var(--ui-caption);
 }
 
@@ -935,7 +1106,9 @@ a:hover {
   gap: 18px;
 }
 
-/* Share Modal */
+/* ==========================================================================
+   Share Modal
+   ========================================================================== */
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -973,7 +1146,7 @@ a:hover {
   margin: 0 auto;
   display: block;
   border-radius: 10px;
-  border: 1px solid var(--paper-border);
+  border: 1px solid var(--ui-line);
 }
 
 .modal-actions {
@@ -993,19 +1166,26 @@ a:hover {
   display: none !important;
 }
 
-/* Mobile-first responsiveness (390px) */
+/* ==========================================================================
+   Mobile-first responsiveness (true 390px)
+   ========================================================================== */
 @media (max-width: 640px) {
-  .header-inner {
-    padding: 0 14px;
-    gap: 10px;
+  body {
+    font-size: 16px;
   }
 
-  .brand-wordmark {
-    font-size: 0.92rem;
+  .header-inner {
+    padding: 0 14px;
+    gap: 8px;
+    min-height: 60px;
+  }
+
+  .achk-logo-img {
+    height: 30px;
   }
 
   .header-right {
-    gap: 10px;
+    gap: 8px;
   }
 
   .header-nav {
@@ -1016,17 +1196,67 @@ a:hover {
     font-size: 0.82rem;
   }
 
-  .page-main {
-    padding: 24px 14px 56px;
-    gap: 32px;
+  .header-nav a.nav-cta-btn {
+    padding: 6px 11px;
+    font-size: 0.8rem;
   }
 
-  .hero-section {
-    padding: 32px 20px;
+  .lang-btn {
+    padding: 4px 8px;
+    font-size: 0.78rem;
+  }
+
+  .page-main {
+    padding: 28px 14px 56px;
+    gap: 28px;
+  }
+
+  .hero-lockup {
+    margin-bottom: 24px;
+  }
+
+  .hero-lockup-logo,
+  .hero-lockup-anni {
+    height: 38px;
+  }
+
+  .hero-lockup-divider {
+    height: 26px;
+    margin: 0 12px;
   }
 
   .section-card {
-    padding: 22px 16px;
+    padding: 20px 16px;
+  }
+
+  /* Mobile 390px: single horizontal scroll row with right-edge fade */
+  .map-controls {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .continent-scroll-wrap {
+    width: 100%;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(to right, #000 86%, transparent 100%);
+    mask-image: linear-gradient(to right, #000 86%, transparent 100%);
+  }
+
+  .continent-group {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-right: 28px;
+  }
+
+  .continent-group::-webkit-scrollbar {
+    display: none;
+  }
+
+  .zoom-group {
+    align-self: flex-end;
   }
 
   .form-row-inline {
@@ -1036,11 +1266,6 @@ a:hover {
   .btn-primary,
   .btn-secondary {
     width: 100%;
-  }
-
-  .map-ctrl-btn {
-    padding: 7px 11px;
-    font-size: 0.8rem;
   }
 
   .modal-download-row {

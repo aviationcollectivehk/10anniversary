@@ -1,4 +1,4 @@
-/* Aviation Collective HK — Portal Configuration
+/* Aviation Collective HK - Portal Configuration
    Update WEB_APP_URL after deploying apps-script/Code.gs as a Web App. */
 (function (global) {
   'use strict';
@@ -6,7 +6,7 @@
   global.ACHK_PORTAL_CONFIG = {
     /* Replace with your deployed Google Apps Script Web App URL:
        e.g. 'https://script.google.com/macros/s/AKfycb.../exec'
-       Leave empty '' to preview locally with the 3 example seed rows. */
+       Leave empty '' to preview locally with the 3 example seed rows (localhost only). */
     WEB_APP_URL: '',
 
     /* Launch-day fallback: if the portal form fails during a traffic spike,
@@ -19,7 +19,7 @@
 
     /* Flexible multimedia slot below the hero button, above the map.
        mode:
-         'placeholder' -> shows "Video invitation coming soon" / "影片邀請即將推出"
+         'placeholder' -> shows a small plain text note "Video invitation coming soon" / "影片邀請即將推出"
          'video'       -> plays a vertical 9:16 video (no autoplay, muted=false, controls=true)
          'image'       -> shows a 4:5 or 9:16 photo with credit line
          'hidden'      -> removes the slot cleanly with no empty box on launch day */
@@ -34,15 +34,18 @@
       creditZh: ''
     },
 
-    /* Optional ACHK logo for shareable canvas cards.
-       Supply a local image path in this repo (e.g. 'assets/achk-logo.png')
-       at the exact size/position you want. Leave src empty to render clean typography only. */
+    /* Exact ACHK master logo + 10th anniversary mark for shareable canvas cards (native aspect ratio preserved). */
     CARD_LOGO: {
-      src: '',
-      width: 180,
+      src: 'assets/achk-logo-coloured-cropped.png',
+      fallbackSrc: 'assets/achk-logo.png',
+      width: 186,
       height: 48,
-      x: 72,
-      y: 64
+      x: 84,
+      y: 72
+    },
+    CARD_ANNI_MARK: {
+      src: 'assets/10-anni-aviation-blue.png',
+      size: 48
     },
 
     /* Public links */

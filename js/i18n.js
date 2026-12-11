@@ -31,7 +31,7 @@
 
   var MONTHS = {
     en: [
-      { value: '', label: 'Month (optional)' },
+      { value: '', label: 'Select month (optional)' },
       { value: '01', label: 'January' },
       { value: '02', label: 'February' },
       { value: '03', label: 'March' },
@@ -46,7 +46,7 @@
       { value: '12', label: 'December' }
     ],
     'zh-Hant': [
-      { value: '', label: '月份（可選）' },
+      { value: '', label: '選擇月份（可選）' },
       { value: '01', label: '1 月' },
       { value: '02', label: '2 月' },
       { value: '03', label: '3 月' },
@@ -72,6 +72,7 @@
       heroTitle: 'Some Paper Still Travels',
       heroSubtitleZh: '紙上重逢',
       heroLine: 'Ten years. Ten pieces of paper. The rhythm is still travelling.',
+      heroDateLine: 'Thursday 17 December 2026 · ten years of Aviation Collective HK.',
       heroDesc: 'Find a faded boarding pass, a luggage tag, a ticket stub. Add its dot to the map.',
       heroCta: 'Add your dot',
       mediaPlaceholder: 'Video invitation coming soon',
@@ -80,7 +81,6 @@
       dotsCount: function (n) {
         return n === 1 ? '1 dot so far' : n + ' dots so far';
       },
-      exampleBanner: 'Preview mode: showing 3 example entries. Connect your Google Sheet Web App URL in js/config.js to go live.',
       zoomIn: 'Zoom in',
       zoomOut: 'Zoom out',
       zoomReset: 'Reset',
@@ -106,19 +106,26 @@
       feelsNowLabel: 'How it feels now:',
       formTitle: 'Add your dot',
       formInvitation: 'Find a faded boarding pass, a luggage tag, a ticket stub. Add its dot to the map.',
+      requiredLegend: 'Required',
+      groupWhenWhy: 'When and why',
+      groupWhatHappened: 'What happened',
+      groupWhereWho: 'Where and who',
       q1Label: 'When did you travel?',
       q1Hint: 'Year only is shown on the map.',
-      q1YearPlaceholder: 'Year (e.g. 2018)',
+      q1YearLabel: 'Year',
+      q1MonthLabel: 'Month (optional)',
+      q1YearPlaceholder: 'e.g. 2018',
       q2Label: 'Why did you travel?',
       q2Placeholder: 'Select a reason',
-      q2DetailPlaceholder: 'Add a short note (optional, max 40 characters)',
+      q2DetailLabel: 'Add a short note (optional, max 40 characters)',
+      q2DetailPlaceholder: 'e.g. First winter snow',
       q3Label: 'What happened?',
       q3Hint: 'A date, a seat, a route, a flavour, a feeling. Up to 280 characters.',
       q3bLabel: 'How does it feel now?',
       q3bHint: 'Looking back at that paper, what do you feel?',
       q4Label: 'Where did you go?',
       q4Hint: 'City, not an exact address.',
-      q4SearchPlaceholder: 'Search by city, region, or IATA code (e.g. Taipei, NRT, 東京)',
+      q4SearchPlaceholder: 'Search by city, IATA code, or region (e.g. Taipei, NRT, 東京, Japan)',
       q4OtherOption: 'Other (city not listed)',
       q4OtherInputLabel: 'Enter city or place name',
       q4OtherInputPlaceholder: 'e.g. Tromsø, Naoshima, Luang Prabang',
@@ -176,8 +183,7 @@
       footerSite: 'Aviation Collective HK',
       charsRemaining: function (used, max) {
         return used + ' / ' + max;
-      },
-      previewOnlySaveNote: 'Local preview mode: dot added to this browser session only. Connect js/config.js to save to Google Sheets.'
+      }
     },
     'zh-Hant': {
       pageTitle: '紙上重逢 / Some Paper Still Travels | Aviation Collective HK',
@@ -188,6 +194,7 @@
       heroTitle: 'Some Paper Still Travels',
       heroSubtitleZh: '紙上重逢',
       heroLine: '十年。十張紙。節奏仍在路上。',
+      heroDateLine: '2026 年 12 月 17 日星期四 · Aviation Collective HK 十週年。',
       heroDesc: '找出一張褪色的登機證、行李牌或票根，把它放到地圖上。',
       heroCta: '加入你的點',
       mediaPlaceholder: '影片邀請即將推出',
@@ -196,12 +203,11 @@
       dotsCount: function (n) {
         return '至今有 ' + n + ' 個點';
       },
-      exampleBanner: '預覽模式：現正顯示 3 筆範例資料。請在 js/config.js 填入 Google Sheet Web App 網址以正式啟用。',
       zoomIn: '放大',
       zoomOut: '縮小',
       zoomReset: '重設',
       continents: {
-        'World': '全球',
+        'World': '世界',
         'Asia': '亞洲',
         'Europe': '歐洲',
         'North America': '北美洲',
@@ -222,19 +228,26 @@
       feelsNowLabel: '現在感覺：',
       formTitle: '加入你的點',
       formInvitation: '找出一張褪色的登機證、行李牌或票根，把它放到地圖上。',
+      requiredLegend: '為必填',
+      groupWhenWhy: '時間與原因',
+      groupWhatHappened: '當時發生了什麼',
+      groupWhereWho: '地點與署名',
       q1Label: '你什麼時候出發？',
       q1Hint: '地圖上只會顯示年份。',
-      q1YearPlaceholder: '年份（例如 2018）',
+      q1YearLabel: '年份',
+      q1MonthLabel: '月份（可選）',
+      q1YearPlaceholder: '例如 2018',
       q2Label: '你為什麼出發？',
       q2Placeholder: '選擇出發原因',
-      q2DetailPlaceholder: '簡短補充（可選，最多 40 字）',
+      q2DetailLabel: '簡短補充（可選，最多 40 字）',
+      q2DetailPlaceholder: '例如：第一次看雪',
       q3Label: '發生了什麼事？',
       q3Hint: '一個日期、一個座位、一條航線、一種味道、一種感覺。最多 280 字。',
       q3bLabel: '現在感覺如何？',
       q3bHint: '再看這張紙，你有什麼感覺？',
       q4Label: '你去了哪裡？',
       q4Hint: '城市就可以，不用確實地址。',
-      q4SearchPlaceholder: '搜尋城市、地區或機場代碼（例如 台北、NRT、Tokyo）',
+      q4SearchPlaceholder: '搜尋城市、機場代碼或地區（例如 台北、NRT、Tokyo、日本）',
       q4OtherOption: '其他（列表中未見的城市）',
       q4OtherInputLabel: '輸入城市或地點名稱',
       q4OtherInputPlaceholder: '例如：特羅姆瑟、直島、琅勃拉邦',
@@ -292,8 +305,7 @@
       footerSite: 'Aviation Collective HK',
       charsRemaining: function (used, max) {
         return used + ' / ' + max;
-      },
-      previewOnlySaveNote: '本地預覽模式：此點只儲存在目前瀏覽器中。請於 js/config.js 連接 Google Sheets 以正式儲存。'
+      }
     }
   };
 

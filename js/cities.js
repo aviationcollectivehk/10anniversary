@@ -120,7 +120,111 @@
     return lang === 'zh-Hant' ? cityObj.zhCity : cityObj.city;
   }
 
+
+  var CONTINENT_ZH = {
+    'Asia': '亞洲 亚洲',
+    'Europe': '歐洲 欧洲',
+    'North America': '北美洲 北美',
+    'South America': '南美洲 南美',
+    'Oceania': '大洋洲 澳紐',
+    'Africa': '非洲'
+  };
+
+  var REGION_SYNONYMS = {
+    'United Kingdom': 'uk britain england scotland wales 英國 英国',
+    'United States': 'usa us america 美國 美国',
+    'South Korea': 'korea rok 韓國 南韓 韩国',
+    'Japan': 'nippon 日本',
+    'Taiwan region': 'taiwan tw 台灣 臺灣 台湾',
+    'Hong Kong SAR': 'hk hongkong 香港',
+    'Macao SAR': 'macau mo 澳門 澳门',
+    'Chinese Mainland': 'china mainland prc 中國 中國內地 大陸 中国',
+    'UAE': 'united arab emirates dubai abu dhabi 阿聯酋 杜拜',
+    'Australia': 'aus oz 澳洲 澳大利亞',
+    'New Zealand': 'nz 紐西蘭 新西蘭',
+    'Thailand': 'thai 泰國',
+    'Vietnam': 'viet nam 越南',
+    'Singapore': 'sg 新加坡',
+    'Malaysia': 'my 馬來西亞',
+    'France': 'fr 法國',
+    'Germany': 'de 德國',
+    'Italy': 'it 意大利 義大利',
+    'Spain': 'es 西班牙',
+    'Switzerland': 'ch 瑞士',
+    'Netherlands': 'holland nl 荷蘭',
+    'Canada': 'ca 加拿大'
+  };
+
+  function getContinentForCoords(lat, lon) {
+    if (lat >= 7 && lat <= 84 && lon >= -168 && lon <= -52) return 'North America';
+    if (lat >= -56 && lat <= 12 && lon >= -81 && lon <= -34) return 'South America';
+    if (lat >= 36 && lat <= 71 && lon >= -11 && lon <= 40) return 'Europe';
+    if (lat >= -35 && lat <= 37 && lon >= -18 && lon <= 52) return 'Africa';
+    if (lat >= -10 && lat <= 77 && ((lon >= 40 && lon <= 180) || (lon >= -180 && lon <= -168))) return 'Asia';
+    if (lat >= -50 && lat <= 0 && ((lon >= 110 && lon <= 180) || (lon >= -180 && lon <= -150))) return 'Oceania';
+    return 'Asia';
+  }
+
+  CITIES.forEach(function (c) {
+    var cont = getContinentForCoords(c.lat, c.lon);
+    c._continent = cont;
+    c._searchBlob = [
+      c.region,
+      c.zhRegion,
+      cont,
+      CONTINENT_ZH[cont] || '',
+      REGION_SYNONYMS[c.region] || ''
+    ].join(' ').toLowerCase();
+  });
+
+  function formatDropdownOption(cityObj) {
+    if (!cityObj) return '';
+    var parts = [cityObj.city];
+    if (cityObj.zhCity) parts.push(cityObj.zhCity);
+    if (cityObj.codes && cityObj.codes.length) parts.push(cityObj.codes.join(' / '));
+    return parts.join(' ');
+  }
+
+  function searchCities(query, limit) {
+    var max = limit || 10;
+    var q = String(query || '').trim().toLowerCase();
+    if (!q) return CITIES.slice(0, max);
+
+    var ranked = [];
+    for (var i = 0; i < CITIES.length; i++) {
+      var c = CITIES[i];
+      var cityLow = c.city.toLowerCase();
+      var zhLow = (c.zhCity || '').toLowerCase();
+      var score = 0;
+      if (cityLow === q) {
+        score = 100;
+      } else if (cityLow.indexOf(q) === 0) {
+        score = 90;
+      } else if (cityLow.indexOf(q) !== -1) {
+        score = 75;
+      } else if (c.codes.some(function (code) { return code.toLowerCase() === q; })) {
+        score = 70;
+      } else if (c.codes.some(function (code) { return code.toLowerCase().indexOf(q) === 0; })) {
+        score = 65;
+      } else if (zhLow && zhLow.indexOf(q) !== -1) {
+        score = 60;
+      } else if (c._searchBlob.indexOf(q) !== -1) {
+        score = 40;
+      }
+      if (score > 0) {
+        ranked.push({ city: c, score: score, idx: i });
+      }
+    }
+    ranked.sort(function (a, b) {
+      if (b.score !== a.score) return b.score - a.score;
+      return a.idx - b.idx;
+    });
+    return ranked.slice(0, max).map(function (r) { return r.city; });
+  }
+
   global.ACHK_CITIES = {
+    searchCities: searchCities,
+    formatDropdownOption: formatDropdownOption,
     list: CITIES,
     byCode: CITY_BY_CODE,
     findCity: findCity,

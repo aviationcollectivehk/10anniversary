@@ -6,9 +6,10 @@
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#F8FAFC">
   <title>Moderation | Aviation Collective HK</title>
+  <link rel="icon" type="image/png" href="../assets/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/styles.css">
   <style>
     .admin-status-badge {
@@ -16,7 +17,7 @@
       padding: 2px 10px;
       border-radius: 9999px;
       font-size: 0.78rem;
-      font-weight: 700;
+      font-weight: 600;
       text-transform: uppercase;
     }
     .status-approved { background: #ECFDF5; color: #065F46; }
@@ -31,7 +32,7 @@
       border-radius: 8px;
       padding: 8px 14px;
       font-size: 0.86rem;
-      font-weight: 600;
+      font-weight: 500;
       cursor: pointer;
     }
     .btn-danger:hover { background: #7F1D1D; }
@@ -40,7 +41,8 @@
 <body>
   <header class="site-header">
     <div class="header-inner">
-      <span class="brand-wordmark">Aviation Collective HK</span>
+      <img src="../assets/achk-logo-coloured-cropped.png" alt="Aviation Collective HK" class="achk-logo-img" onerror="this.style.display='none';this.nextElementSibling.classList.remove('is-hidden');">
+      <span class="brand-wordmark-fallback is-hidden">Aviation Collective HK</span>
       <span class="form-hint">Portal moderation</span>
     </div>
   </header>

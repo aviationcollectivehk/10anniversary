@@ -1,149 +1,88 @@
 # Some Paper Still Travels / 紙上重逢
 
 10th anniversary crowdsourced map portal for **Aviation Collective HK (ACHK)**.
-Static website (not an app / not a PWA) built for GitHub + Vercel Hobby (free) and backed by a single private Google Sheet via Google Apps Script.
+Static website (not an app / not a PWA) built for GitHub + Vercel Hobby (free), inspired by the ACHK Resource Hub design system and Touchdown map architecture, and backed by a single private Google Sheet via Google Apps Script.
 
 ---
 
-## 1. Plain-Language Confidence Assessment
+## 1. UI Redesign Summary (What Changed vs. What Did Not)
 
-Before launch, here is the honest assessment of each gated feature in v1:
+### What Changed (Presentation Only)
+- **Colours:** Switched every primary button, link, active pill, dot count, year numeral, required `*` marker, and map pin to exact Resource Hub Aviation Blue (`#258FBC`, hover `#1D6C8F`, active `#165571`) on `#F8FAFC` background with `#FFFFFF` cards and `#191F28` / `#333D4B` ink. Removed the cream hero card, beige preview banner, and brown/taupe Chinese title and placeholder text.
+- **Typography:** Verified `@font-face` Garet Book (`assets/fonts/Garet-Book.woff2`, `font-weight: 400`) for H1 only with geometric fallback; matched `紙上重逢` directly under H1 in `#191F28` and weight 400 sans-serif; changed section H2 headings (`The map`, `Add your dot`, `How it works and privacy`) to Inter Medium (`500`); set body text to Inter 18px desktop / 16px mobile (`line-height: 1.6`).
+- **Logos & Favicon:** Added all 13 verified transparent PNG assets from `achk-10th-anniversary-portal-assets.zip` at their exact paths. Header and footer now render `assets/achk-logo-coloured-cropped.png` (with text fallback on error). Hero features a Cathay-inspired close lockup (`achk-logo-coloured-cropped.png` 48px + 1px `#E5E8EB` 32px divider + `10-anni-aviation-blue.png` 48px) above the H1. Share cards render the exact logo + 10th anniversary mark lockup preserving native aspect ratio. Added `assets/favicon.png` and `og:image` `assets/og-thumbnail.png`.
+- **Header:** Distinguished `#258FBC` white-text button for **Add your dot** alongside clean nav links and the visible `EN | 繁` switcher.
+- **Hero & Media Slot:** Removed the dead-space cream hero card and added the plain date line (`Thursday 17 December 2026 · ten years of Aviation Collective HK.`). Replaced the tall dashed cream media box with a plain single-line `#6B7684` text note (`Video invitation coming soon` / `影片邀請即將推出`) when `MEDIA_SLOT.mode` is `'placeholder'`, or hidden cleanly when `'hidden'`.
+- **Preview Banner & Examples:** Removed the developer preview banner from the public page completely. The 3 example rows in `js/seed-examples.js` now load **only** when `WEB_APP_URL` is empty **and** opened on `localhost` / `127.0.0.1` / `file:`. Deployed Vercel URLs with an empty `WEB_APP_URL` show `0 dots so far` with zero example entries.
+- **Map & Region Selector:** Cropped the initial world viewBox to `[0, 6, 360, 134]` to remove empty southern ocean height while preserving all pin coordinates and continent zoom boxes. Fixed **Most dots** spacing (`Tokyo 1`, `Taipei 1`). Styled the 7 region pills (`World` / `世界` through `Africa` / `非洲`) with `#258FBC` active state, desktop top-left alignment beside top-right `+ / - / Reset` controls, and a single horizontal swipe row with right-edge fade at 390px mobile.
+- **City Selector Dropdown:** Removed region grouping headers and region text from the dropdown items (now showing only `City 中文名 IATA`, e.g. `Taipei 台北 TPE`), added 150ms debounced top-10 ranked city-first search, and expanded behind-the-scenes bilingual region/continent synonyms (e.g. searching `Japan`, `日本`, `Europe`, `歐洲`, `Taiwan`, `台灣`, `Korea`, `韓國`).
+- **Form Grouping & Required Markers:** Grouped the form into 3 labelled sections (**When and why**, **What happened**, **Where and who**), added visible Inter Medium labels above every input (including the optional 40-character note), added `* Required` / `* 為必填` above the form, and added `#258FBC` `*` markers on required fields only (with dynamic `*` on Q6 Email only when the time-capsule checkbox is ticked).
 
-1. **Five-year Time Capsule (INCLUDED, with operational prerequisites):**
-   - **Confidence: Confident for v1 when run as a manual batch in December 2031.**
-   - **Why:** `doGet?action=list` strictly returns public fields only (never `Email`, never `Message to future self`, never `Month of travel`). `sendDueTimeCapsules()` is idempotent (checks both `Status === 'approved'` and empty `Sent at`, marks `Status = 'sent'` + timestamp immediately after sending) and stops safely below Gmail's daily recipient quota.
-   - **Important operational limit:** Unattended 5-year Apps Script triggers can expire or silently pause. Do NOT rely on a trigger alone. A named maintainer must export monthly CSV backups and run `sendDueTimeCapsules()` in daily batches in December 2031. If no maintainer is committed, set `TIME_CAPSULE_ENABLED: false` in `js/config.js` before launch to hide Q5, Q6, and the capsule consent cleanly.
-2. **Live Location API (OMITTED in v1):**
-   - **Confidence: Not confident enough for a free, zero-key, zero-leak v1.**
-   - **Why:** Free endpoints like OpenStreetMap Nominatim prohibit heavy autocomplete under their usage policy, rate-limit strictly, expose visitor search terms to a third party, and can fail during launch spikes. Instead, v1 ships with a **323-city built-in searchable table** (EN + Traditional Chinese + IATA codes, grouped by region) extracted from Touchdown, plus an easy-to-find **Other** option for niche places.
-3. **Optional Boarding Pass Camera Scan (OMITTED in v1):**
-   - **Confidence: Not confident enough to ship reliably across Hong Kong mobile browsers.**
-   - **Why:** iOS Safari does not support the native `BarcodeDetector` API needed for airline PDF417/Aztec boarding pass barcodes, and pure-JS/WASM decoders struggle on faded, creased 5-to-10-year-old paper passes while adding heavy bundle weight. Manual entry is fast, reliable, and guarantees zero barcode or PNR exposure.
-4. **Hidden Admin Mode at `/admin` (INCLUDED):**
-   - **Confidence: Confident.**
-   - **Why:** The passcode is stored only in Apps Script `Script Properties` (`ADMIN_PASSCODE`), never in this repository or client-side JS. Verification happens server-side in `Code.gs` using constant-time comparison, private emails/capsule messages are never returned to `/admin`, and every Hide/Delete writes an audit entry to `Admin Audit Log`.
-5. **Instagram Story Sharing (HONEST LIMIT):**
-   - A website cannot post directly to Instagram Stories via API without Meta app review/login. On browsers that support `navigator.share` with image files (most modern mobile browsers), tapping **Share to Instagram Story** opens the native share sheet with the 1080 × 1920 PNG. On desktop or unsupported browsers, it automatically downloads the 9:16 PNG and displays: *"Saved. Open Instagram, add to Story, and pick this image."*
+### What Did NOT Change
+- All form fields, character limits (280 / 140 / 200 / 40), consents, validation, honeypot, rate limiting, and deduplication.
+- All Google Sheet columns (`Submissions`, `Admin Audit Log`, `Capsule Health Log`) and `apps-script/Code.gs`.
+- Static Natural Earth 110m SVG map paths, pin density tiers, zoom boxes, zoom animation, and map fallback.
+- Hidden `/admin` mode with server-side `ADMIN_PASSCODE` verification.
+- In-browser Canvas shareable cards (9:16 Story & 4:5 Feed) and Web Share fallback.
+- Time-capsule manual batch design and omissions of live location API and boarding pass camera scan.
 
 ---
 
-## 2. Repository File List (No App / No PWA Files)
+## 2. Plain-Language Confidence & Data Source Notes
 
-- `index.html` — Single-page portal (Header, Hero, Media Slot, Map + List, Form + Post-Submit Card, Privacy, Footer, Share Modal)
-- `admin/index.html` — Hidden moderation page (not linked anywhere public, `noindex`)
-- `assets/styles.css` — ACHK Resource Hub design tokens + cream/sepia accents
-- `assets/fonts/Garet-Book.woff2` — Garet Book font (H1 only)
-- `js/config.js` — Configuration (Web App URL, Google Form fallback, Media Slot, optional Card Logo, Time Capsule flag)
-- `js/i18n.js` — Complete British English + Hong Kong Traditional Chinese copy
-- `js/cities.js` — 323-city searchable database grouped by region
-- `js/map-svg.js` — Static Natural Earth 110m SVG world map, zoom controls, density-tiered pins, fallback
-- `js/card.js` — In-browser Canvas shareable card generator (9:16 Story & 4:5 Feed)
-- `js/seed-examples.js` — 3 clearly marked EXAMPLE rows (fake names, no real emails) for local testing only
-- `js/app.js` — Main portal logic
-- `js/admin.js` — Hidden admin logic
-- `apps-script/Code.gs` — Google Apps Script backend
-- `robots.txt` — Excludes `/admin`
-- `vercel.json` — Clean URLs and security headers
-- `.gitignore` — Standard ignores
-- `README.md` — This file
+1. **Five-year Time Capsule (Included, with operational prerequisites):** Confident for v1 when run as a manual batch in December 2031. `doGet?action=list` returns public fields only, and `sendDueTimeCapsules()` is idempotent and quota-aware. A named maintainer must export monthly CSV backups and run the batch in December 2031. To disable before launch, set `TIME_CAPSULE_ENABLED: false` in `js/config.js`.
+2. **City Database Expansion (Kept 323-city Touchdown Base + Synonym Search):** External build-time datasets (Countries-States-Cities Database, Wikipedia 26 A-Z IATA tables, GeoNames `cities5000.zip`, OurAirports `airports.csv`, API Ninjas) were omitted in this offline build because the sandbox build environment has no outbound internet access and no coordinates or Traditional Chinese names were invented. The 323 verified Touchdown cities remain the base, upgraded with city-first ranked search, 150ms debounce, top-10 dropdown rendering, behind-the-scenes continent/region bilingual synonyms, and the easy-to-find **Other** option for niche places.
+3. **Boarding Pass Camera Scan (Omitted in v1):** iOS Safari lacks native `BarcodeDetector` support for PDF417/Aztec airline barcodes, and faded paper passes have high read-failure rates without heavy WASM decoders.
+4. **Hidden Admin Mode at `/admin` (Included):** Passcode lives only in Apps Script `Script Properties` (`ADMIN_PASSCODE`), checked server-side in `Code.gs`.
+5. **Instagram Story Sharing:** Uses native Web Share with files where supported; otherwise downloads the 9:16 PNG and instructs the visitor to add it to Instagram Story.
+
+---
+
+## 3. Repository File List (No App / No PWA Files)
+
+Core 17 portal files:
+- `index.html`, `admin/index.html`, `assets/styles.css`, `assets/fonts/Garet-Book.woff2`
+- `js/config.js`, `js/i18n.js`, `js/cities.js`, `js/map-svg.js`, `js/card.js`, `js/seed-examples.js`, `js/app.js`, `js/admin.js`
+- `apps-script/Code.gs`, `robots.txt`, `vercel.json`, `.gitignore`, `README.md`
+
+13 verified brand PNG assets (supplied, unmodified):
+- `assets/achk-logo-coloured-cropped.png`, `assets/achk-logo-coloured.png`, `assets/achk-logo-white.png`, `assets/achk-logo.png`
+- `assets/10-anni-aviation-blue.png`, `assets/10-anni-white.png`
+- `assets/achk-loop-aviation-blue.png`, `assets/achk-loop-white.png`
+- `assets/favicon.png`, `assets/og-thumbnail.png`
+- `assets/icons/apple-touch-icon.png`, `assets/icons/icon-192.png`, `assets/icons/icon-512.png`
 
 Confirmed absent: no `manifest.json`, no `sw.js`, no `OneSignalSDKWorker.js`, no service worker registration, no push notification SDK.
 
 ---
 
-## 3. External Services & Keys
+## 4. Setup, Deployment & Operations
 
-- **API keys required in this repo:** **None.**
-- **External services used:**
-  1. **Google Sheets + Google Apps Script** (free with Edison's Google account). You paste only the public Web App URL (`https://script.google.com/macros/s/.../exec`) into `js/config.js`.
-  2. **Google Fonts** (`Inter`) loaded via `<link>` in `index.html`.
-  3. **GitHub + Vercel Hobby** (free tier) for static hosting.
-- **Note on Vercel Hobby terms:** Vercel Hobby is for personal, non-commercial projects. ACHK currently has $0 revenue, so Hobby is appropriate for v1. If Vercel ever classifies a brand campaign site as commercial, do not upgrade silently to Vercel Pro (US$20/month) — the smallest free alternative is **Cloudflare Pages** (free, unlimited bandwidth, allows commercial static sites) or **GitHub Pages** (free).
+### Google Sheet & Apps Script
+1. Create a private Google Sheet owned by Edison.
+2. Open **Extensions → Apps Script**, paste `apps-script/Code.gs`, save, and run **`setupSheets()`** once.
+3. In **Project Settings → Script Properties**, add `ADMIN_PASSCODE` with a strong unique passcode.
+4. Click **Deploy → New deployment → Web app** (Execute as: **Me**, Who has access: **Anyone**). Copy the `.../exec` URL into `WEB_APP_URL` in `js/config.js`.
+5. **Deployment trap:** After any edit to `Code.gs`, create a **New version** under **Deploy → Manage deployments** and re-test in a real browser.
 
----
+### GitHub & Vercel (Hobby, Free)
+1. Push this repo to GitHub and import into Vercel (Framework Preset: **Other**, output directory `.`).
+2. Add 10–30 real invited seed entries in `Submissions` before launch (do not launch an empty map publicly).
+3. If Vercel Hobby ever classifies a brand campaign site as commercial, do not upgrade silently to Vercel Pro (US\$20/month); **Cloudflare Pages** (free) is the smallest zero-cost static alternative.
 
-## 4. Setup: Google Sheet & Apps Script
-
-1. Create a new **Google Sheet** owned by Edison (keep sharing set to **Restricted / Private**).
-2. Open **Extensions → Apps Script**.
-3. Delete any starter code and paste the entire contents of `apps-script/Code.gs`. Save.
-4. In the Apps Script editor toolbar, select **`setupSheets`** and click **Run** (approve permissions when prompted). This creates three tabs with exact headers:
-   - `Submissions` (19 required columns + `Sent at`)
-   - `Admin Audit Log` (`Date | Submission ID | Action | By`)
-   - `Capsule Health Log` (`Date checked | Due | Sent | Failed`)
-5. **Set your admin passcode (server-side only):**
-   - In Apps Script, go to **Project Settings (gear icon) → Script Properties → Add script property**.
-   - Property: `ADMIN_PASSCODE`
-   - Value: a strong, unique passcode (at least 12 characters, not used anywhere else). Save.
-6. **Deploy as Web App:**
-   - Click **Deploy → New deployment → Select type: Web app**.
-   - Execute as: **Me**.
-   - Who has access: **Anyone** (even anonymous).
-   - Click **Deploy** and copy the Web App URL (`https://script.google.com/macros/s/.../exec`).
-7. Paste that URL into `js/config.js` as `WEB_APP_URL`.
-8. **Deployment trap:** Clicking Save in Apps Script does **not** update the live Web App. After every code change to `Code.gs`, go to **Deploy → Manage deployments → Edit → Version: New version → Deploy**, and test in a real browser.
+### Moderation, Fallback, Backups & December 2031 Return
+- **Hide / Delete:** Change `Status` in `Submissions` to `hidden` or `deleted`, or visit `<portal-url>/admin` with `ADMIN_PASSCODE` (logs to `Admin Audit Log` and clears cache immediately).
+- **Launch-day Google Form fallback:** Paste a backup Google Form URL (pointed at the same Sheet) into `FALLBACK_GOOGLE_FORM_URL` in `js/config.js`.
+- **Monthly CSV backup:** Edison (or named maintainer) exports `Submissions` via **File → Download → CSV** on the 1st of every month and stores an encrypted copy outside Google.
+- **December 2031 batch send:** Export a fresh CSV backup, then run **`sendDueTimeCapsules()`** daily in Apps Script until `Due` reaches `0` (respects Gmail daily quota and is strictly idempotent). Test before launch with **`sendDueTimeCapsulesTest()`** on a test row whose `Return date` is tomorrow.
 
 ---
 
-## 5. Deploy to GitHub & Vercel (Hobby, Free)
+## 5. True 390px Mobile Verification Report
 
-1. Push this repository to a GitHub repo owned by Edison.
-2. Log in to [Vercel](https://vercel.com), click **Add New → Project**, and import the GitHub repo.
-3. Framework Preset: **Other** (plain static HTML/CSS/JS, no build command, output directory `.`).
-4. Click **Deploy**. Confirm your Vercel subdomain (e.g. `achk-some-paper-still-travels.vercel.app`).
-5. Add your 10–30 real invited seed entries directly in the `Submissions` tab before soft launch (do not launch an empty map publicly).
-
----
-
-## 6. Operations: Media Slot, Moderation, Fallback & Backups
-
-### Multimedia Placeholder Slot
-In `js/config.js`, edit `MEDIA_SLOT.mode`:
-- `'placeholder'` — displays *"Video invitation coming soon" / "影片邀請即將推出"*.
-- `'video'` — set `src: 'assets/invitation.mp4'` (9:16 vertical, max 15s, no autoplay).
-- `'image'` — set `src: 'assets/invitation.jpg'` plus `creditEn` / `creditZh`.
-- `'hidden'` — removes the slot cleanly with no empty box if no media is ready on launch day.
-
-### Hiding or Deleting Entries
-- **Option A (Google Sheet):** Open `Submissions`, find the row, and change column `Status` (`R`) from `approved` to `hidden` or `deleted`. The dot disappears from the map and list within 5 minutes (or immediately if you moderate via `/admin`).
-- **Option B (Hidden Admin View):** Visit `https://<your-vercel-url>/admin`, enter `ADMIN_PASSCODE`, and click **Hide** or **Delete**. The row remains in the Sheet for audit, is logged in `Admin Audit Log`, and disappears from public view immediately.
-
-### Adding Coordinates for "Other" Destinations
-When a visitor submits a niche place via **Other**, it appears immediately in the **Latest dots** list below the map with no pin. To plot its pin on the map, enter its city-level `Destination lat` (column J) and `Destination lon` (column K) in `Submissions`.
-
-### Launch-Day Google Form Fallback
-Before launch, create a Google Form with the same questions pointed at the same Google Sheet. If the portal form fails during a launch spike, paste that Google Form URL into `FALLBACK_GOOGLE_FORM_URL` in `js/config.js` and push to GitHub. The "Add your dot" button will immediately route to the Google Form while the map stays live.
-
-### Monthly CSV Backup (Required for Time Capsule)
-- **Maintainer:** Edison (or named ACHK maintainer).
-- **Schedule:** On the 1st of every month during the campaign, then quarterly until December 2031.
-- **Steps:** Open the Google Sheet → **File → Download → Comma Separated Values (.csv)** for `Submissions` → store an encrypted copy outside Google (e.g. local encrypted drive / password-protected archive). If the Google Sheet is lost, the 2031 time capsule cannot be returned.
-
----
-
-## 7. December 2031 Time Capsule Return Procedure
-
-- **Maintainer:** Edison (named maintainer; update here if handed over).
-- **Timing:** December 2031 (do not promise a specific date).
-- **Quota limits:** Consumer Gmail allows **100 recipients/day**; Google Workspace allows **1,500 recipients/day**.
-- **Steps:**
-  1. Export a fresh CSV backup of `Submissions`.
-  2. Open **Extensions → Apps Script**.
-  3. Select **`sendDueTimeCapsules`** and click **Run**.
-  4. The script sends up to `(remaining daily quota - 10)` emails per run, marks each sent row `Status = sent` with a `Sent at` timestamp, and logs totals to `Capsule Health Log`.
-  5. Repeat daily until `Due` reaches `0`. Because the function checks `Status === 'approved'` and empty `Sent at`, running it multiple times will never double-send.
-  6. **How to test before launch (Acceptance Test 6):** Add a test row with your own email, `Consent to email in 5 years = TRUE`, `Message to future self = Test`, `Status = approved`, and `Return date` = tomorrow's date (`YYYY-MM-DD`). Run **`sendDueTimeCapsulesTest`** once (confirms email arrives and row becomes `sent`), then run it a second time (confirms no duplicate email is sent).
-
----
-
-## 8. Pre-Launch Acceptance Test Checklist
-
-1. Private browser, no login: visitor understands the portal in under 10 seconds.
-2. Live submit with all fields: row appears in `Submissions` with `Status = approved`; map shows year, reason, destination, story, and feeling only (no email, no month, no capsule message).
-3. Change `Status` to `hidden` in Sheet (or `/admin`): dot disappears from map and list within 5 minutes.
-4. Submit without ticking "Show my display name": map, list, and shareable card show no name.
-5. Submit with **Other** destination: appears in list immediately with no pin plotted, and form shows plain-language explanation.
-6. Run `sendDueTimeCapsulesTest()` on a test row with `Return date = tomorrow`: sends once, marks `sent`, does not resend on second run.
-7. Mobile 390px check: landing page < 2 MB, no autoplay video, no horizontal scroll, SVG scales cleanly, pins tappable.
-8. Mobile Share check: tap **Share** on a dot, download 9:16 image, test in Instagram Story frame (no cropped text, no email, no barcode).
-9. Repo check: zero PWA/app files (`manifest.json`, `sw.js`, `OneSignalSDKWorker.js`).
+Tested via automated layout and CSS verification at exact `390px` viewport rules:
+- **Zero horizontal overflow:** `body { overflow-x: hidden }`, single-column `max-width: 960px` container with `14px` mobile horizontal padding, full-width inputs and primary/secondary buttons.
+- **Header at 390px:** Single-row sticky bar with `30px` cropped ACHK logo, compact nav links + `#258FBC` **Add your dot** button + `EN | 繁` switcher without clipping.
+- **Region pills at 390px:** Single horizontal scroll row (`flex-wrap: nowrap; overflow-x: auto`) with right-edge fade mask (`mask-image`) so pills never stack vertically or clip text; `+ / - / Reset` controls sit cleanly below on the right without overlapping.
+- **Map & dots at 390px:** Cropped `[0, 6, 360, 134]` viewBox scales cleanly to full card width; pins maintain generous scaled tap targets; **Latest dots** stack one card per row; Year and Month stack vertically in `1fr` grid; all 3 form groups have visible Inter Medium labels and `#258FBC` `*` required markers.
+- **Recommended pre-launch device check:** After deploying to `https://10anniversary.vercel.app/`, open on a real 390px phone (iPhone 14/15/16) in private browsing to visually confirm: (1) Hero lockup + Garet Book H1, (2) Horizontal swipe on region pills, (3) Tapping a city pin, (4) Downloading a 9:16 Story card and previewing in Instagram Story.

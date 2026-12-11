@@ -15,11 +15,11 @@
     activeContinent: 'World',
     isSubmitting: false,
     submittedDot: null,
-    modalDot: null,
-    usingExamples: false
+    modalDot: null
   };
 
   var mapCtrl = null;
+  var citySearchTimer = null;
   var cfg = global.ACHK_PORTAL_CONFIG || {};
   var i18n = global.ACHK_I18N;
   var citiesMod = global.ACHK_CITIES;
@@ -44,6 +44,12 @@
       return global.crypto.randomUUID();
     }
     return 'dot-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+  }
+
+  function isLocalhostPreview() {
+    var h = (global.location && global.location.hostname) || '';
+    var p = (global.location && global.location.protocol) || '';
+    return p === 'file:' || h === 'localhost' || h === '127.0.0.1' || h === '::1';
   }
 
   function getSavedLang() {
@@ -85,7 +91,6 @@
       }
     });
 
-    // Placeholders
     document.getElementById('travelYear').placeholder = t('q1YearPlaceholder');
     document.getElementById('travelReasonDetail').placeholder = t('q2DetailPlaceholder');
     document.getElementById('citySearchInput').placeholder = t('q4SearchPlaceholder');
@@ -160,7 +165,7 @@
         (credit ? '<p class="media-credit">' + escapeHtml(t('mediaCreditPrefix') + credit) + '</p>' : '');
       return;
     }
-    slot.innerHTML = '<div class="media-placeholder-card">' + escapeHtml(t('mediaPlaceholder')) + '</div>';
+    slot.innerHTML = '<p class="media-placeholder-note">' + escapeHtml(t('mediaPlaceholder')) + '</p>';
   }
 
   function renderContinentButtons() {
@@ -169,7 +174,7 @@
     var order = ['World', 'Asia', 'Europe', 'North America', 'Oceania', 'South America', 'Africa'];
     wrap.innerHTML = order.map(function (key) {
       var active = state.activeContinent === key ? ' is-active' : '';
-      return '<button type="button" class="map-ctrl-btn' + active + '" data-continent="' + escapeHtml(key) + '">' + escapeHtml(labels[key] || key) + '</button>';
+      return '<button type="button" class="region-pill' + active + '" data-continent="' + escapeHtml(key) + '">' + escapeHtml(labels[key] || key) + '</button>';
     }).join('');
   }
 
@@ -223,7 +228,7 @@
       return (
         '<li>' +
           '<button type="button" class="top-city-chip" data-top-city="' + escapeHtml(g.key) + '">' +
-            escapeHtml(label) + '<span class="top-city-count">' + g.count + '</span>' +
+            escapeHtml(label) + ' <span class="top-city-count">' + g.count + '</span>' +
           '</button>' +
         '</li>'
       );
@@ -315,43 +320,19 @@
     }
   }
 
-  /* Searchable City Selector grouped by region + Other */
+  /* Searchable City Selector: city-first top 10, no region/country text shown in dropdown */
   function renderCityDropdown(query) {
     var dd = document.getElementById('cityDropdown');
-    var q = String(query || '').trim().toLowerCase();
-    var matches = citiesMod.list.filter(function (c) {
-      if (!q) return true;
-      return (
-        c.city.toLowerCase().indexOf(q) !== -1 ||
-        c.zhCity.toLowerCase().indexOf(q) !== -1 ||
-        c.region.toLowerCase().indexOf(q) !== -1 ||
-        c.zhRegion.toLowerCase().indexOf(q) !== -1 ||
-        c.codes.some(function (code) { return code.toLowerCase().indexOf(q) !== -1; })
-      );
-    });
-
-    var byRegion = {};
-    var regionOrder = [];
-    matches.slice(0, 80).forEach(function (c) {
-      var rKey = state.lang === 'zh-Hant' ? c.zhRegion : c.region;
-      if (!byRegion[rKey]) {
-        byRegion[rKey] = [];
-        regionOrder.push(rKey);
-      }
-      byRegion[rKey].push(c);
-    });
+    var matches = citiesMod.searchCities(query, 10);
 
     var html = '';
-    if (!regionOrder.length) {
+    if (!matches.length) {
       html += '<div class="city-option" style="cursor:default;color:var(--ui-caption);">' + escapeHtml(t('q4NoMatch')) + '</div>';
     } else {
-      regionOrder.forEach(function (rKey) {
-        html += '<div class="city-region-heading">' + escapeHtml(rKey) + '</div>';
-        byRegion[rKey].forEach(function (c) {
-          var label = citiesMod.formatCityLabel(c, state.lang);
-          var sel = state.selectedDestination && state.selectedDestination.code === c.code ? ' is-selected' : '';
-          html += '<button type="button" class="city-option' + sel + '" data-city-code="' + escapeHtml(c.code) + '">' + escapeHtml(label) + '</button>';
-        });
+      matches.forEach(function (c) {
+        var label = citiesMod.formatDropdownOption(c);
+        var sel = state.selectedDestination && state.selectedDestination.code === c.code ? ' is-selected' : '';
+        html += '<button type="button" class="city-option' + sel + '" data-city-code="' + escapeHtml(c.code) + '">' + escapeHtml(label) + '</button>';
       });
     }
     html += '<button type="button" class="city-option city-option-other" data-city-code="__OTHER__">' + escapeHtml(t('q4OtherOption')) + '</button>';
@@ -378,7 +359,7 @@
     if (!cityObj) return;
     state.selectedDestination = cityObj;
     state.isOtherDestination = false;
-    input.value = citiesMod.formatCityLabel(cityObj, state.lang);
+    input.value = citiesMod.formatDropdownOption(cityObj);
     otherBox.classList.add('is-hidden');
   }
 
@@ -418,6 +399,14 @@
     }
   }
 
+  function syncEmailRequiredStar() {
+    var cb = document.getElementById('consentCapsule');
+    var star = document.getElementById('emailReqStar');
+    if (cb && star) {
+      star.classList.toggle('is-hidden', !cb.checked);
+    }
+  }
+
   function renderPostSubmitCard(dot) {
     var canvas = document.getElementById('postSubmitCanvas');
     cardMod.renderCardCanvas(dot, state.lang, '4:5', function (rendered) {
@@ -453,17 +442,14 @@
     return null;
   }
 
-  /* Data loading */
+  /* Data loading: show examples ONLY on localhost when WEB_APP_URL is empty */
   function fetchDotsFromBackend() {
     if (!cfg.WEB_APP_URL) {
-      state.usingExamples = true;
-      state.dots = (global.ACHK_SEED_EXAMPLES || []).slice();
-      document.getElementById('exampleBanner').classList.remove('is-hidden');
+      state.dots = isLocalhostPreview() ? (global.ACHK_SEED_EXAMPLES || []).slice() : [];
       renderMapAndLists();
       return;
     }
 
-    document.getElementById('exampleBanner').classList.add('is-hidden');
     var url = cfg.WEB_APP_URL + (cfg.WEB_APP_URL.indexOf('?') === -1 ? '?action=list' : '&action=list');
     fetch(url, { method: 'GET', redirect: 'follow' })
       .then(function (res) {
@@ -472,7 +458,6 @@
       })
       .then(function (data) {
         if (data && data.ok && Array.isArray(data.dots)) {
-          state.usingExamples = false;
           state.dots = data.dots.map(function (d) {
             return {
               submissionId: d.submissionId || '',
@@ -626,7 +611,7 @@
       timestamp: new Date().toISOString()
     };
 
-    function finishSuccess(isLocalOnly) {
+    function finishSuccess() {
       state.submittedDot = publicDot;
       state.dots.unshift(publicDot);
       renderMapAndLists();
@@ -636,7 +621,6 @@
       document.getElementById('thankYouMessage').textContent = cfg.TIME_CAPSULE_ENABLED
         ? t('thankYouCapsule')
         : t('thankYouNoCapsule');
-      document.getElementById('previewSaveNote').classList.toggle('is-hidden', !isLocalOnly);
       renderPostSubmitCard(publicDot);
     }
 
@@ -648,7 +632,11 @@
     }
 
     if (!cfg.WEB_APP_URL) {
-      finishSuccess(true);
+      if (isLocalhostPreview()) {
+        finishSuccess();
+      } else {
+        finishError(t('submitError'));
+      }
       return;
     }
 
@@ -664,7 +652,7 @@
       })
       .then(function (result) {
         if (result && result.ok) {
-          finishSuccess(false);
+          finishSuccess();
         } else if (result && result.error && result.error.indexOf('too many') !== -1) {
           finishError(t('errRateLimit'));
         } else if (result && result.error && result.error.indexOf('blocked') !== -1) {
@@ -748,7 +736,7 @@
       renderLatestList();
     });
 
-    // City searchable picker
+    // Searchable city picker with 150ms debounce
     var cityInput = document.getElementById('citySearchInput');
     var cityDropdown = document.getElementById('cityDropdown');
     cityInput.addEventListener('focus', function () {
@@ -758,7 +746,10 @@
       state.selectedDestination = null;
       state.isOtherDestination = false;
       document.getElementById('otherCityBox').classList.add('is-hidden');
-      renderCityDropdown(cityInput.value);
+      clearTimeout(citySearchTimer);
+      citySearchTimer = setTimeout(function () {
+        renderCityDropdown(cityInput.value);
+      }, 150);
     });
     cityDropdown.addEventListener('click', function (e) {
       var opt = e.target.closest('[data-city-code]');
@@ -771,16 +762,19 @@
       }
     });
 
-    // Character counters
+    // Dynamic * on Q6 email when capsule checkbox toggles
+    var capsuleCb = document.getElementById('consentCapsule');
+    if (capsuleCb) {
+      capsuleCb.addEventListener('change', syncEmailRequiredStar);
+    }
+
     ['whatHappened', 'howItFeelsNow', 'futureMessage'].forEach(function (id) {
       var el = document.getElementById(id);
       if (el) el.addEventListener('input', updateCharCounters);
     });
 
-    // Form submit
     document.getElementById('dotForm').addEventListener('submit', handleFormSubmit);
 
-    // Post-submit card buttons
     document.getElementById('postDownloadBtn').addEventListener('click', function () {
       if (!state.submittedDot) return;
       cardMod.renderCardCanvas(state.submittedDot, state.lang, '4:5', function (canvas) {
@@ -798,7 +792,6 @@
       }
     });
 
-    // Share button delegation (map panel + latest list)
     document.addEventListener('click', function (e) {
       var btn = e.target.closest('[data-share-id]');
       if (!btn) return;
@@ -806,7 +799,6 @@
       if (dot) openShareModal(dot);
     });
 
-    // Share modal controls
     document.getElementById('shareModalClose').addEventListener('click', closeShareModal);
     document.getElementById('shareModal').addEventListener('click', function (e) {
       if (e.target.id === 'shareModal') closeShareModal();
@@ -856,6 +848,7 @@
 
     applyFallbackFormSwitch();
     applyTimeCapsuleFlag();
+    syncEmailRequiredStar();
 
     mapCtrl = global.ACHK_MAP.createMapController(document.getElementById('mapStage'), {
       onSelectCity: function (group) {
