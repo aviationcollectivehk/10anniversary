@@ -9,6 +9,14 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: 'Garet';
+  src: url('fonts/Garet-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   /* ACHK Resource Hub brand colours */
   --brand-aviation: #258FBC;
@@ -2345,4 +2353,454 @@ a:hover {
   margin: 0;
   font-size: 0.84rem;
   color: var(--ui-caption);
+}
+
+/* ==========================================================================
+   v11 Editorial Print Refinement (Sharp, flat, architectural ACHK aesthetic)
+   ========================================================================== */
+.leaflet-tile-pane {
+  filter: sepia(10%) contrast(96%) brightness(102%);
+}
+
+/* Crisp architectural buttons (deep ink primary, Aviation Blue reserved for brand moments) */
+.header-nav a.nav-cta-btn,
+.btn-primary {
+  background-color: var(--brand-dark);
+  color: #FFFFFF;
+  border-radius: 3px;
+  letter-spacing: 0.01em;
+}
+
+.header-nav a.nav-cta-btn:hover,
+.btn-primary:hover {
+  background-color: var(--brand-aviation);
+  color: #FFFFFF;
+}
+
+.btn-secondary {
+  border-radius: 3px;
+  border-color: #D5D2C8;
+}
+
+.lang-switcher {
+  border-radius: 3px;
+  background: transparent;
+  padding: 2px;
+}
+
+.lang-btn {
+  border-radius: 2px;
+}
+
+.lang-btn.is-active {
+  background: var(--brand-dark);
+  color: #FFFFFF;
+}
+
+/* Flat, sharp editorial section surfaces (no bubbly 16px SaaS containers) */
+.section-card {
+  border-radius: 3px;
+  border-color: #DFDDD4;
+  box-shadow: none;
+  padding: 32px 34px;
+}
+
+.capsule-intro-card {
+  border-radius: 3px;
+  border-left: 2px solid var(--brand-aviation);
+}
+
+.map-stage {
+  border-radius: 2px;
+  border-color: #DCD9CF;
+}
+
+.city-panel {
+  border-radius: 2px;
+}
+
+.companion-banner {
+  border-radius: 2px;
+}
+
+/* Editorial underline tabs for Map / Archive (no rounded pill toggle) */
+.view-mode-switch {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--ui-line);
+  border-radius: 0;
+  padding: 0;
+  gap: 16px;
+}
+
+.view-mode-btn {
+  border-radius: 0;
+  padding: 6px 2px;
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  font-size: 0.86rem;
+  color: var(--ui-caption);
+}
+
+.view-mode-btn:hover {
+  color: var(--ui-title);
+}
+
+.view-mode-btn.is-active {
+  background: transparent;
+  color: var(--ui-title);
+  border-bottom-color: var(--brand-aviation);
+}
+
+/* Clean editorial region links instead of floating rounded pill soup */
+.continent-group {
+  gap: 4px 16px;
+  border-bottom: 1px solid var(--ui-line-soft);
+  padding-bottom: 6px;
+}
+
+.region-pill {
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  padding: 4px 2px 6px;
+  margin-bottom: -7px;
+  font-size: 0.86rem;
+  color: var(--ui-caption);
+}
+
+.region-pill:hover {
+  color: var(--ui-title);
+  border-bottom-color: #C8C5BA;
+}
+
+.region-pill.is-active {
+  background: transparent;
+  color: var(--ui-title);
+  border-bottom-color: var(--brand-dark);
+}
+
+.map-ctrl-btn {
+  border-radius: 3px;
+  min-height: 30px;
+  min-width: 30px;
+  padding: 4px 9px;
+  font-size: 0.82rem;
+}
+
+.chapter-pill,
+.year-pill,
+.top-city-chip {
+  border-radius: 3px;
+}
+
+.chapter-pill.is-active,
+.year-pill.is-active {
+  background: var(--brand-dark);
+  border-color: var(--brand-dark);
+  color: #FFFFFF;
+}
+
+/* Archival Paper Slip (Hero Specimen): dead-square, flat, zero tilt, zero nested boxes */
+.specimen-pass {
+  max-width: 370px;
+  background: #FCFBF7;
+  border: 1px solid #D8D5CB;
+  border-radius: 2px;
+  box-shadow: 0 2px 10px rgba(25, 31, 40, 0.04);
+  transform: none;
+  transition: border-color 0.2s ease;
+}
+
+.specimen-pass:hover {
+  transform: none;
+  border-color: #B9B5A8;
+  box-shadow: 0 4px 14px rgba(25, 31, 40, 0.06);
+}
+
+.specimen-top-bar {
+  height: 2px;
+  background: var(--brand-dark);
+}
+
+.specimen-head {
+  padding: 18px 22px 10px;
+  border-bottom: 1px solid var(--ui-line-soft);
+}
+
+.specimen-tag {
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  color: var(--sepia-accent);
+}
+
+.specimen-iata {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ui-title);
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  letter-spacing: 0.12em;
+}
+
+.specimen-dest-row {
+  padding: 16px 22px 14px;
+  gap: 4px;
+}
+
+.specimen-dest {
+  font-size: 1.72rem;
+  letter-spacing: -0.02em;
+}
+
+.specimen-meta {
+  font-size: 0.82rem;
+  color: var(--ui-caption);
+  font-weight: 400;
+}
+
+.specimen-perf {
+  border-top: 1px dashed #DCD9CE;
+  margin: 0 22px;
+}
+
+.specimen-perf::before,
+.specimen-perf::after {
+  display: none;
+}
+
+.specimen-quote {
+  padding: 16px 22px 14px;
+  font-size: 0.92rem;
+  line-height: 1.65;
+  color: var(--ui-title);
+}
+
+.specimen-route-bar {
+  margin: 0 22px;
+  padding: 10px 0 14px;
+  background: transparent;
+  border: none;
+  border-top: 1px solid var(--ui-line-soft);
+  border-radius: 0;
+}
+
+.specimen-route-code {
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--brand-azure);
+  letter-spacing: 0.06em;
+}
+
+.specimen-foot {
+  padding: 11px 22px 13px;
+  background: #F6F4EC;
+  border-top: 1px solid var(--ui-line);
+}
+
+.specimen-capsule-pill {
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  color: var(--sepia-accent);
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+}
+
+.specimen-next-btn {
+  border-radius: 2px;
+  border-color: #D5D2C8;
+  background: transparent;
+  font-size: 0.74rem;
+  padding: 3px 9px;
+}
+
+/* Editorial 3-column index strip (hairline top/bottom, no rounded box or icon squares) */
+.steps-strip {
+  background: transparent;
+  border: none;
+  border-top: 1px solid var(--ui-line);
+  border-bottom: 1px solid var(--ui-line);
+  border-radius: 0;
+  padding: 20px 0;
+  gap: 20px 28px;
+}
+
+.step-num {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 2px 0 0;
+  min-width: auto;
+  color: var(--sepia-accent);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+}
+
+@media (max-width: 680px) {
+  .section-card {
+    padding: 22px 18px;
+  }
+}
+
+/* ==========================================================================
+   v12 ACHK Original Design Shell Alignment (Resource Hub shared.css + DESIGN.md)
+   ========================================================================== */
+:root {
+  --brand-aviation: #258FBC;
+  --brand-azure: #1D6C8F;
+  --brand-azure-hover: #165571;
+  --brand-sky: #89C3E1;
+  --brand-sand: #7D735A;
+  --brand-cloud: #F8F9FA;
+  --brand-dark: #191F28;
+  --ui-title: #191F28;
+  --ui-body: #333D4B;
+  --ui-caption: #6B7684;
+  --ui-subtle: #8B95A1;
+  --ui-line: #E5E8EB;
+  --ui-line-soft: #EEF1F4;
+  --ui-bg: #F8FAFC;
+  --ui-card: #FFFFFF;
+  --ui-paper-tint: #F8F9FA;
+  --sepia-accent: #7D735A;
+}
+
+body {
+  background-color: var(--ui-bg);
+  color: var(--ui-body);
+  letter-spacing: -0.02em;
+}
+
+h1, h2, h3 {
+  letter-spacing: -0.025em;
+}
+
+.site-header {
+  background-color: rgba(255, 255, 255, 0.95);
+  border-bottom: 1px solid rgba(229, 232, 235, 0.85);
+}
+
+.header-inner {
+  min-height: 68px;
+}
+
+/* Resource Hub tactile press feedback */
+.btn-primary:active,
+.btn-secondary:active,
+.nav-cta-btn:active,
+.view-mode-btn:active,
+.region-pill:active,
+.chapter-pill:active,
+.year-pill:active {
+  transform: scale(0.985);
+}
+
+/* Resource Hub primary Aviation Blue CTA + clean radius */
+.header-nav a.nav-cta-btn,
+.btn-primary {
+  background-color: var(--brand-aviation);
+  color: #FFFFFF;
+  border-radius: 0.5rem;
+  font-weight: 600;
+}
+
+.header-nav a.nav-cta-btn:hover,
+.btn-primary:hover {
+  background-color: var(--brand-azure);
+  color: #FFFFFF;
+}
+
+.btn-secondary {
+  background-color: var(--ui-card);
+  color: var(--ui-body);
+  border: 1px solid var(--ui-line);
+  border-radius: 0.5rem;
+  font-weight: 600;
+}
+
+.btn-secondary:hover {
+  background-color: var(--brand-cloud);
+  border-color: #CBD5E1;
+  color: var(--ui-title);
+}
+
+.lang-switcher {
+  border-color: var(--ui-line);
+  border-radius: 0.5rem;
+  background: var(--ui-bg);
+}
+
+.lang-btn {
+  border-radius: 0.375rem;
+}
+
+.lang-btn.is-active {
+  background: var(--brand-aviation);
+  color: #FFFFFF;
+}
+
+/* Resource Hub .achk-card surface alignment */
+.section-card {
+  background-color: var(--ui-card);
+  border: 1px solid rgba(229, 232, 235, 0.85);
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 2px rgba(25, 31, 40, 0.03);
+}
+
+.capsule-intro-card {
+  background-color: var(--ui-card);
+  border: 1px solid rgba(229, 232, 235, 0.85);
+  border-left: 3px solid var(--brand-aviation);
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 2px rgba(25, 31, 40, 0.03);
+}
+
+/* Archival Specimen Card aligned to Resource Hub surface */
+.specimen-pass {
+  background: var(--ui-card);
+  border: 1px solid rgba(229, 232, 235, 0.95);
+  border-radius: 0.5rem;
+  box-shadow: 0 1px 3px rgba(25, 31, 40, 0.04);
+}
+
+.specimen-top-bar {
+  height: 2px;
+  background: var(--brand-aviation);
+}
+
+.specimen-foot {
+  background: var(--brand-cloud);
+  border-top: 1px solid var(--ui-line);
+}
+
+.specimen-perf {
+  border-top: 1px dashed var(--ui-line);
+}
+
+/* Neutral daylight map surface matching #F8FAFC */
+.leaflet-map-canvas {
+  background: #EDF2F6;
+}
+
+.leaflet-tile-pane {
+  filter: contrast(98%) brightness(101%);
+}
+
+.chapter-pill,
+.year-pill,
+.top-city-chip {
+  border-radius: 0.375rem;
+}
+
+.chapter-pill.is-active,
+.year-pill.is-active {
+  background: var(--brand-aviation);
+  border-color: var(--brand-aviation);
+  color: #FFFFFF;
 }

@@ -1,4 +1,4 @@
-/* Real cartographic world map controller powered by Leaflet + CARTO Positron (no labels)
+/* Real cartographic world map controller powered by Leaflet + Esri World Light Gray Base
    Automatically falls back to ACHK_MAP_SVG if offline or tiles unavailable. */
 (function (global) {
   'use strict';
@@ -122,12 +122,11 @@
 
         map.attributionControl.setPrefix('');
 
-        var tileLayer = global.L.tileLayer('https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png', {
-          subdomains: 'abcd',
+        var tileLayer = global.L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
           minZoom: 2,
           maxZoom: 5,
           noWrap: true,
-          attribution: '&copy; OpenStreetMap &copy; CARTO'
+          attribution: 'Tiles &copy; Esri'
         });
 
         tileLayer.on('tileerror', function () {
