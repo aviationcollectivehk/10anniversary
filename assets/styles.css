@@ -3325,7 +3325,7 @@ h1, h2, h3 {
 
 .header-lockup-ten {
   display: block;
-  height: 28px;
+  height: 26px;
   width: auto;
   object-fit: contain;
   flex-shrink: 0;
@@ -3342,7 +3342,7 @@ h1, h2, h3 {
     height: 16px;
   }
   .header-lockup-ten {
-    height: 22px;
+    height: 20px;
   }
 }
 

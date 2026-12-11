@@ -7,7 +7,7 @@
     /* Replace with your deployed Google Apps Script Web App URL:
        e.g. 'https://script.google.com/macros/s/AKfycb.../exec'
        Leave empty '' to preview locally with the 3 example seed rows (localhost only). */
-    WEB_APP_URL: '',
+    WEB_APP_URL: 'https://script.google.com/macros/s/AKfycbyl6_Dsd9PAgg2oV2mOUE1kOB1VD2cLBfzGSo5G-CN3oAjkBrnQ1qbxZk8tDQ3XBiVU/exec',
 
     /* Launch-day fallback: if the portal form fails during a traffic spike,
        paste a Google Form URL pointed at the same Sheet here.
