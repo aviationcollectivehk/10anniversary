@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#F8FAFC">
+  <title>Moderation | Aviation Collective HK</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/styles.css">
+  <style>
+    .admin-status-badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 9999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .status-approved { background: #ECFDF5; color: #065F46; }
+    .status-hidden { background: #FEF3C7; color: #92400E; }
+    .status-deleted { background: #FEF2F2; color: #991B1B; }
+    .status-sent { background: #EFF6FF; color: #1E40AF; }
+    .admin-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+    .btn-danger {
+      background: #991B1B;
+      color: #FFFFFF;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-danger:hover { background: #7F1D1D; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <span class="brand-wordmark">Aviation Collective HK</span>
+      <span class="form-hint">Portal moderation</span>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <section id="authCard" class="section-card">
+      <h1 class="section-title" style="margin-bottom: 12px;">Admin access</h1>
+      <p class="form-hint" style="margin-bottom: 18px;">Enter the passcode configured in Google Apps Script. Private emails and time-capsule messages are not displayed here.</p>
+      <form id="adminLoginForm" class="portal-form">
+        <div class="form-field">
+          <label class="form-label" for="adminPasscode">Passcode</label>
+          <input type="password" id="adminPasscode" class="form-input" required autocomplete="current-password">
+        </div>
+        <div id="adminAuthError" class="form-error-box is-hidden" role="alert"></div>
+        <div>
+          <button type="submit" id="adminLoginBtn" class="btn-primary">Sign in</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="adminListCard" class="section-card is-hidden">
+      <div class="section-header-row">
+        <h2 class="section-title">Entries</h2>
+        <div style="display:flex; gap:10px; align-items:center;">
+          <span id="adminCount" class="dots-counter">0 entries</span>
+          <button type="button" id="adminRefreshBtn" class="btn-secondary">Refresh</button>
+        </div>
+      </div>
+      <div id="adminActionStatus" class="inline-status" style="margin-bottom:12px;"></div>
+      <div id="adminEntries" class="dots-list"></div>
+    </section>
+  </main>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/admin.js"></script>
+</body>
+</html>

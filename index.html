@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#F8FAFC">
+  <title>Some Paper Still Travels / 紙上重逢 | Aviation Collective HK</title>
+  <meta name="description" content="Find a faded boarding pass, a luggage tag, a ticket stub. Add its dot to the map. Aviation Collective HK 10th anniversary.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="#top" class="brand-wordmark" data-i18n="brandName">Aviation Collective HK</a>
+      <div class="header-right">
+        <nav class="header-nav" aria-label="Primary">
+          <a href="#map-section" data-i18n="navMap">The map</a>
+          <a href="#add-dot-section" id="navAddLink" data-i18n="navAdd">Add your dot</a>
+          <a href="#privacy-section" data-i18n="navPrivacy">Privacy</a>
+        </nav>
+        <div class="lang-switcher" role="group" aria-label="Language">
+          <button type="button" class="lang-btn is-active" id="langEnBtn" data-lang="en">EN</button>
+          <button type="button" class="lang-btn" id="langZhBtn" data-lang="zh-Hant">繁</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="page-main">
+    <!-- 2. Hero -->
+    <section class="hero-section" aria-labelledby="heroHeading">
+      <h1 id="heroHeading" class="hero-title" data-i18n="heroTitle">Some Paper Still Travels</h1>
+      <p class="hero-title-zh" data-i18n="heroSubtitleZh">紙上重逢</p>
+      <p class="hero-line" data-i18n="heroLine">Ten years. Ten pieces of paper. The rhythm is still travelling.</p>
+      <p class="hero-desc" data-i18n="heroDesc">Find a faded boarding pass, a luggage tag, a ticket stub. Add its dot to the map.</p>
+      <a href="#add-dot-section" id="heroCtaBtn" class="btn-primary" data-i18n="heroCta">Add your dot</a>
+    </section>
+
+    <!-- 2b. Flexible Multimedia Placeholder Slot -->
+    <section id="mediaSlotSection" class="media-slot" aria-label="Campaign media"></section>
+
+    <!-- 3. Map + List -->
+    <section id="map-section" class="section-card" aria-labelledby="mapHeading">
+      <div class="section-header-row">
+        <h2 id="mapHeading" class="section-title" data-i18n="mapTitle">The map</h2>
+        <span id="dotsCounter" class="dots-counter">0 dots so far</span>
+      </div>
+
+      <div id="exampleBanner" class="preview-notice is-hidden" data-i18n="exampleBanner"></div>
+
+      <div class="map-controls">
+        <div class="zoom-group" role="group" aria-label="Map zoom">
+          <button type="button" class="map-ctrl-btn" id="zoomInBtn" aria-label="Zoom in">+</button>
+          <button type="button" class="map-ctrl-btn" id="zoomOutBtn" aria-label="Zoom out">-</button>
+          <button type="button" class="map-ctrl-btn" id="zoomResetBtn" data-i18n="zoomReset">Reset</button>
+        </div>
+        <div class="continent-group" id="continentButtons" role="group" aria-label="Regions"></div>
+      </div>
+
+      <div id="mapStage" class="map-stage"></div>
+      <div id="mapFallback" class="map-fallback is-hidden" data-i18n="mapUnavailable">Map unavailable. The list below still works.</div>
+
+      <!-- Selected City Panel -->
+      <div id="cityPanel" class="city-panel is-hidden" aria-live="polite">
+        <div class="city-panel-header">
+          <h3 id="cityPanelTitle" class="city-panel-title"></h3>
+          <button type="button" id="cityPanelClose" class="btn-secondary" data-i18n="closePanel">Close</button>
+        </div>
+        <div id="cityPanelDots" class="dots-list"></div>
+      </div>
+
+      <!-- Top 5 Cities -->
+      <div id="mostDotsBlock" class="most-dots-block is-hidden">
+        <h3 class="sub-heading" data-i18n="mostDotsTitle">Most dots</h3>
+        <ul id="topCitiesList" class="top-cities-list"></ul>
+      </div>
+
+      <!-- Latest Dots List -->
+      <div class="latest-dots-block">
+        <h3 class="sub-heading" data-i18n="latestDotsTitle">Latest dots</h3>
+        <div id="latestDotsList" class="dots-list"></div>
+        <div id="loadMoreWrap" class="load-more-wrap is-hidden">
+          <button type="button" id="loadMoreBtn" class="btn-secondary" data-i18n="loadMore">Load more</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Submit Form & 5. Post-Submit Shareable Card -->
+    <section id="add-dot-section" class="section-card" aria-labelledby="formHeading">
+      <h2 id="formHeading" class="section-title" data-i18n="formTitle">Add your dot</h2>
+      <p class="form-intro" data-i18n="formInvitation">Find a faded boarding pass, a luggage tag, a ticket stub. Add its dot to the map.</p>
+
+      <form id="dotForm" class="portal-form" novalidate>
+        <!-- Honeypot -->
+        <div class="honeypot-field" aria-hidden="true">
+          <label for="websiteField">Website</label>
+          <input type="text" id="websiteField" name="website" tabindex="-1" autocomplete="off">
+        </div>
+
+        <!-- Q1 Date of travel (year required + month optional in same question) -->
+        <div class="form-field">
+          <label class="form-label" for="travelYear" data-i18n="q1Label">When did you travel?</label>
+          <p class="form-hint" data-i18n="q1Hint">Year only is shown on the map.</p>
+          <div class="form-row-inline">
+            <input type="number" id="travelYear" name="travelYear" class="form-input" min="1940" max="2026" inputmode="numeric" required placeholder="Year (e.g. 2018)">
+            <select id="travelMonth" name="travelMonth" class="form-select" aria-label="Month (optional)"></select>
+          </div>
+        </div>
+
+        <!-- Q2 Reason to travel -->
+        <div class="form-field">
+          <label class="form-label" for="travelReason" data-i18n="q2Label">Why did you travel?</label>
+          <select id="travelReason" name="travelReason" class="form-select" required></select>
+          <input type="text" id="travelReasonDetail" name="travelReasonDetail" class="form-input" maxlength="40" placeholder="Add a short note (optional, max 40 characters)">
+        </div>
+
+        <!-- Q3 What happened -->
+        <div class="form-field">
+          <label class="form-label" for="whatHappened" data-i18n="q3Label">What happened?</label>
+          <p class="form-hint" data-i18n="q3Hint">A date, a seat, a route, a flavour, a feeling. Up to 280 characters.</p>
+          <textarea id="whatHappened" name="whatHappened" class="form-textarea" maxlength="280" rows="4" required></textarea>
+          <span id="whatHappenedCount" class="char-count">0 / 280</span>
+        </div>
+
+        <!-- Q3b How it feels now -->
+        <div class="form-field">
+          <label class="form-label" for="howItFeelsNow" data-i18n="q3bLabel">How does it feel now?</label>
+          <p class="form-hint" data-i18n="q3bHint">Looking back at that paper, what do you feel?</p>
+          <textarea id="howItFeelsNow" name="howItFeelsNow" class="form-textarea" maxlength="140" rows="2" required></textarea>
+          <span id="howItFeelsNowCount" class="char-count">0 / 140</span>
+        </div>
+
+        <!-- Q4 Destination -->
+        <div class="form-field">
+          <label class="form-label" for="citySearchInput" data-i18n="q4Label">Where did you go?</label>
+          <p class="form-hint" data-i18n="q4Hint">City, not an exact address.</p>
+          <div class="city-picker">
+            <input type="text" id="citySearchInput" class="form-input" autocomplete="off" placeholder="Search by city, region, or IATA code (e.g. Taipei, NRT, 東京)">
+            <div id="cityDropdown" class="city-dropdown is-hidden" role="listbox"></div>
+          </div>
+          <div id="otherCityBox" class="other-city-box is-hidden">
+            <label class="form-label" for="otherCityInput" data-i18n="q4OtherInputLabel">Enter city or place name</label>
+            <input type="text" id="otherCityInput" class="form-input" maxlength="80" placeholder="e.g. Tromsø, Naoshima, Luang Prabang">
+            <p class="other-city-note" data-i18n="q4OtherNote">Other entries appear in the list below the map right away. The pin is plotted after coordinates are added in the Sheet.</p>
+          </div>
+        </div>
+
+        <!-- Q5 + Q6 Time Capsule Pair -->
+        <div id="capsuleFieldsWrap" class="portal-form">
+          <div class="form-field">
+            <label class="form-label" for="futureMessage" data-i18n="q5Label">A message to your future self (optional)</label>
+            <p class="form-hint" data-i18n="q5Hint">Only you will see it, when we email it back.</p>
+            <textarea id="futureMessage" name="futureMessage" class="form-textarea" maxlength="200" rows="3"></textarea>
+            <span id="futureMessageCount" class="char-count">0 / 200</span>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="userEmail" data-i18n="q6Label">Your email</label>
+            <p class="form-hint" data-i18n="q6Hint">Only for the return in December 2031. We never publish it.</p>
+            <input type="email" id="userEmail" name="userEmail" class="form-input" maxlength="120" autocomplete="email">
+          </div>
+        </div>
+
+        <!-- Q7 Display name -->
+        <div class="form-field">
+          <label class="form-label" for="displayName" data-i18n="q7Label">Your name (optional)</label>
+          <p class="form-hint" data-i18n="q7Hint">Leave blank to stay anonymous.</p>
+          <input type="text" id="displayName" name="displayName" class="form-input" maxlength="40" autocomplete="name">
+        </div>
+
+        <!-- Consents -->
+        <div class="consent-group">
+          <label class="consent-item">
+            <input type="checkbox" id="consentPublish" name="consentPublish" required>
+            <span data-i18n="consentPublish">I consent to publish the public fields above on the map.</span>
+          </label>
+          <label class="consent-item" id="consentCapsuleRow">
+            <input type="checkbox" id="consentCapsule" name="consentCapsule">
+            <span data-i18n="consentCapsule">Email my time-capsule message back to me in December 2031.</span>
+          </label>
+          <label class="consent-item">
+            <input type="checkbox" id="consentShowName" name="consentShowName">
+            <span data-i18n="consentShowName">Show my display name on the map and on my shareable card.</span>
+          </label>
+        </div>
+
+        <div id="formErrorBox" class="form-error-box is-hidden" role="alert"></div>
+
+        <div>
+          <button type="submit" id="submitBtn" class="btn-primary" data-i18n="submitBtn">Add your dot</button>
+        </div>
+      </form>
+
+      <!-- Post-submit Thank-you + 4:5 Shareable Card Preview -->
+      <div id="thankYouBox" class="thank-you-box is-hidden" aria-live="polite">
+        <p id="thankYouMessage" class="thank-you-message"></p>
+        <p id="previewSaveNote" class="form-hint is-hidden" data-i18n="previewOnlySaveNote"></p>
+        <div class="card-preview-wrap">
+          <h3 class="sub-heading" data-i18n="cardTitle">Your shareable card</h3>
+          <canvas id="postSubmitCanvas" class="card-preview-canvas" width="1080" height="1350"></canvas>
+          <div class="card-actions">
+            <button type="button" id="postDownloadBtn" class="btn-primary" data-i18n="cardDownload">Download card as image</button>
+            <button type="button" id="postCopyBtn" class="btn-secondary" data-i18n="cardCopyText">Copy card text</button>
+          </div>
+          <div id="postCardStatus" class="inline-status"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. How it works / privacy -->
+    <section id="privacy-section" class="privacy-section" aria-labelledby="privacyHeading">
+      <h2 id="privacyHeading" data-i18n="privacyTitle">How it works and privacy</h2>
+      <p><strong data-i18n="privacyPublicLabel">What is public:</strong> <span data-i18n="privacyPublicText"></span></p>
+      <p><strong data-i18n="privacyPrivateLabel">What stays private:</strong> <span data-i18n="privacyPrivateText"></span></p>
+      <p><strong data-i18n="privacyConsentLabel">Two separate consents:</strong> <span data-i18n="privacyConsentText"></span></p>
+      <p id="privacyCapsulePara" data-i18n="privacyCapsuleLine"></p>
+      <p><strong data-i18n="privacyDeletionLabel">Deletion requests:</strong> <span data-i18n="privacyDeletionText"></span></p>
+    </section>
+  </main>
+
+  <!-- 8. Footer -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand" data-i18n="brandName">Aviation Collective HK</div>
+      <p class="footer-tagline" data-i18n="footerBrandLine">We filter the noise, so you can find your rhythm.</p>
+      <div class="footer-bottom">
+        <span data-i18n="footerCopyright">© 2026 Aviation Collective HK</span>
+        <div class="footer-links">
+          <a href="https://achk-resourcehub.vercel.app" id="footerHubLink" target="_blank" rel="noopener noreferrer" data-i18n="footerHub">ACHK Resource Hub</a>
+          <a href="https://aviationcollective.wixsite.com/achk/" id="footerSiteLink" target="_blank" rel="noopener noreferrer" data-i18n="footerSite">Aviation Collective HK</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Share Modal for every dot -->
+  <div id="shareModal" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h3 id="shareModalTitle" class="city-panel-title" data-i18n="shareModalTitle">Share this dot</h3>
+        <button type="button" id="shareModalClose" class="btn-secondary" data-i18n="closePanel">Close</button>
+      </div>
+      <img id="shareModalPreview" class="modal-preview-img" alt="Shareable travel card preview">
+      <div class="modal-actions">
+        <button type="button" id="modalShareStoryBtn" class="btn-primary" data-i18n="shareStoryBtn">Share to Instagram Story</button>
+        <div class="modal-download-row">
+          <button type="button" id="modalDownloadStoryBtn" class="btn-secondary" data-i18n="shareDownloadStory">Instagram Story (9:16)</button>
+          <button type="button" id="modalDownloadFeedBtn" class="btn-secondary" data-i18n="shareDownloadFeed">Feed post (4:5)</button>
+        </div>
+        <button type="button" id="modalCopyLinkBtn" class="btn-secondary" data-i18n="shareCopyLinkBtn">Copy link</button>
+      </div>
+      <div id="shareModalStatus" class="inline-status" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/cities.js"></script>
+  <script src="js/seed-examples.js"></script>
+  <script src="js/map-svg.js"></script>
+  <script src="js/card.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
