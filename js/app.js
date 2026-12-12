@@ -300,8 +300,8 @@
         btn.setAttribute('aria-label', lbl);
       }
     });
-    renderVariantButtons('post', dot);
-    renderVariantButtons('modal', dot);
+    renderVariantButtons('post');
+    renderVariantButtons('modal');
     renderYearFilters();
     renderChapterFilters();
     updateArchiveFilterBadge();
@@ -1782,7 +1782,7 @@
     document.querySelectorAll('#postThemeRow [data-card-theme]').forEach(function (b) {
       b.classList.toggle('is-active', b.getAttribute('data-card-theme') === th);
     });
-    renderVariantButtons('post');
+    renderVariantButtons('post', dot);
     state.postCardBlob = null;
     state.postCardCanvas = null;
     cardMod.renderCardCanvas(dot, state.lang, fmt, { layout: lay, variant: state.postCardVariant || vnt, color: th }, function (rendered) {
@@ -1814,7 +1814,7 @@
     document.querySelectorAll('#modalThemeRow [data-modal-theme]').forEach(function (b) {
       b.classList.toggle('is-active', b.getAttribute('data-modal-theme') === mth);
     });
-    renderVariantButtons('modal');
+    renderVariantButtons('modal', dot);
     state.modalCardBlob = null;
     state.modalCardCanvas = null;
     cardMod.renderCardCanvas(dot, state.lang, '9:16', { layout: mlay, variant: state.modalCardVariant || mvnt, color: mth }, function (canvas) {
