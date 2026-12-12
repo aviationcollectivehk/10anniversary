@@ -18,6 +18,18 @@
   var assetQueue = [];
 
   var LAYOUTS = ['boarding', 'passport', 'postcard', 'luggage'];
+  var LAYOUT_VARIANTS = {
+    boarding: ['archival', 'wallet'],
+    passport: ['stamp', 'sticker'],
+    postcard: ['vintage', 'minimal'],
+    luggage: ['minimal', 'airport']
+  };
+  var DEFAULT_VARIANTS = {
+    boarding: 'archival',
+    passport: 'stamp',
+    postcard: 'vintage',
+    luggage: 'minimal'
+  };
 
   var THEMES = {
     paper: {
@@ -734,10 +746,93 @@
       });
       ctx.fillRect(-3, -146, 6, 20);
     } else if (key === 'hongkong') {
-      ctx.beginPath(); ctx.moveTo(-66, 0); ctx.lineTo(-66, -108); ctx.lineTo(-30, -138); ctx.lineTo(-30, 0); ctx.closePath(); ctx.fill();
-      ctx.fillRect(-52, -152, 3, 24); ctx.fillRect(-44, -152, 3, 24);
-      ctx.fillRect(10, -134, 34, 134); ctx.fillRect(16, -146, 22, 12);
-      ctx.fillRect(-114, -64, 30, 64); ctx.fillRect(60, -80, 32, 80);
+      /* Victoria Peak ridge backdrop */
+      ctx.save();
+      ctx.globalAlpha = 0.28;
+      ctx.beginPath();
+      ctx.moveTo(-152, 0);
+      ctx.quadraticCurveTo(-96, -72, -32, -52);
+      ctx.quadraticCurveTo(36, -34, 92, -62);
+      ctx.quadraticCurveTo(128, -76, 154, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      /* Central Plaza (left slender tower with triangular crown & spire) */
+      ctx.fillRect(-118, -96, 22, 96);
+      ctx.beginPath();
+      ctx.moveTo(-116, -96); ctx.lineTo(-107, -118); ctx.lineTo(-98, -96);
+      ctx.closePath(); ctx.fill();
+      ctx.fillRect(-108.5, -136, 3, 20);
+
+      /* Bank of China Tower (iconic stepped geometric prism + X-bracing + twin needles) */
+      ctx.beginPath();
+      ctx.moveTo(-76, 0);
+      ctx.lineTo(-76, -86);
+      ctx.lineTo(-54, -108);
+      ctx.lineTo(-54, -138);
+      ctx.lineTo(-30, -114);
+      ctx.lineTo(-30, 0);
+      ctx.closePath();
+      ctx.fill();
+      /* Twin vertical antenna spires */
+      ctx.fillRect(-48, -162, 2.6, 30);
+      ctx.fillRect(-39, -158, 2.6, 28);
+      /* Iconic Bank of China diagonal X-bracing lines */
+      ctx.save();
+      ctx.strokeStyle = cutColor || 'rgba(255,255,255,0.65)';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(-76, -24); ctx.lineTo(-30, -70);
+      ctx.moveTo(-30, -24); ctx.lineTo(-76, -70);
+      ctx.moveTo(-76, -70); ctx.lineTo(-30, -114);
+      ctx.moveTo(-54, -92); ctx.lineTo(-30, -68);
+      ctx.moveTo(-54, -108); ctx.lineTo(-54, 0);
+      ctx.stroke();
+      ctx.restore();
+
+      /* Mid-harbour high-rise accents */
+      ctx.fillRect(-18, -74, 18, 74);
+
+      /* Two IFC (tall tapered tower with stepped vertical shoulders & pinnacle crown) */
+      ctx.fillRect(10, -136, 36, 136);
+      ctx.fillRect(14, -148, 28, 12);
+      ctx.fillRect(19, -158, 18, 10);
+      ctx.save();
+      ctx.fillStyle = cutColor || 'rgba(255,255,255,0.65)';
+      ctx.fillRect(18, -136, 2, 130);
+      ctx.fillRect(27, -148, 2, 142);
+      ctx.fillRect(36, -136, 2, 130);
+      ctx.restore();
+
+      /* Harbourfront mid-rise */
+      ctx.fillRect(54, -68, 22, 68);
+
+      /* Hong Kong Observation Wheel (waterfront Ferris wheel) */
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.arc(108, -44, 28, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.lineWidth = 1.6;
+      for (var wh = 0; wh < 8; wh++) {
+        var ang = (wh * Math.PI) / 4;
+        ctx.beginPath();
+        ctx.moveTo(108, -44);
+        ctx.lineTo(108 + Math.cos(ang) * 28, -44 + Math.sin(ang) * 28);
+        ctx.stroke();
+      }
+      /* Wheel A-frame legs */
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(108, -44); ctx.lineTo(94, 0);
+      ctx.moveTo(108, -44); ctx.lineTo(122, 0);
+      ctx.stroke();
+      ctx.restore();
+
+      /* Victoria Harbour promenade waterline */
+      ctx.fillRect(-144, -4, 288, 4);
     } else if (key === 'sydney') {
       var ox = -126;
       [[0, 72, 28, 80], [44, 120, 74, 114], [100, 160, 128, 86], [152, 214, 184, 96], [200, 252, 224, 62]].forEach(function (sh) {
@@ -2113,12 +2208,310 @@
     drawFooterStubContent(ctx, cardX, stubY, cardW, stubH, innerPad, info, theme, lang, isStory, fontSans, fontDisplay);
   }
 
+
+  /* Variant 1A: Archival Boarding Pass (Classic Two-Piece with Scenic Band & Corner Medallion) */
+  function renderBoardingPassArchival(ctx, W, H, info, theme, assets, lang, isStory, fontSans, fontDisplay) {
+    var padX = 72, cardX = padX, cardW = W - padX * 2, innerPad = 56, contentW = cardW - innerPad * 2;
+    var topY = isStory ? 222 : 84, stubH = isStory ? 250 : 208, stubGap = 18;
+    var totalTicketH = isStory ? 1456 : 1180, mainH = totalTicketH - stubH - stubGap, stubY = topY + mainH + stubGap;
+
+    fillPaperPanel(ctx, cardX, topY, cardW, mainH, 26, theme, theme.topBar);
+    fillPaperPanel(ctx, cardX, stubY, cardW, stubH, 24, theme, null);
+
+    ctx.save();
+    ctx.strokeStyle = theme.coverInk; ctx.lineWidth = 2; ctx.setLineDash([7, 9]);
+    ctx.beginPath(); ctx.moveTo(cardX + 36, topY + mainH + stubGap / 2); ctx.lineTo(cardX + cardW - 36, topY + mainH + stubGap / 2); ctx.stroke();
+    ctx.restore();
+
+    var headerH = isStory ? 142 : 120;
+    var logoY = topY + Math.round((headerH - 52) / 2) + 4;
+    drawBrandHeaderLockup(ctx, cardX + innerPad, logoY, assets.logoColoured, assets.anniBlue, theme.divider, theme.accent, fontDisplay);
+
+    /* Corner 10 medallion */
+    ctx.save();
+    drawRoundedRectPath(ctx, cardX, topY, cardW, headerH, 26); ctx.clip();
+    var medR = isStory ? 114 : 98;
+    ctx.beginPath(); ctx.arc(cardX + cardW - 14, topY + 24, medR, 0, Math.PI * 2);
+    ctx.fillStyle = theme.medallionBg; ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.20)'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(cardX + cardW - 14, topY + 24, medR - 9, 0, Math.PI * 2); ctx.stroke();
+    if (assets.anniWhite) {
+      var mh = isStory ? 60 : 50, mw = Math.round(assets.anniWhite.width * (mh / assets.anniWhite.height));
+      ctx.drawImage(assets.anniWhite, cardX + cardW - mw - 26, topY + 34, mw, mh);
+    }
+    ctx.restore();
+
+    var skyTopY = topY + headerH, skyH = isStory ? 292 : 224;
+    drawScenicRouteBand(ctx, cardX, skyTopY, cardW, skyH, innerPad, info, theme, lang, isStory, fontSans, fontDisplay);
+
+    var metaY = skyTopY + skyH + (isStory ? 34 : 24);
+    drawMetadataRow(ctx, cardX, innerPad, contentW, metaY, [
+      { lbl: lang === 'zh-Hant' ? '出發年份' : 'YEAR', val: info.yearStr },
+      { lbl: lang === 'zh-Hant' ? '旅程類別' : 'CHAPTER', val: truncateStory(info.reasonLabel || '-', 20) },
+      { lbl: lang === 'zh-Hant' ? '旅客' : 'PASSENGER', val: truncateStory(info.authorStr, 18) }
+    ], theme, fontSans);
+
+    var bodyDivY = metaY + (isStory ? 80 : 70);
+    ctx.strokeStyle = theme.divider; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(cardX + innerPad, bodyDivY); ctx.lineTo(cardX + cardW - innerPad, bodyDivY); ctx.stroke();
+
+    drawStoryBody(ctx, cardX + innerPad, bodyDivY + 30, topY + mainH - 36, contentW, info.storyText, info.feelingText, theme, lang, isStory, fontSans, false);
+    drawFooterStubContent(ctx, cardX, stubY, cardW, stubH, innerPad, info, theme, lang, isStory, fontSans, fontDisplay);
+  }
+
+  /* Variant 2A: Archival Passport Visa Page with Tilted Red Ink Stamp */
+  function renderPassportPageStamp(ctx, W, H, info, theme, assets, lang, isStory, fontSans, fontDisplay) {
+    var padX = 76, cardX = padX, cardW = W - padX * 2, innerPad = 58, contentW = cardW - innerPad * 2;
+    var topY = isStory ? 216 : 82, cardH = isStory ? 1472 : 1184;
+
+    fillPaperPanel(ctx, cardX, topY, cardW, cardH, 24, theme, null);
+
+    /* Subtle passport security guilloche rings + inner security border */
+    ctx.save();
+    drawRoundedRectPath(ctx, cardX, topY, cardW, cardH, 24); ctx.clip();
+    ctx.strokeStyle = theme.guilloche; ctx.lineWidth = 1.5;
+    for (var r = 140; r <= 420; r += 46) {
+      ctx.beginPath(); ctx.arc(cardX + cardW * 0.5, topY + cardH * 0.48, r, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(20, 94, 128, 0.22)'; ctx.lineWidth = 1.4;
+    drawRoundedRectPath(ctx, cardX + 20, topY + 20, cardW - 40, cardH - 40, 14); ctx.stroke();
+    ctx.restore();
+
+    /* Top Passport Header */
+    var curY = topY + 52;
+    drawBrandHeaderLockup(ctx, cardX + innerPad, curY, assets.logoColoured, assets.anniBlue, theme.divider, theme.accent, fontDisplay);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = theme.mutedInk;
+    ctx.font = '700 18px ' + fontSans;
+    ctx.fillText(lang === 'zh-Hant' ? '簽證頁 · 10' : 'VISA PAGE · 10', cardX + cardW - innerPad, curY + 34);
+
+    /* Passport Entry Stamp + Destination Block */
+    var heroTop = curY + (isStory ? 84 : 68);
+    var heroH = isStory ? 270 : 210;
+
+    drawCitySilhouette(ctx, cardX + 22, heroTop, cardW - 44, heroH, info.destCode, theme.silhouette, theme.silhouetteCut);
+
+    /* Tilted Ink Entry Stamp on top-right */
+    ctx.save();
+    var stampCx = cardX + cardW - innerPad - 98;
+    var stampCy = heroTop + (isStory ? 102 : 84);
+    ctx.translate(stampCx, stampCy);
+    ctx.rotate(-0.14);
+    ctx.strokeStyle = theme.stampRed;
+    ctx.lineWidth = 3.2;
+    drawRoundedRectPath(ctx, -96, -54, 192, 108, 16); ctx.stroke();
+    ctx.lineWidth = 1.2;
+    drawRoundedRectPath(ctx, -88, -46, 176, 92, 11); ctx.stroke();
+    ctx.fillStyle = theme.stampRed;
+    ctx.textAlign = 'center';
+    ctx.font = '700 15px ' + fontSans;
+    ctx.fillText(lang === 'zh-Hant' ? '出境印記' : 'IMMIGRATION', 0, -20);
+    ctx.font = '800 32px ' + fontDisplay;
+    ctx.fillText((info.destCode || 'HKG') + ' · ' + info.yearStr, 0, 14);
+    ctx.font = '700 14px ' + fontSans;
+    ctx.fillText(info.distKm > 0 ? ('HKG → ' + info.destCode + ' · ' + formatKm(info.distKm) + ' KM') : 'AVIATION COLLECTIVE HK', 0, 36);
+    ctx.restore();
+
+    /* Left Destination Display */
+    ctx.textAlign = 'left';
+    ctx.fillStyle = theme.accent;
+    ctx.font = '700 16px ' + fontSans;
+    ctx.fillText(lang === 'zh-Hant' ? '目的地 / DESTINATION' : 'DESTINATION / ENTRY', cardX + innerPad, heroTop + 44);
+    ctx.fillStyle = theme.titleInk;
+    ctx.font = '800 ' + (isStory ? 66 : 54) + 'px ' + fontDisplay;
+    ctx.fillText(truncateStory(info.destCity || info.destCode || 'Hong Kong', 14), cardX + innerPad, heroTop + (isStory ? 120 : 102));
+    ctx.fillStyle = theme.subInk;
+    ctx.font = '600 22px ' + fontSans;
+    var routeSub = (info.destCode && !info.isHkgDest)
+      ? (info.originCode + ' → ' + info.destCode + (info.distKm > 0 ? ' · ' + formatKm(info.distKm) + ' KM' : ''))
+      : (info.destCode || 'HKG');
+    ctx.fillText(routeSub, cardX + innerPad, heroTop + (isStory ? 160 : 138));
+
+    var metaY = heroTop + heroH + 16;
+    ctx.strokeStyle = theme.divider; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(cardX + innerPad, metaY - 16); ctx.lineTo(cardX + cardW - innerPad, metaY - 16); ctx.stroke();
+
+    drawMetadataRow(ctx, cardX, innerPad, contentW, metaY, [
+      { lbl: lang === 'zh-Hant' ? '年份 / YEAR' : 'YEAR', val: info.yearStr },
+      { lbl: lang === 'zh-Hant' ? '旅程 / CHAPTER' : 'CHAPTER', val: truncateStory(info.reasonLabel || '-', 18) },
+      { lbl: lang === 'zh-Hant' ? '持證人 / HOLDER' : 'HOLDER', val: truncateStory(info.authorStr, 16) }
+    ], theme, fontSans);
+
+    var bodyDivY = metaY + (isStory ? 80 : 70);
+    ctx.strokeStyle = theme.divider; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(cardX + innerPad, bodyDivY); ctx.lineTo(cardX + cardW - innerPad, bodyDivY); ctx.stroke();
+
+    var stubH = isStory ? 236 : 196;
+    var stubTopY = topY + cardH - stubH;
+    drawStoryBody(ctx, cardX + innerPad, bodyDivY + 28, stubTopY - 26, contentW, info.storyText, info.feelingText, theme, lang, isStory, fontSans, true);
+
+    ctx.strokeStyle = theme.divider; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(cardX + innerPad, stubTopY); ctx.lineTo(cardX + cardW - innerPad, stubTopY); ctx.stroke();
+    drawFooterStubContent(ctx, cardX, stubTopY + 4, cardW, stubH - 12, innerPad, info, theme, lang, isStory, fontSans, fontDisplay);
+  }
+
+  /* Variant 3B: Minimal Gallery-Framed Postcard */
+  function renderPostcardMinimal(ctx, W, H, info, theme, assets, lang, isStory, fontSans, fontDisplay) {
+    var padX = 76, cardX = padX, cardW = W - padX * 2, innerPad = 60, contentW = cardW - innerPad * 2;
+    var topY = isStory ? 216 : 82, cardH = isStory ? 1472 : 1184;
+
+    fillPaperPanel(ctx, cardX, topY, cardW, cardH, 22, theme, null);
+
+    /* Subtle single gallery hairline border */
+    ctx.save();
+    ctx.strokeStyle = theme.divider; ctx.lineWidth = 1.4;
+    drawRoundedRectPath(ctx, cardX + 24, topY + 24, cardW - 48, cardH - 48, 14); ctx.stroke();
+    ctx.restore();
+
+    /* Clean top brand lockup + subtle route tag */
+    var curY = topY + 52;
+    drawBrandHeaderLockup(ctx, cardX + innerPad, curY, assets.logoColoured, assets.anniBlue, theme.divider, theme.accent, fontDisplay);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = theme.mutedInk;
+    ctx.font = '700 18px ' + fontSans;
+    var topMeta = (info.destCode && !info.isHkgDest)
+      ? (info.originCode + ' → ' + info.destCode + ' · ' + info.yearStr)
+      : ((info.destCode || 'HKG') + ' · ' + info.yearStr);
+    ctx.fillText(topMeta, cardX + cardW - innerPad, curY + 34);
+
+    /* Framed Destination Art Window */
+    var frameTop = curY + (isStory ? 84 : 66);
+    var frameH = isStory ? 350 : 254;
+    var frameX = cardX + innerPad;
+    ctx.save();
+    drawRoundedRectPath(ctx, frameX, frameTop, contentW, frameH, 16);
+    ctx.clip();
+    var skyGrad = ctx.createLinearGradient(frameX, frameTop, frameX, frameTop + frameH);
+    skyGrad.addColorStop(0, theme.skyTop);
+    skyGrad.addColorStop(1, theme.skyBot);
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(frameX, frameTop, contentW, frameH);
+    drawCitySilhouette(ctx, frameX, frameTop + 14, contentW, frameH - 14, info.destCode, theme.silhouette, theme.silhouetteCut);
+    ctx.restore();
+
+    /* Crisp frame outline */
+    ctx.strokeStyle = theme.divider; ctx.lineWidth = 1.2;
+    drawRoundedRectPath(ctx, frameX, frameTop, contentW, frameH, 16); ctx.stroke();
+
+    /* Gallery Caption below frame */
+    var capY = frameTop + frameH + (isStory ? 54 : 44);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = theme.titleInk;
+    ctx.font = '800 ' + (isStory ? 52 : 44) + 'px ' + fontDisplay;
+    ctx.fillText(truncateStory(info.destCity || info.destCode || 'Hong Kong', 18), frameX, capY);
+    ctx.fillStyle = theme.mutedInk;
+    ctx.font = '600 20px ' + fontSans;
+    var subCaption = truncateStory(info.reasonLabel || '', 26) + (info.distKm > 0 ? (' · ' + formatKm(info.distKm) + ' KM') : '') + ' · ' + info.authorStr;
+    ctx.fillText(subCaption, frameX, capY + 34);
+
+    var divY = capY + 60;
+    ctx.strokeStyle = theme.divider; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(frameX, divY); ctx.lineTo(frameX + contentW, divY); ctx.stroke();
+
+    /* Story + italic P.S. reflection */
+    var footH = isStory ? 228 : 188;
+    var footTop = topY + cardH - footH;
+    var isShort = (info.storyText || '').length < 100 && !(info.feelingText && info.feelingText.length > 60);
+    var storySize = isStory ? (isShort ? 36 : 31) : (isShort ? 31 : 27);
+    var lineH = Math.round(storySize * 1.48);
+    ctx.font = '500 ' + storySize + 'px ' + fontSans;
+    var lines = wrapLines(ctx, info.storyText || '', contentW, isStory ? 11 : 7);
+
+    var psLines = [];
+    if (info.feelingText) {
+      ctx.font = 'italic 500 ' + (isStory ? 24 : 21) + 'px ' + fontSans;
+      psLines = wrapLines(ctx, (lang === 'zh-Hant' ? '附筆：' : 'P.S. ') + info.feelingText, contentW, 3);
+    }
+
+    var blockH = lines.length * lineH + (psLines.length ? (24 + psLines.length * (isStory ? 34 : 30)) : 0);
+    var availH = (footTop - 24) - (divY + 24);
+    var textY = (divY + 24) + (isShort && availH > blockH ? Math.round((availH - blockH) * 0.42) : 14);
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = theme.bodyInk;
+    ctx.font = '500 ' + storySize + 'px ' + fontSans;
+    for (var li = 0; li < lines.length; li++) {
+      ctx.fillText(lines[li], frameX, textY + storySize);
+      textY += lineH;
+    }
+    if (psLines.length) {
+      textY += 20;
+      ctx.fillStyle = theme.subInk;
+      ctx.font = 'italic 500 ' + (isStory ? 24 : 21) + 'px ' + fontSans;
+      for (var pi = 0; pi < psLines.length; pi++) {
+        ctx.fillText(psLines[pi], frameX, textY + (isStory ? 24 : 21));
+        textY += (isStory ? 34 : 30);
+      }
+    }
+
+    ctx.strokeStyle = theme.divider; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(frameX, footTop); ctx.lineTo(frameX + contentW, footTop); ctx.stroke();
+    drawFooterStubContent(ctx, cardX, footTop + 4, cardW, footH - 12, innerPad, info, theme, lang, isStory, fontSans, fontDisplay);
+  }
+
+  /* Variant 4A: Classic Minimalist Hang-Tag Luggage Tag */
+  function renderBaggageTagMinimal(ctx, W, H, info, theme, assets, lang, isStory, fontSans, fontDisplay) {
+    var padX = 76, cardX = padX, cardW = W - padX * 2, innerPad = 56, contentW = cardW - innerPad * 2;
+    var topY = isStory ? 210 : 80, stubH = isStory ? 248 : 204, stubGap = 16;
+    var totalH = isStory ? 1480 : 1188, mainH = totalH - stubH - stubGap, stubY = topY + mainH + stubGap;
+
+    fillPaperPanel(ctx, cardX, topY, cardW, mainH, 28, theme, null);
+    fillPaperPanel(ctx, cardX, stubY, cardW, stubH, 24, theme, null);
+
+    /* Top Priority Hang-Tag Punch Hole & Reinforced Ring */
+    var holeY = topY + 48;
+    ctx.save();
+    ctx.fillStyle = theme.coverBg;
+    ctx.beginPath(); ctx.arc(cardX + cardW / 2, holeY, 22, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(20, 23, 28, 0.24)'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(cardX + cardW / 2, holeY, 26, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+
+    /* Left & Right Minimal Brand Marks flanking the eyelet */
+    if (assets.logoColoured) {
+      var lh = 42, lw = Math.round(assets.logoColoured.width * (lh / assets.logoColoured.height));
+      ctx.drawImage(assets.logoColoured, cardX + innerPad, topY + 30, lw, lh);
+    }
+    if (assets.anniBlue) {
+      var ah = 42, aw = Math.round(assets.anniBlue.width * (ah / assets.anniBlue.height));
+      ctx.drawImage(assets.anniBlue, cardX + cardW - innerPad - aw, topY + 28, aw, ah);
+    }
+
+    var skyTopY = topY + (isStory ? 104 : 92);
+    var skyH = isStory ? 316 : 240;
+    drawScenicRouteBand(ctx, cardX, skyTopY, cardW, skyH, innerPad, info, theme, lang, isStory, fontSans, fontDisplay);
+
+    var metaY = skyTopY + skyH + (isStory ? 34 : 24);
+    drawMetadataRow(ctx, cardX, innerPad, contentW, metaY, [
+      { lbl: lang === 'zh-Hant' ? '年份' : 'YEAR', val: info.yearStr },
+      { lbl: lang === 'zh-Hant' ? '旅程類別' : 'CHAPTER', val: truncateStory(info.reasonLabel || '-', 20) },
+      { lbl: lang === 'zh-Hant' ? '旅客' : 'PASSENGER', val: truncateStory(info.authorStr, 18) }
+    ], theme, fontSans);
+
+    var bodyDivY = metaY + (isStory ? 80 : 68);
+    ctx.strokeStyle = theme.divider; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(cardX + innerPad, bodyDivY); ctx.lineTo(cardX + cardW - innerPad, bodyDivY); ctx.stroke();
+
+    drawStoryBody(ctx, cardX + innerPad, bodyDivY + 28, topY + mainH - 36, contentW, info.storyText, info.feelingText, theme, lang, isStory, fontSans, false);
+
+    ctx.save();
+    ctx.strokeStyle = theme.coverInk; ctx.lineWidth = 2; ctx.setLineDash([7, 9]);
+    ctx.beginPath(); ctx.moveTo(cardX + 36, topY + mainH + stubGap / 2); ctx.lineTo(cardX + cardW - 36, topY + mainH + stubGap / 2); ctx.stroke();
+    ctx.restore();
+
+    drawFooterStubContent(ctx, cardX, stubY, cardW, stubH, innerPad, info, theme, lang, isStory, fontSans, fontDisplay);
+  }
+
   function resolveOptions(optsOrTheme) {
     var layout = 'boarding';
+    var variant = '';
     var color = 'paper';
     if (optsOrTheme && typeof optsOrTheme === 'object') {
       if (LAYOUTS.indexOf(optsOrTheme.layout) !== -1) layout = optsOrTheme.layout;
       if (THEMES[optsOrTheme.color]) color = optsOrTheme.color;
+      if (optsOrTheme.variant && LAYOUT_VARIANTS[layout] && LAYOUT_VARIANTS[layout].indexOf(optsOrTheme.variant) !== -1) {
+        variant = optsOrTheme.variant;
+      }
     } else if (typeof optsOrTheme === 'string') {
       if (THEMES[optsOrTheme]) {
         color = optsOrTheme;
@@ -2129,7 +2522,8 @@
         layout = optsOrTheme;
       }
     }
-    return { layout: layout, color: color };
+    if (!variant) variant = DEFAULT_VARIANTS[layout] || 'archival';
+    return { layout: layout, variant: variant, color: color };
   }
 
   function renderCardCanvas(dot, lang, format, themeOrCb, maybeCb) {
@@ -2146,7 +2540,7 @@
       var W = 1080;
       var H = isStory ? 1920 : 1350;
       var theme = THEMES[opts.color] || THEMES.paper;
-      var renderTheme = Object.assign({}, theme, { airmailTrim: opts.layout === 'postcard' });
+      var renderTheme = Object.assign({}, theme, { airmailTrim: opts.layout === 'postcard' && opts.variant === 'vintage' });
 
       var canvas = document.createElement('canvas');
       canvas.width = W;
@@ -2197,13 +2591,29 @@
       };
 
       if (opts.layout === 'passport') {
-        renderPassportPage(ctx, W, H, info, renderTheme, assets, lang, isStory, fontSans, fontDisplay);
+        if (opts.variant === 'sticker') {
+          renderPassportPage(ctx, W, H, info, renderTheme, assets, lang, isStory, fontSans, fontDisplay);
+        } else {
+          renderPassportPageStamp(ctx, W, H, info, renderTheme, assets, lang, isStory, fontSans, fontDisplay);
+        }
       } else if (opts.layout === 'postcard') {
-        renderAirmailPostcard(ctx, W, H, info, renderTheme, assets, lang, isStory, fontSans, fontDisplay);
+        if (opts.variant === 'minimal') {
+          renderPostcardMinimal(ctx, W, H, info, renderTheme, assets, lang, isStory, fontSans, fontDisplay);
+        } else {
+          renderAirmailPostcard(ctx, W, H, info, renderTheme, assets, lang, isStory, fontSans, fontDisplay);
+        }
       } else if (opts.layout === 'luggage') {
-        renderBaggageTag(ctx, W, H, info, renderTheme, assets, lang, isStory, fontSans, fontDisplay);
+        if (opts.variant === 'airport') {
+          renderBaggageTag(ctx, W, H, info, renderTheme, assets, lang, isStory, fontSans, fontDisplay);
+        } else {
+          renderBaggageTagMinimal(ctx, W, H, info, renderTheme, assets, lang, isStory, fontSans, fontDisplay);
+        }
       } else {
-        renderBoardingPass(ctx, W, H, info, renderTheme, assets, lang, isStory, fontSans, fontDisplay);
+        if (opts.variant === 'wallet') {
+          renderBoardingPass(ctx, W, H, info, renderTheme, assets, lang, isStory, fontSans, fontDisplay);
+        } else {
+          renderBoardingPassArchival(ctx, W, H, info, renderTheme, assets, lang, isStory, fontSans, fontDisplay);
+        }
       }
 
       if (typeof cb === 'function') cb(canvas);
@@ -2273,6 +2683,8 @@
 
   global.ACHK_CARD = {
     LAYOUTS: LAYOUTS,
+    LAYOUT_VARIANTS: LAYOUT_VARIANTS,
+    DEFAULT_VARIANTS: DEFAULT_VARIANTS,
     THEMES: THEMES,
     truncateStory: truncateStory,
     haversineKm: haversineKm,

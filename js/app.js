@@ -12,6 +12,8 @@
     visibleCount: PAGE_SIZE,
     activeChapter: 'ALL',
     activeYear: 'ALL',
+    searchQuery: '',
+    sortBy: 'newest',
     viewMode: 'map',
     pageView: 'explore',
     pairedWithId: '',
@@ -28,8 +30,10 @@
     submittedDot: null,
     postCardFormat: '9:16',
     postCardLayout: 'boarding',
+    postCardVariant: 'archival',
     postCardTheme: 'paper',
     modalCardLayout: 'boarding',
+    modalCardVariant: 'archival',
     modalCardTheme: 'paper',
     specimenIndex: 0,
     modalDot: null,
@@ -277,8 +281,26 @@
     if (mapCtrl) mapCtrl.render(state.dots, state.lang);
     renderArchiveInsights();
     applyViewMode();
+    var rQuote = document.getElementById('readerQuoteBtn');
+    var rShare = document.getElementById('readerShareBtn');
+    if (rQuote) { rQuote.setAttribute('aria-label', t('cardQuoteBtn')); rQuote.setAttribute('title', t('cardQuoteBtn')); }
+    if (rShare) { rShare.setAttribute('aria-label', t('shareBtn')); rShare.setAttribute('title', t('shareBtn')); }
+    var sClear = document.getElementById('archiveSearchClear');
+    if (sClear) sClear.setAttribute('aria-label', t('searchClearAria'));
+    var colorKeyMap = { paper: 'themePaper', dusk: 'themeDusk', golden: 'themeGolden', obsidian: 'themeObsidian' };
+    document.querySelectorAll('[data-card-theme], [data-modal-theme]').forEach(function (btn) {
+      var ck = btn.getAttribute('data-card-theme') || btn.getAttribute('data-modal-theme');
+      if (colorKeyMap[ck]) {
+        var lbl = t(colorKeyMap[ck]);
+        btn.setAttribute('title', lbl);
+        btn.setAttribute('aria-label', lbl);
+      }
+    });
+    renderVariantButtons('post');
+    renderVariantButtons('modal');
     renderYearFilters();
     renderChapterFilters();
+    updateArchiveFilterBadge();
     renderLatestList();
     refreshCompanionBannerText();
     renderPassportStamps();
@@ -591,12 +613,12 @@
           ? '<div class="dot-feeling-box"><span class="dot-feeling-lbl">' + escapeHtml(t('feelsNowLabel')) + '</span><p class="dot-feeling-text">' + escapeHtml(dot.howItFeelsNow) + '</p></div>'
           : '') +
         pairedHtml +
-        '<div class="dot-byline-row">' + authorLabel + '</div>' +
         '<div class="dot-footer dot-footer-main">' +
+          authorLabel +
           '<div class="dot-footer-actions">' +
-            '<button type="button" class="dot-action-pill dot-quote-btn" data-quote-id="' + escapeHtml(dot.submissionId) + '">' + escapeHtml(t('cardQuoteBtn')) + '</button>' +
             '<button type="button" class="dot-action-pill dot-invite-friend" data-invite-id="' + escapeHtml(dot.submissionId) + '">' + escapeHtml(t('cardInviteShort')) + '</button>' +
-            '<button type="button" class="dot-action-pill dot-action-share share-dot-btn" data-share-id="' + escapeHtml(dot.submissionId) + '">' + escapeHtml(t('shareBtn')) + '</button>' +
+            '<button type="button" class="dot-icon-btn dot-quote-btn" data-quote-id="' + escapeHtml(dot.submissionId) + '" aria-label="' + escapeHtml(t('cardQuoteBtn')) + '" title="' + escapeHtml(t('cardQuoteBtn')) + '"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.983 3v7.391c0 5.704-3.731 9.57-8.983 10.609l-.995-2.151c2.432-.917 3.995-3.638 3.995-5.849h-4v-10h9.983zm14.017 0v7.391c0 5.704-3.748 9.571-9 10.609l-.996-2.151c2.433-.917 3.996-3.638 3.996-5.849h-3.983v-10h9.983z"/></svg></button>' +
+            '<button type="button" class="dot-icon-btn dot-icon-share share-dot-btn" data-share-id="' + escapeHtml(dot.submissionId) + '" aria-label="' + escapeHtml(t('shareBtn')) + '" title="' + escapeHtml(t('shareBtn')) + '"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg></button>' +
           '</div>' +
         '</div>' +
         '<div class="dot-inline-status" data-invite-status="' + escapeHtml(dot.submissionId) + '" aria-live="polite"></div>' +
@@ -669,23 +691,18 @@
 
   function renderChapterFilters() {
     var bar = document.getElementById('chapterFilterBar');
+    var grp = document.getElementById('chapterFilterGroup');
     if (!bar) return;
-    if (state.dots.length < 3) {
-      bar.classList.add('is-hidden');
-      bar.innerHTML = '';
-      state.activeChapter = 'ALL';
-      return;
-    }
     var counts = {};
     state.dots.forEach(function (d) {
       if (d.reason) counts[d.reason] = (counts[d.reason] || 0) + 1;
     });
     var topReasons = Object.keys(counts).sort(function (a, b) {
       return counts[b] - counts[a];
-    }).slice(0, 5);
+    }).slice(0, 8);
 
     if (topReasons.length < 2) {
-      bar.classList.add('is-hidden');
+      if (grp) grp.classList.add('is-hidden');
       bar.innerHTML = '';
       state.activeChapter = 'ALL';
       return;
@@ -695,8 +712,8 @@
       state.activeChapter = 'ALL';
     }
 
-    bar.classList.remove('is-hidden');
-    var html = '<button type="button" class="chapter-pill' + (state.activeChapter === 'ALL' ? ' is-active' : '') + '" data-chapter="ALL">' + escapeHtml(t('filterAll')) + '</button>';
+    if (grp) grp.classList.remove('is-hidden');
+    var html = '<button type="button" class="chapter-pill' + (state.activeChapter === 'ALL' ? ' is-active' : '') + '" data-chapter="ALL">' + escapeHtml(t('filterAllMoments')) + '</button>';
     topReasons.forEach(function (rId) {
       var active = state.activeChapter === rId ? ' is-active' : '';
       html += '<button type="button" class="chapter-pill' + active + '" data-chapter="' + escapeHtml(rId) + '">' + escapeHtml(i18n.getReasonLabel(rId, state.lang)) + '</button>';
@@ -848,6 +865,7 @@
 
   function renderYearFilters() {
     var bar = document.getElementById('yearFilterBar');
+    var grp = document.getElementById('yearFilterGroup');
     if (!bar) return;
     var yearSet = {};
     state.dots.forEach(function (d) {
@@ -860,7 +878,7 @@
       return parseInt(b, 10) - parseInt(a, 10);
     });
     if (years.length < 2) {
-      bar.classList.add('is-hidden');
+      if (grp) grp.classList.add('is-hidden');
       bar.innerHTML = '';
       state.activeYear = 'ALL';
       return;
@@ -868,7 +886,7 @@
     if (state.activeYear !== 'ALL' && !yearSet[state.activeYear]) {
       state.activeYear = 'ALL';
     }
-    bar.classList.remove('is-hidden');
+    if (grp) grp.classList.remove('is-hidden');
     var html = '<button type="button" class="year-pill' + (state.activeYear === 'ALL' ? ' is-active' : '') + '" data-year="ALL">' + escapeHtml(t('filterAllYears')) + '</button>';
     years.forEach(function (yr) {
       var active = state.activeYear === yr ? ' is-active' : '';
@@ -877,12 +895,57 @@
     bar.innerHTML = html;
   }
 
+  function updateArchiveFilterBadge() {
+    var count = 0;
+    if (state.activeYear !== 'ALL') count++;
+    if (state.activeChapter !== 'ALL') count++;
+    if (state.sortBy && state.sortBy !== 'newest') count++;
+    var badge = document.getElementById('archiveFilterBadge');
+    var toggle = document.getElementById('archiveFilterToggle');
+    var resetBtn = document.getElementById('archiveFilterResetBtn');
+    if (badge) {
+      badge.textContent = String(count);
+      badge.classList.toggle('is-hidden', count === 0);
+    }
+    if (toggle) {
+      toggle.classList.toggle('has-active', count > 0);
+    }
+    if (resetBtn) {
+      resetBtn.classList.toggle('is-hidden', count === 0 && !state.searchQuery);
+    }
+  }
+
   function getFilteredDots() {
-    return state.dots.filter(function (d) {
+    var q = String(state.searchQuery || '').trim().toLowerCase();
+    var out = state.dots.filter(function (d) {
       if (state.activeYear !== 'ALL' && String(d.year) !== state.activeYear) return false;
       if (state.activeChapter !== 'ALL' && d.reason !== state.activeChapter) return false;
+      if (q) {
+        var cityObj = citiesMod.findCity(d.destinationCode || d.destination);
+        var hay = [
+          d.destination || '',
+          d.destinationCode || '',
+          cityObj ? (cityObj.city + ' ' + cityObj.zhCity + ' ' + cityObj.code) : '',
+          d.year || '',
+          d.whatHappened || '',
+          d.howItFeelsNow || '',
+          d.displayName || '',
+          i18n.getReasonLabel(d.reason, 'en') || '',
+          i18n.getReasonLabel(d.reason, 'zh-Hant') || ''
+        ].join(' ').toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
       return true;
     });
+    var sort = state.sortBy || 'newest';
+    if (sort === 'oldest') {
+      out = out.slice().reverse();
+    } else if (sort === 'year_desc') {
+      out = out.slice().sort(function (a, b) { return (parseInt(b.year, 10) || 0) - (parseInt(a.year, 10) || 0); });
+    } else if (sort === 'year_asc') {
+      out = out.slice().sort(function (a, b) { return (parseInt(a.year, 10) || 0) - (parseInt(b.year, 10) || 0); });
+    }
+    return out;
   }
 
   function renderLatestList() {
@@ -906,7 +969,11 @@
       var msg = t('emptyFilterStories');
       var cta = t('emptyChapterCta');
       var attrs = 'data-open-submit="1"';
-      if (state.activeYear !== 'ALL') {
+      if (state.searchQuery) {
+        msg = t('emptySearchPrompt');
+        cta = t('emptySearchReset');
+        attrs = 'data-reset-archive-filters="1"';
+      } else if (state.activeYear !== 'ALL') {
         msg = t('emptyYearPrompt')(state.activeYear);
         cta = t('emptyYearCta')(state.activeYear);
         attrs = 'data-prefill-year="' + escapeHtml(state.activeYear) + '"';
@@ -1652,6 +1719,38 @@
     if (submitBtn) submitBtn.disabled = Boolean(state.isSubmitting);
   }
 
+  var VARIANT_LABELS = {
+    boarding: { archival: 'variantBoardingArchival', wallet: 'variantBoardingWallet' },
+    passport: { stamp: 'variantPassportStamp', sticker: 'variantPassportSticker' },
+    postcard: { vintage: 'variantPostcardVintage', minimal: 'variantPostcardMinimal' },
+    luggage: { minimal: 'variantLuggageMinimal', airport: 'variantLuggageAirport' }
+  };
+
+  function getDefaultVariant(layout) {
+    var defs = (cardMod && cardMod.DEFAULT_VARIANTS) || { boarding: 'archival', passport: 'stamp', postcard: 'vintage', luggage: 'minimal' };
+    return defs[layout] || 'archival';
+  }
+
+  function renderVariantButtons(target) {
+    var isModal = target === 'modal';
+    var row = document.getElementById(isModal ? 'modalVariantRow' : 'postVariantRow');
+    if (!row) return;
+    var lay = isModal ? (state.modalCardLayout || 'boarding') : (state.postCardLayout || 'boarding');
+    var cur = isModal ? (state.modalCardVariant || getDefaultVariant(lay)) : (state.postCardVariant || getDefaultVariant(lay));
+    var variants = (cardMod && cardMod.LAYOUT_VARIANTS && cardMod.LAYOUT_VARIANTS[lay]) || [getDefaultVariant(lay)];
+    if (variants.indexOf(cur) === -1) {
+      cur = variants[0];
+      if (isModal) state.modalCardVariant = cur;
+      else state.postCardVariant = cur;
+    }
+    var attr = isModal ? 'data-modal-variant' : 'data-card-variant';
+    var labelMap = VARIANT_LABELS[lay] || {};
+    row.innerHTML = variants.map(function (v) {
+      var lbl = labelMap[v] ? t(labelMap[v]) : v;
+      return '<button type="button" class="variant-seg-btn' + (cur === v ? ' is-active' : '') + '" ' + attr + '="' + escapeHtml(v) + '">' + escapeHtml(lbl) + '</button>';
+    }).join('');
+  }
+
   function renderPostSubmitCard(dot) {
     var canvas = document.getElementById('postSubmitCanvas');
     var fmt = state.postCardFormat || '9:16';
@@ -1660,6 +1759,7 @@
     document.getElementById('postFmtStoryBtn').classList.toggle('is-active', fmt === '9:16');
     document.getElementById('postFmtFeedBtn').classList.toggle('is-active', fmt === '4:5');
     var lay = state.postCardLayout || 'boarding';
+    var vnt = state.postCardVariant || getDefaultVariant(lay);
     var th = state.postCardTheme || 'paper';
     document.querySelectorAll('#postLayoutRow [data-card-layout]').forEach(function (b) {
       b.classList.toggle('is-active', b.getAttribute('data-card-layout') === lay);
@@ -1667,7 +1767,8 @@
     document.querySelectorAll('#postThemeRow [data-card-theme]').forEach(function (b) {
       b.classList.toggle('is-active', b.getAttribute('data-card-theme') === th);
     });
-    cardMod.renderCardCanvas(dot, state.lang, fmt, { layout: lay, color: th }, function (rendered) {
+    renderVariantButtons('post');
+    cardMod.renderCardCanvas(dot, state.lang, fmt, { layout: lay, variant: state.postCardVariant || vnt, color: th }, function (rendered) {
       var ctx = canvas.getContext('2d');
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(rendered, 0, 0);
@@ -1684,6 +1785,7 @@
   function renderShareModalPreview(dot) {
     var img = document.getElementById('shareModalPreview');
     var mlay = state.modalCardLayout || 'boarding';
+    var mvnt = state.modalCardVariant || getDefaultVariant(mlay);
     var mth = state.modalCardTheme || 'paper';
     document.querySelectorAll('#modalLayoutRow [data-modal-layout]').forEach(function (b) {
       b.classList.toggle('is-active', b.getAttribute('data-modal-layout') === mlay);
@@ -1691,7 +1793,8 @@
     document.querySelectorAll('#modalThemeRow [data-modal-theme]').forEach(function (b) {
       b.classList.toggle('is-active', b.getAttribute('data-modal-theme') === mth);
     });
-    cardMod.renderCardCanvas(dot, state.lang, '9:16', { layout: mlay, color: mth }, function (canvas) {
+    renderVariantButtons('modal');
+    cardMod.renderCardCanvas(dot, state.lang, '9:16', { layout: mlay, variant: state.modalCardVariant || mvnt, color: mth }, function (canvas) {
       img.src = canvas.toDataURL('image/png');
     });
   }
@@ -1729,7 +1832,7 @@
 
     var pairedWrap = document.getElementById('readerPairedWrap');
     pairedWrap.innerHTML = '';
-    var companion = findPairedCompanion(dot);
+    var companion = findCompanionDot(dot);
     if (companion) {
       var cObj = citiesMod.findCity(companion.destinationCode || companion.destination);
       var compDest = cObj
@@ -2538,6 +2641,7 @@
         state.activeYear = btn.getAttribute('data-year') || 'ALL';
         state.visibleCount = PAGE_SIZE;
         renderYearFilters();
+        updateArchiveFilterBadge();
         renderLatestList();
       });
     }
@@ -2584,7 +2688,19 @@
       postLayoutRow.addEventListener('click', function (e) {
         var btn = e.target.closest('[data-card-layout]');
         if (!btn || !state.submittedDot) return;
-        state.postCardLayout = btn.getAttribute('data-card-layout') || 'boarding';
+        var nextLay = btn.getAttribute('data-card-layout') || 'boarding';
+        state.postCardLayout = nextLay;
+        state.postCardVariant = getDefaultVariant(nextLay);
+        renderPostSubmitCard(state.submittedDot);
+      });
+    }
+
+    var postVariantRow = document.getElementById('postVariantRow');
+    if (postVariantRow) {
+      postVariantRow.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-card-variant]');
+        if (!btn || !state.submittedDot) return;
+        state.postCardVariant = btn.getAttribute('data-card-variant') || getDefaultVariant(state.postCardLayout);
         renderPostSubmitCard(state.submittedDot);
       });
     }
@@ -2604,7 +2720,19 @@
       modalLayoutRow.addEventListener('click', function (e) {
         var btn = e.target.closest('[data-modal-layout]');
         if (!btn || !state.modalDot) return;
-        state.modalCardLayout = btn.getAttribute('data-modal-layout') || 'boarding';
+        var nextLay = btn.getAttribute('data-modal-layout') || 'boarding';
+        state.modalCardLayout = nextLay;
+        state.modalCardVariant = getDefaultVariant(nextLay);
+        renderShareModalPreview(state.modalDot);
+      });
+    }
+
+    var modalVariantRow = document.getElementById('modalVariantRow');
+    if (modalVariantRow) {
+      modalVariantRow.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-modal-variant]');
+        if (!btn || !state.modalDot) return;
+        state.modalCardVariant = btn.getAttribute('data-modal-variant') || getDefaultVariant(state.modalCardLayout);
         renderShareModalPreview(state.modalDot);
       });
     }
@@ -2627,14 +2755,80 @@
 
 
 
-    document.getElementById('chapterFilterBar').addEventListener('click', function (e) {
-      var btn = e.target.closest('[data-chapter]');
-      if (!btn) return;
-      state.activeChapter = btn.getAttribute('data-chapter') || 'ALL';
+    function resetArchiveFilters() {
+      state.activeYear = 'ALL';
+      state.activeChapter = 'ALL';
+      state.searchQuery = '';
+      state.sortBy = 'newest';
       state.visibleCount = PAGE_SIZE;
+      var sIn = document.getElementById('archiveSearchInput');
+      var sClr = document.getElementById('archiveSearchClear');
+      var sortSel = document.getElementById('archiveSortSelect');
+      if (sIn) sIn.value = '';
+      if (sClr) sClr.classList.add('is-hidden');
+      if (sortSel) sortSel.value = 'newest';
+      renderYearFilters();
       renderChapterFilters();
+      updateArchiveFilterBadge();
       renderLatestList();
-    });
+    }
+
+    var chapBarEl = document.getElementById('chapterFilterBar');
+    if (chapBarEl) {
+      chapBarEl.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-chapter]');
+        if (!btn) return;
+        state.activeChapter = btn.getAttribute('data-chapter') || 'ALL';
+        state.visibleCount = PAGE_SIZE;
+        renderChapterFilters();
+        updateArchiveFilterBadge();
+        renderLatestList();
+      });
+    }
+
+    var searchInput = document.getElementById('archiveSearchInput');
+    var searchClear = document.getElementById('archiveSearchClear');
+    if (searchInput) {
+      searchInput.addEventListener('input', function () {
+        state.searchQuery = searchInput.value || '';
+        state.visibleCount = PAGE_SIZE;
+        if (searchClear) searchClear.classList.toggle('is-hidden', !state.searchQuery);
+        updateArchiveFilterBadge();
+        renderLatestList();
+      });
+    }
+    if (searchClear) {
+      searchClear.addEventListener('click', function () {
+        state.searchQuery = '';
+        state.visibleCount = PAGE_SIZE;
+        if (searchInput) { searchInput.value = ''; searchInput.focus(); }
+        searchClear.classList.add('is-hidden');
+        updateArchiveFilterBadge();
+        renderLatestList();
+      });
+    }
+    var filterToggle = document.getElementById('archiveFilterToggle');
+    var filterDrawer = document.getElementById('archiveFilterDrawer');
+    if (filterToggle && filterDrawer) {
+      filterToggle.addEventListener('click', function () {
+        var open = filterDrawer.classList.toggle('is-hidden');
+        filterToggle.setAttribute('aria-expanded', open ? 'false' : 'true');
+        filterToggle.classList.toggle('is-open', !open);
+      });
+    }
+    var sortSelect = document.getElementById('archiveSortSelect');
+    if (sortSelect) {
+      sortSelect.addEventListener('change', function () {
+        state.sortBy = sortSelect.value || 'newest';
+        state.visibleCount = PAGE_SIZE;
+        updateArchiveFilterBadge();
+        renderLatestList();
+      });
+    }
+    var filterResetBtn = document.getElementById('archiveFilterResetBtn');
+    if (filterResetBtn) {
+      filterResetBtn.addEventListener('click', resetArchiveFilters);
+    }
 
     document.getElementById('randomStoryBtn').addEventListener('click', function () {
       if (state.dots.length < 2) return;
@@ -2843,7 +3037,7 @@
     });
     document.getElementById('postShareStoryBtn').addEventListener('click', function () {
       if (!state.submittedDot) return;
-      cardMod.shareToStoryOrFallback(state.submittedDot, state.lang, { layout: state.postCardLayout || 'boarding', color: state.postCardTheme || 'paper' }, state.postCardFormat || '9:16', function () {
+      cardMod.shareToStoryOrFallback(state.submittedDot, state.lang, { layout: state.postCardLayout || 'boarding', variant: state.postCardVariant || getDefaultVariant(state.postCardLayout || 'boarding'), color: state.postCardTheme || 'paper' }, state.postCardFormat || '9:16', function () {
         document.getElementById('postCardStatus').textContent = t('shareStoryFallback');
       });
     });
@@ -2854,7 +3048,7 @@
       if (!state.submittedDot) return;
       var fmt = state.postCardFormat || '9:16';
       var suffix = fmt === '4:5' ? '4x5' : '9x16';
-      cardMod.renderCardCanvas(state.submittedDot, state.lang, fmt, { layout: state.postCardLayout || 'boarding', color: state.postCardTheme || 'paper' }, function (canvas) {
+      cardMod.renderCardCanvas(state.submittedDot, state.lang, fmt, { layout: state.postCardLayout || 'boarding', variant: state.postCardVariant || getDefaultVariant(state.postCardLayout || 'boarding'), color: state.postCardTheme || 'paper' }, function (canvas) {
         var name = 'achk-paper-' + (state.submittedDot.destinationCode || 'story').toLowerCase() + '-' + state.submittedDot.year + '-' + suffix + '.png';
         cardMod.downloadCanvas(canvas, name);
       });
@@ -2927,6 +3121,11 @@
         if (rEl && pR) rEl.value = pR;
         return;
       }
+      var resetArchBtn = e.target.closest('[data-reset-archive-filters]');
+      if (resetArchBtn) {
+        resetArchiveFilters();
+        return;
+      }
       var openSubBtn = e.target.closest('[data-open-submit]');
       if (openSubBtn) {
         setPageView('submit', true);
@@ -2948,14 +3147,14 @@
 
     document.getElementById('modalShareStoryBtn').addEventListener('click', function () {
       if (!state.modalDot) return;
-      cardMod.shareToStoryOrFallback(state.modalDot, state.lang, { layout: state.modalCardLayout || 'boarding', color: state.modalCardTheme || 'paper' }, '9:16', function () {
+      cardMod.shareToStoryOrFallback(state.modalDot, state.lang, { layout: state.modalCardLayout || 'boarding', variant: state.modalCardVariant || getDefaultVariant(state.modalCardLayout || 'boarding'), color: state.modalCardTheme || 'paper' }, '9:16', function () {
         document.getElementById('shareModalStatus').textContent = t('shareStoryFallback');
       });
     });
 
     document.getElementById('modalDownloadStoryBtn').addEventListener('click', function () {
       if (!state.modalDot) return;
-      cardMod.renderCardCanvas(state.modalDot, state.lang, '9:16', { layout: state.modalCardLayout || 'boarding', color: state.modalCardTheme || 'paper' }, function (canvas) {
+      cardMod.renderCardCanvas(state.modalDot, state.lang, '9:16', { layout: state.modalCardLayout || 'boarding', variant: state.modalCardVariant || getDefaultVariant(state.modalCardLayout || 'boarding'), color: state.modalCardTheme || 'paper' }, function (canvas) {
         var name = 'achk-paper-' + (state.modalDot.destinationCode || 'story').toLowerCase() + '-' + state.modalDot.year + '-9x16.png';
         cardMod.downloadCanvas(canvas, name);
       });
@@ -2963,7 +3162,7 @@
 
     document.getElementById('modalDownloadFeedBtn').addEventListener('click', function () {
       if (!state.modalDot) return;
-      cardMod.renderCardCanvas(state.modalDot, state.lang, '4:5', { layout: state.modalCardLayout || 'boarding', color: state.modalCardTheme || 'paper' }, function (canvas) {
+      cardMod.renderCardCanvas(state.modalDot, state.lang, '4:5', { layout: state.modalCardLayout || 'boarding', variant: state.modalCardVariant || getDefaultVariant(state.modalCardLayout || 'boarding'), color: state.modalCardTheme || 'paper' }, function (canvas) {
         var name = 'achk-paper-' + (state.modalDot.destinationCode || 'story').toLowerCase() + '-' + state.modalDot.year + '-4x5.png';
         cardMod.downloadCanvas(canvas, name);
       });
