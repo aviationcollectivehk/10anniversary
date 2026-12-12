@@ -182,6 +182,54 @@
     }
   };
 
+  var cachedGrainCanvas = null;
+  function getGrainCanvas() {
+    if (cachedGrainCanvas) return cachedGrainCanvas;
+    var g = document.createElement('canvas');
+    g.width = 64;
+    g.height = 64;
+    var gctx = g.getContext('2d');
+    var imgData = gctx.createImageData(64, 64);
+    var d = imgData.data;
+    var seed = 1337;
+    for (var i = 0; i < d.length; i += 4) {
+      seed = (seed * 1664525 + 1013904223) | 0;
+      var v = (seed >>> 24) & 255;
+      d[i] = v; d[i + 1] = v; d[i + 2] = v; d[i + 3] = 255;
+    }
+    gctx.putImageData(imgData, 0, 0);
+    cachedGrainCanvas = g;
+    return g;
+  }
+
+  function getDisplayDomain() {
+    var cfg = global.ACHK_PORTAL_CONFIG || {};
+    if (cfg.SITE_DISPLAY_DOMAIN && String(cfg.SITE_DISPLAY_DOMAIN).trim()) {
+      return String(cfg.SITE_DISPLAY_DOMAIN).trim().replace(/^https?:\/\//i, '').replace(/\/+$/, '');
+    }
+    if (global.location && global.location.host && global.location.host.indexOf('localhost') === -1 && global.location.host.indexOf('127.0.0.1') === -1) {
+      return global.location.host;
+    }
+    return 'Aviation Collective HK';
+  }
+
+  function getStoryQrUrl(dot) {
+    var cfg = global.ACHK_PORTAL_CONFIG || {};
+    var base = '';
+    if (cfg.SITE_DISPLAY_DOMAIN && String(cfg.SITE_DISPLAY_DOMAIN).trim()) {
+      var dom = String(cfg.SITE_DISPLAY_DOMAIN).trim().replace(/\/+$/, '');
+      base = /^https?:\/\//i.test(dom) ? dom : ('https://' + dom);
+    } else if (global.location && global.location.origin && /^https?:/i.test(global.location.origin)) {
+      base = global.location.origin;
+    } else {
+      base = 'https://10anniversary.vercel.app';
+    }
+    if (dot && dot.submissionId) {
+      return base + '/?story=' + encodeURIComponent(String(dot.submissionId));
+    }
+    return base;
+  }
+
   /* Pure-JS QR Code encoder (Byte mode, ECC Level M, Versions 1-6) */
   function makeQrMatrix(text) {
     var bytes = [];
