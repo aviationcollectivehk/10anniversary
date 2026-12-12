@@ -5881,3 +5881,204 @@ body.is-reader-open {
     flex-wrap: wrap;
   }
 }
+
+/* =====================================================================
+   v37: Fix 3D Flip Backface Visibility + Iconic Monogram Logo Card Back
+   ===================================================================== */
+.hero-pass-card {
+  overflow: visible !important;
+  transform-style: preserve-3d !important;
+  -webkit-transform-style: preserve-3d !important;
+}
+
+.hero-pass-face {
+  backface-visibility: hidden !important;
+  -webkit-backface-visibility: hidden !important;
+}
+
+.hero-pass-front {
+  transform: rotateY(0deg) translateZ(1px);
+}
+
+.hero-pass-back {
+  transform: rotateY(180deg) translateZ(1px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(155deg, #F6F0E4 0%, #E7DEC9 100%);
+}
+
+.hero-back-pattern {
+  position: absolute;
+  inset: -10px;
+  background-image: url('achk-loop-aviation-blue.png');
+  background-size: 42px 42px;
+  background-repeat: repeat;
+  opacity: 0.08;
+  pointer-events: none;
+}
+
+.hero-back-center {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero-back-emblem {
+  width: 112px;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 6px 18px rgba(15, 23, 42, 0.14));
+}
+
+.hero-pass-card.is-theme-paper .hero-back-ten-light,
+.hero-pass-card.is-theme-golden .hero-back-ten-light {
+  display: none;
+}
+.hero-pass-card.is-theme-paper .hero-back-ten-dark,
+.hero-pass-card.is-theme-golden .hero-back-ten-dark {
+  display: block;
+}
+
+.hero-pass-card.is-theme-dusk .hero-pass-back {
+  background: linear-gradient(155deg, #16435E 0%, #0C283B 100%);
+  border-color: rgba(250, 246, 238, 0.16);
+}
+.hero-pass-card.is-theme-dusk .hero-back-pattern {
+  background-image: url('achk-loop-white.png');
+  opacity: 0.09;
+}
+
+.hero-pass-card.is-theme-golden .hero-pass-back {
+  background: linear-gradient(155deg, #D8C19F 0%, #BE9F74 100%);
+  border-color: rgba(46, 35, 22, 0.18);
+}
+.hero-pass-card.is-theme-golden .hero-back-pattern {
+  background-image: url('achk-loop-aviation-blue.png');
+  opacity: 0.09;
+  filter: sepia(100%) brightness(0.45);
+}
+
+.hero-pass-card.is-theme-obsidian .hero-pass-back {
+  background: radial-gradient(circle at 50% 45%, #242830 0%, #0F1115 100%);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+.hero-pass-card.is-theme-obsidian .hero-back-pattern {
+  background-image: url('achk-loop-white.png');
+  opacity: 0.07;
+}
+
+.hero-pass-card.is-theme-dusk .hero-back-ten-dark,
+.hero-pass-card.is-theme-obsidian .hero-back-ten-dark {
+  display: none;
+}
+.hero-pass-card.is-theme-dusk .hero-back-ten-light,
+.hero-pass-card.is-theme-obsidian .hero-back-ten-light {
+  display: block;
+}
+
+/* Remove clunky mouse-click outline on language toggle pills */
+.achk-lang-btn:focus:not(:focus-visible) {
+  outline: none;
+  box-shadow: none;
+}
+
+/* =====================================================================
+   v38: Fix Story/Feed Segmented Toggle Pill Geometry
+   ===================================================================== */
+.card-format-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px !important;
+  border-radius: 999px !important;
+  background: #F4EFE6;
+  border: 1px solid rgba(26, 30, 36, 0.12);
+}
+
+.card-format-btn {
+  border-radius: 999px !important;
+  padding: 8px 18px !important;
+  border: none !important;
+  background: transparent;
+  color: #4A5568;
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.2;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.card-format-btn.is-active {
+  background: #145E80 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 2px 6px rgba(20, 94, 128, 0.22);
+}
+
+.card-format-btn:focus:not(:focus-visible) {
+  outline: none;
+  box-shadow: none;
+}
+
+/* =====================================================================
+   v39: Intuitive Click-to-Expand Story Cards & Smooth Fullscreen Expand
+   ===================================================================== */
+.dot-stamp-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.dot-expand-cue {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  color: #145E80;
+  opacity: 0.36;
+  transition: opacity 0.18s ease, transform 0.18s ease, background 0.18s ease;
+}
+
+.dot-entry {
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.dot-entry:hover {
+  transform: translateY(-2px);
+}
+
+.dot-entry:hover .dot-expand-cue {
+  opacity: 0.92;
+  background: rgba(20, 94, 128, 0.09);
+  transform: scale(1.06);
+}
+
+@keyframes readerBackdropIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes readerSheetExpand {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.story-reader-backdrop:not(.is-hidden) {
+  animation: readerBackdropIn 0.2s ease forwards;
+}
+
+.story-reader-backdrop:not(.is-hidden) .story-reader-shell {
+  animation: readerSheetExpand 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}

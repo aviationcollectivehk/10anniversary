@@ -1,12 +1,11 @@
-/* In-browser archival keepsake travel card generator (v36)
+/* In-browser archival keepsake travel card generator (v42)
    Canvas 1080x1920 (9:16 Instagram Story) & 1080x1350 (4:5 Feed post).
-   Two-piece detachable archival paper boarding pass resting on a selectable tactile cover:
-   - 'paper' (Archival Cream cover)
-   - 'dusk' (Airmail Blue cover with subtle aviation airmail edge trim)
-   - 'golden' (Kraft Paper envelope cover)
-   - 'obsidian' (Charcoal Press letterpress cover)
-   Includes larger top ACHK + 10 logos, AAA-contrast paper content, prominent route & metadata grid,
-   dynamic story typography, and a detached lower stub with barcode + real scannable QR code. */
+   4 distinct collectible aviation paper formats:
+   - 'paper'    : Boarding Pass (Modern editorial pass with full-bleed scenic sky banner & corner 10 medallion)
+   - 'dusk'     : Passport (Security-tinted visa page with custom circular route entry stamp & guilloche watermark)
+   - 'golden'   : Postcard (Vintage Par Avion kraft postcard with perforated 10 postage stamp & postal wave marks)
+   - 'obsidian' : Baggage Tag (Modern minimalist monochrome priority hang-tag with eyelet punch & bold IATA banner)
+   All 4 formats feature 31 bespoke city silhouettes (+ aircraft cabin window default) and a real scannable QR code. */
 (function (global) {
   'use strict';
 
@@ -19,66 +18,117 @@
 
   var THEMES = {
     paper: {
+      style: 'boarding',
       coverBg: '#E4DDD0',
-      coverBgEnd: '#D2C7B5',
-      coverInk: 'rgba(64, 54, 42, 0.56)',
+      coverBgEnd: '#D1C5B2',
+      coverInk: 'rgba(62, 52, 40, 0.56)',
       coverLine: 'rgba(20, 94, 128, 0.14)',
-      coverRing: 'rgba(20, 94, 128, 0.12)',
-      passTopBar: '#145E80',
+      passBg: '#FAF6EE',
+      passBgEnd: '#F3ECE0',
+      passStroke: 'rgba(26, 30, 36, 0.12)',
       passShadow: 'rgba(34, 27, 19, 0.18)',
+      medallionBg: '#145E80',
+      topBar: '#145E80',
+      skyTop: '#E9F1F6',
+      skyBot: '#D8E7F0',
+      skyCodeInk: '#12212E',
+      skyCityInk: '#385266',
+      skyAccent: '#145E80',
+      skyArc: 'rgba(20, 94, 128, 0.34)',
+      silhouette: 'rgba(20, 94, 128, 0.17)',
+      silhouetteCut: '#DCE9F1',
+      titleInk: '#14191F',
+      bodyInk: '#1F252D',
+      subInk: '#454E59',
+      mutedInk: '#68717D',
+      accent: '#145E80',
+      divider: 'rgba(26, 30, 36, 0.11)',
+      barcodeInk: 'rgba(20, 25, 31, 0.84)',
       airmailTrim: false,
       grainAlpha: 0.045
     },
     dusk: {
-      coverBg: '#16435E',
-      coverBgEnd: '#0C283B',
-      coverInk: 'rgba(245, 240, 232, 0.64)',
-      coverLine: 'rgba(245, 240, 232, 0.12)',
-      coverRing: 'rgba(216, 199, 168, 0.16)',
-      passTopBar: '#16435E',
-      passShadow: 'rgba(5, 16, 26, 0.44)',
-      airmailTrim: true,
+      style: 'passport',
+      coverBg: '#0E2438',
+      coverBgEnd: '#071524',
+      coverInk: 'rgba(232, 214, 178, 0.68)',
+      coverLine: 'rgba(218, 194, 148, 0.22)',
+      passBg: '#F6F1E5',
+      passBgEnd: '#EDE5D4',
+      passStroke: 'rgba(24, 52, 82, 0.18)',
+      passShadow: 'rgba(3, 10, 18, 0.52)',
+      stampInk: 'rgba(20, 94, 128, 0.78)',
+      stampRed: 'rgba(156, 54, 48, 0.72)',
+      guilloche: 'rgba(20, 94, 128, 0.08)',
+      silhouette: 'rgba(20, 94, 128, 0.12)',
+      silhouetteCut: '#F2ECE0',
+      titleInk: '#132436',
+      bodyInk: '#1D2B38',
+      subInk: '#425263',
+      mutedInk: '#647384',
+      accent: '#145E80',
+      divider: 'rgba(20, 52, 82, 0.14)',
+      barcodeInk: 'rgba(19, 36, 54, 0.84)',
+      airmailTrim: false,
       grainAlpha: 0.04
     },
     golden: {
-      coverBg: '#D8C19F',
-      coverBgEnd: '#BE9F74',
-      coverInk: 'rgba(46, 35, 22, 0.64)',
-      coverLine: 'rgba(46, 35, 22, 0.14)',
-      coverRing: 'rgba(46, 35, 22, 0.13)',
-      passTopBar: '#5C4326',
-      passShadow: 'rgba(36, 26, 14, 0.28)',
-      airmailTrim: false,
+      style: 'postcard',
+      coverBg: '#34271C',
+      coverBgEnd: '#201810',
+      coverInk: 'rgba(238, 222, 196, 0.62)',
+      coverLine: 'rgba(238, 222, 196, 0.14)',
+      passBg: '#F5E9D6',
+      passBgEnd: '#EAD9BE',
+      passStroke: 'rgba(54, 40, 26, 0.18)',
+      passShadow: 'rgba(14, 9, 5, 0.46)',
+      skyTop: '#E5CFAF',
+      skyBot: '#D5B88E',
+      skyCodeInk: '#261A10',
+      skyCityInk: '#5A412A',
+      skyAccent: '#8C4327',
+      skyArc: 'rgba(140, 67, 39, 0.40)',
+      silhouette: 'rgba(84, 54, 26, 0.20)',
+      silhouetteCut: '#D9BE96',
+      stampBg: '#145E80',
+      titleInk: '#241910',
+      bodyInk: '#2E2116',
+      subInk: '#594533',
+      mutedInk: '#7A644E',
+      accent: '#8C4327',
+      divider: 'rgba(46, 33, 22, 0.15)',
+      barcodeInk: 'rgba(36, 25, 16, 0.84)',
+      airmailTrim: true,
       grainAlpha: 0.06
     },
     obsidian: {
-      coverBg: '#22252A',
-      coverBgEnd: '#14161A',
-      coverInk: 'rgba(240, 236, 228, 0.56)',
-      coverLine: 'rgba(139, 188, 212, 0.16)',
-      coverRing: 'rgba(240, 236, 228, 0.10)',
-      passTopBar: '#1E242B',
-      passShadow: 'rgba(0, 0, 0, 0.56)',
+      style: 'tag',
+      coverBg: '#14161A',
+      coverBgEnd: '#0A0B0E',
+      coverInk: 'rgba(236, 234, 228, 0.54)',
+      coverLine: 'rgba(255, 255, 255, 0.10)',
+      passBg: '#F6F5F2',
+      passBgEnd: '#ECEAE4',
+      passStroke: 'rgba(255, 255, 255, 0.14)',
+      passShadow: 'rgba(0, 0, 0, 0.64)',
+      skyTop: '#1A1E24',
+      skyBot: '#252B33',
+      skyCodeInk: '#F7F5F0',
+      skyCityInk: '#C4CBD4',
+      skyAccent: '#8BBCD4',
+      skyArc: 'rgba(139, 188, 212, 0.44)',
+      silhouette: 'rgba(247, 245, 240, 0.14)',
+      silhouetteCut: '#21272F',
+      titleInk: '#14171C',
+      bodyInk: '#1E2229',
+      subInk: '#4A505A',
+      mutedInk: '#6E747E',
+      accent: '#145E80',
+      divider: 'rgba(20, 23, 28, 0.12)',
+      barcodeInk: 'rgba(20, 23, 28, 0.88)',
       airmailTrim: false,
       grainAlpha: 0.045
     }
-  };
-
-  /* Inner two-piece boarding pass is ALWAYS crisp archival cotton paper for AAA readability */
-  var PAPER = {
-    bg: '#FAF6EE',
-    bgEnd: '#F2EBE0',
-    stroke: 'rgba(26, 30, 36, 0.12)',
-    titleInk: '#14191F',
-    bodyInk: '#1F252D',
-    subInk: '#434B56',
-    mutedInk: '#646D78',
-    accent: '#145E80',
-    divider: 'rgba(26, 30, 36, 0.12)',
-    perf: 'rgba(20, 94, 128, 0.30)',
-    routeBoxBg: '#F0E9DD',
-    routeBoxStroke: 'rgba(26, 30, 36, 0.10)',
-    feelingBg: '#F1EAE0'
   };
 
   var cachedGrainCanvas = null;
@@ -94,10 +144,7 @@
     for (var i = 0; i < d.length; i += 4) {
       seed = (seed * 1664525 + 1013904223) | 0;
       var v = (seed >>> 24) & 255;
-      d[i] = v;
-      d[i + 1] = v;
-      d[i + 2] = v;
-      d[i + 3] = 255;
+      d[i] = v; d[i + 1] = v; d[i + 2] = v; d[i + 3] = 255;
     }
     gctx.putImageData(imgData, 0, 0);
     cachedGrainCanvas = g;
@@ -228,8 +275,7 @@
     for (var r = 0; r < size; r++) {
       var rowArr = [], funcArr = [];
       for (var cc0 = 0; cc0 < size; cc0++) { rowArr.push(0); funcArr.push(false); }
-      mat.push(rowArr);
-      isFunc.push(funcArr);
+      mat.push(rowArr); isFunc.push(funcArr);
     }
     function setFunc(r, c, val) { mat[r][c] = val ? 1 : 0; isFunc[r][c] = true; }
     function drawFinder(tr, tc) {
@@ -243,13 +289,8 @@
         }
       }
     }
-    drawFinder(0, 0);
-    drawFinder(0, size - 7);
-    drawFinder(size - 7, 0);
-    for (var ti = 8; ti < size - 8; ti++) {
-      setFunc(6, ti, ti % 2 === 0);
-      setFunc(ti, 6, ti % 2 === 0);
-    }
+    drawFinder(0, 0); drawFinder(0, size - 7); drawFinder(size - 7, 0);
+    for (var ti = 8; ti < size - 8; ti++) { setFunc(6, ti, ti % 2 === 0); setFunc(ti, 6, ti % 2 === 0); }
     if (align.length) {
       for (var a1 = 0; a1 < align.length; a1++) {
         for (var a2 = 0; a2 < align.length; a2++) {
@@ -264,14 +305,8 @@
       }
     }
     setFunc(size - 8, 8, true);
-    for (var f = 0; f < 9; f++) {
-      if (!isFunc[8][f]) setFunc(8, f, false);
-      if (!isFunc[f][8]) setFunc(f, 8, false);
-    }
-    for (var f2 = size - 8; f2 < size; f2++) {
-      if (!isFunc[8][f2]) setFunc(8, f2, false);
-      if (!isFunc[f2][8]) setFunc(f2, 8, false);
-    }
+    for (var f = 0; f < 9; f++) { if (!isFunc[8][f]) setFunc(8, f, false); if (!isFunc[f][8]) setFunc(f, 8, false); }
+    for (var f2 = size - 8; f2 < size; f2++) { if (!isFunc[8][f2]) setFunc(8, f2, false); if (!isFunc[f2][8]) setFunc(f2, 8, false); }
 
     var bitIdx = 0, totalBits = finalCW.length * 8;
     for (var col = size - 1; col >= 1; col -= 2) {
@@ -323,12 +358,7 @@
     for (var r = 0; r < n; r++) {
       for (var c = 0; c < n; c++) {
         if (mat[r][c]) {
-          ctx.fillRect(
-            Math.floor(x + pad + c * cell),
-            Math.floor(y + pad + r * cell),
-            Math.ceil(cell),
-            Math.ceil(cell)
-          );
+          ctx.fillRect(Math.floor(x + pad + c * cell), Math.floor(y + pad + r * cell), Math.ceil(cell), Math.ceil(cell));
         }
       }
     }
@@ -347,9 +377,7 @@
         fb.onload = function () { cb(fb); };
         fb.onerror = function () { cb(null); };
         fb.src = fallbackSrc;
-      } else {
-        cb(null);
-      }
+      } else { cb(null); }
     };
     img.src = src;
   }
@@ -365,51 +393,28 @@
     var cfg = global.ACHK_PORTAL_CONFIG || {};
     var logoCfg = cfg.CARD_LOGO || {};
     var pending = 4;
-
     function doneOne() {
       pending -= 1;
       if (pending <= 0) {
         assetsLoaded = true;
-        assetQueue.forEach(function (fn) {
-          fn(cachedLogoColoured, cachedLogoWhite, cachedAnniBlue, cachedAnniWhite);
-        });
+        assetQueue.forEach(function (fn) { fn(cachedLogoColoured, cachedLogoWhite, cachedAnniBlue, cachedAnniWhite); });
         assetQueue = [];
       }
     }
-
-    loadImageOnce(logoCfg.src || 'assets/achk-logo-coloured-cropped.png', logoCfg.fallbackSrc || 'assets/achk-logo.png', function (img) {
-      cachedLogoColoured = img;
-      doneOne();
-    });
-    loadImageOnce('assets/achk-logo-white-cropped.png', 'assets/achk-logo-white.png', function (img) {
-      cachedLogoWhite = img;
-      doneOne();
-    });
-    loadImageOnce('assets/10-anni-aviation-blue-cropped.png', 'assets/10-anni-aviation-blue.png', function (img) {
-      cachedAnniBlue = img;
-      doneOne();
-    });
-    loadImageOnce('assets/10-anni-white-cropped.png', 'assets/10-anni-white.png', function (img) {
-      cachedAnniWhite = img;
-      doneOne();
-    });
+    loadImageOnce(logoCfg.src || 'assets/achk-logo-coloured-cropped.png', logoCfg.fallbackSrc || 'assets/achk-logo.png', function (img) { cachedLogoColoured = img; doneOne(); });
+    loadImageOnce('assets/achk-logo-white-cropped.png', 'assets/achk-logo-white.png', function (img) { cachedLogoWhite = img; doneOne(); });
+    loadImageOnce('assets/10-anni-aviation-blue-cropped.png', 'assets/10-anni-aviation-blue.png', function (img) { cachedAnniBlue = img; doneOne(); });
+    loadImageOnce('assets/10-anni-white-cropped.png', 'assets/10-anni-white.png', function (img) { cachedAnniWhite = img; doneOne(); });
   }
 
   function haversineKm(lat1, lon1, lat2, lon2) {
-    var R = 6371;
-    var toRad = Math.PI / 180;
-    var dLat = (lat2 - lat1) * toRad;
-    var dLon = (lon2 - lon1) * toRad;
-    var a =
-      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-      Math.cos(lat1 * toRad) * Math.cos(lat2 * toRad) *
-      Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    var R = 6371, toRad = Math.PI / 180;
+    var dLat = (lat2 - lat1) * toRad, dLon = (lon2 - lon1) * toRad;
+    var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(lat1 * toRad) * Math.cos(lat2 * toRad) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
     return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
   }
 
-  function formatKm(km) {
-    return String(km).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-  }
+  function formatKm(km) { return String(km).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
 
   function truncateStory(text, maxLen) {
     var s = String(text || '').trim();
@@ -422,12 +427,9 @@
     if (!s) return [];
     var hasSpaces = /\s/.test(s);
     var tokens = hasSpaces ? s.split(/(\s+)/) : s.split('');
-    var lines = [];
-    var current = '';
-
+    var lines = [], current = '';
     for (var i = 0; i < tokens.length; i++) {
-      var tok = tokens[i];
-      var test = current + tok;
+      var tok = tokens[i], test = current + tok;
       if (ctx.measureText(test).width > maxWidth && current.trim().length > 0) {
         lines.push(current.trim());
         current = tok.trim() ? tok : '';
@@ -435,9 +437,7 @@
           lines[lines.length - 1] = truncateStory(lines[lines.length - 1], Math.max(4, lines[lines.length - 1].length - 1));
           return lines;
         }
-      } else {
-        current = test;
-      }
+      } else { current = test; }
     }
     if (current.trim()) lines.push(current.trim());
     if (maxLines && lines.length > maxLines) {
@@ -463,16 +463,13 @@
 
   function drawAirmailEdgeTrim(ctx, W, H) {
     ctx.save();
-    var stripeH = 14;
-    var segW = 46;
-    var gap = 18;
-    var skew = 16;
-    var colors = ['#B84B3E', '#5D9EC0'];
+    var stripeH = 14, segW = 46, gap = 18, skew = 16;
+    var colors = ['#B84B3E', '#4F91B5'];
     [0, H - stripeH].forEach(function (yPos) {
       var idx = 0;
       for (var x = -20; x < W + 40; x += segW + gap) {
         ctx.fillStyle = colors[idx % 2];
-        ctx.globalAlpha = 0.70;
+        ctx.globalAlpha = 0.78;
         ctx.beginPath();
         ctx.moveTo(x + skew, yPos);
         ctx.lineTo(x + segW + skew, yPos);
@@ -504,20 +501,6 @@
     }
 
     ctx.save();
-    ctx.strokeStyle = theme.coverRing;
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.arc(W * 0.92, H * 0.14, 240, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.setLineDash([5, 8]);
-    ctx.beginPath();
-    ctx.arc(W * 0.92, H * 0.14, 310, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(W * 0.08, H * 0.88, 260, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.setLineDash([]);
-
     ctx.strokeStyle = theme.coverLine;
     ctx.lineWidth = 1.2;
     drawRoundedRectPath(ctx, 28, 28, W - 56, H - 56, 20);
@@ -535,17 +518,10 @@
     ctx.fillStyle = theme.coverInk;
     ctx.font = '600 18px ' + fontStack;
     ctx.textAlign = 'center';
-    var topFolio = lang === 'zh-Hant'
-      ? '十週年紀念封套 · 2016 - 2026'
-      : '10TH ANNIVERSARY COVER · 2016 - 2026';
-    var botFolio = lang === 'zh-Hant'
-      ? '墨跡漸淡，記憶猶存 · 紙上重逢'
-      : 'THE INK FADES. THE STORY STAYS. · 2016 - 2026';
-    ctx.fillText(topFolio, W / 2, isStory ? 116 : 58);
-    ctx.fillText(botFolio, W / 2, isStory ? H - 82 : H - 38);
+    ctx.fillText('2016 · 2026', W / 2, isStory ? 148 : 54);
+    ctx.fillText(lang === 'zh-Hant' ? '紙上重逢' : 'SOME PAPER STILL TRAVELS', W / 2, isStory ? H - 108 : H - 36);
     ctx.restore();
   }
-
 
   function getCitySilhouetteKey(code) {
     var c = String(code || '').toUpperCase();
@@ -553,489 +529,196 @@
       NRT: 'tokyo', HND: 'tokyo', TYO: 'tokyo',
       KIX: 'osaka', ITM: 'osaka', OSA: 'osaka',
       CTS: 'sapporo', SPK: 'sapporo',
-      FUK: 'fukuoka',
-      OKA: 'okinawa',
+      FUK: 'fukuoka', OKA: 'okinawa',
       ICN: 'seoul', GMP: 'seoul', SEL: 'seoul',
-      TPE: 'taipei', TSA: 'taipei',
-      KHH: 'kaohsiung',
-      SIN: 'singapore',
-      BKK: 'bangkok', DMK: 'bangkok',
-      KUL: 'kl',
-      MNL: 'manila',
-      SGN: 'saigon',
+      TPE: 'taipei', TSA: 'taipei', KHH: 'kaohsiung',
+      SIN: 'singapore', BKK: 'bangkok', DMK: 'bangkok',
+      KUL: 'kl', MNL: 'manila', SGN: 'saigon',
       PVG: 'shanghai', SHA: 'shanghai',
-      PEK: 'beijing', PKX: 'beijing',
-      HKG: 'hongkong',
-      SYD: 'sydney',
-      MEL: 'melbourne',
-      AKL: 'auckland',
+      PEK: 'beijing', PKX: 'beijing', HKG: 'hongkong',
+      SYD: 'sydney', MEL: 'melbourne', AKL: 'auckland',
       LHR: 'london', LGW: 'london', STN: 'london', LCY: 'london', LON: 'london',
       CDG: 'paris', ORY: 'paris', PAR: 'paris',
       FCO: 'rome', CIA: 'rome', ROM: 'rome',
-      AMS: 'amsterdam',
-      ZRH: 'swiss', GVA: 'swiss',
-      FRA: 'frankfurt',
+      AMS: 'amsterdam', ZRH: 'swiss', GVA: 'swiss', FRA: 'frankfurt',
       DXB: 'dubai',
       JFK: 'newyork', EWR: 'newyork', LGA: 'newyork', NYC: 'newyork',
-      SFO: 'sanfrancisco',
-      YYZ: 'toronto',
-      YVR: 'vancouver',
-      LAX: 'la'
+      SFO: 'sanfrancisco', YYZ: 'toronto', YVR: 'vancouver', LAX: 'la'
     };
     return map[c] || 'window';
   }
 
-  function drawCitySilhouette(ctx, x, y, w, h, code, color) {
+  function drawCitySilhouette(ctx, x, y, w, h, code, color, cutColor) {
     var key = getCitySilhouetteKey(code);
     ctx.save();
-    drawRoundedRectPath(ctx, x, y, w, h, 16);
+    ctx.beginPath();
+    ctx.rect(x, y, w, h);
     ctx.clip();
     ctx.fillStyle = color;
     ctx.strokeStyle = color;
     var base = y + h;
     var cx = x + w * 0.5;
+    var sc = Math.min(1.25, h / 190);
+    ctx.translate(cx, base);
+    ctx.scale(sc, sc);
 
     if (key === 'tokyo') {
       ctx.beginPath();
-      ctx.moveTo(cx - 210, base);
-      ctx.quadraticCurveTo(cx - 88, base - 26, cx - 34, base - 104);
-      ctx.lineTo(cx + 34, base - 104);
-      ctx.quadraticCurveTo(cx + 88, base - 26, cx + 210, base);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = PAPER.routeBoxBg;
+      ctx.moveTo(-250, 0); ctx.quadraticCurveTo(-102, -30, -38, -118);
+      ctx.lineTo(38, -118); ctx.quadraticCurveTo(102, -30, 250, 0);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = cutColor;
       ctx.beginPath();
-      ctx.moveTo(cx - 34, base - 104);
-      ctx.lineTo(cx + 34, base - 104);
-      ctx.lineTo(cx + 50, base - 76);
-      ctx.lineTo(cx + 22, base - 84);
-      ctx.lineTo(cx, base - 72);
-      ctx.lineTo(cx - 22, base - 84);
-      ctx.lineTo(cx - 50, base - 76);
-      ctx.closePath();
-      ctx.fill();
+      ctx.moveTo(-38, -118); ctx.lineTo(38, -118); ctx.lineTo(56, -86);
+      ctx.lineTo(24, -95); ctx.lineTo(0, -82); ctx.lineTo(-24, -95); ctx.lineTo(-56, -86);
+      ctx.closePath(); ctx.fill();
     } else if (key === 'osaka') {
-      /* Osaka Castle tiered eaves */
-      ctx.beginPath();
-      ctx.moveTo(cx - 90, base);
-      ctx.lineTo(cx - 70, base - 44);
-      ctx.lineTo(cx + 70, base - 44);
-      ctx.lineTo(cx + 90, base);
-      ctx.closePath();
-      ctx.fill();
-      var tiers = [[64, 44, 24], [48, 68, 22], [34, 90, 20], [20, 110, 18]];
-      for (var oi = 0; oi < tiers.length; oi++) {
-        var tw = tiers[oi][0], ty = base - tiers[oi][1], th = tiers[oi][2];
-        ctx.fillRect(cx - tw * 0.72, ty - th, tw * 1.44, th);
-        ctx.beginPath();
-        ctx.moveTo(cx - tw - 12, ty - th + 4);
-        ctx.quadraticCurveTo(cx, ty - th - 10, cx + tw + 12, ty - th + 4);
-        ctx.lineTo(cx + tw - 4, ty - th + 8);
-        ctx.lineTo(cx - tw + 4, ty - th + 8);
-        ctx.closePath();
-        ctx.fill();
-      }
-    } else if (key === 'sapporo') {
-      /* Sapporo TV Tower + snowy peaks */
-      ctx.beginPath();
-      ctx.moveTo(cx - 190, base);
-      ctx.lineTo(cx - 95, base - 78);
-      ctx.lineTo(cx - 20, base - 26);
-      ctx.lineTo(cx + 72, base - 88);
-      ctx.lineTo(cx + 190, base);
-      ctx.closePath();
-      ctx.fill();
-      ctx.beginPath();
-      ctx.moveTo(cx - 26, base);
-      ctx.lineTo(cx - 6, base - 128);
-      ctx.lineTo(cx + 6, base - 128);
-      ctx.lineTo(cx + 26, base);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillRect(cx - 18, base - 94, 36, 14);
-      ctx.fillRect(cx - 2, base - 150, 4, 24);
-    } else if (key === 'fukuoka') {
-      /* Fukuoka Tower geometric prism */
-      ctx.beginPath();
-      ctx.moveTo(cx - 32, base);
-      ctx.lineTo(cx - 14, base - 122);
-      ctx.lineTo(cx, base - 150);
-      ctx.lineTo(cx + 14, base - 122);
-      ctx.lineTo(cx + 32, base);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillRect(cx - 130, base - 14, 260, 14);
-    } else if (key === 'okinawa') {
-      /* Shuri gate + gentle wave */
-      ctx.fillRect(cx - 56, base - 78, 12, 78);
-      ctx.fillRect(cx + 44, base - 78, 12, 78);
-      ctx.fillRect(cx - 70, base - 88, 140, 14);
-      ctx.beginPath();
-      ctx.moveTo(cx - 84, base - 88);
-      ctx.quadraticCurveTo(cx, base - 114, cx + 84, base - 88);
-      ctx.closePath();
-      ctx.fill();
-    } else if (key === 'seoul') {
-      ctx.beginPath();
-      ctx.moveTo(cx - 190, base);
-      ctx.quadraticCurveTo(cx, base - 64, cx + 190, base);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillRect(cx - 6, base - 118, 12, 84);
-      ctx.fillRect(cx - 24, base - 106, 48, 18);
-      ctx.fillRect(cx - 16, base - 114, 32, 8);
-      ctx.fillRect(cx - 2, base - 152, 4, 36);
-    } else if (key === 'taipei') {
-      ctx.fillRect(cx - 24, base - 34, 48, 34);
-      for (var t = 0; t < 5; t++) {
-        var ty2 = base - 34 - t * 18;
-        ctx.beginPath();
-        ctx.moveTo(cx - 16, ty2);
-        ctx.lineTo(cx - 22, ty2 - 16);
-        ctx.lineTo(cx + 22, ty2 - 16);
-        ctx.lineTo(cx + 16, ty2);
-        ctx.closePath();
-        ctx.fill();
-      }
-      ctx.fillRect(cx - 10, base - 134, 20, 12);
-      ctx.fillRect(cx - 2, base - 154, 4, 22);
-    } else if (key === 'kaohsiung') {
-      /* 85 Sky Tower */
-      ctx.fillRect(cx - 48, base - 78, 28, 78);
-      ctx.fillRect(cx + 20, base - 78, 28, 78);
-      ctx.fillRect(cx - 26, base - 126, 52, 56);
-      ctx.fillRect(cx - 16, base - 140, 32, 16);
-      ctx.fillRect(cx - 2, base - 156, 4, 18);
-    } else if (key === 'singapore') {
-      ctx.fillRect(cx - 72, base - 94, 26, 94);
-      ctx.fillRect(cx - 13, base - 94, 26, 94);
-      ctx.fillRect(cx + 46, base - 94, 26, 94);
-      ctx.beginPath();
-      ctx.moveTo(cx - 104, base - 106);
-      ctx.quadraticCurveTo(cx, base - 122, cx + 112, base - 104);
-      ctx.lineTo(cx + 96, base - 90);
-      ctx.lineTo(cx - 92, base - 90);
-      ctx.closePath();
-      ctx.fill();
-    } else if (key === 'bangkok') {
-      ctx.beginPath();
-      ctx.moveTo(cx - 44, base);
-      ctx.lineTo(cx - 18, base - 82);
-      ctx.lineTo(cx, base - 140);
-      ctx.lineTo(cx + 18, base - 82);
-      ctx.lineTo(cx + 44, base);
-      ctx.closePath();
-      ctx.fill();
-      ctx.beginPath();
-      ctx.moveTo(cx - 88, base);
-      ctx.lineTo(cx - 66, base - 82);
-      ctx.lineTo(cx - 44, base);
-      ctx.closePath();
-      ctx.fill();
-      ctx.beginPath();
-      ctx.moveTo(cx + 44, base);
-      ctx.lineTo(cx + 66, base - 82);
-      ctx.lineTo(cx + 88, base);
-      ctx.closePath();
-      ctx.fill();
-    } else if (key === 'kl') {
-      /* Petronas Twin Towers + skybridge */
-      [-38, 38].forEach(function (dx) {
-        ctx.fillRect(cx + dx - 16, base - 84, 32, 84);
-        ctx.fillRect(cx + dx - 11, base - 116, 22, 32);
-        ctx.fillRect(cx + dx - 6, base - 134, 12, 18);
-        ctx.fillRect(cx + dx - 2, base - 154, 4, 22);
+      ctx.beginPath(); ctx.moveTo(-98, 0); ctx.lineTo(-76, -46); ctx.lineTo(76, -46); ctx.lineTo(98, 0); ctx.closePath(); ctx.fill();
+      [[68, 46, 24], [52, 70, 22], [36, 92, 20], [22, 112, 18]].forEach(function (t) {
+        var tw = t[0], ty = -t[1], th = t[2];
+        ctx.fillRect(-tw * 0.72, ty - th, tw * 1.44, th);
+        ctx.beginPath(); ctx.moveTo(-tw - 14, ty - th + 4); ctx.quadraticCurveTo(0, ty - th - 11, tw + 14, ty - th + 4);
+        ctx.lineTo(tw - 4, ty - th + 8); ctx.lineTo(-tw + 4, ty - th + 8); ctx.closePath(); ctx.fill();
       });
-      ctx.fillRect(cx - 22, base - 72, 44, 7);
+    } else if (key === 'sapporo') {
+      ctx.beginPath(); ctx.moveTo(-220, 0); ctx.lineTo(-108, -82); ctx.lineTo(-24, -28); ctx.lineTo(82, -92); ctx.lineTo(220, 0); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-26, 0); ctx.lineTo(-6, -132); ctx.lineTo(6, -132); ctx.lineTo(26, 0); ctx.closePath(); ctx.fill();
+      ctx.fillRect(-18, -96, 36, 14); ctx.fillRect(-2, -154, 4, 24);
+    } else if (key === 'fukuoka') {
+      ctx.beginPath(); ctx.moveTo(-34, 0); ctx.lineTo(-14, -126); ctx.lineTo(0, -154); ctx.lineTo(14, -126); ctx.lineTo(34, 0); ctx.closePath(); ctx.fill();
+      ctx.fillRect(-160, -14, 320, 14);
+    } else if (key === 'okinawa') {
+      ctx.fillRect(-58, -80, 12, 80); ctx.fillRect(46, -80, 12, 80); ctx.fillRect(-74, -90, 148, 14);
+      ctx.beginPath(); ctx.moveTo(-90, -90); ctx.quadraticCurveTo(0, -118, 90, -90); ctx.closePath(); ctx.fill();
+    } else if (key === 'seoul') {
+      ctx.beginPath(); ctx.moveTo(-220, 0); ctx.quadraticCurveTo(0, -68, 220, 0); ctx.closePath(); ctx.fill();
+      ctx.fillRect(-6, -122, 12, 86); ctx.fillRect(-26, -110, 52, 18); ctx.fillRect(-16, -118, 32, 8); ctx.fillRect(-2, -156, 4, 38);
+    } else if (key === 'taipei') {
+      ctx.fillRect(-24, -34, 48, 34);
+      for (var t = 0; t < 5; t++) {
+        var ty2 = -34 - t * 18;
+        ctx.beginPath(); ctx.moveTo(-16, ty2); ctx.lineTo(-22, ty2 - 16); ctx.lineTo(22, ty2 - 16); ctx.lineTo(16, ty2); ctx.closePath(); ctx.fill();
+      }
+      ctx.fillRect(-10, -134, 20, 12); ctx.fillRect(-2, -156, 4, 24);
+    } else if (key === 'kaohsiung') {
+      ctx.fillRect(-48, -78, 28, 78); ctx.fillRect(20, -78, 28, 78);
+      ctx.fillRect(-26, -126, 52, 56); ctx.fillRect(-16, -140, 32, 16); ctx.fillRect(-2, -158, 4, 20);
+    } else if (key === 'singapore') {
+      ctx.fillRect(-74, -96, 26, 96); ctx.fillRect(-13, -96, 26, 96); ctx.fillRect(48, -96, 26, 96);
+      ctx.beginPath(); ctx.moveTo(-108, -108); ctx.quadraticCurveTo(0, -124, 116, -106); ctx.lineTo(98, -92); ctx.lineTo(-94, -92); ctx.closePath(); ctx.fill();
+    } else if (key === 'bangkok') {
+      ctx.beginPath(); ctx.moveTo(-46, 0); ctx.lineTo(-18, -86); ctx.lineTo(0, -144); ctx.lineTo(18, -86); ctx.lineTo(46, 0); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-92, 0); ctx.lineTo(-68, -84); ctx.lineTo(-46, 0); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(46, 0); ctx.lineTo(68, -84); ctx.lineTo(92, 0); ctx.closePath(); ctx.fill();
+    } else if (key === 'kl') {
+      [-40, 40].forEach(function (dx) {
+        ctx.fillRect(dx - 16, -86, 32, 86); ctx.fillRect(dx - 11, -118, 22, 32);
+        ctx.fillRect(dx - 6, -136, 12, 18); ctx.fillRect(dx - 2, -156, 4, 22);
+      });
+      ctx.fillRect(-24, -74, 48, 7);
     } else if (key === 'manila') {
-      ctx.fillRect(cx - 18, base - 30, 36, 30);
-      ctx.beginPath();
-      ctx.moveTo(cx - 10, base - 30);
-      ctx.lineTo(cx - 4, base - 136);
-      ctx.lineTo(cx, base - 148);
-      ctx.lineTo(cx + 4, base - 136);
-      ctx.lineTo(cx + 10, base - 30);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillRect(cx - 110, base - 14, 220, 14);
+      ctx.fillRect(-18, -30, 36, 30);
+      ctx.beginPath(); ctx.moveTo(-10, -30); ctx.lineTo(-4, -138); ctx.lineTo(0, -150); ctx.lineTo(4, -138); ctx.lineTo(10, -30); ctx.closePath(); ctx.fill();
+      ctx.fillRect(-120, -14, 240, 14);
     } else if (key === 'saigon') {
-      /* Bitexco Tower + helipad */
-      ctx.beginPath();
-      ctx.moveTo(cx - 26, base);
-      ctx.quadraticCurveTo(cx - 28, base - 76, cx - 14, base - 144);
-      ctx.lineTo(cx + 14, base - 144);
-      ctx.quadraticCurveTo(cx + 28, base - 76, cx + 26, base);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillRect(cx + 14, base - 106, 34, 8);
+      ctx.beginPath(); ctx.moveTo(-26, 0); ctx.quadraticCurveTo(-28, -78, -14, -148); ctx.lineTo(14, -148); ctx.quadraticCurveTo(28, -78, 26, 0); ctx.closePath(); ctx.fill();
+      ctx.fillRect(14, -108, 36, 8);
     } else if (key === 'shanghai') {
-      /* Oriental Pearl Tower + Shanghai Tower */
-      ctx.fillRect(cx - 48, base - 134, 8, 134);
-      ctx.beginPath();
-      ctx.arc(cx - 44, base - 48, 22, 0, Math.PI * 2);
-      ctx.arc(cx - 44, base - 102, 15, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillRect(cx - 46, base - 154, 4, 24);
-      ctx.beginPath();
-      ctx.moveTo(cx + 14, base);
-      ctx.quadraticCurveTo(cx + 22, base - 76, cx + 32, base - 146);
-      ctx.lineTo(cx + 52, base - 138);
-      ctx.quadraticCurveTo(cx + 56, base - 68, cx + 52, base);
-      ctx.closePath();
-      ctx.fill();
+      ctx.fillRect(-50, -136, 8, 136);
+      ctx.beginPath(); ctx.arc(-46, -48, 22, 0, Math.PI * 2); ctx.arc(-46, -104, 15, 0, Math.PI * 2); ctx.fill();
+      ctx.fillRect(-48, -156, 4, 24);
+      ctx.beginPath(); ctx.moveTo(14, 0); ctx.quadraticCurveTo(22, -78, 32, -148); ctx.lineTo(54, -140); ctx.quadraticCurveTo(58, -68, 54, 0); ctx.closePath(); ctx.fill();
     } else if (key === 'beijing') {
-      /* Temple of Heaven triple roof */
-      ctx.fillRect(cx - 64, base - 22, 128, 22);
-      ctx.fillRect(cx - 42, base - 56, 84, 34);
-      var roofs = [[72, 56], [56, 82], [40, 108]];
-      for (var bi = 0; bi < roofs.length; bi++) {
-        var rw = roofs[bi][0], ry = base - roofs[bi][1];
-        ctx.beginPath();
-        ctx.moveTo(cx - rw, ry);
-        ctx.quadraticCurveTo(cx, ry - 28, cx + rw, ry);
-        ctx.closePath();
-        ctx.fill();
-      }
-      ctx.fillRect(cx - 3, base - 144, 6, 20);
+      ctx.fillRect(-66, -22, 132, 22); ctx.fillRect(-44, -56, 88, 34);
+      [[74, 56], [58, 82], [42, 108]].forEach(function (r) {
+        ctx.beginPath(); ctx.moveTo(-r[0], -r[1]); ctx.quadraticCurveTo(0, -r[1] - 28, r[0], -r[1]); ctx.closePath(); ctx.fill();
+      });
+      ctx.fillRect(-3, -146, 6, 20);
     } else if (key === 'hongkong') {
-      ctx.beginPath();
-      ctx.moveTo(cx - 64, base);
-      ctx.lineTo(cx - 64, base - 106);
-      ctx.lineTo(cx - 30, base - 134);
-      ctx.lineTo(cx - 30, base);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillRect(cx - 50, base - 148, 3, 24);
-      ctx.fillRect(cx - 42, base - 148, 3, 24);
-      ctx.fillRect(cx + 10, base - 132, 34, 132);
-      ctx.fillRect(cx + 16, base - 144, 22, 12);
-      ctx.fillRect(cx - 110, base - 64, 30, 64);
-      ctx.fillRect(cx + 58, base - 78, 32, 78);
+      ctx.beginPath(); ctx.moveTo(-66, 0); ctx.lineTo(-66, -108); ctx.lineTo(-30, -138); ctx.lineTo(-30, 0); ctx.closePath(); ctx.fill();
+      ctx.fillRect(-52, -152, 3, 24); ctx.fillRect(-44, -152, 3, 24);
+      ctx.fillRect(10, -134, 34, 134); ctx.fillRect(16, -146, 22, 12);
+      ctx.fillRect(-114, -64, 30, 64); ctx.fillRect(60, -80, 32, 80);
     } else if (key === 'sydney') {
-      var ox = cx - 120;
-      var shells = [
-        [0, 68, 28, 76], [42, 114, 72, 108], [96, 154, 124, 82],
-        [146, 206, 178, 92], [192, 240, 214, 58]
-      ];
-      for (var i = 0; i < shells.length; i++) {
-        var sh = shells[i];
-        ctx.beginPath();
-        ctx.moveTo(ox + sh[0], base);
-        ctx.quadraticCurveTo(ox + sh[2] - 10, base - sh[3], ox + sh[1], base - sh[3] * 0.84);
-        ctx.quadraticCurveTo(ox + sh[1] - 10, base - sh[3] * 0.28, ox + sh[1] - 6, base);
-        ctx.closePath();
-        ctx.fill();
-      }
-      ctx.fillRect(ox - 18, base - 12, 276, 12);
+      var ox = -126;
+      [[0, 72, 28, 80], [44, 120, 74, 114], [100, 160, 128, 86], [152, 214, 184, 96], [200, 252, 224, 62]].forEach(function (sh) {
+        ctx.beginPath(); ctx.moveTo(ox + sh[0], 0);
+        ctx.quadraticCurveTo(ox + sh[2] - 10, -sh[3], ox + sh[1], -sh[3] * 0.84);
+        ctx.quadraticCurveTo(ox + sh[1] - 10, -sh[3] * 0.28, ox + sh[1] - 6, 0);
+        ctx.closePath(); ctx.fill();
+      });
+      ctx.fillRect(ox - 20, -12, 292, 12);
     } else if (key === 'melbourne') {
-      ctx.beginPath();
-      ctx.moveTo(cx - 52, base);
-      ctx.lineTo(cx - 24, base - 62);
-      ctx.lineTo(cx + 4, base);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillRect(cx - 26, base - 146, 4, 88);
-      ctx.beginPath();
-      ctx.arc(cx + 56, base - 38, 32, Math.PI, 0);
-      ctx.lineTo(cx + 88, base);
-      ctx.lineTo(cx + 24, base);
-      ctx.closePath();
-      ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-54, 0); ctx.lineTo(-24, -64); ctx.lineTo(6, 0); ctx.closePath(); ctx.fill();
+      ctx.fillRect(-26, -148, 4, 88);
+      ctx.beginPath(); ctx.arc(58, -40, 34, Math.PI, 0); ctx.lineTo(92, 0); ctx.lineTo(24, 0); ctx.closePath(); ctx.fill();
     } else if (key === 'auckland') {
-      /* Sky Tower */
-      ctx.fillRect(cx - 7, base - 122, 14, 122);
-      ctx.fillRect(cx - 22, base - 110, 44, 18);
-      ctx.fillRect(cx - 14, base - 120, 28, 10);
-      ctx.fillRect(cx - 2, base - 154, 4, 34);
+      ctx.fillRect(-7, -124, 14, 124); ctx.fillRect(-22, -112, 44, 18); ctx.fillRect(-14, -122, 28, 10); ctx.fillRect(-2, -156, 4, 34);
     } else if (key === 'london') {
-      ctx.fillRect(cx - 66, base - 98, 28, 98);
-      ctx.beginPath();
-      ctx.moveTo(cx - 69, base - 98);
-      ctx.lineTo(cx - 52, base - 146);
-      ctx.lineTo(cx - 35, base - 98);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = PAPER.routeBoxBg;
-      ctx.beginPath();
-      ctx.arc(cx - 52, base - 78, 8, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.arc(cx + 42, base - 52, 46, 0, Math.PI * 2);
-      ctx.stroke();
+      ctx.fillRect(-68, -100, 28, 100);
+      ctx.beginPath(); ctx.moveTo(-71, -100); ctx.lineTo(-54, -148); ctx.lineTo(-37, -100); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = cutColor; ctx.beginPath(); ctx.arc(-54, -80, 8, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = color; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(44, -54, 48, 0, Math.PI * 2); ctx.stroke();
       ctx.lineWidth = 2;
       for (var sp = 0; sp < 8; sp++) {
         var ang = (sp * Math.PI) / 4;
-        ctx.beginPath();
-        ctx.moveTo(cx + 42, base - 52);
-        ctx.lineTo(cx + 42 + Math.cos(ang) * 46, base - 52 + Math.sin(ang) * 46);
-        ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(44, -54); ctx.lineTo(44 + Math.cos(ang) * 48, -54 + Math.sin(ang) * 48); ctx.stroke();
       }
-      ctx.fillStyle = color;
-      ctx.beginPath();
-      ctx.moveTo(cx + 24, base);
-      ctx.lineTo(cx + 42, base - 52);
-      ctx.lineTo(cx + 60, base);
-      ctx.closePath();
-      ctx.fill();
+      ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(26, 0); ctx.lineTo(44, -54); ctx.lineTo(62, 0); ctx.closePath(); ctx.fill();
     } else if (key === 'paris') {
       ctx.beginPath();
-      ctx.moveTo(cx - 56, base);
-      ctx.quadraticCurveTo(cx - 18, base - 58, cx - 7, base - 134);
-      ctx.lineTo(cx - 2, base - 152);
-      ctx.lineTo(cx + 2, base - 152);
-      ctx.lineTo(cx + 7, base - 134);
-      ctx.quadraticCurveTo(cx + 18, base - 58, cx + 56, base);
-      ctx.lineTo(cx + 30, base);
-      ctx.arc(cx, base, 30, 0, Math.PI, true);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillRect(cx - 34, base - 46, 68, 7);
-      ctx.fillRect(cx - 20, base - 84, 40, 6);
+      ctx.moveTo(-58, 0); ctx.quadraticCurveTo(-18, -60, -7, -138); ctx.lineTo(-2, -156); ctx.lineTo(2, -156);
+      ctx.lineTo(7, -138); ctx.quadraticCurveTo(18, -60, 58, 0); ctx.lineTo(30, 0);
+      ctx.arc(0, 0, 30, 0, Math.PI, true); ctx.closePath(); ctx.fill();
+      ctx.fillRect(-36, -48, 72, 7); ctx.fillRect(-21, -86, 42, 6);
     } else if (key === 'rome') {
-      /* Colosseum */
-      ctx.beginPath();
-      ctx.moveTo(cx - 104, base);
-      ctx.lineTo(cx - 104, base - 82);
-      ctx.lineTo(cx + 18, base - 82);
-      ctx.lineTo(cx + 44, base - 56);
-      ctx.lineTo(cx + 104, base - 56);
-      ctx.lineTo(cx + 104, base);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = PAPER.routeBoxBg;
-      for (var ra = -84; ra <= 72; ra += 26) {
-        ctx.beginPath();
-        ctx.arc(cx + ra + 8, base - 24, 7, Math.PI, 0);
-        ctx.lineTo(cx + ra + 15, base - 10);
-        ctx.lineTo(cx + ra + 1, base - 10);
-        ctx.closePath();
-        ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-110, 0); ctx.lineTo(-110, -84); ctx.lineTo(18, -84); ctx.lineTo(46, -58); ctx.lineTo(110, -58); ctx.lineTo(110, 0); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = cutColor;
+      for (var ra = -88; ra <= 76; ra += 26) {
+        ctx.beginPath(); ctx.arc(ra + 8, -24, 7, Math.PI, 0); ctx.lineTo(ra + 15, -10); ctx.lineTo(ra + 1, -10); ctx.closePath(); ctx.fill();
       }
     } else if (key === 'amsterdam') {
-      /* Stepped Dutch canal houses */
-      var hx = [cx - 88, cx - 44, cx, cx + 44];
-      var hh = [84, 104, 92, 98];
+      var hx = [-92, -46, 0, 46], hh = [86, 108, 94, 100];
       for (var hi = 0; hi < hx.length; hi++) {
-        ctx.fillRect(hx[hi], base - hh[hi], 40, hh[hi]);
-        ctx.beginPath();
-        ctx.moveTo(hx[hi], base - hh[hi]);
-        ctx.lineTo(hx[hi] + 20, base - hh[hi] - 24);
-        ctx.lineTo(hx[hi] + 40, base - hh[hi]);
-        ctx.closePath();
-        ctx.fill();
+        ctx.fillRect(hx[hi], -hh[hi], 42, hh[hi]);
+        ctx.beginPath(); ctx.moveTo(hx[hi], -hh[hi]); ctx.lineTo(hx[hi] + 21, -hh[hi] - 24); ctx.lineTo(hx[hi] + 42, -hh[hi]); ctx.closePath(); ctx.fill();
       }
     } else if (key === 'swiss') {
-      /* Alpine peaks */
-      ctx.beginPath();
-      ctx.moveTo(cx - 180, base);
-      ctx.lineTo(cx - 72, base - 118);
-      ctx.lineTo(cx - 12, base - 56);
-      ctx.lineTo(cx + 58, base - 134);
-      ctx.lineTo(cx + 180, base);
-      ctx.closePath();
-      ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-210, 0); ctx.lineTo(-82, -122); ctx.lineTo(-14, -58); ctx.lineTo(66, -138); ctx.lineTo(210, 0); ctx.closePath(); ctx.fill();
     } else if (key === 'frankfurt') {
-      ctx.fillRect(cx - 72, base - 78, 28, 78);
-      ctx.beginPath();
-      ctx.moveTo(cx - 32, base);
-      ctx.lineTo(cx - 32, base - 118);
-      ctx.lineTo(cx - 12, base - 144);
-      ctx.lineTo(cx + 8, base - 118);
-      ctx.lineTo(cx + 8, base);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillRect(cx + 22, base - 108, 30, 108);
-      ctx.fillRect(cx + 62, base - 68, 26, 68);
+      ctx.fillRect(-76, -80, 28, 80);
+      ctx.beginPath(); ctx.moveTo(-34, 0); ctx.lineTo(-34, -120); ctx.lineTo(-12, -148); ctx.lineTo(10, -120); ctx.lineTo(10, 0); ctx.closePath(); ctx.fill();
+      ctx.fillRect(24, -110, 30, 110); ctx.fillRect(64, -70, 26, 70);
     } else if (key === 'dubai') {
-      /* Burj Khalifa */
-      ctx.fillRect(cx - 38, base - 34, 76, 34);
-      ctx.fillRect(cx - 26, base - 64, 52, 30);
-      ctx.fillRect(cx - 16, base - 94, 32, 30);
-      ctx.fillRect(cx - 9, base - 122, 18, 28);
-      ctx.fillRect(cx - 4, base - 140, 8, 18);
-      ctx.fillRect(cx - 1.5, base - 158, 3, 20);
+      ctx.fillRect(-38, -34, 76, 34); ctx.fillRect(-26, -64, 52, 30); ctx.fillRect(-16, -94, 32, 30);
+      ctx.fillRect(-9, -122, 18, 28); ctx.fillRect(-4, -142, 8, 20); ctx.fillRect(-1.5, -160, 3, 20);
     } else if (key === 'newyork') {
-      ctx.fillRect(cx - 34, base - 46, 68, 46);
-      ctx.fillRect(cx - 22, base - 92, 44, 46);
-      ctx.fillRect(cx - 12, base - 118, 24, 26);
-      ctx.fillRect(cx - 2, base - 152, 4, 36);
-      ctx.fillRect(cx - 82, base - 58, 28, 58);
-      ctx.fillRect(cx + 52, base - 72, 30, 72);
+      ctx.fillRect(-34, -46, 68, 46); ctx.fillRect(-22, -94, 44, 48); ctx.fillRect(-12, -120, 24, 26); ctx.fillRect(-2, -154, 4, 36);
+      ctx.fillRect(-84, -60, 28, 60); ctx.fillRect(54, -74, 30, 74);
     } else if (key === 'sanfrancisco') {
-      ctx.fillRect(cx - 96, base - 108, 12, 108);
-      ctx.fillRect(cx + 84, base - 108, 12, 108);
-      ctx.fillRect(cx - 180, base - 38, 360, 8);
+      ctx.fillRect(-102, -110, 12, 110); ctx.fillRect(90, -110, 12, 110); ctx.fillRect(-210, -38, 420, 8);
       ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.moveTo(cx - 180, base - 42);
-      ctx.quadraticCurveTo(cx - 132, base - 42, cx - 90, base - 104);
-      ctx.quadraticCurveTo(cx, base - 34, cx + 90, base - 104);
-      ctx.quadraticCurveTo(cx + 132, base - 42, cx + 180, base - 42);
-      ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-210, -42); ctx.quadraticCurveTo(-148, -42, -96, -106); ctx.quadraticCurveTo(0, -34, 96, -106); ctx.quadraticCurveTo(148, -42, 210, -42); ctx.stroke();
     } else if (key === 'toronto') {
-      /* CN Tower */
-      ctx.beginPath();
-      ctx.moveTo(cx - 14, base);
-      ctx.lineTo(cx - 6, base - 118);
-      ctx.lineTo(cx + 6, base - 118);
-      ctx.lineTo(cx + 14, base);
-      ctx.closePath();
-      ctx.fill();
-      ctx.beginPath();
-      ctx.ellipse(cx, base - 104, 24, 10, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillRect(cx - 2, base - 154, 4, 40);
+      ctx.beginPath(); ctx.moveTo(-14, 0); ctx.lineTo(-6, -120); ctx.lineTo(6, -120); ctx.lineTo(14, 0); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(0, -106, 25, 10, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillRect(-2, -156, 4, 40);
     } else if (key === 'vancouver') {
-      /* Canada Place five sails */
       for (var vs = -2; vs <= 2; vs++) {
-        var sx = cx + vs * 36;
-        ctx.beginPath();
-        ctx.moveTo(sx - 16, base - 14);
-        ctx.lineTo(sx, base - 78);
-        ctx.lineTo(sx + 16, base - 14);
-        ctx.closePath();
-        ctx.fill();
+        var sx = vs * 38;
+        ctx.beginPath(); ctx.moveTo(sx - 17, -14); ctx.lineTo(sx, -82); ctx.lineTo(sx + 17, -14); ctx.closePath(); ctx.fill();
       }
-      ctx.fillRect(cx - 108, base - 14, 216, 14);
+      ctx.fillRect(-114, -14, 228, 14);
     } else if (key === 'la') {
-      /* LAX Theme Building arches */
-      ctx.lineWidth = 6;
-      ctx.beginPath();
-      ctx.moveTo(cx - 86, base);
-      ctx.quadraticCurveTo(cx, base - 126, cx + 86, base);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.ellipse(cx, base - 58, 36, 12, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillRect(cx - 8, base - 58, 16, 58);
+      ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(-92, 0); ctx.quadraticCurveTo(0, -130, 92, 0); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(0, -60, 38, 12, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillRect(-8, -60, 16, 60);
     } else {
-      /* Default: Aircraft cabin window with soft cloud & wingtip horizon */
-      var winW = 104, winH = 136;
-      var wx = cx - winW / 2, wy = base - winH - 12;
-      ctx.lineWidth = 3.5;
-      drawRoundedRectPath(ctx, wx, wy, winW, winH, 50);
-      ctx.stroke();
-      ctx.lineWidth = 1.6;
-      drawRoundedRectPath(ctx, wx + 8, wy + 8, winW - 16, winH - 16, 42);
-      ctx.stroke();
-      ctx.save();
-      drawRoundedRectPath(ctx, wx + 8, wy + 8, winW - 16, winH - 16, 42);
-      ctx.clip();
-      /* Subtle wing + cloud horizon inside the window */
-      ctx.beginPath();
-      ctx.moveTo(wx + 8, wy + winH - 28);
-      ctx.lineTo(wx + winW - 14, wy + winH - 44);
-      ctx.lineTo(wx + winW - 8, wy + winH - 36);
-      ctx.lineTo(wx + 8, wy + winH - 14);
-      ctx.closePath();
-      ctx.fill();
-      ctx.beginPath();
-      ctx.arc(cx - 18, wy + 52, 16, 0, Math.PI * 2);
-      ctx.arc(cx + 2, wy + 46, 20, 0, Math.PI * 2);
-      ctx.arc(cx + 22, wy + 54, 14, 0, Math.PI * 2);
-      ctx.fill();
+      var winW = 104, winH = 136, wx = -winW / 2, wy = -winH - 12;
+      ctx.lineWidth = 3.5; drawRoundedRectPath(ctx, wx, wy, winW, winH, 50); ctx.stroke();
+      ctx.lineWidth = 1.6; drawRoundedRectPath(ctx, wx + 8, wy + 8, winW - 16, winH - 16, 42); ctx.stroke();
+      ctx.save(); drawRoundedRectPath(ctx, wx + 8, wy + 8, winW - 16, winH - 16, 42); ctx.clip();
+      ctx.beginPath(); ctx.moveTo(wx + 8, wy + winH - 28); ctx.lineTo(wx + winW - 14, wy + winH - 44); ctx.lineTo(wx + winW - 8, wy + winH - 36); ctx.lineTo(wx + 8, wy + winH - 14); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.arc(-18, wy + 52, 16, 0, Math.PI * 2); ctx.arc(2, wy + 46, 20, 0, Math.PI * 2); ctx.arc(22, wy + 54, 14, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     }
     ctx.restore();
@@ -1048,36 +731,19 @@
     var s = size / 24;
     ctx.scale(s, s);
     ctx.beginPath();
-    ctx.moveTo(11, 0);
-    ctx.lineTo(3, -2.2);
-    ctx.lineTo(-2, -10.5);
-    ctx.lineTo(-5, -10.5);
-    ctx.lineTo(-2.2, -2);
-    ctx.lineTo(-8.5, -1.6);
-    ctx.lineTo(-10.8, -5);
-    ctx.lineTo(-12.5, -5);
-    ctx.lineTo(-11.2, 0);
-    ctx.lineTo(-12.5, 5);
-    ctx.lineTo(-10.8, 5);
-    ctx.lineTo(-8.5, 1.6);
-    ctx.lineTo(-2.2, 2);
-    ctx.lineTo(-5, 10.5);
-    ctx.lineTo(-2, 10.5);
-    ctx.lineTo(3, 2.2);
-    ctx.closePath();
-    ctx.fill();
+    ctx.moveTo(11, 0); ctx.lineTo(3, -2.2); ctx.lineTo(-2, -10.5); ctx.lineTo(-5, -10.5);
+    ctx.lineTo(-2.2, -2); ctx.lineTo(-8.5, -1.6); ctx.lineTo(-10.8, -5); ctx.lineTo(-12.5, -5);
+    ctx.lineTo(-11.2, 0); ctx.lineTo(-12.5, 5); ctx.lineTo(-10.8, 5); ctx.lineTo(-8.5, 1.6);
+    ctx.lineTo(-2.2, 2); ctx.lineTo(-5, 10.5); ctx.lineTo(-2, 10.5); ctx.lineTo(3, 2.2);
+    ctx.closePath(); ctx.fill();
     ctx.restore();
   }
 
   function drawBarcodeStub(ctx, x, y, width, height, seedText, color) {
     ctx.save();
     ctx.fillStyle = color;
-    var hash = 2166136261;
-    var str = String(seedText || 'ACHK2026');
-    for (var k = 0; k < str.length; k++) {
-      hash ^= str.charCodeAt(k);
-      hash = (hash * 16777619) >>> 0;
-    }
+    var hash = 2166136261, str = String(seedText || 'ACHK2026');
+    for (var k = 0; k < str.length; k++) { hash ^= str.charCodeAt(k); hash = (hash * 16777619) >>> 0; }
     var curX = x;
     while (curX < x + width - 4) {
       hash = (hash * 1664525 + 1013904223) >>> 0;
@@ -1090,15 +756,15 @@
     ctx.restore();
   }
 
-  function fillPaperPanel(ctx, x, y, w, h, r, shadowColor, topBarColor) {
+  function fillPaperPanel(ctx, x, y, w, h, r, theme, topBarColor) {
     ctx.save();
-    ctx.shadowColor = shadowColor;
+    ctx.shadowColor = theme.passShadow;
     ctx.shadowBlur = 42;
     ctx.shadowOffsetY = 18;
     drawRoundedRectPath(ctx, x, y, w, h, r);
     var grad = ctx.createLinearGradient(x, y, x, y + h);
-    grad.addColorStop(0, PAPER.bg);
-    grad.addColorStop(1, PAPER.bgEnd);
+    grad.addColorStop(0, theme.passBg);
+    grad.addColorStop(1, theme.passBgEnd);
     ctx.fillStyle = grad;
     ctx.fill();
     ctx.restore();
@@ -1109,24 +775,526 @@
     var grain = getGrainCanvas();
     var pPat = ctx.createPattern(grain, 'repeat');
     if (pPat) {
-      ctx.save();
-      ctx.globalAlpha = 0.032;
-      ctx.fillStyle = pPat;
-      ctx.fillRect(x, y, w, h);
-      ctx.restore();
+      ctx.save(); ctx.globalAlpha = 0.032; ctx.fillStyle = pPat; ctx.fillRect(x, y, w, h); ctx.restore();
     }
     if (topBarColor) {
       ctx.fillStyle = topBarColor;
-      ctx.fillRect(x, y, w, 14);
+      ctx.fillRect(x, y, w, 12);
     }
     ctx.restore();
 
     ctx.save();
     drawRoundedRectPath(ctx, x, y, w, h, r);
-    ctx.strokeStyle = PAPER.stroke;
+    ctx.strokeStyle = theme.passStroke;
     ctx.lineWidth = 1.5;
     ctx.stroke();
     ctx.restore();
+  }
+
+  function drawBrandHeaderLockup(ctx, x, y, logoColoured, anniBlue, dividerColor, fallbackColor, fontDisplay) {
+    if (logoColoured) {
+      var lh = 52;
+      var lw = Math.round(logoColoured.width * (lh / logoColoured.height));
+      ctx.drawImage(logoColoured, x, y, lw, lh);
+      var divX = x + lw + 20;
+      ctx.strokeStyle = dividerColor;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(divX, y + 5); ctx.lineTo(divX, y + lh - 5); ctx.stroke();
+      if (anniBlue) {
+        var ah = 48;
+        var aw = Math.round(anniBlue.width * (ah / anniBlue.height));
+        ctx.drawImage(anniBlue, divX + 18, y + 2, aw, ah);
+      }
+    } else {
+      ctx.fillStyle = fallbackColor;
+      ctx.font = '700 24px ' + fontDisplay;
+      ctx.textAlign = 'left';
+      ctx.fillText('AVIATION COLLECTIVE HK · 10', x, y + 34);
+    }
+  }
+
+  function drawStoryBody(ctx, x, topY, bottomY, contentW, storyText, feelingText, theme, lang, isStory, fontSans, lined) {
+    var zoneH = bottomY - topY;
+    var storyFontSize = isStory ? 48 : 38;
+    if (storyText.length > 180) storyFontSize = isStory ? 32 : 27;
+    else if (storyText.length > 110) storyFontSize = isStory ? 37 : 31;
+    else if (storyText.length > 55) storyFontSize = isStory ? 43 : 35;
+
+    var storyLineH = Math.round(storyFontSize * 1.44);
+    ctx.font = '500 ' + storyFontSize + 'px ' + fontSans;
+    var maxStoryLines = isStory ? (feelingText ? 8 : 11) : (feelingText ? 5 : 8);
+    var storyLines = wrapLines(ctx, storyText, contentW - 8, maxStoryLines);
+
+    var feelingFontSize = isStory ? 27 : 22;
+    var feelingLineH = Math.round(feelingFontSize * 1.44);
+    var feelingLines = [];
+    var feelingH = 0;
+    if (feelingText) {
+      ctx.font = '500 ' + feelingFontSize + 'px ' + fontSans;
+      feelingLines = wrapLines(ctx, feelingText, contentW - 36, isStory ? 4 : 3);
+      feelingH = 36 + feelingLines.length * feelingLineH;
+    }
+
+    var quoteMarkH = 38;
+    var gapBetween = feelingText ? 42 : 0;
+    var totalContentH = quoteMarkH + storyLines.length * storyLineH + gapBetween + feelingH;
+    var blockStartY = topY + Math.max(0, Math.round((zoneH - totalContentH) * 0.34));
+
+    /* Optional subtle passport / postcard writing rules */
+    if (lined) {
+      ctx.save();
+      ctx.strokeStyle = theme.divider;
+      ctx.lineWidth = 1;
+      for (var ly = blockStartY + quoteMarkH + storyFontSize + 10; ly < bottomY - 12; ly += storyLineH) {
+        ctx.beginPath(); ctx.moveTo(x, ly); ctx.lineTo(x + contentW, ly); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = theme.accent;
+    ctx.globalAlpha = 0.34;
+    ctx.font = '700 82px Georgia, serif';
+    ctx.fillText('“', x - 6, blockStartY + 42);
+    ctx.globalAlpha = 1;
+
+    var textY = blockStartY + quoteMarkH + storyFontSize;
+    ctx.fillStyle = theme.bodyInk;
+    ctx.font = '500 ' + storyFontSize + 'px ' + fontSans;
+    for (var sIdx = 0; sIdx < storyLines.length; sIdx++) {
+      ctx.fillText(storyLines[sIdx], x, textY);
+      textY += storyLineH;
+    }
+
+    if (feelingText && feelingLines.length) {
+      var fTop = textY + (gapBetween - storyLineH) + 30;
+      if (fTop + feelingH > bottomY) fTop = bottomY - feelingH;
+      ctx.fillStyle = theme.accent;
+      ctx.fillRect(x, fTop + 4, 4, feelingH - 6);
+
+      ctx.fillStyle = theme.accent;
+      ctx.font = '700 16px ' + fontSans;
+      ctx.fillText(lang === 'zh-Hant' ? '現在的感受' : 'HOW IT FEELS NOW', x + 22, fTop + 20);
+
+      ctx.fillStyle = theme.subInk;
+      ctx.font = '500 ' + feelingFontSize + 'px ' + fontSans;
+      var fLineY = fTop + 28 + feelingFontSize;
+      for (var fIdx = 0; fIdx < feelingLines.length; fIdx++) {
+        ctx.fillText(feelingLines[fIdx], x + 22, fLineY);
+        fLineY += feelingLineH;
+      }
+    }
+  }
+
+  function drawFooterStubContent(ctx, cardX, stubY, cardW, stubH, innerPad, info, theme, lang, isStory, fontSans, fontDisplay) {
+    var qrSize = isStory ? 164 : 138;
+    var qrX = cardX + cardW - innerPad - qrSize;
+    var qrY = stubY + Math.round((stubH - qrSize - 24) / 2);
+    drawQrCode(ctx, qrX, qrY, qrSize, info.qrUrl, theme.titleInk);
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = theme.mutedInk;
+    ctx.font = '700 13px ' + fontSans;
+    ctx.fillText(lang === 'zh-Hant' ? '掃碼閱讀' : 'SCAN', qrX + qrSize / 2, qrY + qrSize + 20);
+
+    var leftStubW = qrX - (cardX + innerPad) - 42;
+    var stubTitleY = stubY + (isStory ? 54 : 44);
+    var stubHeading = (info.destCode && !info.isHkgDest)
+      ? (info.originCode + ' → ' + info.destCode + ' · ' + info.yearStr)
+      : (truncateStory(info.destCity || info.destCode || 'HKG', 18) + ' · ' + info.yearStr);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = theme.titleInk;
+    ctx.font = '700 ' + (isStory ? 28 : 24) + 'px ' + fontDisplay;
+    ctx.fillText(stubHeading, cardX + innerPad, stubTitleY);
+
+    var barcodeY = stubTitleY + (isStory ? 24 : 18);
+    var barcodeH = isStory ? 70 : 56;
+    drawBarcodeStub(ctx, cardX + innerPad, barcodeY, Math.min(440, leftStubW), barcodeH, info.serialCode + info.authorStr, theme.barcodeInk);
+
+    ctx.fillStyle = theme.mutedInk;
+    ctx.font = '600 16px ' + fontSans;
+    ctx.fillText(info.serialCode, cardX + innerPad, barcodeY + barcodeH + 28);
+  }
+
+  function drawMetadataRow(ctx, cardX, innerPad, contentW, metaY, cols, theme, fontSans) {
+    var colW = contentW / cols.length;
+    ctx.textAlign = 'left';
+    for (var c = 0; c < cols.length; c++) {
+      var cx = cardX + innerPad + c * colW;
+      if (c > 0) {
+        ctx.strokeStyle = theme.divider;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(cx - 16, metaY); ctx.lineTo(cx - 16, metaY + 54); ctx.stroke();
+      }
+      ctx.fillStyle = theme.mutedInk;
+      ctx.font = '700 15px ' + fontSans;
+      ctx.fillText(cols[c].lbl, cx, metaY + 17);
+      ctx.fillStyle = theme.titleInk;
+      ctx.font = '700 24px ' + fontSans;
+      ctx.fillText(cols[c].val, cx, metaY + 50);
+    }
+  }
+
+  function drawScenicRouteBand(ctx, cardX, skyTopY, cardW, skyH, innerPad, info, theme, lang, isStory, fontSans, fontDisplay) {
+    ctx.save();
+    var skyGrad = ctx.createLinearGradient(cardX, skyTopY, cardX, skyTopY + skyH);
+    skyGrad.addColorStop(0, theme.skyTop);
+    skyGrad.addColorStop(1, theme.skyBot);
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(cardX + 1, skyTopY, cardW - 2, skyH);
+
+    drawCitySilhouette(ctx, cardX + 1, skyTopY, cardW - 2, skyH, info.destCode, theme.silhouette, theme.silhouetteCut);
+
+    ctx.strokeStyle = theme.divider;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(cardX + 1, skyTopY); ctx.lineTo(cardX + cardW - 1, skyTopY);
+    ctx.moveTo(cardX + 1, skyTopY + skyH); ctx.lineTo(cardX + cardW - 1, skyTopY + skyH);
+    ctx.stroke();
+    ctx.restore();
+
+    var routeY = skyTopY + (isStory ? 112 : 90);
+    if (info.destCode && !info.isHkgDest) {
+      ctx.textAlign = 'left';
+      ctx.fillStyle = theme.skyCodeInk;
+      ctx.font = '800 ' + (isStory ? 72 : 60) + 'px ' + fontDisplay;
+      ctx.fillText(info.originCode, cardX + innerPad, routeY);
+      ctx.fillStyle = theme.skyCityInk;
+      ctx.font = '600 22px ' + fontSans;
+      ctx.fillText(info.originCity, cardX + innerPad + 2, routeY + 36);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = theme.skyCodeInk;
+      ctx.font = '800 ' + (isStory ? 72 : 60) + 'px ' + fontDisplay;
+      ctx.fillText(info.destCode, cardX + cardW - innerPad, routeY);
+      ctx.fillStyle = theme.skyCityInk;
+      ctx.font = '600 22px ' + fontSans;
+      ctx.fillText(truncateStory(info.destCity, 20), cardX + cardW - innerPad - 2, routeY + 36);
+
+      var lineL = cardX + innerPad + 212;
+      var lineR = cardX + cardW - innerPad - 212;
+      var midX = cardX + cardW / 2;
+      ctx.save();
+      ctx.strokeStyle = theme.skyArc;
+      ctx.lineWidth = 2.2;
+      ctx.setLineDash([6, 6]);
+      ctx.beginPath(); ctx.moveTo(lineL, routeY - 22); ctx.quadraticCurveTo(midX, routeY - 60, lineR, routeY - 22); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = theme.skyAccent;
+      ctx.beginPath(); ctx.arc(lineL, routeY - 22, 4.5, 0, Math.PI * 2); ctx.arc(lineR, routeY - 22, 4.5, 0, Math.PI * 2); ctx.fill();
+      drawPlaneGlyph(ctx, midX, routeY - 41, 28, theme.skyAccent);
+      ctx.restore();
+
+      if (info.distKm > 0) {
+        ctx.textAlign = 'center';
+        ctx.fillStyle = theme.skyAccent;
+        ctx.font = '700 20px ' + fontSans;
+        ctx.fillText(formatKm(info.distKm) + ' KM', midX, routeY + 12);
+      }
+    } else {
+      ctx.textAlign = 'left';
+      ctx.fillStyle = theme.skyAccent;
+      ctx.font = '700 17px ' + fontSans;
+      ctx.fillText(lang === 'zh-Hant' ? '目的地' : 'DESTINATION', cardX + innerPad, skyTopY + 52);
+      ctx.fillStyle = theme.skyCodeInk;
+      ctx.font = '800 ' + (isStory ? 64 : 52) + 'px ' + fontDisplay;
+      ctx.fillText(truncateStory(info.destCity || info.destCode || 'Hong Kong', 22), cardX + innerPad, skyTopY + (isStory ? 128 : 108));
+      if (info.destCode) {
+        ctx.textAlign = 'right';
+        ctx.fillStyle = theme.skyAccent;
+        ctx.font = '800 ' + (isStory ? 56 : 46) + 'px ' + fontDisplay;
+        ctx.fillText(info.destCode, cardX + cardW - innerPad, skyTopY + (isStory ? 126 : 106));
+      }
+    }
+  }
+
+  /* Format 1: Modern Editorial Boarding Pass ('paper') */
+  function renderBoardingPass(ctx, W, H, info, theme, assets, lang, isStory, fontSans, fontDisplay) {
+    var padX = 72, cardX = padX, cardW = W - padX * 2, innerPad = 56, contentW = cardW - innerPad * 2;
+    var topY = isStory ? 222 : 84, stubH = isStory ? 250 : 208, stubGap = 18;
+    var totalTicketH = isStory ? 1456 : 1180, mainH = totalTicketH - stubH - stubGap, stubY = topY + mainH + stubGap;
+
+    fillPaperPanel(ctx, cardX, topY, cardW, mainH, 26, theme, theme.topBar);
+    fillPaperPanel(ctx, cardX, stubY, cardW, stubH, 24, theme, null);
+
+    ctx.save();
+    ctx.strokeStyle = theme.coverInk; ctx.lineWidth = 2; ctx.setLineDash([7, 9]);
+    ctx.beginPath(); ctx.moveTo(cardX + 36, topY + mainH + stubGap / 2); ctx.lineTo(cardX + cardW - 36, topY + mainH + stubGap / 2); ctx.stroke();
+    ctx.restore();
+
+    var headerH = isStory ? 142 : 120;
+    var logoY = topY + Math.round((headerH - 52) / 2) + 4;
+    drawBrandHeaderLockup(ctx, cardX + innerPad, logoY, assets.logoColoured, assets.anniBlue, theme.divider, theme.accent, fontDisplay);
+
+    /* Corner 10 medallion */
+    ctx.save();
+    drawRoundedRectPath(ctx, cardX, topY, cardW, headerH, 26); ctx.clip();
+    var medR = isStory ? 114 : 98;
+    ctx.beginPath(); ctx.arc(cardX + cardW - 14, topY + 24, medR, 0, Math.PI * 2);
+    ctx.fillStyle = theme.medallionBg; ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.20)'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(cardX + cardW - 14, topY + 24, medR - 9, 0, Math.PI * 2); ctx.stroke();
+    if (assets.anniWhite) {
+      var mh = isStory ? 60 : 50, mw = Math.round(assets.anniWhite.width * (mh / assets.anniWhite.height));
+      ctx.drawImage(assets.anniWhite, cardX + cardW - mw - 26, topY + 34, mw, mh);
+    }
+    ctx.restore();
+
+    var skyTopY = topY + headerH, skyH = isStory ? 292 : 224;
+    drawScenicRouteBand(ctx, cardX, skyTopY, cardW, skyH, innerPad, info, theme, lang, isStory, fontSans, fontDisplay);
+
+    var metaY = skyTopY + skyH + (isStory ? 34 : 24);
+    drawMetadataRow(ctx, cardX, innerPad, contentW, metaY, [
+      { lbl: lang === 'zh-Hant' ? '出發年份' : 'YEAR', val: info.yearStr },
+      { lbl: lang === 'zh-Hant' ? '旅程類別' : 'CHAPTER', val: truncateStory(info.reasonLabel || '-', 20) },
+      { lbl: lang === 'zh-Hant' ? '旅客' : 'PASSENGER', val: truncateStory(info.authorStr, 18) }
+    ], theme, fontSans);
+
+    var bodyDivY = metaY + (isStory ? 80 : 70);
+    ctx.strokeStyle = theme.divider; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(cardX + innerPad, bodyDivY); ctx.lineTo(cardX + cardW - innerPad, bodyDivY); ctx.stroke();
+
+    drawStoryBody(ctx, cardX + innerPad, bodyDivY + 30, topY + mainH - 36, contentW, info.storyText, info.feelingText, theme, lang, isStory, fontSans, false);
+    drawFooterStubContent(ctx, cardX, stubY, cardW, stubH, innerPad, info, theme, lang, isStory, fontSans, fontDisplay);
+  }
+
+  /* Format 2: Archival Passport Visa Page ('dusk') */
+  function renderPassportPage(ctx, W, H, info, theme, assets, lang, isStory, fontSans, fontDisplay) {
+    var padX = 76, cardX = padX, cardW = W - padX * 2, innerPad = 58, contentW = cardW - innerPad * 2;
+    var topY = isStory ? 216 : 82, cardH = isStory ? 1472 : 1184;
+
+    fillPaperPanel(ctx, cardX, topY, cardW, cardH, 24, theme, null);
+
+    /* Subtle passport security guilloche rings + inner security border */
+    ctx.save();
+    drawRoundedRectPath(ctx, cardX, topY, cardW, cardH, 24); ctx.clip();
+    ctx.strokeStyle = theme.guilloche; ctx.lineWidth = 1.5;
+    for (var r = 140; r <= 420; r += 46) {
+      ctx.beginPath(); ctx.arc(cardX + cardW * 0.5, topY + cardH * 0.48, r, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(20, 94, 128, 0.22)'; ctx.lineWidth = 1.4;
+    drawRoundedRectPath(ctx, cardX + 20, topY + 20, cardW - 40, cardH - 40, 14); ctx.stroke();
+    ctx.restore();
+
+    /* Top Passport Header: ACHK | 10 + Page 10 indicator */
+    var curY = topY + 52;
+    drawBrandHeaderLockup(ctx, cardX + innerPad, curY, assets.logoColoured, assets.anniBlue, theme.divider, theme.accent, fontDisplay);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = theme.mutedInk;
+    ctx.font = '700 18px ' + fontSans;
+    ctx.fillText(lang === 'zh-Hant' ? '簽證頁 · 10' : 'VISA PAGE · 10', cardX + cardW - innerPad, curY + 34);
+
+    /* Passport Entry Stamp + Destination Block */
+    var heroTop = curY + (isStory ? 84 : 68);
+    var heroH = isStory ? 270 : 210;
+
+    /* Subtle city silhouette watermark behind destination */
+    drawCitySilhouette(ctx, cardX + 22, heroTop, cardW - 44, heroH, info.destCode, theme.silhouette, theme.silhouetteCut);
+
+    /* Authentic Tilted Ink Entry Stamp on top-right */
+    ctx.save();
+    var stampCx = cardX + cardW - innerPad - 98;
+    var stampCy = heroTop + (isStory ? 102 : 84);
+    ctx.translate(stampCx, stampCy);
+    ctx.rotate(-0.14);
+    ctx.strokeStyle = theme.stampRed;
+    ctx.lineWidth = 3.2;
+    drawRoundedRectPath(ctx, -96, -54, 192, 108, 16); ctx.stroke();
+    ctx.lineWidth = 1.2;
+    drawRoundedRectPath(ctx, -88, -46, 176, 92, 11); ctx.stroke();
+    ctx.fillStyle = theme.stampRed;
+    ctx.textAlign = 'center';
+    ctx.font = '700 15px ' + fontSans;
+    ctx.fillText(lang === 'zh-Hant' ? '出境印記' : 'IMMIGRATION', 0, -20);
+    ctx.font = '800 32px ' + fontDisplay;
+    ctx.fillText((info.destCode || 'HKG') + ' · ' + info.yearStr, 0, 14);
+    ctx.font = '700 14px ' + fontSans;
+    ctx.fillText(info.distKm > 0 ? ('HKG → ' + info.destCode + ' · ' + formatKm(info.distKm) + ' KM') : 'AVIATION COLLECTIVE HK', 0, 36);
+    ctx.restore();
+
+    /* Left Destination Display */
+    ctx.textAlign = 'left';
+    ctx.fillStyle = theme.accent;
+    ctx.font = '700 16px ' + fontSans;
+    ctx.fillText(lang === 'zh-Hant' ? '目的地 / DESTINATION' : 'DESTINATION / ENTRY', cardX + innerPad, heroTop + 44);
+    ctx.fillStyle = theme.titleInk;
+    ctx.font = '800 ' + (isStory ? 66 : 54) + 'px ' + fontDisplay;
+    ctx.fillText(truncateStory(info.destCity || info.destCode || 'Hong Kong', 14), cardX + innerPad, heroTop + (isStory ? 120 : 102));
+    ctx.fillStyle = theme.subInk;
+    ctx.font = '600 22px ' + fontSans;
+    var routeSub = (info.destCode && !info.isHkgDest)
+      ? (info.originCode + ' → ' + info.destCode + (info.distKm > 0 ? ' · ' + formatKm(info.distKm) + ' KM' : ''))
+      : (info.destCode || 'HKG');
+    ctx.fillText(routeSub, cardX + innerPad, heroTop + (isStory ? 160 : 138));
+
+    /* Passport form hairline + 3-col data */
+    var metaY = heroTop + heroH + 16;
+    ctx.strokeStyle = theme.divider; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(cardX + innerPad, metaY - 16); ctx.lineTo(cardX + cardW - innerPad, metaY - 16); ctx.stroke();
+
+    drawMetadataRow(ctx, cardX, innerPad, contentW, metaY, [
+      { lbl: lang === 'zh-Hant' ? '年份 / YEAR' : 'YEAR', val: info.yearStr },
+      { lbl: lang === 'zh-Hant' ? '旅程 / CHAPTER' : 'CHAPTER', val: truncateStory(info.reasonLabel || '-', 18) },
+      { lbl: lang === 'zh-Hant' ? '持證人 / HOLDER' : 'HOLDER', val: truncateStory(info.authorStr, 16) }
+    ], theme, fontSans);
+
+    var bodyDivY = metaY + (isStory ? 80 : 70);
+    ctx.strokeStyle = theme.divider; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(cardX + innerPad, bodyDivY); ctx.lineTo(cardX + cardW - innerPad, bodyDivY); ctx.stroke();
+
+    /* Story Body with subtle passport journal lines */
+    var stubH = isStory ? 236 : 196;
+    var stubTopY = topY + cardH - stubH;
+    drawStoryBody(ctx, cardX + innerPad, bodyDivY + 28, stubTopY - 26, contentW, info.storyText, info.feelingText, theme, lang, isStory, fontSans, true);
+
+    /* Passport Bottom Zone: MRZ-style tracked serial + Barcode + QR */
+    ctx.strokeStyle = theme.divider; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(cardX + innerPad, stubTopY); ctx.lineTo(cardX + cardW - innerPad, stubTopY); ctx.stroke();
+    drawFooterStubContent(ctx, cardX, stubTopY + 4, cardW, stubH - 12, innerPad, info, theme, lang, isStory, fontSans, fontDisplay);
+  }
+
+  /* Format 3: Vintage Airmail Postcard ('golden') */
+  function renderAirmailPostcard(ctx, W, H, info, theme, assets, lang, isStory, fontSans, fontDisplay) {
+    var padX = 72, cardX = padX, cardW = W - padX * 2, innerPad = 56, contentW = cardW - innerPad * 2;
+    var topY = isStory ? 216 : 82, cardH = isStory ? 1472 : 1184;
+
+    fillPaperPanel(ctx, cardX, topY, cardW, cardH, 20, theme, null);
+
+    /* Top Panoramic Vintage Travel Poster Art Band */
+    var artPad = 24;
+    var artX = cardX + artPad, artY = topY + artPad, artW = cardW - artPad * 2;
+    var artH = isStory ? 350 : 272;
+    ctx.save();
+    drawRoundedRectPath(ctx, artX, artY, artW, artH, 12); ctx.clip();
+    var artGrad = ctx.createLinearGradient(artX, artY, artX, artY + artH);
+    artGrad.addColorStop(0, theme.skyTop);
+    artGrad.addColorStop(1, theme.skyBot);
+    ctx.fillStyle = artGrad;
+    ctx.fillRect(artX, artY, artW, artH);
+
+    drawCitySilhouette(ctx, artX, artY, artW, artH, info.destCode, theme.silhouette, theme.silhouetteCut);
+
+    /* Vintage Postcard Top-Left Logo + Par Avion Stamp */
+    if (assets.logoColoured) {
+      var lh = 44, lw = Math.round(assets.logoColoured.width * (lh / assets.logoColoured.height));
+      ctx.drawImage(assets.logoColoured, artX + 30, artY + 26, lw, lh);
+    }
+
+    /* Perforated Postage Stamp Box on Top-Right with the 10 Mark */
+    var stW = 94, stH = 110, stX = artX + artW - stW - 28, stY = artY + 22;
+    ctx.fillStyle = theme.stampBg;
+    ctx.fillRect(stX, stY, stW, stH);
+    ctx.strokeStyle = theme.passBg;
+    ctx.lineWidth = 4;
+    ctx.setLineDash([5, 6]);
+    ctx.strokeRect(stX, stY, stW, stH);
+    ctx.setLineDash([]);
+    if (assets.anniWhite) {
+      var ah = 54, aw = Math.round(assets.anniWhite.width * (ah / assets.anniWhite.height));
+      ctx.drawImage(assets.anniWhite, stX + (stW - aw) / 2, stY + 20, aw, ah);
+    }
+    ctx.fillStyle = 'rgba(250, 246, 238, 0.85)';
+    ctx.textAlign = 'center';
+    ctx.font = '700 12px ' + fontSans;
+    ctx.fillText('PAR AVION', stX + stW / 2, stY + stH - 14);
+
+    /* Wavy postal cancellation lines brushing left of the stamp */
+    ctx.strokeStyle = 'rgba(46, 33, 22, 0.30)';
+    ctx.lineWidth = 2;
+    for (var wv = 0; wv < 3; wv++) {
+      var wy = stY + 34 + wv * 18;
+      ctx.beginPath();
+      ctx.moveTo(stX - 90, wy);
+      ctx.bezierCurveTo(stX - 64, wy - 8, stX - 38, wy + 8, stX - 10, wy);
+      ctx.stroke();
+    }
+
+    /* Bold Vintage Destination Title inside the Panoramic Banner */
+    ctx.textAlign = 'left';
+    ctx.fillStyle = theme.skyCodeInk;
+    ctx.font = '800 ' + (isStory ? 70 : 58) + 'px ' + fontDisplay;
+    ctx.fillText(truncateStory(info.destCity || info.destCode || 'Hong Kong', 16), artX + 32, artY + artH - 68);
+    ctx.fillStyle = theme.skyAccent;
+    ctx.font = '700 21px ' + fontSans;
+    var postMeta = (info.destCode && !info.isHkgDest ? (info.originCode + ' → ' + info.destCode + ' · ') : '') + info.yearStr + (info.distKm > 0 ? ' · ' + formatKm(info.distKm) + ' KM' : '');
+    ctx.fillText(postMeta, artX + 34, artY + artH - 30);
+    ctx.restore();
+
+    /* Postcard Metadata Line */
+    var metaY = artY + artH + (isStory ? 34 : 24);
+    drawMetadataRow(ctx, cardX, innerPad, contentW, metaY, [
+      { lbl: lang === 'zh-Hant' ? '寄件人' : 'FROM', val: truncateStory(info.authorStr, 18) },
+      { lbl: lang === 'zh-Hant' ? '旅程類別' : 'CHAPTER', val: truncateStory(info.reasonLabel || '-', 20) },
+      { lbl: lang === 'zh-Hant' ? '年份' : 'YEAR', val: info.yearStr }
+    ], theme, fontSans);
+
+    var bodyDivY = metaY + (isStory ? 80 : 68);
+    ctx.strokeStyle = theme.divider; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(cardX + innerPad, bodyDivY); ctx.lineTo(cardX + cardW - innerPad, bodyDivY); ctx.stroke();
+
+    var stubH = isStory ? 236 : 196;
+    var stubTopY = topY + cardH - stubH;
+    drawStoryBody(ctx, cardX + innerPad, bodyDivY + 26, stubTopY - 24, contentW, info.storyText, info.feelingText, theme, lang, isStory, fontSans, true);
+
+    ctx.strokeStyle = theme.divider; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(cardX + innerPad, stubTopY); ctx.lineTo(cardX + cardW - innerPad, stubTopY); ctx.stroke();
+    drawFooterStubContent(ctx, cardX, stubTopY + 4, cardW, stubH - 12, innerPad, info, theme, lang, isStory, fontSans, fontDisplay);
+  }
+
+  /* Format 4: Modern Minimalist Monochrome Baggage Tag ('obsidian') */
+  function renderBaggageTag(ctx, W, H, info, theme, assets, lang, isStory, fontSans, fontDisplay) {
+    var padX = 76, cardX = padX, cardW = W - padX * 2, innerPad = 56, contentW = cardW - innerPad * 2;
+    var topY = isStory ? 210 : 80, stubH = isStory ? 248 : 204, stubGap = 16;
+    var totalH = isStory ? 1480 : 1188, mainH = totalH - stubH - stubGap, stubY = topY + mainH + stubGap;
+
+    fillPaperPanel(ctx, cardX, topY, cardW, mainH, 28, theme, null);
+    fillPaperPanel(ctx, cardX, stubY, cardW, stubH, 24, theme, null);
+
+    /* Top Priority Hang-Tag Punch Hole & Reinforced Ring */
+    var holeY = topY + 48;
+    ctx.save();
+    ctx.fillStyle = theme.coverBg;
+    ctx.beginPath(); ctx.arc(cardX + cardW / 2, holeY, 22, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(20, 23, 28, 0.24)'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(cardX + cardW / 2, holeY, 26, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+
+    /* Left & Right Minimal Brand Marks flanking the eyelet */
+    if (assets.logoColoured) {
+      var lh = 42, lw = Math.round(assets.logoColoured.width * (lh / assets.logoColoured.height));
+      ctx.drawImage(assets.logoColoured, cardX + innerPad, topY + 30, lw, lh);
+    }
+    if (assets.anniBlue) {
+      var ah = 42, aw = Math.round(assets.anniBlue.width * (ah / assets.anniBlue.height));
+      ctx.drawImage(assets.anniBlue, cardX + cardW - innerPad - aw, topY + 28, aw, ah);
+    }
+
+    /* Dramatic Monochrome Charcoal IATA Hero Strip with City Silhouette */
+    var skyTopY = topY + (isStory ? 104 : 92);
+    var skyH = isStory ? 316 : 240;
+    drawScenicRouteBand(ctx, cardX, skyTopY, cardW, skyH, innerPad, info, theme, lang, isStory, fontSans, fontDisplay);
+
+    /* Bold Priority Metadata Row */
+    var metaY = skyTopY + skyH + (isStory ? 34 : 24);
+    drawMetadataRow(ctx, cardX, innerPad, contentW, metaY, [
+      { lbl: lang === 'zh-Hant' ? '年份' : 'YEAR', val: info.yearStr },
+      { lbl: lang === 'zh-Hant' ? '旅程類別' : 'CHAPTER', val: truncateStory(info.reasonLabel || '-', 20) },
+      { lbl: lang === 'zh-Hant' ? '旅客' : 'PASSENGER', val: truncateStory(info.authorStr, 18) }
+    ], theme, fontSans);
+
+    var bodyDivY = metaY + (isStory ? 80 : 68);
+    ctx.strokeStyle = theme.divider; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(cardX + innerPad, bodyDivY); ctx.lineTo(cardX + cardW - innerPad, bodyDivY); ctx.stroke();
+
+    drawStoryBody(ctx, cardX + innerPad, bodyDivY + 28, topY + mainH - 36, contentW, info.storyText, info.feelingText, theme, lang, isStory, fontSans, false);
+
+    /* Perforated tear line & detached baggage-claim stub */
+    ctx.save();
+    ctx.strokeStyle = theme.coverInk; ctx.lineWidth = 2; ctx.setLineDash([7, 9]);
+    ctx.beginPath(); ctx.moveTo(cardX + 36, topY + mainH + stubGap / 2); ctx.lineTo(cardX + cardW - 36, topY + mainH + stubGap / 2); ctx.stroke();
+    ctx.restore();
+
+    drawFooterStubContent(ctx, cardX, stubY, cardW, stubH, innerPad, info, theme, lang, isStory, fontSans, fontDisplay);
   }
 
   function renderCardCanvas(dot, lang, format, themeOrCb, maybeCb) {
@@ -1156,37 +1324,7 @@
         ? '"Noto Sans TC", "PingFang HK", "Plus Jakarta Sans", sans-serif'
         : '"Plus Jakarta Sans", "Inter", sans-serif';
 
-      /* 1. Selectable tactile cover backdrop */
       drawCoverBackdrop(ctx, W, H, theme, lang, isStory);
-
-      /* 2. Two-piece detachable crisp archival paper ticket geometry */
-      var padX = 70;
-      var cardX = padX;
-      var cardW = W - padX * 2;
-      var innerPad = 56;
-      var contentW = cardW - innerPad * 2;
-
-      var topY = isStory ? 176 : 90;
-      var stubH = isStory ? 268 : 220;
-      var stubGap = 18;
-      var totalTicketH = isStory ? 1568 : 1172;
-      var mainH = totalTicketH - stubH - stubGap;
-      var stubY = topY + mainH + stubGap;
-
-      /* Render Upper Main Paper Pass & Lower Detached Stub */
-      fillPaperPanel(ctx, cardX, topY, cardW, mainH, 26, theme.passShadow, theme.passTopBar);
-      fillPaperPanel(ctx, cardX, stubY, cardW, stubH, 24, theme.passShadow, null);
-
-      /* Subtle dashed perforation between the two detached pieces */
-      ctx.save();
-      ctx.strokeStyle = theme.coverInk;
-      ctx.lineWidth = 2;
-      ctx.setLineDash([7, 9]);
-      ctx.beginPath();
-      ctx.moveTo(cardX + 36, topY + mainH + stubGap / 2);
-      ctx.lineTo(cardX + cardW - 36, topY + mainH + stubGap / 2);
-      ctx.stroke();
-      ctx.restore();
 
       var cityObj = global.ACHK_CITIES && global.ACHK_CITIES.findCity(dot.destinationCode || dot.destination);
       var destCity = cityObj
@@ -1194,284 +1332,43 @@
         : String(dot.destination || '').split(',')[0].trim();
       var destCode = (cityObj && cityObj.code) || (dot.destinationCode ? String(dot.destinationCode).toUpperCase() : '');
       var isHkgDest = destCode === 'HKG';
-      var originCode = 'HKG';
-      var originCity = lang === 'zh-Hant' ? '香港' : 'Hong Kong';
       var distKm = (cityObj && !isHkgDest && typeof cityObj.lat === 'number' && typeof cityObj.lon === 'number')
         ? haversineKm(22.3080, 113.9185, cityObj.lat, cityObj.lon)
         : 0;
-
-      var reasonLabel = global.ACHK_I18N ? global.ACHK_I18N.getReasonLabel(dot.reason, lang) : (dot.reason || '');
       var yearStr = String(dot.year || '2026');
-      var authorStr = dot.displayName
-        ? String(dot.displayName).trim()
-        : (lang === 'zh-Hant' ? '匿名旅客' : 'Anonymous');
 
-      /* 3. Top Header Row: Slightly Larger ACHK Logo + 10 Mark (left) | Campaign Title & Date (right) */
-      var curY = topY + 48;
-      var logoX = cardX + innerPad;
-      if (logoColoured) {
-        var lh = 54;
-        var lw = Math.round(logoColoured.width * (lh / logoColoured.height));
-        ctx.drawImage(logoColoured, logoX, curY, lw, lh);
-        var divX = logoX + lw + 22;
-        ctx.strokeStyle = PAPER.divider;
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.moveTo(divX, curY + 5);
-        ctx.lineTo(divX, curY + lh - 5);
-        ctx.stroke();
-        if (anniBlue) {
-          var ah = 50;
-          var aw = Math.round(anniBlue.width * (ah / anniBlue.height));
-          ctx.drawImage(anniBlue, divX + 20, curY + 2, aw, ah);
-        }
+      var info = {
+        originCode: 'HKG',
+        originCity: lang === 'zh-Hant' ? '香港' : 'Hong Kong',
+        destCity: destCity,
+        destCode: destCode,
+        isHkgDest: isHkgDest,
+        distKm: distKm,
+        yearStr: yearStr,
+        reasonLabel: global.ACHK_I18N ? global.ACHK_I18N.getReasonLabel(dot.reason, lang) : (dot.reason || ''),
+        authorStr: dot.displayName ? String(dot.displayName).trim() : (lang === 'zh-Hant' ? '匿名旅客' : 'Anonymous'),
+        storyText: String(dot.whatHappened || '').trim(),
+        feelingText: String(dot.howItFeelsNow || '').trim(),
+        serialCode: 'ACHK · 10 · ' + yearStr + (destCode ? ' · ' + destCode : ''),
+        qrUrl: getStoryQrUrl(dot)
+      };
+
+      var assets = {
+        logoColoured: logoColoured,
+        logoWhite: logoWhite,
+        anniBlue: anniBlue,
+        anniWhite: anniWhite
+      };
+
+      if (theme.style === 'passport') {
+        renderPassportPage(ctx, W, H, info, theme, assets, lang, isStory, fontSans, fontDisplay);
+      } else if (theme.style === 'postcard') {
+        renderAirmailPostcard(ctx, W, H, info, theme, assets, lang, isStory, fontSans, fontDisplay);
+      } else if (theme.style === 'tag') {
+        renderBaggageTag(ctx, W, H, info, theme, assets, lang, isStory, fontSans, fontDisplay);
       } else {
-        ctx.fillStyle = PAPER.accent;
-        ctx.font = '700 26px ' + fontDisplay;
-        ctx.textAlign = 'left';
-        ctx.fillText('AVIATION COLLECTIVE HK · 10', logoX, curY + 34);
+        renderBoardingPass(ctx, W, H, info, theme, assets, lang, isStory, fontSans, fontDisplay);
       }
-
-      /* Iconic top-right corner 10 medallion (clipped cleanly to the upper paper pass corner) */
-      ctx.save();
-      drawRoundedRectPath(ctx, cardX, topY, cardW, mainH, 26);
-      ctx.clip();
-      var medR = isStory ? 132 : 114;
-      var medCx = cardX + cardW - 22;
-      var medCy = topY + 24;
-      ctx.beginPath();
-      ctx.arc(medCx, medCy, medR, 0, Math.PI * 2);
-      ctx.fillStyle = theme.passTopBar;
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(medCx, medCy, medR - 10, 0, Math.PI * 2);
-      ctx.stroke();
-      if (anniWhite) {
-        var mh = isStory ? 74 : 62;
-        var mw = Math.round(anniWhite.width * (mh / anniWhite.height));
-        ctx.drawImage(anniWhite, cardX + cardW - mw - 34, topY + 34, mw, mh);
-      } else {
-        ctx.textAlign = 'center';
-        ctx.fillStyle = '#FAF6EE';
-        ctx.font = '800 54px ' + fontDisplay;
-        ctx.fillText('10', cardX + cardW - 68, topY + 86);
-      }
-      ctx.restore();
-
-      /* 4. Hero Route Showcase Card */
-      var routeTop = curY + (isStory ? 84 : 74);
-      var routeH = isStory ? 194 : 156;
-      ctx.save();
-      drawRoundedRectPath(ctx, cardX + innerPad, routeTop, contentW, routeH, 16);
-      ctx.fillStyle = PAPER.routeBoxBg;
-      ctx.fill();
-      ctx.strokeStyle = PAPER.routeBoxStroke;
-      ctx.lineWidth = 1.2;
-      ctx.stroke();
-      ctx.restore();
-
-      drawCitySilhouette(ctx, cardX + innerPad, routeTop, contentW, routeH, destCode, 'rgba(20, 94, 128, 0.11)');
-
-      var routeMidY = routeTop + Math.round(routeH * 0.48);
-      if (destCode && !isHkgDest) {
-        ctx.textAlign = 'left';
-        ctx.fillStyle = PAPER.titleInk;
-        ctx.font = '800 ' + (isStory ? 68 : 58) + 'px ' + fontDisplay;
-        ctx.fillText(originCode, cardX + innerPad + 34, routeMidY + 8);
-        ctx.fillStyle = PAPER.subInk;
-        ctx.font = '600 22px ' + fontSans;
-        ctx.fillText(originCity, cardX + innerPad + 36, routeMidY + 44);
-
-        ctx.textAlign = 'right';
-        ctx.fillStyle = PAPER.titleInk;
-        ctx.font = '800 ' + (isStory ? 68 : 58) + 'px ' + fontDisplay;
-        ctx.fillText(destCode, cardX + cardW - innerPad - 34, routeMidY + 8);
-        ctx.fillStyle = PAPER.subInk;
-        ctx.font = '600 22px ' + fontSans;
-        ctx.fillText(truncateStory(destCity, 20), cardX + cardW - innerPad - 36, routeMidY + 44);
-
-        var lineL = cardX + innerPad + 232;
-        var lineR = cardX + cardW - innerPad - 232;
-        var midX = cardX + cardW / 2;
-        ctx.save();
-        ctx.strokeStyle = PAPER.perf;
-        ctx.lineWidth = 2.2;
-        ctx.setLineDash([6, 6]);
-        ctx.beginPath();
-        ctx.moveTo(lineL, routeMidY - 10);
-        ctx.quadraticCurveTo(midX, routeMidY - 46, lineR, routeMidY - 10);
-        ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.fillStyle = PAPER.accent;
-        ctx.beginPath();
-        ctx.arc(lineL, routeMidY - 10, 4.5, 0, Math.PI * 2);
-        ctx.arc(lineR, routeMidY - 10, 4.5, 0, Math.PI * 2);
-        ctx.fill();
-        drawPlaneGlyph(ctx, midX, routeMidY - 28, 30, PAPER.accent);
-        ctx.restore();
-
-        if (distKm > 0) {
-          ctx.textAlign = 'center';
-          ctx.fillStyle = PAPER.accent;
-          ctx.font = '700 21px ' + fontSans;
-          ctx.fillText(formatKm(distKm) + ' KM', midX, routeMidY + 28);
-        }
-      } else {
-        ctx.textAlign = 'left';
-        ctx.fillStyle = PAPER.accent;
-        ctx.font = '700 18px ' + fontSans;
-        ctx.fillText(lang === 'zh-Hant' ? '目的地' : 'DESTINATION', cardX + innerPad + 34, routeTop + 44);
-        ctx.fillStyle = PAPER.titleInk;
-        ctx.font = '800 ' + (isStory ? 60 : 52) + 'px ' + fontDisplay;
-        ctx.fillText(truncateStory(destCity || destCode || 'Hong Kong', 22), cardX + innerPad + 34, routeTop + (isStory ? 118 : 102));
-        if (destCode) {
-          ctx.textAlign = 'right';
-          ctx.fillStyle = PAPER.accent;
-          ctx.font = '800 ' + (isStory ? 54 : 46) + 'px ' + fontDisplay;
-          ctx.fillText(destCode, cardX + cardW - innerPad - 34, routeTop + (isStory ? 116 : 100));
-        }
-      }
-
-      /* 5. Structured 3-Column Metadata Grid */
-      var metaY = routeTop + routeH + (isStory ? 34 : 24);
-      var colW = contentW / 3;
-      var metaCols = [
-        { lbl: lang === 'zh-Hant' ? '出發年份' : 'YEAR', val: yearStr },
-        { lbl: lang === 'zh-Hant' ? '旅程類別' : 'CHAPTER', val: truncateStory(reasonLabel || '-', 20) },
-        { lbl: lang === 'zh-Hant' ? '旅客' : 'PASSENGER', val: truncateStory(authorStr, 18) }
-      ];
-      ctx.textAlign = 'left';
-      for (var c = 0; c < metaCols.length; c++) {
-        var cx = cardX + innerPad + c * colW;
-        if (c > 0) {
-          ctx.strokeStyle = PAPER.divider;
-          ctx.lineWidth = 1.3;
-          ctx.beginPath();
-          ctx.moveTo(cx - 16, metaY);
-          ctx.lineTo(cx - 16, metaY + 58);
-          ctx.stroke();
-        }
-        ctx.fillStyle = PAPER.mutedInk;
-        ctx.font = '700 17px ' + fontSans;
-        ctx.fillText(metaCols[c].lbl, cx, metaY + 18);
-        ctx.fillStyle = PAPER.titleInk;
-        ctx.font = '700 25px ' + fontSans;
-        ctx.fillText(metaCols[c].val, cx, metaY + 54);
-      }
-
-      /* Crisp divider below metadata strip */
-      var bodyDivY = metaY + (isStory ? 84 : 74);
-      ctx.strokeStyle = PAPER.divider;
-      ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.moveTo(cardX + innerPad, bodyDivY);
-      ctx.lineTo(cardX + cardW - innerPad, bodyDivY);
-      ctx.stroke();
-
-      /* 6. Dynamic Editorial Story & Reflection Body (Balanced Vertical Presence) */
-      var bodyZoneTop = bodyDivY + 34;
-      var bodyZoneBottom = topY + mainH - 42;
-      var bodyZoneH = bodyZoneBottom - bodyZoneTop;
-
-      var storyText = String(dot.whatHappened || '').trim();
-      var feelingText = String(dot.howItFeelsNow || '').trim();
-
-      var storyFontSize = isStory ? 52 : 42;
-      if (storyText.length > 180) storyFontSize = isStory ? 34 : 29;
-      else if (storyText.length > 110) storyFontSize = isStory ? 40 : 33;
-      else if (storyText.length > 55) storyFontSize = isStory ? 46 : 38;
-
-      var storyLineH = Math.round(storyFontSize * 1.42);
-      ctx.font = '500 ' + storyFontSize + 'px ' + fontSans;
-      var maxStoryLines = isStory ? (feelingText ? 9 : 12) : (feelingText ? 5 : 8);
-      var storyLines = wrapLines(ctx, storyText, contentW - 8, maxStoryLines);
-
-      var feelingFontSize = isStory ? 29 : 24;
-      var feelingLineH = Math.round(feelingFontSize * 1.44);
-      var feelingLines = [];
-      var feelingBoxH = 0;
-      if (feelingText) {
-        ctx.font = '500 ' + feelingFontSize + 'px ' + fontSans;
-        feelingLines = wrapLines(ctx, feelingText, contentW - 60, isStory ? 4 : 3);
-        feelingBoxH = 56 + feelingLines.length * feelingLineH + 22;
-      }
-
-      var quoteMarkH = 44;
-      var gapBetween = feelingText ? 42 : 0;
-      var totalContentH = quoteMarkH + storyLines.length * storyLineH + gapBetween + feelingBoxH;
-      var blockStartY = bodyZoneTop + Math.max(0, Math.round((bodyZoneH - totalContentH) * 0.45));
-
-      ctx.textAlign = 'left';
-      ctx.fillStyle = PAPER.accent;
-      ctx.globalAlpha = 0.36;
-      ctx.font = '700 88px Georgia, serif';
-      ctx.fillText('“', cardX + innerPad - 6, blockStartY + 48);
-      ctx.globalAlpha = 1;
-
-      var textY = blockStartY + quoteMarkH + storyFontSize;
-      ctx.fillStyle = PAPER.bodyInk;
-      ctx.font = '500 ' + storyFontSize + 'px ' + fontSans;
-      for (var sIdx = 0; sIdx < storyLines.length; sIdx++) {
-        ctx.fillText(storyLines[sIdx], cardX + innerPad, textY);
-        textY += storyLineH;
-      }
-
-      if (feelingText && feelingLines.length) {
-        var fBoxY = textY + (gapBetween - storyLineH) + 32;
-        if (fBoxY + feelingBoxH > bodyZoneBottom) {
-          fBoxY = bodyZoneBottom - feelingBoxH;
-        }
-        ctx.save();
-        drawRoundedRectPath(ctx, cardX + innerPad, fBoxY, contentW, feelingBoxH, 14);
-        ctx.fillStyle = PAPER.feelingBg;
-        ctx.fill();
-        drawRoundedRectPath(ctx, cardX + innerPad, fBoxY, 6, feelingBoxH, 3);
-        ctx.fillStyle = PAPER.accent;
-        ctx.fill();
-        ctx.restore();
-
-        ctx.fillStyle = PAPER.accent;
-        ctx.font = '700 18px ' + fontSans;
-        ctx.fillText(lang === 'zh-Hant' ? '現在的感受' : 'HOW IT FEELS NOW', cardX + innerPad + 28, fBoxY + 38);
-
-        ctx.fillStyle = PAPER.subInk;
-        ctx.font = '500 ' + feelingFontSize + 'px ' + fontSans;
-        var fLineY = fBoxY + 44 + feelingFontSize;
-        for (var fIdx = 0; fIdx < feelingLines.length; fIdx++) {
-          ctx.fillText(feelingLines[fIdx], cardX + innerPad + 28, fLineY);
-          fLineY += feelingLineH;
-        }
-      }
-
-      /* 7. Detached Lower Ticket Stub: Campaign Title + Barcode (left) | Real Scannable QR Code (right) */
-      var qrSize = isStory ? 170 : 144;
-      var qrX = cardX + cardW - innerPad - qrSize;
-      var qrY = stubY + Math.round((stubH - qrSize - 26) / 2);
-      var qrUrl = getStoryQrUrl(dot);
-      drawQrCode(ctx, qrX, qrY, qrSize, qrUrl, PAPER.titleInk);
-
-      ctx.textAlign = 'center';
-      ctx.fillStyle = PAPER.mutedInk;
-      ctx.font = '700 14px ' + fontSans;
-      ctx.fillText(lang === 'zh-Hant' ? '掃碼閱讀故事' : 'SCAN TO READ', qrX + qrSize / 2, qrY + qrSize + 22);
-
-      var leftStubW = qrX - (cardX + innerPad) - 42;
-      var stubTitleY = stubY + (isStory ? 62 : 52);
-      ctx.textAlign = 'left';
-      ctx.fillStyle = PAPER.titleInk;
-      ctx.font = '700 ' + (isStory ? 30 : 26) + 'px ' + fontDisplay;
-      ctx.fillText(lang === 'zh-Hant' ? '紙上重逢' : 'Some Paper Still Travels', cardX + innerPad, stubTitleY);
-
-      var barcodeY = stubTitleY + (isStory ? 28 : 22);
-      var barcodeH = isStory ? 74 : 62;
-      var serialCode = 'ACHK · 10 · ' + yearStr + (destCode ? ' · ' + destCode : '');
-      drawBarcodeStub(ctx, cardX + innerPad, barcodeY, Math.min(440, leftStubW), barcodeH, serialCode + authorStr, 'rgba(20, 25, 31, 0.84)');
-
-      ctx.fillStyle = PAPER.mutedInk;
-      ctx.font = '600 17px ' + fontSans;
-      ctx.fillText(serialCode, cardX + innerPad, barcodeY + barcodeH + 30);
 
       if (typeof cb === 'function') cb(canvas);
     });
@@ -1487,10 +1384,7 @@
   }
 
   function shareToStoryOrFallback(dot, lang, themeOrFallback, formatOrFallback, maybeFallback) {
-    var themeKey = 'paper';
-    var format = '9:16';
-    var onFallbackDownload = null;
-
+    var themeKey = 'paper', format = '9:16', onFallbackDownload = null;
     if (typeof themeOrFallback === 'function') {
       onFallbackDownload = themeOrFallback;
     } else {
@@ -1502,29 +1396,18 @@
         onFallbackDownload = maybeFallback;
       }
     }
-
     var suffix = format === '4:5' ? '4x5' : '9x16';
     var filename = 'achk-paper-' + (dot.destinationCode || 'story').toLowerCase() + '-' + (dot.year || '2026') + '-' + suffix + '.png';
     renderCardCanvas(dot, lang, format, themeKey, function (canvas) {
       if (canvas.toBlob && navigator.share && navigator.canShare) {
         canvas.toBlob(function (blob) {
-          if (!blob) {
-            downloadCanvas(canvas, filename);
-            if (onFallbackDownload) onFallbackDownload();
-            return;
-          }
+          if (!blob) { downloadCanvas(canvas, filename); if (onFallbackDownload) onFallbackDownload(); return; }
           var file = new File([blob], filename, { type: 'image/png' });
-          var shareData = {
-            files: [file],
-            title: lang === 'zh-Hant' ? '紙上重逢 · Aviation Collective HK' : 'Some Paper Still Travels · Aviation Collective HK'
-          };
+          var shareData = { files: [file], title: lang === 'zh-Hant' ? '紙上重逢 · Aviation Collective HK' : 'Some Paper Still Travels · Aviation Collective HK' };
           try {
             if (navigator.canShare(shareData)) {
               navigator.share(shareData).catch(function (err) {
-                if (err && err.name !== 'AbortError') {
-                  downloadCanvas(canvas, filename);
-                  if (onFallbackDownload) onFallbackDownload();
-                }
+                if (err && err.name !== 'AbortError') { downloadCanvas(canvas, filename); if (onFallbackDownload) onFallbackDownload(); }
               });
               return;
             }

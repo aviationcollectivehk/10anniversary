@@ -579,7 +579,7 @@
             '<span class="dot-reason-pill">' + escapeHtml(reason) + '</span>' +
             featuredHtml +
           '</div>' +
-          '<span class="dot-stamp">' + escapeHtml(stampText) + '</span>' +
+          '<div class="dot-stamp-wrap">' +'<span class="dot-stamp">' + escapeHtml(stampText) + '</span>' +'<span class="dot-expand-cue" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2h4v4"/><path d="M6 14H2v-4"/><path d="M14 2L9.5 6.5"/><path d="M2 14l4.5-4.5"/></svg></span>' +'</div>' +
         '</div>' +
         '<p class="dot-story">' + escapeHtml(story) + '</p>' +
         (dot.howItFeelsNow
@@ -589,7 +589,6 @@
         '<div class="dot-footer dot-footer-main">' +
           authorLabel +
           '<div class="dot-footer-actions">' +
-            '<button type="button" class="dot-action-pill dot-fullscreen-btn" data-read-id="' + escapeHtml(dot.submissionId) + '">' + escapeHtml(t('readFullscreen')) + '</button>' +
             '<button type="button" class="dot-action-pill dot-quote-btn" data-quote-id="' + escapeHtml(dot.submissionId) + '">' + escapeHtml(t('cardQuoteBtn')) + '</button>' +
             '<button type="button" class="dot-action-pill dot-invite-friend" data-invite-id="' + escapeHtml(dot.submissionId) + '">' + escapeHtml(t('cardInviteShort')) + '</button>' +
             '<button type="button" class="dot-action-pill dot-action-share share-dot-btn" data-share-id="' + escapeHtml(dot.submissionId) + '">' + escapeHtml(t('shareBtn')) + '</button>' +
@@ -1127,6 +1126,16 @@
   }
 
   function handleCompanionQueryParam() {
+    var storyId = getQueryParam('story');
+    if (storyId && !state.storyDeepLinkApplied) {
+      var storyDot = findDotById(storyId);
+      if (storyDot) {
+        state.storyDeepLinkApplied = true;
+        setPageView('explore', false);
+        openStoryReader(storyDot.submissionId);
+        return;
+      }
+    }
     if (state.companionApplied) return;
     var withId = getQueryParam('with');
     if (!withId) return;
