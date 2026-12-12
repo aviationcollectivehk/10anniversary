@@ -20,7 +20,7 @@
   var LAYOUTS = ['boarding', 'passport', 'postcard', 'luggage'];
   var LAYOUT_VARIANTS = {
     boarding: ['wallet', 'archival'],
-    passport: ['stamp', 'sticker'],
+    passport: ['stamp', 'sticker', 'schengen'],
     postcard: ['vintage', 'minimal'],
     luggage: ['minimal', 'airport']
   };
@@ -226,6 +226,75 @@
     if (destRaw.indexOf('japan') !== -1 || destRaw.indexOf('日本') !== -1) return true;
     return false;
   }
+
+  var SCHENGEN_IATA_TO_CODE = {
+    // France (F)
+    CDG: 'F', ORY: 'F', NCE: 'F', LYS: 'F', MRS: 'F', TLS: 'F', BOD: 'F', NTE: 'F', SXB: 'F',
+    // Germany (D)
+    FRA: 'D', MUC: 'D', BER: 'D', TXL: 'D', SXF: 'D', DUS: 'D', HAM: 'D', CGN: 'D', STR: 'D', HAJ: 'D', NUE: 'D',
+    // Italy (I)
+    MXP: 'I', LIN: 'I', BGY: 'I', FCO: 'I', CIA: 'I', VCE: 'I', NAP: 'I', FLR: 'I', PSA: 'I', BLQ: 'I', TRN: 'I', CTA: 'I', PMO: 'I', VRN: 'I',
+    // Spain (E)
+    MAD: 'E', BCN: 'E', PMI: 'E', AGP: 'E', SVQ: 'E', VLC: 'E', BIO: 'E', ALC: 'E', IBZ: 'E', TFS: 'E', LPA: 'E',
+    // Netherlands (NL)
+    AMS: 'NL', RTM: 'NL', EIN: 'NL',
+    // Switzerland (CH)
+    ZRH: 'CH', GVA: 'CH', BSL: 'CH', BRN: 'CH',
+    // Austria (A)
+    VIE: 'A', SZG: 'A', INN: 'A', GRZ: 'A',
+    // Portugal (P)
+    LIS: 'P', OPO: 'P', FAO: 'P', FNC: 'P', PDL: 'P',
+    // Greece (GR)
+    ATH: 'GR', SKG: 'GR', HER: 'GR', JTR: 'GR', JMK: 'GR', RHO: 'GR', CFU: 'GR',
+    // Belgium (B) & Luxembourg (L)
+    BRU: 'B', CRL: 'B', ANR: 'B', LUX: 'L',
+    // Nordics (S, N, DK, FIN, IS)
+    ARN: 'S', GOT: 'S', MMX: 'S',
+    OSL: 'N', BGO: 'N', TOS: 'N', TRD: 'N', SVG: 'N',
+    CPH: 'DK', BLL: 'DK', AAL: 'DK',
+    HEL: 'FIN', RVN: 'FIN', TMP: 'FIN', OUL: 'FIN',
+    KEF: 'IS', RKV: 'IS',
+    // Central, Eastern & Baltic Schengen
+    WAW: 'PL', KRK: 'PL', GDN: 'PL', WRO: 'PL', KTW: 'PL', POZ: 'PL',
+    PRG: 'CZ', BRQ: 'CZ', BUD: 'H', BTS: 'SK', LJU: 'SLO',
+    ZAG: 'HR', DBV: 'HR', SPU: 'HR', ZAD: 'HR',
+    TLL: 'EST', RIX: 'LV', VNO: 'LT', KUN: 'LT',
+    MLA: 'MT', OTP: 'RO', CLJ: 'RO', SOF: 'BG', VAR: 'BG', BOJ: 'BG'
+  };
+
+  var SCHENGEN_REGION_TO_CODE = {
+    france: 'F', germany: 'D', italy: 'I', spain: 'E', netherlands: 'NL',
+    switzerland: 'CH', austria: 'A', portugal: 'P', greece: 'GR', belgium: 'B',
+    luxembourg: 'L', sweden: 'S', norway: 'N', denmark: 'DK', finland: 'FIN',
+    iceland: 'IS', poland: 'PL', czechia: 'CZ', 'czech republic': 'CZ', hungary: 'H',
+    slovakia: 'SK', slovenia: 'SLO', croatia: 'HR', estonia: 'EST', latvia: 'LV',
+    lithuania: 'LT', malta: 'MT', romania: 'RO', bulgaria: 'BG', liechtenstein: 'FL'
+  };
+
+  function getSchengenCountryCode(dot) {
+    if (!dot) return '';
+    var code = String(dot.destinationCode || '').trim().toUpperCase();
+    if (code && SCHENGEN_IATA_TO_CODE[code]) return SCHENGEN_IATA_TO_CODE[code];
+    var cityObj = global.ACHK_CITIES && global.ACHK_CITIES.findCity(code || dot.destination);
+    if (cityObj) {
+      if (cityObj.code && SCHENGEN_IATA_TO_CODE[String(cityObj.code).toUpperCase()]) {
+        return SCHENGEN_IATA_TO_CODE[String(cityObj.code).toUpperCase()];
+      }
+      var reg = String(cityObj.region || '').trim().toLowerCase();
+      if (SCHENGEN_REGION_TO_CODE[reg]) return SCHENGEN_REGION_TO_CODE[reg];
+    }
+    var destRaw = String(dot.destination || '').toLowerCase();
+    var keys = Object.keys(SCHENGEN_REGION_TO_CODE);
+    for (var i = 0; i < keys.length; i++) {
+      if (destRaw.indexOf(keys[i]) !== -1) return SCHENGEN_REGION_TO_CODE[keys[i]];
+    }
+    return '';
+  }
+
+  function isSchengenDestination(dot) {
+    return Boolean(getSchengenCountryCode(dot));
+  }
+
 
   /* Wrap full text into lines without ANY truncation or ellipsis (handles English words + CJK chars) */
   function wrapAllLines(ctx, text, maxW) {
@@ -3237,7 +3306,7 @@
   }
 
   /* Variant 2A (Default): Archival Passport Visa Page with Tilted Red Ink Stamp */
-  function renderPassportPageStamp(ctx, W, H, info, theme, assets, lang, isStory, fontSans, fontDisplay) {
+  function renderPassportPageStamp(ctx, W, H, info, theme, assets, lang, isStory, fontSans, fontDisplay, isSchengenVariant) {
     var padX = 76, cardX = padX, cardW = W - padX * 2, innerPad = 58, contentW = cardW - innerPad * 2;
     var topY = isStory ? 216 : 82, cardH = isStory ? 1472 : 1184;
 
@@ -3267,6 +3336,86 @@
 
     drawCitySilhouette(ctx, cardX + 22, heroTop, cardW - 44, heroH, info.destCode, theme.silhouette, theme.silhouetteCut);
 
+    if (isSchengenVariant && info.schengenCode) {
+      /* Authentic Two-Tone Schengen Area Entry Stamp (black/navy frame + EU 12-star country code + plane box + red date + entry arrow) */
+      ctx.save();
+      var scx = cardX + cardW - innerPad - 106;
+      var scy = heroTop + (isStory ? 104 : 86);
+      ctx.translate(scx, scy);
+      ctx.rotate(-0.11);
+
+      var outerInk = theme.isDarkCard ? 'rgba(232, 240, 248, 0.88)' : 'rgba(28, 36, 46, 0.86)';
+      var redInk = theme.isDarkCard ? 'rgba(242, 118, 110, 0.94)' : 'rgba(198, 52, 44, 0.90)';
+      var sw = 212, sh = 132, hx = sw / 2, hy = sh / 2;
+
+      // Rectangular stamp border with subtle ink-stamp character
+      ctx.strokeStyle = outerInk;
+      ctx.lineWidth = 3.6;
+      ctx.lineJoin = 'round';
+      drawRoundedRectPath(ctx, -hx, -hy, sw, sh, 4);
+      ctx.stroke();
+
+      // Top-left: 12-star EU ring around Schengen country code (e.g. D, F, I, NL, CH)
+      var ringX = -hx + 30, ringY = -hy + 26, ringR = 16;
+      ctx.fillStyle = outerInk;
+      for (var st = 0; st < 12; st++) {
+        var ang = (st / 12) * Math.PI * 2 - Math.PI / 2;
+        ctx.beginPath();
+        ctx.arc(ringX + Math.cos(ang) * ringR, ringY + Math.sin(ang) * ringR, 1.55, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = '800 ' + (info.schengenCode.length > 2 ? '11px ' : (info.schengenCode.length > 1 ? '12.5px ' : '15px ')) + fontSans;
+      ctx.fillText(info.schengenCode, ringX, ringY + 1);
+      ctx.textBaseline = 'alphabetic';
+
+      // Top-right: Framed small plane box
+      var pbX = hx - 80, pbY = -hy + 10, pbW = 68, pbH = 26;
+      ctx.lineWidth = 2.0;
+      ctx.strokeRect(pbX, pbY, pbW, pbH);
+      drawPlaneGlyph(ctx, pbX + pbW * 0.5, pbY + pbH * 0.5, 11, 0, outerInk);
+
+      // Centre: Classic red-ink Schengen date stamp (DD.MM.YY or MM.YYYY / YEAR · 10)
+      var yrShort = String(info.yearStr || '2026').slice(-2);
+      var dateStampText = info.monthStr
+        ? ('10.' + info.monthStr + '.' + yrShort + '  ' + (info.destCode || 'EU'))
+        : ('10 · ' + String(info.yearStr || '2026') + '  ' + (info.destCode || 'EU'));
+      ctx.fillStyle = redInk;
+      ctx.textAlign = 'center';
+      ctx.font = '700 22px ' + fontSans;
+      ctx.fillText(dateStampText, 4, 8);
+
+      // Bottom-left: Iconic Schengen entry arrow inside open-left box [->]
+      var abX = -hx + 12, abY = hy - 36, abW = 30, abH = 24;
+      ctx.strokeStyle = outerInk;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(abX + 6, abY);
+      ctx.lineTo(abX + abW, abY);
+      ctx.lineTo(abX + abW, abY + abH);
+      ctx.lineTo(abX + 6, abY + abH);
+      ctx.stroke();
+      // Arrow shaft + head pointing right into box
+      var midAy = abY + abH * 0.5;
+      ctx.beginPath();
+      ctx.moveTo(abX - 3, midAy);
+      ctx.lineTo(abX + abW - 7, midAy);
+      ctx.moveTo(abX + abW - 13, midAy - 5.5);
+      ctx.lineTo(abX + abW - 6.5, midAy);
+      ctx.lineTo(abX + abW - 13, midAy + 5.5);
+      ctx.stroke();
+
+      // Bottom-right: Port / city name + ACHK 10 code
+      var portLabel = String((info.destCity || info.destCode || '').toUpperCase()).slice(0, 14);
+      ctx.fillStyle = outerInk;
+      ctx.textAlign = 'center';
+      ctx.font = '700 13.5px ' + fontSans;
+      ctx.fillText(portLabel, 18, hy - 22);
+      ctx.font = '700 11px ' + fontSans;
+      ctx.fillText('ACHK ' + (info.destCode || '10'), 18, hy - 8);
+      ctx.restore();
+    } else {
     /* Tilted Ink Entry Stamp on top-right with varied authentic passport stamp shapes (seeded per story) */
     ctx.save();
     var stampSeedStr = String(info.destCode || info.destCity || '') + '|' + String(info.yearStr || '') + '|' + String(info.storyText || '').slice(0, 16);
@@ -3359,6 +3508,7 @@
       : (info.hasRoute ? ((info.originCode || info.originCity) + ' → ' + (info.destCode || info.destCity)) : (isCircleStamp ? 'ACHK · 10' : 'AVIATION COLLECTIVE HK'));
     ctx.fillText(stampSub, 0, isCircleStamp ? 30 : 36);
     ctx.restore();
+    }
 
     ctx.textAlign = 'left';
     ctx.fillStyle = theme.accent;
@@ -3689,6 +3839,9 @@
         hasOrigin: hasOrigin,
         hasRoute: hasRoute,
         isJapan: isJapanDestination(dot),
+        isSchengen: isSchengenDestination(dot),
+        schengenCode: getSchengenCountryCode(dot),
+        monthStr: dot.month ? String(dot.month).padStart(2, '0') : '',
         originCode: originCode,
         originCity: originCity,
         destCity: destCity,
@@ -3713,8 +3866,10 @@
       if (opts.layout === 'passport') {
         if (opts.variant === 'sticker') {
           renderPassportPage(ctx, W, H, info, renderTheme, assets, lang, isStory, fontSans, fontDisplay);
+        } else if (opts.variant === 'schengen' && info.isSchengen) {
+          renderPassportPageStamp(ctx, W, H, info, renderTheme, assets, lang, isStory, fontSans, fontDisplay, true);
         } else {
-          renderPassportPageStamp(ctx, W, H, info, renderTheme, assets, lang, isStory, fontSans, fontDisplay);
+          renderPassportPageStamp(ctx, W, H, info, renderTheme, assets, lang, isStory, fontSans, fontDisplay, false);
         }
       } else if (opts.layout === 'postcard') {
         if (opts.variant === 'minimal') {
@@ -3903,6 +4058,8 @@
     LAYOUTS: LAYOUTS,
     LAYOUT_VARIANTS: LAYOUT_VARIANTS,
     isJapanDestination: isJapanDestination,
+    isSchengenDestination: isSchengenDestination,
+    getSchengenCountryCode: getSchengenCountryCode,
     DEFAULT_VARIANTS: DEFAULT_VARIANTS,
     THEMES: THEMES,
     truncateStory: truncateStory,

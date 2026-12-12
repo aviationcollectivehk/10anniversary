@@ -8126,3 +8126,232 @@ body.is-reader-open {
   font-size: 0.875rem !important;
   white-space: nowrap !important;
 }
+
+/* ==========================================================================
+   v51.2 Fullscreen Story Reader as Horizontal Boarding Pass
+   ========================================================================== */
+.story-reader-shell {
+  max-width: 860px !important;
+}
+.story-reader-sheet.story-reader-bp {
+  padding: 0 !important;
+  overflow: hidden !important;
+  border-radius: 16px !important;
+  background: #FAF8F2 !important;
+  border: 1px solid rgba(25, 31, 40, 0.10) !important;
+  box-shadow: 0 24px 64px rgba(10, 22, 34, 0.38) !important;
+}
+.reader-bp-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 24px;
+  background: linear-gradient(110deg, #136285 0%, #0E4A68 55%, #0A2E45 100%);
+  color: #FFFFFF;
+}
+.reader-bp-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.reader-bp-ten {
+  height: 28px;
+  width: auto;
+  display: block;
+}
+.reader-bp-brand-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.reader-bp-eyebrow {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  color: rgba(255, 255, 255, 0.78);
+  text-transform: uppercase;
+}
+.reader-bp-org {
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #FFFFFF;
+  letter-spacing: 0.01em;
+}
+.reader-bp-pass-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.85);
+}
+.reader-bp-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 196px;
+  min-height: 310px;
+}
+.reader-bp-main {
+  display: flex;
+  flex-direction: column;
+  padding: 24px 28px 20px;
+  min-width: 0;
+}
+.story-reader-bp .reader-sheet-head {
+  padding-bottom: 14px;
+  margin-bottom: 18px;
+  border-bottom: 1px dashed rgba(25, 31, 40, 0.14);
+}
+.story-reader-bp .reader-dest {
+  font-family: var(--font-display) !important;
+  font-size: clamp(1.5rem, 3vw, 2rem) !important;
+  font-weight: 700 !important;
+  margin: 0 0 6px !important;
+  color: #191F28 !important;
+}
+.story-reader-bp .reader-badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.story-reader-bp .reader-body {
+  flex: 1 1 auto;
+}
+.story-reader-bp .reader-sheet-foot {
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid rgba(25, 31, 40, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.reader-bp-stub {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  text-align: center;
+  padding: 26px 18px 22px;
+  border-left: 1.5px dashed rgba(25, 31, 40, 0.18);
+  background: rgba(236, 232, 222, 0.35);
+}
+/* Semicircular tear-off notches along the perforation line */
+.reader-bp-stub::before,
+.reader-bp-stub::after {
+  content: '';
+  position: absolute;
+  left: -9px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: rgba(15, 23, 34, 0.65);
+  pointer-events: none;
+}
+.reader-bp-stub::before { top: -9px; background: #0E4A68; }
+.reader-bp-stub::after { bottom: -9px; }
+
+.reader-bp-stub-top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.reader-stub-code {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #191F28;
+  line-height: 1.1;
+}
+.reader-stub-year {
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #5C6672;
+}
+.reader-stub-route {
+  margin-top: 6px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #1D6C8F;
+}
+.reader-bp-stub-bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 20px;
+}
+.reader-stub-barcode {
+  width: 112px;
+  height: 36px;
+  opacity: 0.72;
+  background-image: repeating-linear-gradient(
+    90deg,
+    #191F28 0px, #191F28 2px,
+    transparent 2px, transparent 4px,
+    #191F28 4px, #191F28 5px,
+    transparent 5px, transparent 8px,
+    #191F28 8px, #191F28 11px,
+    transparent 11px, transparent 13px
+  );
+}
+.reader-stub-serial {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: #7A8591;
+}
+
+@media (max-width: 680px) {
+  .reader-bp-banner {
+    padding: 12px 16px;
+  }
+  .reader-bp-pass-label {
+    display: none;
+  }
+  .reader-bp-split {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+  .reader-bp-main {
+    padding: 18px 18px 16px;
+  }
+  .reader-bp-stub {
+    flex-direction: row;
+    justify-content: space-between;
+    text-align: left;
+    padding: 14px 18px;
+    border-left: none;
+    border-top: 1.5px dashed rgba(25, 31, 40, 0.18);
+  }
+  .reader-bp-stub::before,
+  .reader-bp-stub::after {
+    top: -9px;
+    bottom: auto;
+    background: rgba(15, 23, 34, 0.65);
+  }
+  .reader-bp-stub::before { left: -9px; }
+  .reader-bp-stub::after { left: auto; right: -9px; }
+  .reader-bp-stub-top {
+    align-items: flex-start;
+  }
+  .reader-stub-code {
+    font-size: 1.4rem;
+  }
+  .reader-bp-stub-bottom {
+    width: auto;
+    margin-top: 0;
+    align-items: flex-end;
+  }
+  .reader-stub-barcode {
+    width: 84px;
+    height: 26px;
+  }
+}

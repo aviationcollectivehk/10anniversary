@@ -1876,7 +1876,7 @@
 
   var VARIANT_LABELS = {
     boarding: { archival: 'variantBoardingArchival', wallet: 'variantBoardingWallet' },
-    passport: { stamp: 'variantPassportStamp', sticker: 'variantPassportSticker' },
+    passport: { stamp: 'variantPassportStamp', sticker: 'variantPassportSticker', schengen: 'variantPassportSchengen' },
     postcard: { vintage: 'variantPostcardVintage', minimal: 'variantPostcardMinimal' },
     luggage: { minimal: 'variantLuggageMinimal', airport: 'variantLuggageAirport' }
   };
@@ -1894,9 +1894,11 @@
     var cur = isModal ? (state.modalCardVariant || getDefaultVariant(lay)) : (state.postCardVariant || getDefaultVariant(lay));
     var activeDot = dotOverride || (isModal ? state.modalDot : state.submittedDot);
     var isJapan = Boolean(cardMod && cardMod.isJapanDestination && activeDot && cardMod.isJapanDestination(activeDot));
+    var isSchengen = Boolean(cardMod && cardMod.isSchengenDestination && activeDot && cardMod.isSchengenDestination(activeDot));
     var rawVariants = (cardMod && cardMod.LAYOUT_VARIANTS && cardMod.LAYOUT_VARIANTS[lay]) || [getDefaultVariant(lay)];
     var variants = rawVariants.filter(function (v) {
       if (lay === 'passport' && v === 'sticker') return isJapan;
+      if (lay === 'passport' && v === 'schengen') return isSchengen;
       return true;
     });
     if (!variants.length) variants = [getDefaultVariant(lay)];
@@ -1907,12 +1909,16 @@
     }
     var attr = isModal ? 'data-modal-variant' : 'data-card-variant';
     var labelMap = VARIANT_LABELS[lay] || {};
-    var exclTag = t('japanExclusiveTag') || (state.lang === 'zh-Hant' ? '日本限定' : 'JAPAN EXCLUSIVE');
+    var japanTag = t('japanExclusiveTag') || (state.lang === 'zh-Hant' ? '日本限定' : 'JAPAN EXCLUSIVE');
+    var schengenTag = t('schengenExclusiveTag') || (state.lang === 'zh-Hant' ? '神根限定' : 'SCHENGEN EXCLUSIVE');
     row.innerHTML = variants.map(function (v) {
       var lbl = labelMap[v] ? t(labelMap[v]) : v;
-      var badge = (lay === 'passport' && v === 'sticker')
-        ? ' <span class="variant-excl-badge">' + escapeHtml(exclTag) + '</span>'
-        : '';
+      var badge = '';
+      if (lay === 'passport' && v === 'sticker') {
+        badge = ' <span class="variant-excl-badge">' + escapeHtml(japanTag) + '</span>';
+      } else if (lay === 'passport' && v === 'schengen') {
+        badge = ' <span class="variant-excl-badge">' + escapeHtml(schengenTag) + '</span>';
+      }
       return '<button type="button" class="variant-seg-btn' + (cur === v ? ' is-active' : '') + '" ' + attr + '="' + escapeHtml(v) + '"><span class="variant-seg-lbl">' + escapeHtml(lbl) + '</span>' + badge + '</button>';
     }).join('');
   }
@@ -2001,6 +2007,27 @@
     document.getElementById('readerReasonPill').textContent = reason;
     document.getElementById('readerFeaturedBadge').classList.toggle('is-hidden', !dot.featured);
     document.getElementById('readerStamp').textContent = (code ? code + ' · ' : '') + (dot.year || '');
+    var stubCodeEl = document.getElementById('readerStubCode');
+    var stubYearEl = document.getElementById('readerStubYear');
+    var stubRouteEl = document.getElementById('readerStubRoute');
+    var stubSerialEl = document.getElementById('readerStubSerial');
+    if (stubCodeEl) stubCodeEl.textContent = code || (dest || '').slice(0, 3).toUpperCase();
+    if (stubYearEl) stubYearEl.textContent = String(dot.year || '');
+    if (stubRouteEl) {
+      var origRaw = String(dot.originCode || dot.origin || '').trim();
+      var origObj = origRaw && citiesMod.findCity ? citiesMod.findCity(origRaw) : null;
+      var origCode = (origObj && origObj.code) || (dot.originCode ? String(dot.originCode).toUpperCase() : '');
+      if (origCode && code && origCode !== code) {
+        stubRouteEl.textContent = origCode + ' → ' + code;
+        stubRouteEl.classList.remove('is-hidden');
+      } else {
+        stubRouteEl.textContent = '';
+        stubRouteEl.classList.add('is-hidden');
+      }
+    }
+    if (stubSerialEl) {
+      stubSerialEl.textContent = 'ACHK · 10 · ' + String(dot.year || '2026');
+    }
     document.getElementById('readerStoryText').textContent = dot.whatHappened || '';
 
     var feelBox = document.getElementById('readerFeelingBox');
