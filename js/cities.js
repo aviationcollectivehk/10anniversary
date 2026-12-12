@@ -81,13 +81,23 @@
     };
   });
 
+  function foldSearchText(str) {
+    var s = String(str || '').trim();
+    if (typeof s.normalize === 'function') {
+      try { s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); } catch (e) {}
+    }
+    return s.toLowerCase();
+  }
+
   var CITY_BY_CODE = {};
   var CITY_BY_NAME = {};
   CITIES.forEach(function (c) {
     c.codes.forEach(function (iata) {
       CITY_BY_CODE[iata.toUpperCase()] = c;
     });
+    c._cityFold = foldSearchText(c.city);
     CITY_BY_NAME[c.city.toLowerCase()] = c;
+    CITY_BY_NAME[c._cityFold] = c;
     if (c.zhCity) {
       CITY_BY_NAME[c.zhCity.toLowerCase()] = c;
     }
@@ -100,9 +110,10 @@
     if (CITY_BY_CODE[upper]) return CITY_BY_CODE[upper];
     var parenMatch = upper.match(/\(([A-Z]{3})\)/);
     if (parenMatch && CITY_BY_CODE[parenMatch[1]]) return CITY_BY_CODE[parenMatch[1]];
-    var firstPart = q.split(',')[0].trim().toLowerCase();
+    var firstPart = foldSearchText(q.split(',')[0]);
     if (CITY_BY_NAME[firstPart]) return CITY_BY_NAME[firstPart];
-    if (CITY_BY_NAME[q.toLowerCase()]) return CITY_BY_NAME[q.toLowerCase()];
+    var qFold = foldSearchText(q);
+    if (CITY_BY_NAME[qFold]) return CITY_BY_NAME[qFold];
     return null;
   }
 
@@ -168,13 +179,13 @@
   CITIES.forEach(function (c) {
     var cont = getContinentForCoords(c.lat, c.lon);
     c._continent = cont;
-    c._searchBlob = [
+    c._searchBlob = foldSearchText([
       c.region,
       c.zhRegion,
       cont,
       CONTINENT_ZH[cont] || '',
       REGION_SYNONYMS[c.region] || ''
-    ].join(' ').toLowerCase();
+    ].join(' '));
   });
 
   function formatDropdownOption(cityObj) {
@@ -199,13 +210,13 @@
 
   function searchCities(query, limit) {
     var max = limit || 10;
-    var q = String(query || '').trim().toLowerCase();
+    var q = foldSearchText(query);
     if (!q) return getPopularCities(limit || 16);
 
     var ranked = [];
     for (var i = 0; i < CITIES.length; i++) {
       var c = CITIES[i];
-      var cityLow = c.city.toLowerCase();
+      var cityLow = c._cityFold || foldSearchText(c.city);
       var zhLow = (c.zhCity || '').toLowerCase();
       var score = 0;
       if (cityLow === q) {
@@ -236,6 +247,7 @@
 
   global.ACHK_CITIES = {
     getPopularCities: getPopularCities,
+    foldSearchText: foldSearchText,
     searchCities: searchCities,
     formatDropdownOption: formatDropdownOption,
     list: CITIES,

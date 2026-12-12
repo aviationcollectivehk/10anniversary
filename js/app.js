@@ -1036,7 +1036,8 @@
   }
 
   function getFilteredDots() {
-    var q = String(state.searchQuery || '').trim().toLowerCase();
+    var fold = (citiesMod && citiesMod.foldSearchText) ? citiesMod.foldSearchText : function (s) { return String(s || '').trim().toLowerCase(); };
+    var q = fold(state.searchQuery || '');
     var out = state.dots.filter(function (d) {
       if (state.activeYear !== 'ALL' && String(d.year) !== state.activeYear) return false;
       if (state.activeChapter !== 'ALL' && d.reason !== state.activeChapter) return false;
@@ -1052,8 +1053,8 @@
           d.displayName || '',
           i18n.getReasonLabel(d.reason, 'en') || '',
           i18n.getReasonLabel(d.reason, 'zh-Hant') || ''
-        ].join(' ').toLowerCase();
-        if (hay.indexOf(q) === -1) return false;
+        ].join(' ');
+        if (fold(hay).indexOf(q) === -1) return false;
       }
       return true;
     });
@@ -1876,14 +1877,16 @@
 
   var VARIANT_LABELS = {
     boarding: { archival: 'variantBoardingArchival', wallet: 'variantBoardingWallet' },
-    passport: { stamp: 'variantPassportStamp', sticker: 'variantPassportSticker', schengen: 'variantPassportSchengen' },
+    passport: { stamp: 'variantPassportStamp', sticker: 'variantPassportSticker', schengen: 'variantPassportSchengen', schengen_exit: 'variantPassportSchengenExit', maldives: 'variantPassportMaldives' },
     postcard: { vintage: 'variantPostcardVintage', minimal: 'variantPostcardMinimal' },
     luggage: { minimal: 'variantLuggageMinimal', airport: 'variantLuggageAirport' }
   };
 
   function getDefaultVariant(layout, dot) {
-    if (layout === 'passport' && dot && cardMod && cardMod.isSchengenDestination && cardMod.isSchengenDestination(dot)) {
-      return 'schengen';
+    if (layout === 'passport' && dot && cardMod) {
+      if (cardMod.isSchengenDestination && cardMod.isSchengenDestination(dot)) return 'schengen';
+      if (cardMod.isMaldivesDestination && cardMod.isMaldivesDestination(dot)) return 'maldives';
+      if (cardMod.isSchengenOrigin && cardMod.isSchengenOrigin(dot)) return 'schengen_exit';
     }
     var defs = (cardMod && cardMod.DEFAULT_VARIANTS) || { boarding: 'wallet', passport: 'stamp', postcard: 'vintage', luggage: 'minimal' };
     return defs[layout] || 'wallet';
@@ -1898,14 +1901,21 @@
     var cur = isModal ? (state.modalCardVariant || getDefaultVariant(lay, activeDot)) : (state.postCardVariant || getDefaultVariant(lay, activeDot));
     var isJapan = Boolean(cardMod && cardMod.isJapanDestination && activeDot && cardMod.isJapanDestination(activeDot));
     var isSchengen = Boolean(cardMod && cardMod.isSchengenDestination && activeDot && cardMod.isSchengenDestination(activeDot));
+    var isSchengenExit = Boolean(cardMod && cardMod.isSchengenOrigin && activeDot && cardMod.isSchengenOrigin(activeDot));
+    var isMaldives = Boolean(cardMod && cardMod.isMaldivesDestination && activeDot && cardMod.isMaldivesDestination(activeDot));
     var rawVariants = (cardMod && cardMod.LAYOUT_VARIANTS && cardMod.LAYOUT_VARIANTS[lay]) || [getDefaultVariant(lay, activeDot)];
     var variants = rawVariants.filter(function (v) {
       if (lay === 'passport' && v === 'sticker') return isJapan;
       if (lay === 'passport' && v === 'schengen') return isSchengen;
+      if (lay === 'passport' && v === 'schengen_exit') return isSchengenExit;
+      if (lay === 'passport' && v === 'maldives') return isMaldives;
       return true;
     });
-    if (lay === 'passport' && isSchengen && variants.indexOf('schengen') > 0) {
-      variants = ['schengen'].concat(variants.filter(function (v) { return v !== 'schengen'; }));
+    if (lay === 'passport') {
+      var pref = isSchengen ? 'schengen' : (isMaldives ? 'maldives' : (isSchengenExit ? 'schengen_exit' : ''));
+      if (pref && variants.indexOf(pref) > 0) {
+        variants = [pref].concat(variants.filter(function (v) { return v !== pref; }));
+      }
     }
     if (!variants.length) variants = [getDefaultVariant(lay, activeDot)];
     if (variants.indexOf(cur) === -1) {
@@ -1917,13 +1927,16 @@
     var labelMap = VARIANT_LABELS[lay] || {};
     var japanTag = t('japanExclusiveTag') || (state.lang === 'zh-Hant' ? '日本限定' : 'JAPAN EXCLUSIVE');
     var schengenTag = t('schengenExclusiveTag') || (state.lang === 'zh-Hant' ? '神根限定' : 'SCHENGEN EXCLUSIVE');
+    var maldivesTag = t('maldivesExclusiveTag') || (state.lang === 'zh-Hant' ? '馬爾代夫限定' : 'MALDIVES EXCLUSIVE');
     row.innerHTML = variants.map(function (v) {
       var lbl = labelMap[v] ? t(labelMap[v]) : v;
       var badge = '';
       if (lay === 'passport' && v === 'sticker') {
         badge = ' <span class="variant-excl-badge">' + escapeHtml(japanTag) + '</span>';
-      } else if (lay === 'passport' && v === 'schengen') {
+      } else if (lay === 'passport' && (v === 'schengen' || v === 'schengen_exit')) {
         badge = ' <span class="variant-excl-badge">' + escapeHtml(schengenTag) + '</span>';
+      } else if (lay === 'passport' && v === 'maldives') {
+        badge = ' <span class="variant-excl-badge">' + escapeHtml(maldivesTag) + '</span>';
       }
       return '<button type="button" class="variant-seg-btn' + (cur === v ? ' is-active' : '') + '" ' + attr + '="' + escapeHtml(v) + '"><span class="variant-seg-lbl">' + escapeHtml(lbl) + '</span>' + badge + '</button>';
     }).join('');

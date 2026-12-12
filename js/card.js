@@ -20,7 +20,7 @@
   var LAYOUTS = ['boarding', 'passport', 'postcard', 'luggage'];
   var LAYOUT_VARIANTS = {
     boarding: ['wallet', 'archival'],
-    passport: ['stamp', 'sticker', 'schengen'],
+    passport: ['stamp', 'sticker', 'schengen', 'schengen_exit', 'maldives'],
     postcard: ['vintage', 'minimal'],
     luggage: ['minimal', 'airport']
   };
@@ -293,6 +293,41 @@
 
   function isSchengenDestination(dot) {
     return Boolean(getSchengenCountryCode(dot));
+  }
+
+  function getSchengenOriginCode(dot) {
+    if (!dot || !dot.origin) return '';
+    var origStr = String(dot.origin || '').trim();
+    if (!origStr) return '';
+    var m = origStr.match(/\(([A-Z]{3})\)/i);
+    var origCode = m ? m[1].toUpperCase() : (/^[A-Z]{3}$/i.test(origStr) ? origStr.toUpperCase() : '');
+    return getSchengenCountryCode({ destinationCode: origCode, destination: origStr });
+  }
+
+  function isSchengenOrigin(dot) {
+    return Boolean(getSchengenOriginCode(dot));
+  }
+
+  var MALDIVES_IATA_CODES = {
+    MLE: true, GAN: true, HAQ: true, FVM: true, KDO: true, VAM: true, DRV: true, KDM: true, NMF: true, IFU: true
+  };
+
+  function isMaldivesDestination(dot) {
+    if (!dot) return false;
+    var code = String(dot.destinationCode || '').trim().toUpperCase();
+    if (code && MALDIVES_IATA_CODES[code]) return true;
+    var citiesMod = global.ACHK_CITIES;
+    var cityObj = citiesMod && citiesMod.findCity ? citiesMod.findCity(dot.destinationCode || dot.destination) : null;
+    if (cityObj) {
+      if (cityObj.code && MALDIVES_IATA_CODES[String(cityObj.code).toUpperCase()]) return true;
+      var reg = String(cityObj.region || '').toLowerCase();
+      if (reg.indexOf('maldives') !== -1) return true;
+    }
+    var destRaw = String(dot.destination || '').toLowerCase();
+    if (typeof destRaw.normalize === 'function') {
+      try { destRaw = destRaw.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); } catch (e) {}
+    }
+    return destRaw.indexOf('maldives') !== -1 || destRaw.indexOf('male') === 0 || destRaw.indexOf('馬爾代夫') !== -1 || destRaw.indexOf('馬累') !== -1;
   }
 
 
@@ -3306,7 +3341,7 @@
   }
 
   /* Variant 2A (Default): Archival Passport Visa Page with Tilted Red Ink Stamp */
-  function renderPassportPageStamp(ctx, W, H, info, theme, assets, lang, isStory, fontSans, fontDisplay, isSchengenVariant) {
+  function renderPassportPageStamp(ctx, W, H, info, theme, assets, lang, isStory, fontSans, fontDisplay, stampVariant) {
     var padX = 76, cardX = padX, cardW = W - padX * 2, innerPad = 58, contentW = cardW - innerPad * 2;
     var topY = isStory ? 216 : 82, cardH = isStory ? 1472 : 1184;
 
@@ -3336,27 +3371,32 @@
 
     drawCitySilhouette(ctx, cardX + 22, heroTop, cardW - 44, heroH, info.destCode, theme.silhouette, theme.silhouetteCut);
 
-    if (isSchengenVariant && info.schengenCode) {
-      /* Authentic Two-Tone Schengen Area Entry Stamp (black/navy frame + EU 12-star country code + plane box + red date + entry arrow) */
+    if ((stampVariant === 'schengen' && info.schengenCode) || (stampVariant === 'schengen_exit' && info.schengenOriginCode)) {
+      /* Authentic Two-Tone Schengen Area Entry (sharp corners, -> in) or Exit (rounded corners, <- out) Stamp */
+      var isExitStamp = stampVariant === 'schengen_exit';
+      var activeSchengenCode = isExitStamp ? info.schengenOriginCode : info.schengenCode;
+      var activePortCode = isExitStamp ? (info.originCode || 'EU') : (info.destCode || 'EU');
+      var activePortCity = isExitStamp ? (info.originCity || info.originCode || '') : (info.destCity || info.destCode || '');
+
       ctx.save();
       var scx = cardX + cardW - innerPad - 106;
       var scy = heroTop + (isStory ? 104 : 86);
       ctx.translate(scx, scy);
-      ctx.rotate(-0.11);
+      ctx.rotate(isExitStamp ? 0.09 : -0.11);
 
       var outerInk = theme.isDarkCard ? 'rgba(232, 240, 248, 0.88)' : 'rgba(28, 36, 46, 0.86)';
       var redInk = theme.isDarkCard ? 'rgba(242, 118, 110, 0.94)' : 'rgba(198, 52, 44, 0.90)';
       var sw = 212, sh = 132, hx = sw / 2, hy = sh / 2;
 
-      // Rectangular stamp border with subtle ink-stamp character
+      // EU regulation: Entry stamps have sharp rectangular corners; Exit stamps have rounded corners
       ctx.strokeStyle = outerInk;
       ctx.lineWidth = 3.6;
       ctx.lineJoin = 'round';
-      drawRoundedRectPath(ctx, -hx, -hy, sw, sh, 4);
+      drawRoundedRectPath(ctx, -hx, -hy, sw, sh, isExitStamp ? 20 : 4);
       ctx.stroke();
 
       // Top-left: 12-star EU ring around Schengen country code (e.g. D, F, I, NL, CH)
-      var ringX = -hx + 30, ringY = -hy + 26, ringR = 16;
+      var ringX = -hx + 32, ringY = -hy + 28, ringR = 16;
       ctx.fillStyle = outerInk;
       for (var st = 0; st < 12; st++) {
         var ang = (st / 12) * Math.PI * 2 - Math.PI / 2;
@@ -3366,28 +3406,28 @@
       }
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.font = '800 ' + (info.schengenCode.length > 2 ? '11px ' : (info.schengenCode.length > 1 ? '12.5px ' : '15px ')) + fontSans;
-      ctx.fillText(info.schengenCode, ringX, ringY + 1);
+      ctx.font = '800 ' + (activeSchengenCode.length > 2 ? '11px ' : (activeSchengenCode.length > 1 ? '12.5px ' : '15px ')) + fontSans;
+      ctx.fillText(activeSchengenCode, ringX, ringY + 1);
       ctx.textBaseline = 'alphabetic';
 
-      // Top-right: Framed small plane box
-      var pbX = hx - 80, pbY = -hy + 10, pbW = 68, pbH = 26;
+      // Top-right: Framed small plane box (pointing right for arrival, flipped left for departure)
+      var pbX = hx - 82, pbY = -hy + 12, pbW = 68, pbH = 26;
       ctx.lineWidth = 2.0;
       ctx.strokeRect(pbX, pbY, pbW, pbH);
-      drawPlaneGlyph(ctx, pbX + pbW * 0.5, pbY + pbH * 0.5, 11, 0, outerInk);
+      drawPlaneGlyph(ctx, pbX + pbW * 0.5, pbY + pbH * 0.5, 11, isExitStamp ? Math.PI : 0, outerInk);
 
-      // Centre: Classic red-ink Schengen date stamp (DD.MM.YY or MM.YYYY / YEAR · 10)
+      // Centre: Classic red-ink Schengen date stamp
       var yrShort = String(info.yearStr || '2026').slice(-2);
       var dateStampText = info.monthStr
-        ? ('10.' + info.monthStr + '.' + yrShort + '  ' + (info.destCode || 'EU'))
-        : ('10 · ' + String(info.yearStr || '2026') + '  ' + (info.destCode || 'EU'));
+        ? ('10.' + info.monthStr + '.' + yrShort + '  ' + activePortCode)
+        : ('10 · ' + String(info.yearStr || '2026') + '  ' + activePortCode);
       ctx.fillStyle = redInk;
       ctx.textAlign = 'center';
       ctx.font = '700 22px ' + fontSans;
       ctx.fillText(dateStampText, 4, 8);
 
-      // Bottom-left: Iconic Schengen entry arrow inside open-left box [->]
-      var abX = -hx + 12, abY = hy - 36, abW = 30, abH = 24;
+      // Bottom-left: Entry arrow [->] pointing INTO box vs Exit arrow [<-] pointing OUT OF box
+      var abX = -hx + 14, abY = hy - 36, abW = 30, abH = 24;
       ctx.strokeStyle = outerInk;
       ctx.lineWidth = 2.2;
       ctx.beginPath();
@@ -3396,24 +3436,217 @@
       ctx.lineTo(abX + abW, abY + abH);
       ctx.lineTo(abX + 6, abY + abH);
       ctx.stroke();
-      // Arrow shaft + head pointing right into box
       var midAy = abY + abH * 0.5;
       ctx.beginPath();
-      ctx.moveTo(abX - 3, midAy);
-      ctx.lineTo(abX + abW - 7, midAy);
-      ctx.moveTo(abX + abW - 13, midAy - 5.5);
-      ctx.lineTo(abX + abW - 6.5, midAy);
-      ctx.lineTo(abX + abW - 13, midAy + 5.5);
+      if (isExitStamp) {
+        // Arrow pointing LEFT out of the box
+        ctx.moveTo(abX + abW - 6, midAy);
+        ctx.lineTo(abX - 3, midAy);
+        ctx.moveTo(abX + 3.5, midAy - 5.5);
+        ctx.lineTo(abX - 3.5, midAy);
+        ctx.lineTo(abX + 3.5, midAy + 5.5);
+      } else {
+        // Arrow pointing RIGHT into the box
+        ctx.moveTo(abX - 3, midAy);
+        ctx.lineTo(abX + abW - 7, midAy);
+        ctx.moveTo(abX + abW - 13, midAy - 5.5);
+        ctx.lineTo(abX + abW - 6.5, midAy);
+        ctx.lineTo(abX + abW - 13, midAy + 5.5);
+      }
       ctx.stroke();
 
-      // Bottom-right: Port / city name + ACHK 10 code
-      var portLabel = String((info.destCity || info.destCode || '').toUpperCase()).slice(0, 14);
+      // Bottom-right: Port / city name + ACHK code
+      var portLabel = String(activePortCity.toUpperCase()).slice(0, 14);
       ctx.fillStyle = outerInk;
       ctx.textAlign = 'center';
       ctx.font = '700 13.5px ' + fontSans;
       ctx.fillText(portLabel, 18, hy - 22);
       ctx.font = '700 11px ' + fontSans;
-      ctx.fillText('ACHK ' + (info.destCode || '10'), 18, hy - 8);
+      ctx.fillText('ACHK ' + activePortCode, 18, hy - 8);
+      ctx.restore();
+    } else if (stampVariant === 'maldives' && info.isMaldives) {
+      /* Authentic Two-Tone Maldives Immigration Marine Entry Stamp (sea-green sharks, sun, coral reef & turtle + red centre date) */
+      ctx.save();
+      var mcx = cardX + cardW - innerPad - 108;
+      var mcy = heroTop + (isStory ? 106 : 86);
+      ctx.translate(mcx, mcy);
+      ctx.rotate(-0.07);
+
+      var greenInk = theme.isDarkCard ? 'rgba(130, 214, 188, 0.90)' : 'rgba(43, 91, 78, 0.88)';
+      var redInkMv = theme.isDarkCard ? 'rgba(244, 122, 112, 0.94)' : 'rgba(194, 52, 44, 0.90)';
+      var sharkInk = theme.isDarkCard ? 'rgba(232, 244, 240, 0.88)' : 'rgba(26, 36, 34, 0.85)';
+
+      // Helper to draw a sleek curved reef shark silhouette
+      function drawReefShark(sx, sy, rot, sc) {
+        ctx.save();
+        ctx.translate(sx, sy);
+        ctx.rotate(rot);
+        ctx.scale(sc, sc);
+        ctx.strokeStyle = sharkInk;
+        ctx.lineWidth = 2.4;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        // Nose to dorsal to tail
+        ctx.moveTo(-48, 8);
+        ctx.quadraticCurveTo(-28, -14, -4, -14);
+        // Dorsal fin
+        ctx.lineTo(4, -28);
+        ctx.quadraticCurveTo(10, -18, 13, -12);
+        ctx.quadraticCurveTo(32, -8, 48, 2);
+        // Upper tail fluke
+        ctx.lineTo(62, -10);
+        ctx.quadraticCurveTo(54, 2, 52, 6);
+        // Lower tail fluke
+        ctx.lineTo(58, 16);
+        ctx.quadraticCurveTo(46, 12, 42, 9);
+        // Belly + pectoral fin
+        ctx.quadraticCurveTo(18, 12, 4, 12);
+        ctx.lineTo(-4, 24);
+        ctx.quadraticCurveTo(-10, 14, -14, 11);
+        ctx.quadraticCurveTo(-34, 13, -48, 8);
+        ctx.closePath();
+        ctx.stroke();
+        // Gill slits + eye dot
+        ctx.lineWidth = 1.4;
+        for (var g = 0; g < 3; g++) {
+          ctx.beginPath();
+          ctx.moveTo(-22 + g * 4, -1);
+          ctx.lineTo(-23 + g * 4, 5);
+          ctx.stroke();
+        }
+        ctx.fillStyle = sharkInk;
+        ctx.beginPath();
+        ctx.arc(-34, 2, 1.6, 0, Math.PI * 2);
+        ctx.fill();
+        // Subtle water sweep arcs
+        ctx.lineWidth = 1.1;
+        ctx.globalAlpha = 0.65;
+        ctx.beginPath();
+        ctx.moveTo(-42, -12);
+        ctx.quadraticCurveTo(-8, -26, 30, -14);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Top-left & bottom-right reef sharks framing the circular stamp
+      drawReefShark(-34, -56, -0.58, 0.86);
+      drawReefShark(34, 58, 2.52, 0.86);
+
+      // Top-right half-sun with rays
+      ctx.save();
+      ctx.translate(64, -36);
+      ctx.rotate(0.55);
+      ctx.fillStyle = greenInk;
+      ctx.beginPath();
+      ctx.arc(0, 0, 11, Math.PI, 0, false);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = greenInk;
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = 'round';
+      for (var sr = 0; sr < 5; sr++) {
+        var sa = Math.PI + 0.25 + (sr / 4) * (Math.PI - 0.5);
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(sa) * 14, Math.sin(sa) * 14);
+        ctx.lineTo(Math.cos(sa) * 21, Math.sin(sa) * 21);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Upper inner Thaana-inspired calligraphic wave
+      ctx.save();
+      ctx.strokeStyle = greenInk;
+      ctx.lineWidth = 2.6;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-36, -44);
+      ctx.bezierCurveTo(-24, -50, -14, -40, -2, -45);
+      ctx.bezierCurveTo(10, -50, 22, -41, 36, -45);
+      ctx.stroke();
+      ctx.fillStyle = greenInk;
+      for (var td = -28; td <= 28; td += 14) {
+        ctx.beginPath();
+        ctx.arc(td, -51 + (Math.abs(td) % 3), 1.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // Side curved port labels (VIA · MLE)
+      ctx.save();
+      ctx.fillStyle = greenInk;
+      ctx.font = '700 9.5px ' + fontSans;
+      ctx.textAlign = 'center';
+      ctx.save();
+      ctx.translate(-78, 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillText('VIA · ' + (info.destCode || 'MLE'), 0, 0);
+      ctx.restore();
+      ctx.save();
+      ctx.translate(78, 2);
+      ctx.rotate(Math.PI / 2);
+      ctx.fillText('VIA · ' + (info.destCode || 'MLE'), 0, 0);
+      ctx.restore();
+      ctx.restore();
+
+      // Centre red-ink date/year
+      var mvMonths = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+      var mvMonthIdx = info.monthStr ? (parseInt(info.monthStr, 10) - 1) : -1;
+      var mvDateText = (mvMonthIdx >= 0 && mvMonthIdx < 12)
+        ? ('10 ' + mvMonths[mvMonthIdx] + ' ' + String(info.yearStr || '2026'))
+        : ('10 · ' + String(info.yearStr || '2026'));
+      ctx.fillStyle = redInkMv;
+      ctx.textAlign = 'center';
+      ctx.font = '700 20px ' + fontSans;
+      ctx.fillText(mvDateText, 0, -6);
+
+      // Centre sea-green immigration / arrival lettering
+      ctx.fillStyle = greenInk;
+      ctx.font = '700 11.5px ' + fontSans;
+      ctx.fillText('MALDIVES IMMIGRATION', 0, 15);
+      ctx.font = '700 9.5px ' + fontSans;
+      ctx.fillText('ARRIVAL · ACHK 10', 0, 29);
+
+      // Bottom coral reef & sea turtle silhouette
+      ctx.save();
+      ctx.fillStyle = greenInk;
+      ctx.strokeStyle = greenInk;
+      // Curved reef base
+      ctx.beginPath();
+      ctx.moveTo(-54, 46);
+      ctx.quadraticCurveTo(-8, 66, 36, 50);
+      ctx.quadraticCurveTo(2, 56, -54, 46);
+      ctx.closePath();
+      ctx.fill();
+      // Left coral sprigs
+      ctx.lineWidth = 2.4;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-42, 48); ctx.lineTo(-46, 36);
+      ctx.moveTo(-44, 42); ctx.lineTo(-50, 39);
+      ctx.moveTo(-34, 50); ctx.lineTo(-35, 35);
+      ctx.moveTo(-35, 42); ctx.lineTo(-29, 38);
+      ctx.stroke();
+      // Sea turtle silhouette (shell + head + flippers)
+      ctx.save();
+      ctx.translate(-8, 43);
+      ctx.rotate(-0.18);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 10, 6.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(12, -1, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(4, -4); ctx.lineTo(8, -11);
+      ctx.moveTo(4, 4); ctx.lineTo(7, 10);
+      ctx.moveTo(-7, -3); ctx.lineTo(-11, -7);
+      ctx.moveTo(-7, 3); ctx.lineTo(-11, 7);
+      ctx.stroke();
+      ctx.restore();
+      ctx.restore();
+
       ctx.restore();
     } else {
     /* Tilted Ink Entry Stamp on top-right with varied authentic passport stamp shapes (seeded per story) */
@@ -3841,6 +4074,9 @@
         isJapan: isJapanDestination(dot),
         isSchengen: isSchengenDestination(dot),
         schengenCode: getSchengenCountryCode(dot),
+        isSchengenOrigin: isSchengenOrigin(dot),
+        schengenOriginCode: getSchengenOriginCode(dot),
+        isMaldives: isMaldivesDestination(dot),
         monthStr: dot.month ? String(dot.month).padStart(2, '0') : '',
         originCode: originCode,
         originCity: originCity,
@@ -3867,9 +4103,13 @@
         if (opts.variant === 'sticker') {
           renderPassportPage(ctx, W, H, info, renderTheme, assets, lang, isStory, fontSans, fontDisplay);
         } else if (opts.variant === 'schengen' && info.isSchengen) {
-          renderPassportPageStamp(ctx, W, H, info, renderTheme, assets, lang, isStory, fontSans, fontDisplay, true);
+          renderPassportPageStamp(ctx, W, H, info, renderTheme, assets, lang, isStory, fontSans, fontDisplay, 'schengen');
+        } else if (opts.variant === 'schengen_exit' && info.isSchengenOrigin) {
+          renderPassportPageStamp(ctx, W, H, info, renderTheme, assets, lang, isStory, fontSans, fontDisplay, 'schengen_exit');
+        } else if (opts.variant === 'maldives' && info.isMaldives) {
+          renderPassportPageStamp(ctx, W, H, info, renderTheme, assets, lang, isStory, fontSans, fontDisplay, 'maldives');
         } else {
-          renderPassportPageStamp(ctx, W, H, info, renderTheme, assets, lang, isStory, fontSans, fontDisplay, false);
+          renderPassportPageStamp(ctx, W, H, info, renderTheme, assets, lang, isStory, fontSans, fontDisplay, 'stamp');
         }
       } else if (opts.layout === 'postcard') {
         if (opts.variant === 'minimal') {
@@ -4060,6 +4300,9 @@
     isJapanDestination: isJapanDestination,
     isSchengenDestination: isSchengenDestination,
     getSchengenCountryCode: getSchengenCountryCode,
+    isSchengenOrigin: isSchengenOrigin,
+    getSchengenOriginCode: getSchengenOriginCode,
+    isMaldivesDestination: isMaldivesDestination,
     DEFAULT_VARIANTS: DEFAULT_VARIANTS,
     THEMES: THEMES,
     truncateStory: truncateStory,
