@@ -3862,6 +3862,7 @@
 
   /* Variant 2A (Default): Archival Passport Visa Page with Tilted Red Ink Stamp */
   function renderPassportPageStamp(ctx, W, H, info, theme, assets, lang, isStory, fontSans, fontDisplay, stampVariant) {
+    var stampDay = (info && info.dayStr) ? String(info.dayStr) : '10';
     var padX = 76, cardX = padX, cardW = W - padX * 2, innerPad = 58, contentW = cardW - innerPad * 2;
     var topY = isStory ? 216 : 82, cardH = isStory ? 1472 : 1184;
 
@@ -3943,7 +3944,7 @@
       // Centre: Classic red-ink Schengen date stamp
       var yrShort = String(info.yearStr || '2026').slice(-2);
       var dateStampText = info.monthStr
-        ? ('10.' + info.monthStr + '.' + yrShort + '  ' + activePortCode)
+        ? (stampDay + '.' + info.monthStr + '.' + yrShort + '  ' + activePortCode)
         : ('10 · ' + String(info.yearStr || '2026') + '  ' + activePortCode);
       ctx.fillStyle = redInk;
       ctx.textAlign = 'center';
@@ -4117,7 +4118,7 @@
       var mvMonths = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
       var mvMonthIdx = info.monthStr ? (parseInt(info.monthStr, 10) - 1) : -1;
       var mvDateText = (mvMonthIdx >= 0 && mvMonthIdx < 12)
-        ? ('10 ' + mvMonths[mvMonthIdx] + ' ' + String(info.yearStr || '2026'))
+        ? (stampDay + ' ' + mvMonths[mvMonthIdx] + ' ' + String(info.yearStr || '2026'))
         : ('10 · ' + String(info.yearStr || '2026'));
       ctx.fillStyle = redInkMv;
       ctx.textAlign = 'center';
@@ -4256,7 +4257,7 @@
       var adlMonths = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
       var adlM = info.monthStr ? (parseInt(info.monthStr, 10) - 1) : -1;
       var adlDate = (adlM >= 0 && adlM < 12)
-        ? ('10 ' + adlMonths[adlM] + ' ' + String(info.yearStr || '2026'))
+        ? (stampDay + ' ' + adlMonths[adlM] + ' ' + String(info.yearStr || '2026'))
         : ('10 · ' + String(info.yearStr || '2026'));
       ctx.fillStyle = redInkAdl;
       ctx.font = '700 15px ' + fontSans;
@@ -4301,7 +4302,7 @@
       var ukMonths = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
       var ukM = info.monthStr ? (parseInt(info.monthStr, 10) - 1) : -1;
       var ukDate = (ukM >= 0 && ukM < 12)
-        ? ('10 ' + ukMonths[ukM] + ' ' + String(info.yearStr || '2026'))
+        ? (stampDay + ' ' + ukMonths[ukM] + ' ' + String(info.yearStr || '2026'))
         : ('10 · ' + String(info.yearStr || '2026'));
       ctx.font = '800 18px ' + fontSans;
       ctx.fillText(ukDate, 0, -hy + 74);
@@ -4388,7 +4389,7 @@
       var usMonths = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
       var usM = info.monthStr ? (parseInt(info.monthStr, 10) - 1) : -1;
       var usDate = (usM >= 0 && usM < 12)
-        ? (usMonths[usM] + ' 10 ' + String(info.yearStr || '2026'))
+        ? (usMonths[usM] + ' ' + stampDay + ' ' + String(info.yearStr || '2026'))
         : ('10 · ' + String(info.yearStr || '2026'));
       ctx.fillStyle = usRed;
       ctx.font = '800 20px ' + fontSans;
@@ -4451,7 +4452,7 @@
       var auMonths = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
       var auM = info.monthStr ? (parseInt(info.monthStr, 10) - 1) : -1;
       var auDate = (auM >= 0 && auM < 12)
-        ? ('10 ' + auMonths[auM] + ' ' + String(info.yearStr || '2026'))
+        ? (stampDay + ' ' + auMonths[auM] + ' ' + String(info.yearStr || '2026'))
         : ('10 · ' + String(info.yearStr || '2026'));
       ctx.font = '800 17px ' + fontSans;
       ctx.fillText(auDate, 0, 2);
@@ -4492,7 +4493,7 @@
       var sgMonths = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
       var sgM = info.monthStr ? (parseInt(info.monthStr, 10) - 1) : -1;
       var sgDate = (sgM >= 0 && sgM < 12)
-        ? ('10 ' + sgMonths[sgM] + ' ' + String(info.yearStr || '2026'))
+        ? (stampDay + ' ' + sgMonths[sgM] + ' ' + String(info.yearStr || '2026'))
         : ('10 · ' + String(info.yearStr || '2026'));
       ctx.fillStyle = sgRed;
       ctx.font = '800 20px ' + fontSans;
@@ -5186,6 +5187,37 @@
       us:            { variant: 'us',            code: 'JFK', city: 'New York', isUs: true },
       au:            { variant: 'au',            code: 'SYD', city: 'Sydney',   isAu: true }
     };
+    if (editionId === 'japan') {
+      var jOff = document.createElement('canvas');
+      jOff.width = 1080;
+      jOff.height = 1350;
+      var jCtx = jOff.getContext('2d');
+      jCtx.fillStyle = '#FFFFFF';
+      jCtx.fillRect(0, 0, 1080, 1350);
+      var jTheme = Object.assign({}, THEMES.paper, {
+        coverBg: '#FFFFFF', passBg: '#FFFFFF', paperBg: '#FFFFFF',
+        guilloche: 'rgba(0,0,0,0)', stickerLine: 'rgba(0,0,0,0)',
+        divider: 'rgba(0,0,0,0)', titleInk: 'rgba(0,0,0,0)', mutedInk: 'rgba(0,0,0,0)'
+      });
+      var jInfo = {
+        hasOrigin: false, hasRoute: false, isJapan: true,
+        destCity: isZh ? '東京' : 'Tokyo', destCode: 'HND',
+        yearStr: '17 DEC 2026', reasonLabel: isZh ? '十週年紀念' : '10th Anniversary',
+        authorStr: 'ACHK · 10', storyText: '', feelingText: '',
+        serialCode: 'ACHK · 10 · 17 DEC 2026', qrUrl: 'https://achk10.vercel.app/'
+      };
+      var jAssets = { logoColoured: null, logoWhite: null, anniBlue: null, anniWhite: null };
+      renderPassportPage(jCtx, 1080, 1350, jInfo, jTheme, jAssets, isZh ? 'zh-Hant' : 'en', false, fontSans, fontDisplay);
+      var jCrop = document.createElement('canvas');
+      jCrop.width = 868;
+      jCrop.height = 568;
+      var jcCtx = jCrop.getContext('2d');
+      jcCtx.fillStyle = '#FFFFFF';
+      jcCtx.fillRect(0, 0, jCrop.width, jCrop.height);
+      jcCtx.drawImage(jOff, 106, 168, 868, 568, 0, 0, 868, 568);
+      _realStampCache[cacheKey] = jCrop;
+      return jCrop;
+    }
     var cfg = cfgMap[editionId];
     if (!cfg) return null;
 
@@ -5225,6 +5257,7 @@
       isAu: Boolean(cfg.isAu),
       isSg: false,
       hkHeritageMode: '',
+      dayStr: '17',
       monthStr: '12',
       originCode: cfg.origin || '',
       originCity: cfg.originCity || '',
@@ -5242,14 +5275,19 @@
     var emptyAssets = { logoColoured: null, logoWhite: null, anniBlue: null, anniWhite: null };
     renderPassportPageStamp(octx, 1080, 1350, sampleInfo, cleanTheme, emptyAssets, isZh ? 'zh-Hant' : 'en', false, fontSans, fontDisplay, cfg.variant);
 
-    /* Crop tightly around the exact stamp position (cx≈838, cy≈288) */
+    /* Crop tightly around the exact stamp position (UK endorsement extends slightly lower) */
+    var isUkStamp = editionId === 'uk';
+    var cropX = 696;
+    var cropY = isUkStamp ? 196 : 186;
+    var cropW = 284;
+    var cropH = isUkStamp ? 228 : 204;
     var crop = document.createElement('canvas');
-    crop.width = 284;
-    crop.height = 204;
+    crop.width = cropW;
+    crop.height = cropH;
     var cctx = crop.getContext('2d');
     cctx.fillStyle = '#FFFFFF';
-    cctx.fillRect(0, 0, crop.width, crop.height);
-    cctx.drawImage(off, 696, 186, 284, 204, 0, 0, 284, 204);
+    cctx.fillRect(0, 0, cropW, cropH);
+    cctx.drawImage(off, cropX, cropY, cropW, cropH, 0, 0, cropW, cropH);
 
     _realStampCache[cacheKey] = crop;
     return crop;
@@ -5263,7 +5301,7 @@
     ctx.rotate(tilt || 0);
 
     /* 1. The 7 Passport Ink Stamps: render the EXACT real passport stamp artwork */
-    if (id === 'schengen' || id === 'schengen_exit' || id === 'maldives' || id === 'adelaide' || id === 'uk' || id === 'us' || id === 'au') {
+    if (id === 'japan' || id === 'schengen' || id === 'schengen_exit' || id === 'maldives' || id === 'adelaide' || id === 'uk' || id === 'us' || id === 'au') {
       var realCanvas = getRealPassportStampCanvas(id, isZh, fontSans, fontDisplay);
       if (realCanvas) {
         ctx.save();
@@ -5326,8 +5364,8 @@
 
     /* 3. The 7 Special Skyline & Heritage Artworks: Exact real drawCitySilhouette() inside a perforated postage stamp */
     var artCfgMap = {
-      hk_kaitak:     { code: 'HKG', year: '1998', mode: 'kaitak',     skyTop: '#F9ECE9', skyBot: '#F2DDD8', sil: 'rgba(148, 44, 38, 0.62)',  labelEn: 'KAI TAK · 1998',    labelZh: '啟德 · 1998' },
-      hk_goodbye:    { code: 'HKG', year: '2016', mode: 'goodbye',    skyTop: '#E7F3F7', skyBot: '#D6EAF0', sil: 'rgba(11, 106, 136, 0.64)', labelEn: 'GOODBYE · 2016',    labelZh: '再見 · 2016' },
+      hk_kaitak:     { code: 'HKG', year: '1998', mode: 'kaitak',     skyTop: '#F9ECE9', skyBot: '#F2DDD8', sil: 'rgba(148, 44, 38, 0.62)',  labelEn: 'GOODBYE KAI TAK · 1998', labelZh: '再見啟德 · 1998' },
+      hk_goodbye:    { code: 'HKG', year: '2016', mode: 'goodbye',    skyTop: '#E7F3F7', skyBot: '#D6EAF0', sil: 'rgba(11, 106, 136, 0.64)', labelEn: 'FAREWELL QUEEN · 2016', labelZh: '告別空中女皇 · 2016' },
       hk_movebeyond: { code: 'HKG', year: '2026', mode: 'movebeyond', skyTop: '#E6F2F0', skyBot: '#D5E9E5', sil: 'rgba(0, 101, 100, 0.64)',  labelEn: 'MOVE BEYOND · 1946+', labelZh: '志在飛躍 · 1946+' },
       dokdo:         { code: 'PUS', year: '2026', mode: 'dokdo',      skyTop: '#E8F0F8', skyBot: '#D7E5F2', sil: 'rgba(27, 77, 122, 0.66)',  labelEn: 'DOKDO · EAST SEA',  labelZh: '獨島 · 東海' },
       toulouse:      { code: 'TLS', year: '2026', mode: '',           skyTop: '#EAF0FA', skyBot: '#DAE5F6', sil: 'rgba(29, 78, 216, 0.58)',  labelEn: 'TOULOUSE · TLS',    labelZh: '圖盧茲 · TLS' },
