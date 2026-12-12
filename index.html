@@ -33,13 +33,12 @@
       </a>
       <div class="header-right">
         <nav class="header-nav" aria-label="Primary">
-          <a href="#map-section" class="header-nav-link" data-i18n="navMap">The map</a>
-          <a href="#privacy" class="header-nav-link" data-open-privacy data-i18n="navPrivacy">Privacy</a>
+          <a href="#map-section" class="header-nav-link" data-i18n="navMap">Stories</a>
           <a href="#add-dot-section" id="navAddLink" class="nav-cta-btn" data-i18n="navAdd">Add your story</a>
         </nav>
         <div class="lang-switcher achk-lang-toggle" role="group" aria-label="Language">
           <button type="button" class="lang-btn achk-lang-btn is-active" id="langEnBtn" data-lang="en" aria-pressed="true">EN</button>
-          <button type="button" class="lang-btn achk-lang-btn" id="langZhBtn" data-lang="zh-Hant" aria-pressed="false">TC</button>
+          <button type="button" class="lang-btn achk-lang-btn" id="langZhBtn" data-lang="zh-Hant" aria-pressed="false">繁</button>
         </div>
       </div>
     </div>
@@ -75,11 +74,6 @@
                 <p class="hero-pass-caption" data-i18n="heroAnniCaption">Aviation Collective HK</p>
               </div>
             </div>
-            <div class="hero-pass-themes" id="heroPassThemes" role="group" aria-label="Preview card theme">
-              <button type="button" class="hero-theme-dot dot-paper is-active" data-hero-theme="paper" aria-label="Warm Paper" title="Warm Paper"></button>
-              <button type="button" class="hero-theme-dot dot-dusk" data-hero-theme="dusk" aria-label="Aviation Azure" title="Aviation Azure"></button>
-              <button type="button" class="hero-theme-dot dot-golden" data-hero-theme="golden" aria-label="Evening Horizon" title="Evening Horizon"></button>
-            </div>
           </div>
           <div class="hero-pass-perf" aria-hidden="true"></div>
           <div class="hero-featured-excerpt" id="heroSpecimenCard">
@@ -91,9 +85,16 @@
             <p class="hero-featured-quote" id="specimenQuote" data-i18n="specimenQuote">"Window seat 42A, landing in rain after three years away."</p>
             <div class="hero-featured-foot">
               <span class="hero-featured-route" id="specimenRouteCode">NRT · 2019</span>
-              <button type="button" id="specimenNextBtn" class="specimen-next-btn is-hidden" data-i18n="specimenNextBtn">Next memory</button>
             </div>
           </div>
+        </div>
+        <div class="hero-pass-controls">
+          <div class="hero-pass-themes" id="heroPassThemes" role="group" aria-label="Preview card theme">
+            <button type="button" class="hero-theme-dot dot-paper is-active" data-hero-theme="paper" aria-label="Warm Paper" title="Warm Paper"></button>
+            <button type="button" class="hero-theme-dot dot-dusk" data-hero-theme="dusk" aria-label="Aviation Azure" title="Aviation Azure"></button>
+            <button type="button" class="hero-theme-dot dot-golden" data-hero-theme="golden" aria-label="Evening Horizon" title="Evening Horizon"></button>
+          </div>
+          <button type="button" id="specimenNextBtn" class="specimen-next-btn is-hidden" data-i18n="specimenNextBtn">Next memory</button>
         </div>
       </aside>
     </section>
@@ -142,7 +143,7 @@
     <section id="map-section" class="section-card" aria-labelledby="mapHeading">
       <div class="section-header-row">
         <div class="section-title-cluster">
-          <h2 id="mapHeading" class="section-title" data-i18n="mapTitle">The map</h2>
+          <h2 id="mapHeading" class="section-title" data-i18n="mapTitle">Stories</h2>
           <div class="view-mode-switch" role="group" aria-label="View mode">
             <button type="button" id="viewMapBtn" class="view-mode-btn is-active" data-view="map" data-i18n="viewMap">Map</button>
             <button type="button" id="viewArchiveBtn" class="view-mode-btn" data-view="archive" data-i18n="viewArchive">Archive</button>
@@ -156,9 +157,7 @@
         <div class="continent-scroll-wrap">
           <div class="continent-group" id="continentButtons" role="group" aria-label="Regions"></div>
         </div>
-        <div class="zoom-group" role="group" aria-label="Map zoom">
-          <button type="button" class="map-ctrl-btn" id="zoomInBtn" aria-label="Zoom in">+</button>
-          <button type="button" class="map-ctrl-btn" id="zoomOutBtn" aria-label="Zoom out">-</button>
+        <div class="zoom-group" role="group" aria-label="Map view">
           <button type="button" class="map-ctrl-btn" id="zoomResetBtn" data-i18n="zoomReset">Reset</button>
         </div>
       </div>
@@ -206,7 +205,7 @@
 
     <div id="submitView" class="page-view is-hidden">
       <div class="submit-view-topbar">
-        <button type="button" id="backToExploreBtn" class="btn-link back-to-explore-btn" data-i18n="backToMapBtn">&larr; Back to the map</button>
+        <button type="button" id="backToExploreBtn" class="btn-link back-to-explore-btn" data-i18n="backToMapBtn">&larr; Back to stories</button>
       </div>
 
     <!-- Submit Form & Post-Submit Shareable Card -->
@@ -219,12 +218,12 @@
       <!-- Private Companion Link Context Card (?with=<storyId>) -->
       <div id="companionBanner" class="companion-banner is-hidden" aria-live="polite">
         <div class="companion-banner-head">
-          <span class="companion-eyebrow" data-i18n="companionEyebrow">YOUR SIDE OF THE STORY</span>
+          <span id="companionEyebrow" class="companion-eyebrow" data-i18n="companionEyebrow">YOUR SIDE OF THE STORY</span>
           <button type="button" id="companionClearBtn" class="btn-link companion-clear-btn" data-i18n="companionClear">Write a different trip</button>
         </div>
         <p id="companionIntro" class="companion-intro"></p>
         <p id="companionQuote" class="companion-quote"></p>
-        <p class="companion-hint" data-i18n="companionHint">The destination and year are filled in below. Add your side of the same journey.</p>
+        <p id="companionHint" class="companion-hint" data-i18n="companionHint">The destination and year are filled in below. Add your side of the same journey.</p>
       </div>
 
       <form id="dotForm" class="portal-form" novalidate>
@@ -438,9 +437,6 @@
     </section>
 
 
-
-    </div>
-
     <!-- Collapsible Submission Terms & Privacy Notice (collapsed by default) -->
     <details id="privacy" class="privacy-accordion">
       <summary class="privacy-accordion-summary">
@@ -476,6 +472,7 @@
         </div>
       </div>
     </details>
+    </div>
   </main>
 
   <!-- KR-Style Compact Azure Footer -->
@@ -488,7 +485,7 @@
         </a>
         <div class="kr-footer-vsep" aria-hidden="true"></div>
         <nav class="kr-footer-links" aria-label="Footer">
-          <a href="#map-section" class="kr-footer-link" data-i18n="navMap">The map</a>
+          <a href="#map-section" class="kr-footer-link" data-i18n="navMap">Stories</a>
           <a href="#add-dot-section" class="kr-footer-link" data-i18n="navAdd">Add your story</a>
           <a href="#privacy" class="kr-footer-link" data-open-privacy data-i18n="navPrivacy">Privacy</a>
           <a href="https://achk-resourcehub.vercel.app/" id="footerHubLink" target="_blank" rel="noopener noreferrer" class="kr-footer-link" data-i18n="footerResourceHub">Resource Hub</a>
@@ -497,21 +494,21 @@
         </nav>
       </div>
 
-      <div class="kr-footer-socials">
-        <a href="https://www.instagram.com/aviationcollectivehk" target="_blank" rel="noopener noreferrer" class="kr-footer-social" title="Instagram" aria-label="Instagram">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"/></svg>
+            <div class="kr-footer-socials" aria-label="Social media">
+        <a href="https://www.instagram.com/aviationcollectivehk" target="_blank" rel="noopener noreferrer" class="kr-social-link" title="Instagram" aria-label="Instagram">
+          <img src="https://static.wixstatic.com/media/11062b_cef3b719166a4815b446d4dcfcb6120d~mv2.png/v1/fill/w_70,h_70,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/11062b_cef3b719166a4815b446d4dcfcb6120d~mv2.png" alt="Instagram" class="kr-social-img kr-social-ig" loading="lazy">
         </a>
-        <a href="https://www.facebook.com/aviationcollectivehk" target="_blank" rel="noopener noreferrer" class="kr-footer-social" title="Facebook" aria-label="Facebook">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-8.2h2.7l.4-3.2h-3.1V7.5c0-.9.3-1.6 1.6-1.6h1.7V3.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.1 1.5-4.1 4.2v2.4H7.5v3.2h2.7V21h3.3z"/></svg>
+        <a href="https://www.facebook.com/aviationcollectivehk" target="_blank" rel="noopener noreferrer" class="kr-social-link" title="Facebook" aria-label="Facebook">
+          <img src="https://static.wixstatic.com/media/8d953e_3ac98e8122d74709bfda0a50057ad3c4~mv2.png/v1/fill/w_45,h_45,al_c,lg_1,q_85,enc_avif,quality_auto/8d953e_3ac98e8122d74709bfda0a50057ad3c4~mv2.png" alt="Facebook" class="kr-social-img kr-social-fb" loading="lazy">
         </a>
-        <a href="https://www.threads.net/@aviationcollectivehk" target="_blank" rel="noopener noreferrer" class="kr-footer-social" title="Threads" aria-label="Threads">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12a7 7 0 1 0-2.5 5.4"/><path d="M15.5 11.5c0-2-1.3-3.5-3.3-3.5-2.1 0-3.7 1.6-3.7 4s1.5 4 3.8 4c1.8 0 3.2-1 3.7-2.6"/><path d="M15.5 11.5v1.3c0 1.3.7 2.2 1.8 2.2 1.3 0 2.2-1.2 2.2-3"/></svg>
+        <a href="https://www.threads.net/@aviationcollectivehk" target="_blank" rel="noopener noreferrer" class="kr-social-link" title="Threads" aria-label="Threads">
+          <img src="https://static.wixstatic.com/media/11062b_f2622e121b0e485590a9707e35c6ad87~mv2.png/v1/fill/w_70,h_70,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/11062b_f2622e121b0e485590a9707e35c6ad87~mv2.png" alt="Threads" class="kr-social-img kr-social-threads" loading="lazy">
         </a>
-        <a href="https://www.linkedin.com/in/aviationcollectivehk" target="_blank" rel="noopener noreferrer" class="kr-footer-social" title="LinkedIn" aria-label="LinkedIn">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.5 8.5A1.75 1.75 0 1 1 6.5 5a1.75 1.75 0 0 1 0 3.5zM5 10h3v9H5v-9zm5 0h2.8v1.25h.04c.4-.74 1.36-1.5 2.8-1.5 3 0 3.56 1.97 3.56 4.53V19h-3v-4.1c0-.98-.02-2.24-1.36-2.24-1.37 0-1.58 1.07-1.58 2.17V19h-3v-9z"/></svg>
+        <a href="https://www.linkedin.com/in/aviationcollectivehk" target="_blank" rel="noopener noreferrer" class="kr-social-link" title="LinkedIn" aria-label="LinkedIn">
+          <img src="https://static.wixstatic.com/media/11062b_b5690303a8ff470e9b1c03a24aff140b~mv2.png/v1/fill/w_70,h_70,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/11062b_b5690303a8ff470e9b1c03a24aff140b~mv2.png" alt="LinkedIn" class="kr-social-img kr-social-li" loading="lazy">
         </a>
-        <a href="https://x.com/avcollectivehk" target="_blank" rel="noopener noreferrer" class="kr-footer-social kr-footer-social-x" title="X" aria-label="X">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        <a href="https://x.com/avcollectivehk" target="_blank" rel="noopener noreferrer" class="kr-social-link" title="X" aria-label="X">
+          <img src="https://static.wixstatic.com/media/11062b_36edc9a0843e4563836cd26e2f9e5c3a~mv2.png/v1/fill/w_70,h_70,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/11062b_36edc9a0843e4563836cd26e2f9e5c3a~mv2.png" alt="X" class="kr-social-img kr-social-x" loading="lazy">
         </a>
       </div>
     </div>

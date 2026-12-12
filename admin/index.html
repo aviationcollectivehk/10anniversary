@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#F7F8FA">
-  <title>Moderation | Aviation Collective HK</title>
+  <title>Admin Dashboard | Aviation Collective HK</title>
   <link rel="icon" type="image/png" href="../assets/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -24,16 +24,40 @@
       display: block;
       object-fit: contain;
     }
+    .admin-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .admin-stat-card {
+      background: var(--ui-paper-tint);
+      border: 1px solid var(--ui-line);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .admin-stat-val {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--ui-ink);
+      line-height: 1.2;
+    }
+    .admin-stat-lbl {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--ui-caption);
+      margin-top: 3px;
+    }
     .admin-toolbar {
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 10px;
       align-items: center;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
     .admin-search-input {
-      flex: 1 1 240px;
-      min-width: 200px;
+      flex: 1 1 220px;
+      min-width: 190px;
     }
     .admin-filter-tabs {
       display: inline-flex;
@@ -45,8 +69,8 @@
       background: var(--ui-card);
       color: var(--ui-body);
       border-radius: 9999px;
-      padding: 6px 13px;
-      font-size: 0.82rem;
+      padding: 6px 12px;
+      font-size: 0.8rem;
       font-weight: 500;
       cursor: pointer;
     }
@@ -59,37 +83,89 @@
       display: inline-block;
       padding: 2px 10px;
       border-radius: 9999px;
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       font-weight: 600;
       text-transform: uppercase;
     }
     .status-approved { background: #ECFDF5; color: #065F46; }
     .status-hidden { background: #FEF3C7; color: #92400E; }
     .status-deleted { background: #FEF2F2; color: #991B1B; }
-    .status-sent { background: #EFF6FF; color: #1E40AF; }
-    .admin-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+    .status-featured { background: #EFF6FF; color: #1D4ED8; }
+    .admin-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; align-items: center; }
     .btn-approve {
       background: #065F46;
       color: #FFFFFF;
       border: 1px solid transparent;
       border-radius: 8px;
-      padding: 8px 14px;
-      font-size: 0.86rem;
+      padding: 7px 12px;
+      font-size: 0.82rem;
       font-weight: 500;
       cursor: pointer;
     }
     .btn-approve:hover { background: #047857; }
+    .btn-feature {
+      background: #EFF6FF;
+      color: #1E40AF;
+      border: 1px solid #BFDBFE;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .btn-feature.is-featured {
+      background: #1D4ED8;
+      color: #FFFFFF;
+      border-color: #1D4ED8;
+    }
     .btn-danger {
       background: #991B1B;
       color: #FFFFFF;
       border: 1px solid transparent;
       border-radius: 8px;
-      padding: 8px 14px;
-      font-size: 0.86rem;
+      padding: 7px 12px;
+      font-size: 0.82rem;
       font-weight: 500;
       cursor: pointer;
     }
     .btn-danger:hover { background: #7F1D1D; }
+    .btn-purge {
+      background: #FFFFFF;
+      color: #991B1B;
+      border: 1px solid #FCA5A5;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-purge:hover { background: #FEF2F2; }
+    .admin-edit-panel {
+      margin-top: 12px;
+      padding: 14px;
+      background: var(--ui-paper-tint);
+      border: 1px solid var(--ui-line);
+      border-radius: 12px;
+      display: grid;
+      gap: 10px;
+    }
+    .admin-edit-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+    }
+    .admin-edit-panel label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--ui-caption);
+      margin-bottom: 4px;
+    }
+    .admin-top-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
   </style>
 </head>
 <body>
@@ -101,14 +177,14 @@
         <span class="header-lockup-sep" aria-hidden="true"></span>
         <img src="../assets/10-anni-aviation-blue-cropped.png" alt="10th Anniversary" class="admin-header-ten">
       </a>
-      <span class="form-hint">Portal moderation</span>
+      <span class="form-hint">Portal admin</span>
     </div>
   </header>
 
   <main class="page-main">
     <section id="authCard" class="section-card">
       <h1 class="section-title" style="margin-bottom: 12px;">Admin access</h1>
-      <p class="form-hint" style="margin-bottom: 18px;">Enter the admin passcode to review submitted stories. Private emails and time-capsule messages are not displayed here.</p>
+      <p class="form-hint" style="margin-bottom: 18px;">Enter the admin passcode to manage stories, feature picks, edit typos, and export public archive snapshots. Private emails and time-capsule messages are never displayed here.</p>
       <form id="adminLoginForm" class="portal-form">
         <div class="form-field">
           <label class="form-label" for="adminPasscode">Passcode</label>
@@ -123,22 +199,29 @@
 
     <section id="adminListCard" class="section-card is-hidden">
       <div class="section-header-row">
-        <h2 class="section-title">Entries</h2>
-        <div style="display:flex; gap:10px; align-items:center;">
+        <div>
+          <h2 class="section-title">Campaign dashboard</h2>
           <span id="adminCount" class="dots-counter">0 entries</span>
+        </div>
+        <div class="admin-top-actions">
+          <button type="button" id="adminExportBtn" class="btn-secondary">Export CSV</button>
           <button type="button" id="adminRefreshBtn" class="btn-secondary">Refresh</button>
         </div>
       </div>
+
+      <div id="adminStatsGrid" class="admin-stats-grid"></div>
+
       <div class="admin-toolbar">
-        <input type="search" id="adminSearchInput" class="form-input admin-search-input" placeholder="Search city, year, name, story, reason, or ID..." aria-label="Search entries">
+        <input type="search" id="adminSearchInput" class="form-input admin-search-input" placeholder="Search city, origin, year, name, story, or ID...">
         <div class="admin-filter-tabs" id="adminFilterTabs" role="group" aria-label="Filter by status">
           <button type="button" class="admin-filter-btn is-active" data-status-filter="all">All</button>
           <button type="button" class="admin-filter-btn" data-status-filter="approved">Approved</button>
+          <button type="button" class="admin-filter-btn" data-status-filter="featured">Featured</button>
           <button type="button" class="admin-filter-btn" data-status-filter="hidden">Hidden</button>
           <button type="button" class="admin-filter-btn" data-status-filter="deleted">Deleted</button>
         </div>
       </div>
-      <div id="adminActionStatus" class="inline-status" style="margin-bottom:12px;"></div>
+      <div id="adminActionStatus" class="inline-status" style="margin-bottom: 14px;" aria-live="polite"></div>
       <div id="adminEntries" class="dots-list"></div>
     </section>
   </main>

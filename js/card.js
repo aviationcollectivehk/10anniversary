@@ -407,34 +407,84 @@
     canvas.height = H;
     var ctx = canvas.getContext('2d');
 
-    // Safe-zone framing: Story leaves 260px top & 260px bottom clear for Instagram UI
-    var cardX = 56;
+    // Safe-zone framing: Story leaves 210px top & 210px bottom clear for Instagram UI
+    var cardX = 52;
     var cardW = W - cardX * 2;
-    var cardY = isStory ? 260 : 52;
-    var cardH = isStory ? (H - 520) : (H - 104);
+    var cardY = isStory ? 210 : 48;
+    var cardH = isStory ? (H - 420) : (H - 96);
     var padX = 56;
     var contentW = cardW - padX * 2;
 
-    // Background mat
+    // Background mat with subtle editorial flight-path arcs
     ctx.fillStyle = theme.outerBg;
     ctx.fillRect(0, 0, W, H);
+
+    ctx.save();
+    var glow = ctx.createRadialGradient(W * 0.5, H * 0.22, 40, W * 0.5, H * 0.5, W * 0.9);
+    glow.addColorStop(0, theme.useWhiteLogo ? 'rgba(137, 195, 225, 0.12)' : 'rgba(13, 133, 178, 0.08)');
+    glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.strokeStyle = theme.arcMuted;
+    ctx.globalAlpha = theme.useWhiteLogo ? 0.28 : 0.45;
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([7, 9]);
+    ctx.beginPath();
+    ctx.moveTo(-40, isStory ? 175 : 30);
+    ctx.quadraticCurveTo(W * 0.5, isStory ? 60 : -10, W + 40, isStory ? 190 : 44);
+    ctx.stroke();
+    if (isStory) {
+      ctx.beginPath();
+      ctx.moveTo(-40, H - 150);
+      ctx.quadraticCurveTo(W * 0.5, H - 60, W + 40, H - 170);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    if (isStory) {
+      ctx.save();
+      ctx.fillStyle = theme.mutedInk;
+      ctx.globalAlpha = 0.72;
+      ctx.textAlign = 'center';
+      ctx.font = '600 17px "Inter", "PingFang HK", "Noto Sans TC", sans-serif';
+      ctx.fillText(
+        lang === 'zh-Hant' ? 'AVIATION COLLECTIVE HK · 十週年旅程檔案 · 2016–2026' : 'AVIATION COLLECTIVE HK · 10TH ANNIVERSARY ARCHIVE · 2016-2026',
+        W / 2,
+        cardY + cardH + 74
+      );
+      ctx.restore();
+    }
 
     // Subtle elevation shadow + rounded archival card
     ctx.save();
     ctx.shadowColor = theme.cardShadow;
-    ctx.shadowBlur = 40;
-    ctx.shadowOffsetY = 16;
+    ctx.shadowBlur = 44;
+    ctx.shadowOffsetY = 18;
     drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 24);
     ctx.fillStyle = theme.cardBg;
     ctx.fill();
     ctx.restore();
 
-    // Card border + top accent bar
+    // Card border + top accent bar + subtle header flight-arc watermark
     ctx.save();
     drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 24);
     ctx.clip();
     ctx.fillStyle = theme.topBar;
     ctx.fillRect(cardX, cardY, cardW, 10);
+
+    ctx.strokeStyle = theme.arcMuted;
+    ctx.globalAlpha = theme.useWhiteLogo ? 0.22 : 0.36;
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([5, 7]);
+    ctx.beginPath();
+    ctx.moveTo(cardX + cardW * 0.42, cardY + 12);
+    ctx.quadraticCurveTo(cardX + cardW * 0.78, cardY + 60, cardX + cardW + 20, cardY + 260);
+    ctx.stroke();
+    ctx.setLineDash([3, 5]);
+    ctx.beginPath();
+    ctx.arc(cardX + cardW - 110, cardY + 180, 62, 0, Math.PI * 2);
+    ctx.stroke();
     ctx.restore();
 
     drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 24);
@@ -517,69 +567,151 @@
       drawPerforatedTearLine(ctx, cardX, cardW, y, padX, theme);
       y += isStory ? 54 : 44;
 
-      // Compute route strip anchor first so text never collides with it
-      var footerY = cardY + cardH - (isStory ? 42 : 36);
-      var routeH = isStory ? 138 : 126;
-      var routeY = footerY - routeH - (isStory ? 38 : 30);
-      var maxTextBottom = routeY - 36;
+      // Compute bottom anchors: footer -> route strip -> boarding-pass meta row
+      var footerY = cardY + cardH - (isStory ? 42 : 34);
+      var routeH = isStory ? 142 : 124;
+      var routeY = footerY - routeH - (isStory ? 36 : 28);
+      var metaRowH = isStory ? 82 : 70;
+      var metaRowY = routeY - metaRowH - (isStory ? 24 : 18);
+      var bodyTop = y;
+      var bodyBottom = metaRowY - (isStory ? 26 : 20);
+      var availBodyH = Math.max(120, bodyBottom - bodyTop);
 
-      // Story body (up to 240 chars, cleanly bounded above route strip)
+      // Dynamic editorial story typography based on story length
       var snippet = truncateStory(dot.whatHappened, 240);
-      var storyFontSize = isStory ? 35 : 30;
-      var storyLineH = isStory ? 50 : 42;
+      var sLen = snippet.length;
+      var storyFontSize, storyLineH, maxStoryLines;
+      if (sLen <= 70) {
+        storyFontSize = isStory ? 48 : 40;
+        storyLineH = isStory ? 64 : 52;
+        maxStoryLines = 4;
+      } else if (sLen <= 145) {
+        storyFontSize = isStory ? 40 : 34;
+        storyLineH = isStory ? 55 : 46;
+        maxStoryLines = 5;
+      } else {
+        storyFontSize = isStory ? 34 : 29;
+        storyLineH = isStory ? 48 : 40;
+        maxStoryLines = isStory ? 6 : 5;
+      }
+
+      ctx.font = '400 ' + storyFontSize + 'px "Inter", "PingFang HK", "Noto Sans TC", sans-serif';
+      var storyLines = wrapLines(ctx, snippet, contentW, maxStoryLines);
+
+      var feelLines = [];
+      var feelFontSize = isStory ? 28 : 24;
+      var feelLineH = isStory ? 38 : 32;
+      if (dot.howItFeelsNow) {
+        ctx.font = '400 ' + feelFontSize + 'px "Inter", "PingFang HK", "Noto Sans TC", sans-serif';
+        feelLines = wrapLines(ctx, dot.howItFeelsNow, contentW, 3);
+      }
+
+      // Measure total block height to vertically centre comfortably (eliminates empty void)
+      var quoteMarkH = isStory ? 46 : 36;
+      var blockH = quoteMarkH + storyLines.length * storyLineH;
+      if (feelLines.length) {
+        blockH += (isStory ? 36 : 26) + (isStory ? 32 : 26) + feelLines.length * feelLineH;
+      }
+      if (dot.hasCapsule) {
+        blockH += isStory ? 54 : 44;
+      }
+
+      var curY = bodyTop + Math.max(0, Math.round((availBodyH - blockH) * 0.44));
+
+      // Oversized soft editorial quotation mark
+      ctx.save();
+      ctx.fillStyle = theme.accentInk;
+      ctx.globalAlpha = 0.28;
+      ctx.font = '700 ' + (isStory ? '96px' : '78px') + ' "Garet", Georgia, serif';
+      ctx.fillText('“', leftX - 6, curY + (isStory ? 52 : 42));
+      ctx.restore();
+      curY += quoteMarkH + (isStory ? 14 : 10);
+
+      // Story lines
       ctx.fillStyle = theme.bodyInk;
       ctx.font = '400 ' + storyFontSize + 'px "Inter", "PingFang HK", "Noto Sans TC", sans-serif';
-      var storyLines = wrapLines(ctx, snippet, contentW, isStory ? 6 : 5);
       storyLines.forEach(function (line) {
-        if (y + 10 < maxTextBottom) {
-          ctx.fillText(line, leftX, y);
-          y += storyLineH;
+        if (curY + 8 < bodyBottom) {
+          ctx.fillText(line, leftX, curY);
+          curY += storyLineH;
         }
       });
 
-      // How it feels now
-      if (dot.howItFeelsNow && y + 70 < maxTextBottom) {
-        y += isStory ? 24 : 18;
+      // How it feels now (with subtle accent left bar)
+      if (feelLines.length && curY + 64 < bodyBottom) {
+        curY += isStory ? 28 : 20;
+        var feelStartY = curY;
         ctx.fillStyle = theme.accentInk;
         ctx.font = '600 17px "Inter", "PingFang HK", "Noto Sans TC", sans-serif';
-        ctx.fillText(lang === 'zh-Hant' ? '現在感覺如何' : 'HOW IT FEELS NOW', leftX, y);
-        y += isStory ? 34 : 28;
+        ctx.fillText(lang === 'zh-Hant' ? '現在感覺如何' : 'HOW IT FEELS NOW', leftX + 18, curY);
+        curY += isStory ? 34 : 28;
 
         ctx.fillStyle = theme.subInk;
-        ctx.font = '400 ' + (isStory ? '28px' : '24px') + ' "Inter", "PingFang HK", "Noto Sans TC", sans-serif';
-        var feelLines = wrapLines(ctx, dot.howItFeelsNow, contentW, 3);
+        ctx.font = '400 ' + feelFontSize + 'px "Inter", "PingFang HK", "Noto Sans TC", sans-serif';
         feelLines.forEach(function (line) {
-          if (y + 10 < maxTextBottom) {
-            ctx.fillText(line, leftX, y);
-            y += isStory ? 38 : 32;
+          if (curY + 8 < bodyBottom) {
+            ctx.fillText(line, leftX + 18, curY);
+            curY += feelLineH;
           }
         });
+
+        ctx.save();
+        ctx.fillStyle = theme.accentInk;
+        ctx.globalAlpha = 0.42;
+        ctx.fillRect(leftX, feelStartY - 14, 4, Math.max(36, curY - feelStartY - 6));
+        ctx.restore();
       }
 
-      // Optional display name + 5-year capsule badge
-      if ((dot.displayName || dot.hasCapsule) && y + 26 < maxTextBottom) {
-        y += isStory ? 22 : 16;
-        if (dot.displayName) {
-          ctx.fillStyle = theme.mutedInk;
-          ctx.font = '500 22px "Inter", "PingFang HK", "Noto Sans TC", sans-serif';
-          ctx.fillText(dot.displayName, leftX, y);
-        }
-        if (dot.hasCapsule) {
-          var badgeTxt = lang === 'zh-Hant' ? '五年時間囊已封存' : '5-YEAR CAPSULE SEALED';
-          ctx.font = '600 16px "Inter", "PingFang HK", "Noto Sans TC", sans-serif';
-          var bw = ctx.measureText(badgeTxt).width + 24;
-          var bx = rightX - bw;
-          var by = y - 22;
-          drawRoundedRect(ctx, bx, by, bw, 32, 8);
-          ctx.fillStyle = theme.capsuleBg;
-          ctx.fill();
-          ctx.strokeStyle = theme.capsuleStroke;
-          ctx.lineWidth = 1.5;
-          ctx.stroke();
-          ctx.fillStyle = theme.capsuleInk;
-          ctx.fillText(badgeTxt, bx + 12, by + 22);
-        }
+      // Optional 5-year capsule pill
+      if (dot.hasCapsule && curY + 34 < bodyBottom) {
+        curY += isStory ? 22 : 16;
+        var badgeTxt = lang === 'zh-Hant' ? '五年時間囊已封存 · 2031' : '5-YEAR CAPSULE SEALED · 2031';
+        ctx.font = '600 16px "Inter", "PingFang HK", "Noto Sans TC", sans-serif';
+        var bw = ctx.measureText(badgeTxt).width + 28;
+        drawRoundedRect(ctx, leftX, curY - 22, bw, 34, 999);
+        ctx.fillStyle = theme.capsuleBg;
+        ctx.fill();
+        ctx.strokeStyle = theme.capsuleStroke;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.fillStyle = theme.capsuleInk;
+        ctx.fillText(badgeTxt, leftX + 14, curY);
       }
+
+      // Boarding-pass metadata row (3 columns: PASSENGER / CHAPTER / YEAR)
+      ctx.save();
+      ctx.strokeStyle = theme.divider;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(leftX, metaRowY);
+      ctx.lineTo(rightX, metaRowY);
+      ctx.stroke();
+
+      var colW = contentW / 3;
+      var metaFields = [
+        {
+          label: lang === 'zh-Hant' ? '旅客' : 'PASSENGER',
+          value: dot.displayName ? truncateStory(dot.displayName, 18) : (lang === 'zh-Hant' ? '匿名旅客' : 'Anonymous')
+        },
+        {
+          label: lang === 'zh-Hant' ? '旅程' : 'CHAPTER',
+          value: truncateStory(global.ACHK_I18N ? global.ACHK_I18N.getReasonLabel(dot.reason, lang) : (dot.reason || ''), 18)
+        },
+        {
+          label: lang === 'zh-Hant' ? '年份' : 'YEAR',
+          value: dot.year ? String(dot.year) : '2026'
+        }
+      ];
+      metaFields.forEach(function (mf, idx) {
+        var cx = leftX + colW * idx;
+        ctx.fillStyle = theme.mutedInk;
+        ctx.font = '600 15px "Inter", "PingFang HK", "Noto Sans TC", sans-serif';
+        ctx.fillText(mf.label, cx, metaRowY + (isStory ? 30 : 26));
+        ctx.fillStyle = theme.titleInk;
+        ctx.font = '600 ' + (isStory ? '22px' : '19px') + ' "Inter", "PingFang HK", "Noto Sans TC", sans-serif';
+        ctx.fillText(mf.value, cx, metaRowY + (isStory ? 62 : 52));
+      });
+      ctx.restore();
 
       // Boarding-pass route / destination strip (only shows Origin when user actually provided one)
       var originRaw = String(dot.origin || '').trim();

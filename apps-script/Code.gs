@@ -320,6 +320,15 @@ function doPost(e) {
   if (action === 'admin_moderate') {
     return handleAdminModerate(body);
   }
+  if (action === 'admin_feature') {
+    return handleAdminFeature(body);
+  }
+  if (action === 'admin_edit') {
+    return handleAdminEdit(body);
+  }
+  if (action === 'admin_purge') {
+    return handleAdminPurge(body);
+  }
   if (action === 'submit') {
     return handleSubmit(body);
   }
@@ -479,8 +488,12 @@ function handleAdminList(body) {
       whatHappened: String(row[6] || ''),
       howItFeelsNow: String(row[7] || ''),
       destination: String(row[8] || ''),
+      hasCapsule: Boolean(row[12] && String(row[12]).trim()),
       status: String(row[17] || ''),
-      submissionId: String(row[18] || '')
+      submissionId: String(row[18] || ''),
+      featured: row.length > 20 && (row[20] === true || /^(yes|true|1|y)$/i.test(String(row[20] || '').trim())),
+      pairedWithId: row.length > 21 ? String(row[21] || '') : '',
+      origin: row.length > 23 ? String(row[23] || '') : ''
     });
   }
   return jsonResponse({ ok: true, entries: entries });
@@ -532,6 +545,128 @@ function handleAdminModerate(body) {
     lock.releaseLock();
   }
 }
+
+function findSubmissionRowIndex(sheet, subId) {
+  if (!sheet || sheet.getLastRow() < 2) return -1;
+  var idRange = sheet.getRange(2, 19, sheet.getLastRow() - 1, 1).getValues();
+  for (var i = 0; i < idRange.length; i++) {
+    if (String(idRange[i][0]).trim() === subId) {
+      return i + 2;
+    }
+  }
+  return -1;
+}
+
+function appendAuditRow(ss, subId, actionName) {
+  var auditSheet = ss.getSheetByName(AUDIT_TAB);
+  if (!auditSheet) {
+    setupSheets();
+    auditSheet = ss.getSheetByName(AUDIT_TAB);
+  }
+  auditSheet.appendRow([new Date().toISOString(), subId, actionName, 'admin']);
+}
+
+function handleAdminFeature(body) {
+  if (!verifyAdminPasscode(body.passcode)) {
+    return jsonResponse({ ok: false, error: 'Unauthorized' });
+  }
+  var subId = String(body.submissionId || '').trim();
+  var featured = Boolean(body.featured);
+  if (!subId) return jsonResponse({ ok: false, error: 'Missing submissionId' });
+
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(10000);
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sheet = ss.getSheetByName(SUBMISSIONS_TAB);
+    var targetRow = findSubmissionRowIndex(sheet, subId);
+    if (targetRow === -1) return jsonResponse({ ok: false, error: 'Entry not found' });
+
+    sheet.getRange(targetRow, 21).setValue(featured ? 'TRUE' : '');
+    appendAuditRow(ss, subId, featured ? 'featured' : 'unfeatured');
+    invalidatePublicCache();
+    return jsonResponse({ ok: true, submissionId: subId, featured: featured });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function handleAdminEdit(body) {
+  if (!verifyAdminPasscode(body.passcode)) {
+    return jsonResponse({ ok: false, error: 'Unauthorized' });
+  }
+  var subId = String(body.submissionId || '').trim();
+  if (!subId) return jsonResponse({ ok: false, error: 'Missing submissionId' });
+
+  var displayName = sanitiseText(body.displayName, 40);
+  var yearNum = parseInt(String(body.year || '').trim(), 10);
+  var destination = sanitiseText(body.destination, 120);
+  var origin = sanitiseText(body.origin, 80);
+  var whatHappened = sanitiseText(body.whatHappened, 280);
+  var howItFeelsNow = sanitiseText(body.howItFeelsNow, 140);
+
+  if (!destination || !whatHappened || isNaN(yearNum) || yearNum < 1940 || yearNum > 2026) {
+    return jsonResponse({ ok: false, error: 'Invalid edit fields' });
+  }
+
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(10000);
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sheet = ss.getSheetByName(SUBMISSIONS_TAB);
+    var targetRow = findSubmissionRowIndex(sheet, subId);
+    if (targetRow === -1) return jsonResponse({ ok: false, error: 'Entry not found' });
+
+    sheet.getRange(targetRow, 2).setValue(displayName);
+    sheet.getRange(targetRow, 4).setValue(String(yearNum));
+    sheet.getRange(targetRow, 7).setValue(whatHappened);
+    sheet.getRange(targetRow, 8).setValue(howItFeelsNow);
+    sheet.getRange(targetRow, 9).setValue(destination);
+    sheet.getRange(targetRow, 24).setValue(origin);
+
+    appendAuditRow(ss, subId, 'edited');
+    invalidatePublicCache();
+    return jsonResponse({
+      ok: true,
+      submissionId: subId,
+      entry: {
+        displayName: displayName,
+        year: String(yearNum),
+        destination: destination,
+        origin: origin,
+        whatHappened: whatHappened,
+        howItFeelsNow: howItFeelsNow
+      }
+    });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function handleAdminPurge(body) {
+  if (!verifyAdminPasscode(body.passcode)) {
+    return jsonResponse({ ok: false, error: 'Unauthorized' });
+  }
+  var subId = String(body.submissionId || '').trim();
+  if (!subId) return jsonResponse({ ok: false, error: 'Missing submissionId' });
+
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(10000);
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sheet = ss.getSheetByName(SUBMISSIONS_TAB);
+    var targetRow = findSubmissionRowIndex(sheet, subId);
+    if (targetRow === -1) return jsonResponse({ ok: false, error: 'Entry not found' });
+
+    sheet.deleteRow(targetRow);
+    appendAuditRow(ss, subId, 'purged_row');
+    invalidatePublicCache();
+    return jsonResponse({ ok: true, submissionId: subId, purged: true });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
 
 /**
  * Manual batch time-capsule sender for December 2031.

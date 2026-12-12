@@ -108,17 +108,23 @@
       try {
         containerEl.innerHTML = '<div class="leaflet-map-canvas" aria-label="World map of travel stories"></div>';
         var el = containerEl.querySelector('.leaflet-map-canvas');
+        var stageW = Math.max(320, el.clientWidth || containerEl.clientWidth || 960);
+        var fitMinZoom = Math.min(3, Math.max(1.5, Math.ceil((Math.log(stageW / 256) / Math.LN2) * 2) / 2));
+        CONTINENT_VIEWS.World.zoom = fitMinZoom;
+
         map = global.L.map(el, {
           center: [22, 18],
-          zoom: 1.5,
-          minZoom: 1.5,
+          zoom: fitMinZoom,
+          minZoom: fitMinZoom,
           maxZoom: 5,
           zoomSnap: 0.5,
           zoomDelta: 0.5,
-          maxBounds: [[-68, -195], [84, 195]],
-          maxBoundsViscosity: 0.75,
+          maxBounds: [[-65, -180], [82, 180]],
+          maxBoundsViscosity: 1.0,
           zoomControl: false,
-          scrollWheelZoom: false,
+          scrollWheelZoom: true,
+          wheelDebounceTime: 60,
+          wheelPxPerZoomLevel: 90,
           doubleClickZoom: true,
           attributionControl: true
         });
@@ -129,6 +135,7 @@
           minZoom: 1,
           maxZoom: 5,
           noWrap: true,
+          bounds: [[-85, -180], [85, 180]],
           attribution: 'Tiles &copy; Esri'
         });
 

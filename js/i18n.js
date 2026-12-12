@@ -67,10 +67,10 @@
       pageTitle: 'Some Paper Still Travels | Aviation Collective HK',
       brandName: 'Aviation Collective HK',
       langSwitchOther: 'TC',
-      navMap: 'The map',
+      navMap: 'Stories',
       navAdd: 'Add your story',
       navPrivacy: 'Privacy',
-      backToMapBtn: '← Back to the map',
+      backToMapBtn: '← Back to stories',
       viewOnMapBtn: 'View your story on the map →',
       bcbpTitle: 'Have an old boarding pass or screenshot? (optional)',
       bcbpExpandCue: 'Scan to autofill',
@@ -130,6 +130,15 @@
       },
       companionHint: 'The destination and year are filled in below. Add your side of the same journey.',
       companionClear: 'Write a different trip',
+      companionAutoDetail: function (name) { return 'With ' + name; },
+      quoteEyebrow: 'QUOTING A STORY',
+      quoteIntro: function (who, city, year) {
+        return (who ? 'Responding to ' + who + "\'s " : 'Responding to a ') + year + ' ' + city + ' memory.';
+      },
+      quoteHint: 'The destination is suggested below, or change it to any trip of your own. Your story will link back to this memory.',
+      quoteClear: 'Remove quote',
+      quotedBadge: 'In response to',
+      quotedJumpLink: 'Read story →',
       specimenNextBtn: 'Next memory',
       cityPanelAddCta: function (city) { return 'Have a ' + city + ' story too? Add yours →'; },
       capsuleSparks: ['Did we ever go back?', 'Remember how this felt today', 'I hope you are still...'],
@@ -172,7 +181,7 @@
       heroSecondaryCta: 'Enter the archive',
       mediaPlaceholder: 'Video invitation coming soon',
       mediaCreditPrefix: 'Image: ',
-      mapTitle: 'The map',
+      mapTitle: 'Stories',
       storiesCount: function (n, citiesCount, minYear, maxYear) {
         if (!n) return '0 stories so far';
         var parts = [n === 1 ? '1 story' : n + ' stories'];
@@ -214,7 +223,9 @@
       loadMore: 'Load more',
       shareBtn: 'Share',
       cardPromptShort: 'Do you have a paper like this?',
-      cardAddCityLink: function (city) { return 'Add your ' + city + ' story →'; },
+      cardCityPromptLabel: function (city) { return 'Been to ' + city + ' too?'; },
+      cardAddCityLink: function (city) { return 'Add your own ' + city + ' story →'; },
+      cardQuoteBtn: 'Quote',
       cardInviteShort: 'Send to someone from this trip',
       feelsNowLabel: 'How it feels now:',
       capsuleIntroTitle: 'A note for five years from now',
@@ -302,6 +313,10 @@
       cardCopied: 'Card text copied.',
       inviteFriendBtn: 'Send to someone from this trip',
       inviteFriendCopied: 'Invite copied. Paste it in WhatsApp or DM.',
+      inviteFriendShared: 'Invite shared.',
+      inviteFriendShareText: function (city, year) {
+        return 'I pinned our ' + city + ' (' + year + ') trip on Some Paper Still Travels. Add your side of the journey:';
+      },
       inviteFriendText: function (city, year, url) {
         return 'I pinned our ' + city + ' (' + year + ') trip on Some Paper Still Travels. Add your side of the journey: ' + url;
       },
@@ -348,10 +363,10 @@
       pageTitle: '紙上重逢 | Aviation Collective HK',
       brandName: 'Aviation Collective HK',
       langSwitchOther: '繁',
-      navMap: '地圖',
+      navMap: '旅程故事',
       navAdd: '分享你的故事',
       navPrivacy: '私隱安排',
-      backToMapBtn: '← 返回地圖與檔案',
+      backToMapBtn: '← 返回旅程故事',
       viewOnMapBtn: '在地圖上查看你的故事 →',
       bcbpTitle: '手邊有舊登機證或截圖？（選填）',
       bcbpExpandCue: '掃描自動填入',
@@ -411,6 +426,15 @@
       },
       companionHint: '目的地與年份已為你填好。寫下你在同一趟旅程的記憶。',
       companionClear: '改寫其他旅程',
+      companionAutoDetail: function (name) { return '與 ' + name + ' 同行'; },
+      quoteEyebrow: '引用檔案中的故事',
+      quoteIntro: function (who, city, year) {
+        return (who ? '回應 ' + who + ' 在 ' : '回應一段 ') + year + ' 年的' + city + '回憶。';
+      },
+      quoteHint: '目的地已先為你填好，你也可以改成其他旅程。你的故事將會與這段回憶互相連結。',
+      quoteClear: '取消引用',
+      quotedBadge: '回應這段回憶',
+      quotedJumpLink: '查看原文 →',
       specimenNextBtn: '換一段記憶',
       cityPanelAddCta: function (city) { return '你也有關於' + city + '的故事？寫下來 →'; },
       capsuleSparks: ['後來有再去過嗎？', '記得今天這份感覺', '希望五年後的你仍然……'],
@@ -453,7 +477,7 @@
       heroSecondaryCta: '進入旅程檔案',
       mediaPlaceholder: '影片邀請即將推出',
       mediaCreditPrefix: '圖片：',
-      mapTitle: '地圖',
+      mapTitle: '旅程故事',
       storiesCount: function (n, citiesCount, minYear, maxYear) {
         if (!n) return '目前有 0 個故事';
         var parts = [n + ' 個故事'];
@@ -495,7 +519,9 @@
       loadMore: '顯示更多',
       shareBtn: '分享',
       cardPromptShort: '你也有一張這樣的登機證嗎？',
-      cardAddCityLink: function (city) { return '分享你的' + city + '故事 →'; },
+      cardCityPromptLabel: function (city) { return '你也去過' + city + '？'; },
+      cardAddCityLink: function (city) { return '寫下你的' + city + '故事 →'; },
+      cardQuoteBtn: '引用',
       cardInviteShort: '傳給同行的人',
       feelsNowLabel: '現在感覺：',
       capsuleIntroTitle: '給五年後的自己',
@@ -583,6 +609,10 @@
       cardCopied: '已複製文字。',
       inviteFriendBtn: '傳給那趟旅程同行的人',
       inviteFriendCopied: '邀請訊息已複製，可直接貼到 WhatsApp 或私訊。',
+      inviteFriendShared: '已分享邀請。',
+      inviteFriendShareText: function (city, year) {
+        return '我在「紙上重逢」記下了我們 ' + year + ' 年去' + city + '的那趟旅程。也寫下你那一邊的故事：';
+      },
       inviteFriendText: function (city, year, url) {
         return '我在「紙上重逢」記下了我們 ' + year + ' 年去' + city + '的那趟旅程。也寫下你那一邊的故事：' + url;
       },

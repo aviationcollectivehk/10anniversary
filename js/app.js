@@ -17,6 +17,7 @@
     pairedWithId: '',
     specimenInitialized: false,
     companionApplied: false,
+    quoteMode: false,
     selectedCityKey: null,
     selectedDestination: null,
     selectedOrigin: null,
@@ -536,11 +537,32 @@
     var nameHtml = dot.displayName ? '<span>' + escapeHtml(dot.displayName) + '</span>' : '<span></span>';
     var featuredHtml = dot.featured ? '<span class="dot-featured-tag">' + escapeHtml(t('featuredTag')) + '</span>' : '';
     var companion = findCompanionDot(dot);
-    var pairedHtml = companion
+    var pairedHtml = '';
+    if (companion) {
+      var compDest = formatDestinationForDisplay(companion);
+      var compSnippet = (cardMod && typeof cardMod.truncateStory === 'function')
+        ? cardMod.truncateStory(companion.whatHappened, 96)
+        : String(companion.whatHappened || '').slice(0, 96);
+      var isSameTrip = companion.year === dot.year &&
+        (companion.destinationCode || companion.destination) === (dot.destinationCode || dot.destination);
+      var badgeText = isSameTrip ? t('pairedBadge') : t('quotedBadge');
+      var jumpText = isSameTrip ? t('pairedJumpLink') : t('quotedJumpLink');
+      var compMeta = compDest + (companion.year ? ' · ' + companion.year : '') + (companion.displayName ? ' · ' + companion.displayName : '');
+      pairedHtml =
+        '<div class="dot-quoted-card">' +
+          '<div class="dot-quoted-head">' +
+            '<span class="dot-paired-label">' + escapeHtml(badgeText) + '</span>' +
+            '<span class="dot-quoted-meta">' + escapeHtml(compMeta) + '</span>' +
+          '</div>' +
+          (compSnippet ? '<p class="dot-quoted-excerpt">“' + escapeHtml(compSnippet) + '”</p>' : '') +
+          '<button type="button" class="btn-link dot-paired-jump" data-jump-id="' + escapeHtml(companion.submissionId) + '">' + escapeHtml(jumpText) + '</button>' +
+        '</div>';
+    }
+    var cityInviteHtml = dot.destinationCode
       ? (
-          '<div class="dot-paired-strip">' +
-            '<span class="dot-paired-label">' + escapeHtml(t('pairedBadge')) + '</span>' +
-            '<button type="button" class="btn-link dot-paired-jump" data-jump-id="' + escapeHtml(companion.submissionId) + '">' + escapeHtml(t('pairedJumpLink')) + '</button>' +
+          '<div class="dot-city-invite-bar">' +
+            '<span class="dot-city-invite-prompt">' + escapeHtml(t('cardCityPromptLabel')(dest)) + '</span>' +
+            '<button type="button" class="btn-link dot-invite-city" data-prefill-city="' + escapeHtml(dot.destinationCode) + '">' + escapeHtml(t('cardAddCityLink')(dest)) + '</button>' +
           '</div>'
         )
       : '';
@@ -555,16 +577,15 @@
         '<p class="dot-story">' + escapeHtml(story) + '</p>' +
         (dot.howItFeelsNow ? '<p class="dot-feeling"><strong>' + escapeHtml(t('feelsNowLabel')) + '</strong> ' + escapeHtml(dot.howItFeelsNow) + '</p>' : '') +
         pairedHtml +
-        '<div class="dot-footer">' +
+        '<div class="dot-footer dot-footer-main">' +
           nameHtml +
           '<div class="dot-footer-actions">' +
-            (dot.destinationCode
-              ? '<button type="button" class="btn-link dot-invite-city" data-prefill-city="' + escapeHtml(dot.destinationCode) + '">' + escapeHtml(t('cardAddCityLink')(dest)) + '</button>'
-              : '') +
+            '<button type="button" class="btn-link dot-quote-btn" data-quote-id="' + escapeHtml(dot.submissionId) + '">' + escapeHtml(t('cardQuoteBtn')) + '</button>' +
             '<button type="button" class="btn-link dot-invite-friend" data-invite-id="' + escapeHtml(dot.submissionId) + '">' + escapeHtml(t('cardInviteShort')) + '</button>' +
             '<button type="button" class="btn-link share-dot-btn" data-share-id="' + escapeHtml(dot.submissionId) + '">' + escapeHtml(t('shareBtn')) + '</button>' +
           '</div>' +
         '</div>' +
+        cityInviteHtml +
         '<div class="dot-inline-status" data-invite-status="' + escapeHtml(dot.submissionId) + '" aria-live="polite"></div>' +
       '</article>'
     );
@@ -1052,15 +1073,30 @@
     var cityName = cityObj
       ? (state.lang === 'zh-Hant' ? cityObj.zhCity : cityObj.city)
       : String(dot.destination || '').split(',')[0].trim();
+    var eyebrowEl = document.getElementById('companionEyebrow');
+    var clearEl = document.getElementById('companionClearBtn');
     var introEl = document.getElementById('companionIntro');
     var quoteEl = document.getElementById('companionQuote');
-    if (introEl) introEl.textContent = t('companionIntro')(dot.displayName || '', cityName, dot.year);
-    if (quoteEl) quoteEl.textContent = '“' + cardMod.truncateStory(dot.whatHappened, 140) + '”';
+    var hintEl = document.getElementById('companionHint');
+    var isQuote = !!state.quoteMode;
+    if (eyebrowEl) eyebrowEl.textContent = isQuote ? t('quoteEyebrow') : t('companionEyebrow');
+    if (clearEl) clearEl.textContent = isQuote ? t('quoteClear') : t('companionClear');
+    if (introEl) {
+      introEl.textContent = isQuote
+        ? t('quoteIntro')(dot.displayName || '', cityName, dot.year)
+        : t('companionIntro')(dot.displayName || '', cityName, dot.year);
+    }
+    var trunc = (cardMod && typeof cardMod.truncateStory === 'function')
+      ? cardMod.truncateStory(dot.whatHappened, 140)
+      : String(dot.whatHappened || '').slice(0, 140);
+    if (quoteEl) quoteEl.textContent = '“' + trunc + '”';
+    if (hintEl) hintEl.textContent = isQuote ? t('quoteHint') : t('companionHint');
     banner.classList.remove('is-hidden');
   }
 
   function clearCompanionMode() {
     state.pairedWithId = '';
+    state.quoteMode = false;
     var banner = document.getElementById('companionBanner');
     if (banner) banner.classList.add('is-hidden');
     if (global.history && typeof global.history.replaceState === 'function') {
@@ -1070,6 +1106,17 @@
     }
   }
 
+  function openQuoteForDot(dot) {
+    if (!dot) return;
+    state.quoteMode = true;
+    state.pairedWithId = dot.submissionId;
+    refreshCompanionBannerText();
+    if (dot.destinationCode && citiesMod.byCode[dot.destinationCode]) {
+      selectCityByCode(dot.destinationCode);
+    }
+    setPageView('submit', true);
+  }
+
   function handleCompanionQueryParam() {
     if (state.companionApplied) return;
     var withId = getQueryParam('with');
@@ -1077,6 +1124,7 @@
     var dot = findDotById(withId);
     if (!dot) return;
     state.companionApplied = true;
+    state.quoteMode = false;
     state.pairedWithId = dot.submissionId;
     refreshCompanionBannerText();
     if (dot.destinationCode && citiesMod.byCode[dot.destinationCode]) {
@@ -1085,6 +1133,10 @@
     var yrInput = document.getElementById('travelYear');
     if (yrInput && dot.year && !yrInput.value) {
       yrInput.value = dot.year;
+    }
+    var detailInput = document.getElementById('travelReasonDetail');
+    if (detailInput && !detailInput.value.trim() && dot.displayName && String(dot.displayName).trim()) {
+      detailInput.value = t('companionAutoDetail')(String(dot.displayName).trim()).slice(0, 40);
     }
     setPageView('submit', true);
   }
@@ -1545,15 +1597,47 @@
     if (onDone) onDone();
   }
 
+  function getShareBaseUrl() {
+    if (cfg.SITE_DISPLAY_DOMAIN && String(cfg.SITE_DISPLAY_DOMAIN).trim()) {
+      var host = String(cfg.SITE_DISPLAY_DOMAIN).trim().replace(/^https?:\/\//i, '').replace(/\/+$/, '');
+      return 'https://' + host + '/';
+    }
+    var origin = (global.location && global.location.origin && global.location.origin !== 'null')
+      ? global.location.origin
+      : '';
+    var path = (global.location && global.location.pathname) ? global.location.pathname : '/';
+    return origin + path;
+  }
+
   function inviteFriendForDot(dot, statusEl) {
     if (!dot) return;
     var cityObj = citiesMod.findCity(dot.destinationCode || dot.destination);
     var cityName = cityObj
       ? (state.lang === 'zh-Hant' ? cityObj.zhCity : cityObj.city)
       : String(dot.destination || '').split(',')[0].trim();
-    var shareUrl = global.location.origin + global.location.pathname + '?with=' + encodeURIComponent(dot.submissionId) + '#add-dot-section';
-    var text = t('inviteFriendText')(cityName, dot.year, shareUrl);
-    copyTextToClipboard(text, function () {
+    var shareUrl = getShareBaseUrl() + '?with=' + encodeURIComponent(dot.submissionId) + '#add-dot-section';
+    var copyText = t('inviteFriendText')(cityName, dot.year, shareUrl);
+
+    if (navigator.share) {
+      var shareTitle = state.lang === 'zh-Hant'
+        ? '紙上重逢 · Aviation Collective HK'
+        : 'Some Paper Still Travels · Aviation Collective HK';
+      navigator.share({
+        title: shareTitle,
+        text: t('inviteFriendShareText')(cityName, dot.year),
+        url: shareUrl
+      }).then(function () {
+        if (statusEl) statusEl.textContent = t('inviteFriendShared');
+      }).catch(function (err) {
+        if (err && err.name === 'AbortError') return;
+        copyTextToClipboard(copyText, function () {
+          if (statusEl) statusEl.textContent = t('inviteFriendCopied');
+        });
+      });
+      return;
+    }
+
+    copyTextToClipboard(copyText, function () {
       if (statusEl) statusEl.textContent = t('inviteFriendCopied');
     });
   }
@@ -2051,12 +2135,18 @@
       });
     }
 
-    document.getElementById('zoomInBtn').addEventListener('click', function () {
-      if (mapCtrl) mapCtrl.zoomIn();
-    });
-    document.getElementById('zoomOutBtn').addEventListener('click', function () {
-      if (mapCtrl) mapCtrl.zoomOut();
-    });
+    var zInEl = document.getElementById('zoomInBtn');
+    if (zInEl) {
+      zInEl.addEventListener('click', function () {
+        if (mapCtrl) mapCtrl.zoomIn();
+      });
+    }
+    var zOutEl = document.getElementById('zoomOutBtn');
+    if (zOutEl) {
+      zOutEl.addEventListener('click', function () {
+        if (mapCtrl) mapCtrl.zoomOut();
+      });
+    }
     document.getElementById('zoomResetBtn').addEventListener('click', function () {
       state.activeContinent = 'World';
       renderContinentButtons();
@@ -2433,16 +2523,25 @@
       var privLink = e.target.closest('[data-open-privacy]');
       if (privLink) {
         e.preventDefault();
+        setPageView('submit', false);
         var det = document.getElementById('privacy');
         if (det) {
           det.open = true;
-          det.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          setTimeout(function () {
+            det.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }, 30);
         }
         return;
       }
       var jumpBtn = e.target.closest('[data-jump-id]');
       if (jumpBtn) {
         highlightStoryById(jumpBtn.getAttribute('data-jump-id'));
+        return;
+      }
+      var quoteBtn = e.target.closest('[data-quote-id]');
+      if (quoteBtn) {
+        var qDot = findDotById(quoteBtn.getAttribute('data-quote-id'));
+        if (qDot) openQuoteForDot(qDot);
         return;
       }
       var inviteBtn = e.target.closest('[data-invite-id]');
@@ -2527,7 +2626,7 @@
 
     document.getElementById('modalCopyLinkBtn').addEventListener('click', function () {
       if (!state.modalDot) return;
-      var shareUrl = global.location.origin + global.location.pathname + '#dot-' + state.modalDot.submissionId;
+      var shareUrl = getShareBaseUrl() + '#dot-' + state.modalDot.submissionId;
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(shareUrl).then(function () {
           document.getElementById('shareModalStatus').textContent = t('shareLinkCopied');

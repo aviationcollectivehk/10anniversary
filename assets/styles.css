@@ -4595,3 +4595,185 @@ summary:focus-visible {
   line-height: 1.5;
   color: var(--ui-caption);
 }
+
+
+/* ==========================================================================
+   v27 External Hero Controls, Editorial Quote Blocks & Separated City Prompt
+   ========================================================================== */
+
+/* Hero card controls moved outside the boarding pass card */
+.hero-mark-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.hero-pass-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 2px 4px 0;
+}
+
+.hero-pass-controls .hero-pass-themes {
+  background: rgba(15, 23, 42, 0.055);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  padding: 5px 8px;
+  gap: 8px;
+}
+
+.hero-pass-controls .hero-theme-dot {
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgba(15, 23, 42, 0.18);
+}
+
+.hero-pass-controls .hero-theme-dot.is-active {
+  border-color: var(--brand-aviation);
+  box-shadow: 0 0 0 2px rgba(13, 133, 178, 0.22);
+}
+
+.hero-pass-controls .specimen-next-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  border-radius: 9999px;
+  border: 1px solid var(--ui-line);
+  background: var(--ui-card);
+  color: var(--brand-azure);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.hero-pass-controls .specimen-next-btn:hover {
+  background: #EEF6FA;
+  border-color: rgba(13, 133, 178, 0.35);
+  color: var(--brand-aviation);
+}
+
+/* Quoted / Paired story editorial preview card inside archive entries */
+.dot-quoted-card {
+  margin: 12px 0 4px;
+  padding: 11px 14px;
+  background: var(--ui-paper-tint);
+  border-left: 3px solid var(--brand-aviation);
+  border-radius: 0 10px 10px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dot-quoted-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+
+.dot-quoted-meta {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--ui-caption);
+}
+
+.dot-quoted-excerpt {
+  margin: 2px 0 2px;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--ui-body);
+}
+
+.dot-quoted-card .dot-paired-jump {
+  align-self: flex-start;
+  font-size: 0.8rem;
+  font-weight: 600;
+  min-height: 28px;
+  padding: 0;
+}
+
+/* Quote button & clearly separated independent city-story prompt */
+.dot-quote-btn {
+  font-size: 0.82rem;
+  color: var(--ui-caption);
+  min-height: 36px;
+}
+
+.dot-quote-btn:hover {
+  color: var(--brand-aviation);
+}
+
+.dot-city-invite-bar {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(15, 23, 42, 0.09);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+
+.dot-city-invite-prompt {
+  font-size: 0.8rem;
+  color: var(--ui-caption);
+}
+
+.dot-city-invite-bar .dot-invite-city {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--brand-aviation);
+  min-height: 30px;
+}
+
+/* Exact KR site social icon optical sizing */
+.kr-social-img {
+  display: block;
+  object-fit: contain;
+}
+.kr-social-ig,
+.kr-social-li {
+  width: 24px;
+  height: 24px;
+}
+.kr-social-fb {
+  width: 24px;
+  height: 24px;
+  transform: scale(1.25);
+}
+.kr-social-threads {
+  width: 28px;
+  height: 28px;
+}
+.kr-social-x {
+  width: 20px;
+  height: 20px;
+}
+
+/* Exact EN / 繁 pill switcher polish (matches Resource Hub) */
+.lang-switcher.achk-lang-toggle {
+  background: #F1F5F9;
+  border: 1px solid #E2E8F0;
+  border-radius: 9999px;
+  padding: 3px;
+  gap: 2px;
+}
+.lang-switcher.achk-lang-toggle .achk-lang-btn {
+  min-width: 34px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 9999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #64748B;
+  line-height: 1;
+}
+.lang-switcher.achk-lang-toggle .achk-lang-btn.is-active {
+  background: #FFFFFF;
+  color: #145E80;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+}
