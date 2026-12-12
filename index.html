@@ -429,11 +429,17 @@
             <button type="button" id="postFmtStoryBtn" class="card-format-btn is-active" data-i18n="cardFormatStory">Story (9:16)</button>
             <button type="button" id="postFmtFeedBtn" class="card-format-btn" data-i18n="cardFormatFeed">Feed (4:5)</button>
           </div>
-          <div class="card-theme-row" id="postThemeRow" role="group" aria-label="Card finish">
-            <button type="button" class="theme-swatch-btn is-active" data-card-theme="paper"><span class="swatch-dot swatch-paper"></span><span data-i18n="themePaper">Boarding Pass</span></button>
-            <button type="button" class="theme-swatch-btn" data-card-theme="dusk"><span class="swatch-dot swatch-dusk"></span><span data-i18n="themeDusk">Passport</span></button>
-            <button type="button" class="theme-swatch-btn" data-card-theme="golden"><span class="swatch-dot swatch-golden"></span><span data-i18n="themeGolden">Postcard</span></button>
-            <button type="button" class="theme-swatch-btn" data-card-theme="obsidian"><span class="swatch-dot swatch-obsidian"></span><span data-i18n="themeObsidian">Luggage Tag</span></button>
+          <div class="card-layout-row" id="postLayoutRow" role="group" aria-label="Card style">
+            <button type="button" class="layout-pill-btn is-active" data-card-layout="boarding"><span data-i18n="layoutBoarding">Boarding Pass</span></button>
+            <button type="button" class="layout-pill-btn" data-card-layout="passport"><span data-i18n="layoutPassport">Passport</span></button>
+            <button type="button" class="layout-pill-btn" data-card-layout="postcard"><span data-i18n="layoutPostcard">Postcard</span></button>
+            <button type="button" class="layout-pill-btn" data-card-layout="luggage"><span data-i18n="layoutLuggage">Luggage Tag</span></button>
+          </div>
+          <div class="card-theme-row card-color-row" id="postThemeRow" role="group" aria-label="Card colour">
+            <button type="button" class="theme-swatch-btn is-active" data-card-theme="paper"><span class="swatch-dot swatch-paper"></span><span data-i18n="themePaper">Cream</span></button>
+            <button type="button" class="theme-swatch-btn" data-card-theme="dusk"><span class="swatch-dot swatch-dusk"></span><span data-i18n="themeDusk">Airmail Blue</span></button>
+            <button type="button" class="theme-swatch-btn" data-card-theme="golden"><span class="swatch-dot swatch-golden"></span><span data-i18n="themeGolden">Kraft</span></button>
+            <button type="button" class="theme-swatch-btn" data-card-theme="obsidian"><span class="swatch-dot swatch-obsidian"></span><span data-i18n="themeObsidian">Charcoal</span></button>
           </div>
           <canvas id="postSubmitCanvas" class="card-preview-canvas" width="1080" height="1920"></canvas>
           <div class="card-actions card-actions-pair">
@@ -541,11 +547,17 @@
         <h3 id="shareModalTitle" class="city-panel-title" data-i18n="shareModalTitle">Share this story</h3>
         <button type="button" id="shareModalClose" class="btn-secondary" data-i18n="closePanel">Close</button>
       </div>
-      <div class="card-theme-row" id="modalThemeRow" role="group" aria-label="Card finish">
-        <button type="button" class="theme-swatch-btn is-active" data-modal-theme="paper"><span class="swatch-dot swatch-paper"></span><span data-i18n="themePaper">Boarding Pass</span></button>
-        <button type="button" class="theme-swatch-btn" data-modal-theme="dusk"><span class="swatch-dot swatch-dusk"></span><span data-i18n="themeDusk">Passport</span></button>
-        <button type="button" class="theme-swatch-btn" data-modal-theme="golden"><span class="swatch-dot swatch-golden"></span><span data-i18n="themeGolden">Postcard</span></button>
-        <button type="button" class="theme-swatch-btn" data-modal-theme="obsidian"><span class="swatch-dot swatch-obsidian"></span><span data-i18n="themeObsidian">Luggage Tag</span></button>
+      <div class="card-layout-row" id="modalLayoutRow" role="group" aria-label="Card style">
+        <button type="button" class="layout-pill-btn is-active" data-modal-layout="boarding"><span data-i18n="layoutBoarding">Boarding Pass</span></button>
+        <button type="button" class="layout-pill-btn" data-modal-layout="passport"><span data-i18n="layoutPassport">Passport</span></button>
+        <button type="button" class="layout-pill-btn" data-modal-layout="postcard"><span data-i18n="layoutPostcard">Postcard</span></button>
+        <button type="button" class="layout-pill-btn" data-modal-layout="luggage"><span data-i18n="layoutLuggage">Luggage Tag</span></button>
+      </div>
+      <div class="card-theme-row card-color-row" id="modalThemeRow" role="group" aria-label="Card colour">
+        <button type="button" class="theme-swatch-btn is-active" data-modal-theme="paper"><span class="swatch-dot swatch-paper"></span><span data-i18n="themePaper">Cream</span></button>
+        <button type="button" class="theme-swatch-btn" data-modal-theme="dusk"><span class="swatch-dot swatch-dusk"></span><span data-i18n="themeDusk">Airmail Blue</span></button>
+        <button type="button" class="theme-swatch-btn" data-modal-theme="golden"><span class="swatch-dot swatch-golden"></span><span data-i18n="themeGolden">Kraft</span></button>
+        <button type="button" class="theme-swatch-btn" data-modal-theme="obsidian"><span class="swatch-dot swatch-obsidian"></span><span data-i18n="themeObsidian">Charcoal</span></button>
       </div>
       <img id="shareModalPreview" class="modal-preview-img" alt="Shareable travel card preview">
       <div class="modal-actions">

@@ -6082,3 +6082,77 @@ body.is-reader-open {
 .story-reader-backdrop:not(.is-hidden) .story-reader-shell {
   animation: readerSheetExpand 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
+
+/* =====================================================================
+   v43: Separated Card Layout & Colour Selectors + Author Byline Row + Reader Z-Index
+   ===================================================================== */
+.card-layout-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.layout-pill-btn {
+  appearance: none;
+  border: 1px solid rgba(20, 35, 50, 0.14);
+  background: #FFFFFF;
+  color: #36414C;
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.layout-pill-btn:hover {
+  border-color: rgba(20, 94, 128, 0.35);
+  color: #145E80;
+}
+
+.layout-pill-btn.is-active {
+  background: #145E80;
+  border-color: #145E80;
+  color: #FFFFFF;
+}
+
+.card-color-row {
+  margin-top: 0;
+  margin-bottom: 14px;
+}
+
+.dot-byline-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  margin-top: auto;
+  padding-top: 10px;
+  padding-bottom: 8px;
+}
+
+.dot-entry .dot-footer-main {
+  margin-top: 0;
+  padding-top: 12px;
+  justify-content: flex-end;
+}
+
+.dot-entry .dot-footer-actions {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dot-expand-cue {
+  border: 0;
+  cursor: pointer;
+  padding: 0;
+}
+
+.story-reader-backdrop {
+  z-index: 9999 !important;
+}

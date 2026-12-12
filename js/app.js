@@ -27,7 +27,9 @@
     isSubmitting: false,
     submittedDot: null,
     postCardFormat: '9:16',
+    postCardLayout: 'boarding',
     postCardTheme: 'paper',
+    modalCardLayout: 'boarding',
     modalCardTheme: 'paper',
     specimenIndex: 0,
     modalDot: null,
@@ -579,15 +581,18 @@
             '<span class="dot-reason-pill">' + escapeHtml(reason) + '</span>' +
             featuredHtml +
           '</div>' +
-          '<div class="dot-stamp-wrap">' +'<span class="dot-stamp">' + escapeHtml(stampText) + '</span>' +'<span class="dot-expand-cue" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2h4v4"/><path d="M6 14H2v-4"/><path d="M14 2L9.5 6.5"/><path d="M2 14l4.5-4.5"/></svg></span>' +'</div>' +
+          '<div class="dot-stamp-wrap">' +
+            '<span class="dot-stamp">' + escapeHtml(stampText) + '</span>' +
+            '<button type="button" class="dot-expand-cue" data-expand-id="' + escapeHtml(dot.submissionId) + '" aria-label="' + escapeHtml(t('readFullscreen')) + '"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2h4v4"/><path d="M6 14H2v-4"/><path d="M14 2L9.5 6.5"/><path d="M2 14l4.5-4.5"/></svg></button>' +
+          '</div>' +
         '</div>' +
         '<p class="dot-story">' + escapeHtml(story) + '</p>' +
         (dot.howItFeelsNow
           ? '<div class="dot-feeling-box"><span class="dot-feeling-lbl">' + escapeHtml(t('feelsNowLabel')) + '</span><p class="dot-feeling-text">' + escapeHtml(dot.howItFeelsNow) + '</p></div>'
           : '') +
         pairedHtml +
+        '<div class="dot-byline-row">' + authorLabel + '</div>' +
         '<div class="dot-footer dot-footer-main">' +
-          authorLabel +
           '<div class="dot-footer-actions">' +
             '<button type="button" class="dot-action-pill dot-quote-btn" data-quote-id="' + escapeHtml(dot.submissionId) + '">' + escapeHtml(t('cardQuoteBtn')) + '</button>' +
             '<button type="button" class="dot-action-pill dot-invite-friend" data-invite-id="' + escapeHtml(dot.submissionId) + '">' + escapeHtml(t('cardInviteShort')) + '</button>' +
@@ -1654,11 +1659,15 @@
     canvas.height = fmt === '4:5' ? 1350 : 1920;
     document.getElementById('postFmtStoryBtn').classList.toggle('is-active', fmt === '9:16');
     document.getElementById('postFmtFeedBtn').classList.toggle('is-active', fmt === '4:5');
+    var lay = state.postCardLayout || 'boarding';
     var th = state.postCardTheme || 'paper';
+    document.querySelectorAll('#postLayoutRow [data-card-layout]').forEach(function (b) {
+      b.classList.toggle('is-active', b.getAttribute('data-card-layout') === lay);
+    });
     document.querySelectorAll('#postThemeRow [data-card-theme]').forEach(function (b) {
       b.classList.toggle('is-active', b.getAttribute('data-card-theme') === th);
     });
-    cardMod.renderCardCanvas(dot, state.lang, fmt, th, function (rendered) {
+    cardMod.renderCardCanvas(dot, state.lang, fmt, { layout: lay, color: th }, function (rendered) {
       var ctx = canvas.getContext('2d');
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(rendered, 0, 0);
@@ -1674,11 +1683,15 @@
 
   function renderShareModalPreview(dot) {
     var img = document.getElementById('shareModalPreview');
+    var mlay = state.modalCardLayout || 'boarding';
     var mth = state.modalCardTheme || 'paper';
+    document.querySelectorAll('#modalLayoutRow [data-modal-layout]').forEach(function (b) {
+      b.classList.toggle('is-active', b.getAttribute('data-modal-layout') === mlay);
+    });
     document.querySelectorAll('#modalThemeRow [data-modal-theme]').forEach(function (b) {
       b.classList.toggle('is-active', b.getAttribute('data-modal-theme') === mth);
     });
-    cardMod.renderCardCanvas(dot, state.lang, '9:16', mth, function (canvas) {
+    cardMod.renderCardCanvas(dot, state.lang, '9:16', { layout: mlay, color: mth }, function (canvas) {
       img.src = canvas.toDataURL('image/png');
     });
   }
@@ -1762,10 +1775,11 @@
   }
 
   function openStoryReader(dotId) {
+    var target = String(dotId || '').trim();
     var list = state.dots && state.dots.length ? state.dots : [];
     var idx = -1;
     for (var i = 0; i < list.length; i++) {
-      if (list[i].submissionId === dotId) { idx = i; break; }
+      if (String(list[i].submissionId || '').trim() === target) { idx = i; break; }
     }
     if (idx === -1) return;
     readerState.list = list;
@@ -1840,16 +1854,24 @@
       else if (e.key === 'ArrowRight') stepStoryReader(1);
     });
 
-    /* Delegate clicks on story cards & Fullscreen button */
+    /* Delegate clicks on story cards & expand icon */
     document.addEventListener('click', function (e) {
-      var readBtn = e.target.closest('.dot-fullscreen-btn');
-      if (readBtn) {
+      var target = e.target && e.target.closest ? e.target : (e.target && e.target.parentElement);
+      if (!target || !target.closest) return;
+      var expandBtn = target.closest('.dot-expand-cue, .dot-fullscreen-btn');
+      if (expandBtn) {
         e.preventDefault();
-        openStoryReader(readBtn.getAttribute('data-read-id'));
+        e.stopPropagation();
+        var expId = expandBtn.getAttribute('data-expand-id') || expandBtn.getAttribute('data-read-id');
+        if (!expId) {
+          var parentCard = expandBtn.closest('.dot-entry');
+          if (parentCard) expId = parentCard.getAttribute('data-dot-id');
+        }
+        if (expId) openStoryReader(expId);
         return;
       }
-      var card = e.target.closest('.dot-entry');
-      if (card && !e.target.closest('button, a, input, select, textarea')) {
+      var card = target.closest('.dot-entry');
+      if (card && !target.closest('button, a, input, select, textarea')) {
         var dotId = card.getAttribute('data-dot-id');
         if (dotId) openStoryReader(dotId);
       }
@@ -1862,8 +1884,9 @@
   }
 
   function findDotById(id) {
+    var target = String(id || '').trim();
     for (var i = 0; i < state.dots.length; i++) {
-      if (state.dots[i].submissionId === id) return state.dots[i];
+      if (String(state.dots[i].submissionId || '').trim() === target) return state.dots[i];
     }
     return null;
   }
@@ -1986,9 +2009,9 @@
       })
       .then(function (data) {
         if (data && data.ok && Array.isArray(data.dots)) {
-          state.dots = data.dots.map(function (d) {
+          state.dots = data.dots.map(function (d, rowIdx) {
             return {
-              submissionId: d.submissionId || '',
+              submissionId: String(d.submissionId || '').trim() || ('story-row-' + rowIdx),
               year: String(d.year || ''),
               reason: d.reason || '',
               reasonDetail: d.reasonDetail || '',
@@ -2556,6 +2579,16 @@
       });
     }
 
+    var postLayoutRow = document.getElementById('postLayoutRow');
+    if (postLayoutRow) {
+      postLayoutRow.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-card-layout]');
+        if (!btn || !state.submittedDot) return;
+        state.postCardLayout = btn.getAttribute('data-card-layout') || 'boarding';
+        renderPostSubmitCard(state.submittedDot);
+      });
+    }
+
     var postThemeRow = document.getElementById('postThemeRow');
     if (postThemeRow) {
       postThemeRow.addEventListener('click', function (e) {
@@ -2563,6 +2596,16 @@
         if (!btn || !state.submittedDot) return;
         state.postCardTheme = btn.getAttribute('data-card-theme') || 'paper';
         renderPostSubmitCard(state.submittedDot);
+      });
+    }
+
+    var modalLayoutRow = document.getElementById('modalLayoutRow');
+    if (modalLayoutRow) {
+      modalLayoutRow.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-modal-layout]');
+        if (!btn || !state.modalDot) return;
+        state.modalCardLayout = btn.getAttribute('data-modal-layout') || 'boarding';
+        renderShareModalPreview(state.modalDot);
       });
     }
 
@@ -2800,7 +2843,7 @@
     });
     document.getElementById('postShareStoryBtn').addEventListener('click', function () {
       if (!state.submittedDot) return;
-      cardMod.shareToStoryOrFallback(state.submittedDot, state.lang, state.postCardTheme || 'paper', state.postCardFormat || '9:16', function () {
+      cardMod.shareToStoryOrFallback(state.submittedDot, state.lang, { layout: state.postCardLayout || 'boarding', color: state.postCardTheme || 'paper' }, state.postCardFormat || '9:16', function () {
         document.getElementById('postCardStatus').textContent = t('shareStoryFallback');
       });
     });
@@ -2811,7 +2854,7 @@
       if (!state.submittedDot) return;
       var fmt = state.postCardFormat || '9:16';
       var suffix = fmt === '4:5' ? '4x5' : '9x16';
-      cardMod.renderCardCanvas(state.submittedDot, state.lang, fmt, state.postCardTheme || 'paper', function (canvas) {
+      cardMod.renderCardCanvas(state.submittedDot, state.lang, fmt, { layout: state.postCardLayout || 'boarding', color: state.postCardTheme || 'paper' }, function (canvas) {
         var name = 'achk-paper-' + (state.submittedDot.destinationCode || 'story').toLowerCase() + '-' + state.submittedDot.year + '-' + suffix + '.png';
         cardMod.downloadCanvas(canvas, name);
       });
@@ -2905,14 +2948,14 @@
 
     document.getElementById('modalShareStoryBtn').addEventListener('click', function () {
       if (!state.modalDot) return;
-      cardMod.shareToStoryOrFallback(state.modalDot, state.lang, state.modalCardTheme || 'paper', '9:16', function () {
+      cardMod.shareToStoryOrFallback(state.modalDot, state.lang, { layout: state.modalCardLayout || 'boarding', color: state.modalCardTheme || 'paper' }, '9:16', function () {
         document.getElementById('shareModalStatus').textContent = t('shareStoryFallback');
       });
     });
 
     document.getElementById('modalDownloadStoryBtn').addEventListener('click', function () {
       if (!state.modalDot) return;
-      cardMod.renderCardCanvas(state.modalDot, state.lang, '9:16', state.modalCardTheme || 'paper', function (canvas) {
+      cardMod.renderCardCanvas(state.modalDot, state.lang, '9:16', { layout: state.modalCardLayout || 'boarding', color: state.modalCardTheme || 'paper' }, function (canvas) {
         var name = 'achk-paper-' + (state.modalDot.destinationCode || 'story').toLowerCase() + '-' + state.modalDot.year + '-9x16.png';
         cardMod.downloadCanvas(canvas, name);
       });
@@ -2920,7 +2963,7 @@
 
     document.getElementById('modalDownloadFeedBtn').addEventListener('click', function () {
       if (!state.modalDot) return;
-      cardMod.renderCardCanvas(state.modalDot, state.lang, '4:5', state.modalCardTheme || 'paper', function (canvas) {
+      cardMod.renderCardCanvas(state.modalDot, state.lang, '4:5', { layout: state.modalCardLayout || 'boarding', color: state.modalCardTheme || 'paper' }, function (canvas) {
         var name = 'achk-paper-' + (state.modalDot.destinationCode || 'story').toLowerCase() + '-' + state.modalDot.year + '-4x5.png';
         cardMod.downloadCanvas(canvas, name);
       });

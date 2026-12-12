@@ -1,11 +1,12 @@
-/* In-browser archival keepsake travel card generator (v42)
+/* In-browser archival keepsake travel card generator (v43)
    Canvas 1080x1920 (9:16 Instagram Story) & 1080x1350 (4:5 Feed post).
-   4 distinct collectible aviation paper formats:
-   - 'paper'    : Boarding Pass (Modern editorial pass with full-bleed scenic sky banner & corner 10 medallion)
-   - 'dusk'     : Passport (Security-tinted visa page with custom circular route entry stamp & guilloche watermark)
-   - 'golden'   : Postcard (Vintage Par Avion kraft postcard with perforated 10 postage stamp & postal wave marks)
-   - 'obsidian' : Baggage Tag (Modern minimalist monochrome priority hang-tag with eyelet punch & bold IATA banner)
-   All 4 formats feature 31 bespoke city silhouettes (+ aircraft cabin window default) and a real scannable QR code. */
+   Separated 4 Layouts x 4 Colour Palettes (16 combinations):
+   Layouts:
+   - 'boarding' : 2026 Apple Wallet Boarding Pass
+   - 'passport' : Passport Visa Page with Japan Landing-Permission-inspired Sticker
+   - 'postcard' : Vintage Par Avion Postcard (natural P.S. reflection, no UI bar)
+   - 'luggage'  : Authentic Airport Thermal-Printed Bag Tag
+   Colours: 'paper' (Cream), 'dusk' (Airmail Blue), 'golden' (Kraft), 'obsidian' (Charcoal) */
 (function (global) {
   'use strict';
 
@@ -16,168 +17,170 @@
   var assetsLoaded = false;
   var assetQueue = [];
 
+  var LAYOUTS = ['boarding', 'passport', 'postcard', 'luggage'];
+
   var THEMES = {
     paper: {
-      style: 'boarding',
-      coverBg: '#E4DDD0',
-      coverBgEnd: '#D1C5B2',
-      coverInk: 'rgba(62, 52, 40, 0.56)',
+      id: 'paper',
+      isDarkCard: false,
+      coverBg: '#E6DFD3',
+      coverBgEnd: '#D4C8B6',
+      coverInk: 'rgba(58, 49, 38, 0.58)',
       coverLine: 'rgba(20, 94, 128, 0.14)',
-      passBg: '#FAF6EE',
-      passBgEnd: '#F3ECE0',
-      passStroke: 'rgba(26, 30, 36, 0.12)',
-      passShadow: 'rgba(34, 27, 19, 0.18)',
-      medallionBg: '#145E80',
-      topBar: '#145E80',
-      skyTop: '#E9F1F6',
-      skyBot: '#D8E7F0',
-      skyCodeInk: '#12212E',
-      skyCityInk: '#385266',
+      passBg: '#FCFBF8',
+      passBgEnd: '#F5F2EB',
+      passStroke: 'rgba(20, 28, 38, 0.10)',
+      passShadow: 'rgba(26, 22, 16, 0.16)',
+      walletHeaderBg: '#145E80',
+      walletHeaderBgEnd: '#0E4863',
+      walletHeaderInk: '#FFFFFF',
+      walletTileBg: '#F1EFEA',
+      skyTop: '#EAF2F7',
+      skyBot: '#DCE9F2',
+      skyCodeInk: '#10202D',
+      skyCityInk: '#3D566A',
       skyAccent: '#145E80',
-      skyArc: 'rgba(20, 94, 128, 0.34)',
-      silhouette: 'rgba(20, 94, 128, 0.17)',
-      silhouetteCut: '#DCE9F1',
-      titleInk: '#14191F',
-      bodyInk: '#1F252D',
-      subInk: '#454E59',
-      mutedInk: '#68717D',
+      skyArc: 'rgba(20, 94, 128, 0.36)',
+      silhouette: 'rgba(20, 94, 128, 0.16)',
+      silhouetteCut: '#DFECF4',
+      stampBg: '#145E80',
+      stampRed: 'rgba(164, 52, 46, 0.80)',
+      guilloche: 'rgba(20, 94, 128, 0.09)',
+      stickerBg: '#FAF9F4',
+      stickerLine: 'rgba(20, 94, 128, 0.22)',
+      tagBarBg: '#15232E',
+      tagBarInk: '#FFFFFF',
+      titleInk: '#12181F',
+      bodyInk: '#1E252D',
+      subInk: '#4A5460',
+      mutedInk: '#6E7782',
       accent: '#145E80',
-      divider: 'rgba(26, 30, 36, 0.11)',
-      barcodeInk: 'rgba(20, 25, 31, 0.84)',
+      divider: 'rgba(20, 28, 38, 0.10)',
+      barcodeInk: 'rgba(18, 24, 31, 0.88)',
       airmailTrim: false,
-      grainAlpha: 0.045
+      grainAlpha: 0.035
     },
     dusk: {
-      style: 'passport',
-      coverBg: '#0E2438',
-      coverBgEnd: '#071524',
-      coverInk: 'rgba(232, 214, 178, 0.68)',
-      coverLine: 'rgba(218, 194, 148, 0.22)',
-      passBg: '#F6F1E5',
-      passBgEnd: '#EDE5D4',
-      passStroke: 'rgba(24, 52, 82, 0.18)',
-      passShadow: 'rgba(3, 10, 18, 0.52)',
-      stampInk: 'rgba(20, 94, 128, 0.78)',
-      stampRed: 'rgba(156, 54, 48, 0.72)',
-      guilloche: 'rgba(20, 94, 128, 0.08)',
-      silhouette: 'rgba(20, 94, 128, 0.12)',
-      silhouetteCut: '#F2ECE0',
-      titleInk: '#132436',
-      bodyInk: '#1D2B38',
-      subInk: '#425263',
-      mutedInk: '#647384',
+      id: 'dusk',
+      isDarkCard: false,
+      coverBg: '#0E263B',
+      coverBgEnd: '#071625',
+      coverInk: 'rgba(222, 234, 244, 0.64)',
+      coverLine: 'rgba(180, 212, 236, 0.16)',
+      passBg: '#F6F8FB',
+      passBgEnd: '#EAEFF6',
+      passStroke: 'rgba(16, 46, 74, 0.14)',
+      passShadow: 'rgba(3, 10, 18, 0.48)',
+      walletHeaderBg: '#0D3B59',
+      walletHeaderBgEnd: '#09283D',
+      walletHeaderInk: '#FFFFFF',
+      walletTileBg: '#E6EEF5',
+      skyTop: '#DDEAF4',
+      skyBot: '#CADEEB',
+      skyCodeInk: '#0D2234',
+      skyCityInk: '#2F4D66',
+      skyAccent: '#145E80',
+      skyArc: 'rgba(20, 94, 128, 0.40)',
+      silhouette: 'rgba(16, 62, 96, 0.17)',
+      silhouetteCut: '#D1E2EE',
+      stampBg: '#0E4868',
+      stampRed: 'rgba(166, 52, 48, 0.80)',
+      guilloche: 'rgba(20, 94, 128, 0.11)',
+      stickerBg: '#F9FBFD',
+      stickerLine: 'rgba(16, 72, 108, 0.24)',
+      tagBarBg: '#0D3450',
+      tagBarInk: '#FFFFFF',
+      titleInk: '#0F2132',
+      bodyInk: '#1A2D40',
+      subInk: '#43586E',
+      mutedInk: '#64798E',
       accent: '#145E80',
-      divider: 'rgba(20, 52, 82, 0.14)',
-      barcodeInk: 'rgba(19, 36, 54, 0.84)',
+      divider: 'rgba(16, 46, 74, 0.12)',
+      barcodeInk: 'rgba(15, 33, 50, 0.88)',
       airmailTrim: false,
-      grainAlpha: 0.04
+      grainAlpha: 0.035
     },
     golden: {
-      style: 'postcard',
-      coverBg: '#34271C',
-      coverBgEnd: '#201810',
+      id: 'golden',
+      isDarkCard: false,
+      coverBg: '#36291D',
+      coverBgEnd: '#221911',
       coverInk: 'rgba(238, 222, 196, 0.62)',
       coverLine: 'rgba(238, 222, 196, 0.14)',
-      passBg: '#F5E9D6',
-      passBgEnd: '#EAD9BE',
-      passStroke: 'rgba(54, 40, 26, 0.18)',
-      passShadow: 'rgba(14, 9, 5, 0.46)',
-      skyTop: '#E5CFAF',
-      skyBot: '#D5B88E',
+      passBg: '#F6EBD8',
+      passBgEnd: '#EBDAC0',
+      passStroke: 'rgba(54, 40, 26, 0.16)',
+      passShadow: 'rgba(14, 9, 5, 0.44)',
+      walletHeaderBg: '#7A4326',
+      walletHeaderBgEnd: '#592E18',
+      walletHeaderInk: '#FDF7EE',
+      walletTileBg: '#EADBC3',
+      skyTop: '#E6D1B1',
+      skyBot: '#D6BA91',
       skyCodeInk: '#261A10',
-      skyCityInk: '#5A412A',
+      skyCityInk: '#5B422B',
       skyAccent: '#8C4327',
-      skyArc: 'rgba(140, 67, 39, 0.40)',
+      skyArc: 'rgba(140, 67, 39, 0.42)',
       silhouette: 'rgba(84, 54, 26, 0.20)',
       silhouetteCut: '#D9BE96',
-      stampBg: '#145E80',
+      stampBg: '#8C4327',
+      stampRed: 'rgba(140, 67, 39, 0.82)',
+      guilloche: 'rgba(122, 67, 38, 0.10)',
+      stickerBg: '#FBF3E4',
+      stickerLine: 'rgba(122, 67, 38, 0.22)',
+      tagBarBg: '#362619',
+      tagBarInk: '#FBF3E4',
       titleInk: '#241910',
       bodyInk: '#2E2116',
       subInk: '#594533',
       mutedInk: '#7A644E',
       accent: '#8C4327',
-      divider: 'rgba(46, 33, 22, 0.15)',
-      barcodeInk: 'rgba(36, 25, 16, 0.84)',
+      divider: 'rgba(46, 33, 22, 0.14)',
+      barcodeInk: 'rgba(36, 25, 16, 0.88)',
       airmailTrim: true,
-      grainAlpha: 0.06
+      grainAlpha: 0.055
     },
     obsidian: {
-      style: 'tag',
-      coverBg: '#14161A',
-      coverBgEnd: '#0A0B0E',
-      coverInk: 'rgba(236, 234, 228, 0.54)',
-      coverLine: 'rgba(255, 255, 255, 0.10)',
-      passBg: '#F6F5F2',
-      passBgEnd: '#ECEAE4',
+      id: 'obsidian',
+      isDarkCard: true,
+      coverBg: '#121418',
+      coverBgEnd: '#090A0D',
+      coverInk: 'rgba(236, 234, 228, 0.56)',
+      coverLine: 'rgba(255, 255, 255, 0.09)',
+      passBg: '#F8F7F4',
+      passBgEnd: '#EFECE6',
       passStroke: 'rgba(255, 255, 255, 0.14)',
-      passShadow: 'rgba(0, 0, 0, 0.64)',
-      skyTop: '#1A1E24',
-      skyBot: '#252B33',
+      passShadow: 'rgba(0, 0, 0, 0.62)',
+      walletHeaderBg: '#191D23',
+      walletHeaderBgEnd: '#101317',
+      walletHeaderInk: '#FFFFFF',
+      walletTileBg: '#ECEAE4',
+      skyTop: '#1B1F26',
+      skyBot: '#272D36',
       skyCodeInk: '#F7F5F0',
       skyCityInk: '#C4CBD4',
       skyAccent: '#8BBCD4',
       skyArc: 'rgba(139, 188, 212, 0.44)',
       silhouette: 'rgba(247, 245, 240, 0.14)',
-      silhouetteCut: '#21272F',
+      silhouetteCut: '#222830',
+      stampBg: '#1B1F26',
+      stampRed: 'rgba(166, 52, 48, 0.82)',
+      guilloche: 'rgba(24, 28, 34, 0.09)',
+      stickerBg: '#FAF9F6',
+      stickerLine: 'rgba(24, 28, 34, 0.22)',
+      tagBarBg: '#14171C',
+      tagBarInk: '#FFFFFF',
       titleInk: '#14171C',
       bodyInk: '#1E2229',
       subInk: '#4A505A',
       mutedInk: '#6E747E',
       accent: '#145E80',
       divider: 'rgba(20, 23, 28, 0.12)',
-      barcodeInk: 'rgba(20, 23, 28, 0.88)',
+      barcodeInk: 'rgba(18, 21, 26, 0.90)',
       airmailTrim: false,
-      grainAlpha: 0.045
+      grainAlpha: 0.035
     }
   };
-
-  var cachedGrainCanvas = null;
-  function getGrainCanvas() {
-    if (cachedGrainCanvas) return cachedGrainCanvas;
-    var g = document.createElement('canvas');
-    g.width = 64;
-    g.height = 64;
-    var gctx = g.getContext('2d');
-    var imgData = gctx.createImageData(64, 64);
-    var d = imgData.data;
-    var seed = 1337;
-    for (var i = 0; i < d.length; i += 4) {
-      seed = (seed * 1664525 + 1013904223) | 0;
-      var v = (seed >>> 24) & 255;
-      d[i] = v; d[i + 1] = v; d[i + 2] = v; d[i + 3] = 255;
-    }
-    gctx.putImageData(imgData, 0, 0);
-    cachedGrainCanvas = g;
-    return g;
-  }
-
-  function getDisplayDomain() {
-    var cfg = global.ACHK_PORTAL_CONFIG || {};
-    if (cfg.SITE_DISPLAY_DOMAIN && String(cfg.SITE_DISPLAY_DOMAIN).trim()) {
-      return String(cfg.SITE_DISPLAY_DOMAIN).trim().replace(/^https?:\/\//i, '').replace(/\/+$/, '');
-    }
-    if (global.location && global.location.host && global.location.host.indexOf('localhost') === -1 && global.location.host.indexOf('127.0.0.1') === -1) {
-      return global.location.host;
-    }
-    return 'Aviation Collective HK';
-  }
-
-  function getStoryQrUrl(dot) {
-    var cfg = global.ACHK_PORTAL_CONFIG || {};
-    var base = '';
-    if (cfg.SITE_DISPLAY_DOMAIN && String(cfg.SITE_DISPLAY_DOMAIN).trim()) {
-      var dom = String(cfg.SITE_DISPLAY_DOMAIN).trim().replace(/\/+$/, '');
-      base = /^https?:\/\//i.test(dom) ? dom : ('https://' + dom);
-    } else if (global.location && global.location.origin && /^https?:/i.test(global.location.origin)) {
-      base = global.location.origin;
-    } else {
-      base = 'https://10anniversary.vercel.app';
-    }
-    if (dot && dot.submissionId) {
-      return base + '/?story=' + encodeURIComponent(String(dot.submissionId));
-    }
-    return base;
-  }
 
   /* Pure-JS QR Code encoder (Byte mode, ECC Level M, Versions 1-6) */
   function makeQrMatrix(text) {
@@ -519,31 +522,79 @@
     ctx.font = '600 18px ' + fontStack;
     ctx.textAlign = 'center';
     ctx.fillText('2016 · 2026', W / 2, isStory ? 148 : 54);
-    ctx.fillText(lang === 'zh-Hant' ? '紙上重逢' : 'SOME PAPER STILL TRAVELS', W / 2, isStory ? H - 108 : H - 36);
+    ctx.fillText(lang === 'zh-Hant' ? '十週年紀念' : '10TH ANNIVERSARY', W / 2, isStory ? H - 108 : H - 36);
     ctx.restore();
   }
 
   function getCitySilhouetteKey(code) {
     var c = String(code || '').toUpperCase();
     var map = {
+      /* Japan (11 landmarks) */
       NRT: 'tokyo', HND: 'tokyo', TYO: 'tokyo',
       KIX: 'osaka', ITM: 'osaka', OSA: 'osaka',
       CTS: 'sapporo', SPK: 'sapporo',
       FUK: 'fukuoka', OKA: 'okinawa',
+      HIJ: 'hiroshima', NGO: 'nagoya', KOJ: 'kagoshima',
+      SDJ: 'japan_pagoda', TAK: 'japan_pagoda', OKJ: 'japan_pagoda', KMQ: 'japan_pagoda',
+      /* Korea (3 landmarks) */
       ICN: 'seoul', GMP: 'seoul', SEL: 'seoul',
-      TPE: 'taipei', TSA: 'taipei', KHH: 'kaohsiung',
-      SIN: 'singapore', BKK: 'bangkok', DMK: 'bangkok',
-      KUL: 'kl', MNL: 'manila', SGN: 'saigon',
+      PUS: 'busan', CJU: 'jeju',
+      /* Taiwan & Macao (4 landmarks) */
+      TPE: 'taipei', TSA: 'taipei', KHH: 'kaohsiung', RMQ: 'taichung',
+      MFM: 'macao',
+      /* Hong Kong & Chinese Mainland (10 landmarks) */
+      HKG: 'hongkong',
       PVG: 'shanghai', SHA: 'shanghai',
-      PEK: 'beijing', PKX: 'beijing', HKG: 'hongkong',
-      SYD: 'sydney', MEL: 'melbourne', AKL: 'auckland',
+      PEK: 'beijing', PKX: 'beijing',
+      CAN: 'guangzhou', SZX: 'shenzhen',
+      CTU: 'chengdu', TFU: 'chengdu',
+      CKG: 'chongqing', HGH: 'hangzhou',
+      XIY: 'xian', HRB: 'harbin', XMN: 'xiamen',
+      /* Southeast Asia (13 landmarks) */
+      SIN: 'singapore', BKK: 'bangkok', DMK: 'bangkok',
+      HKT: 'phuket', USM: 'phuket', KBV: 'phuket',
+      CNX: 'chiangmai',
+      KUL: 'kl', PEN: 'penang', BKI: 'kinabalu', LGK: 'phuket',
+      SGN: 'saigon', HAN: 'hanoi', DAD: 'danang',
+      MNL: 'manila', CEB: 'cebu',
+      DPS: 'bali', CGK: 'jakarta',
+      PNH: 'cambodia', REP: 'cambodia',
+      /* South Asia, Middle East & Africa (10 landmarks) */
+      DEL: 'india', BOM: 'india', JAI: 'india',
+      MLE: 'maldives', KTM: 'kathmandu',
+      DXB: 'dubai', AUH: 'abudhabi', DOH: 'doha',
+      IST: 'istanbul', SAW: 'istanbul',
+      CAI: 'cairo', CPT: 'capetown', RAK: 'morocco', CMN: 'morocco',
+      /* Oceania (7 landmarks) */
+      SYD: 'sydney', MEL: 'melbourne',
+      BNE: 'brisbane', OOL: 'brisbane', PER: 'perth',
+      AKL: 'auckland', ZQN: 'queenstown', CHC: 'queenstown', WLG: 'queenstown',
+      NAN: 'southpacific', PPT: 'southpacific', GUM: 'southpacific',
+      /* UK & Europe (20 landmarks) */
       LHR: 'london', LGW: 'london', STN: 'london', LCY: 'london', LON: 'london',
-      CDG: 'paris', ORY: 'paris', PAR: 'paris',
+      EDI: 'edinburgh', MAN: 'manchester', DUB: 'dublin',
+      CDG: 'paris', ORY: 'paris', PAR: 'paris', NCE: 'paris',
       FCO: 'rome', CIA: 'rome', ROM: 'rome',
-      AMS: 'amsterdam', ZRH: 'swiss', GVA: 'swiss', FRA: 'frankfurt',
-      DXB: 'dubai',
+      VCE: 'venice', MXP: 'milan', LIN: 'milan',
+      AMS: 'amsterdam', BRU: 'brussels',
+      ZRH: 'swiss', GVA: 'swiss',
+      FRA: 'frankfurt', BER: 'berlin', MUC: 'munich',
+      BCN: 'barcelona', MAD: 'madrid',
+      LIS: 'lisbon', OPO: 'lisbon',
+      VIE: 'vienna', PRG: 'prague', BUD: 'budapest',
+      ATH: 'athens', HER: 'athens', JTR: 'athens',
+      KEF: 'iceland',
+      HEL: 'nordic', ARN: 'nordic', CPH: 'nordic', OSL: 'nordic', BGO: 'nordic',
+      SVO: 'moscow', DME: 'moscow', LED: 'moscow',
+      /* Americas (14 landmarks) */
       JFK: 'newyork', EWR: 'newyork', LGA: 'newyork', NYC: 'newyork',
-      SFO: 'sanfrancisco', YYZ: 'toronto', YVR: 'vancouver', LAX: 'la'
+      SFO: 'sanfrancisco', LAX: 'la',
+      SEA: 'seattle', ORD: 'chicago', MDW: 'chicago',
+      IAD: 'washington', DCA: 'washington', BOS: 'boston',
+      HNL: 'hawaii', OGG: 'hawaii', LAS: 'vegas',
+      YYZ: 'toronto', YVR: 'vancouver', YYC: 'rockies', YUL: 'montreal',
+      GIG: 'rio', LIM: 'peru', MEX: 'mexico', CUN: 'mexico',
+      EZE: 'buenosaires', AEP: 'buenosaires'
     };
     return map[c] || 'window';
   }
@@ -712,6 +763,391 @@
     } else if (key === 'la') {
       ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(-92, 0); ctx.quadraticCurveTo(0, -130, 92, 0); ctx.stroke();
       ctx.beginPath(); ctx.ellipse(0, -60, 38, 12, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillRect(-8, -60, 16, 60);
+    } else if (key === 'hiroshima') {
+      /* Miyajima Floating Torii Gate */
+      ctx.fillRect(-52, -104, 14, 104); ctx.fillRect(38, -104, 14, 104);
+      ctx.fillRect(-74, -84, 148, 12);
+      ctx.beginPath(); ctx.moveTo(-98, -112); ctx.quadraticCurveTo(0, -96, 98, -112);
+      ctx.lineTo(90, -100); ctx.quadraticCurveTo(0, -86, -90, -100); ctx.closePath(); ctx.fill();
+      ctx.fillRect(-6, -100, 12, 20);
+      ctx.fillRect(-130, -6, 260, 6);
+    } else if (key === 'nagoya') {
+      /* Nagoya Castle with twin shachihoko roof finials */
+      ctx.beginPath(); ctx.moveTo(-94, 0); ctx.lineTo(-74, -44); ctx.lineTo(74, -44); ctx.lineTo(94, 0); ctx.closePath(); ctx.fill();
+      [[64, 44, 24], [48, 68, 22], [32, 90, 20]].forEach(function (t) {
+        ctx.fillRect(-t[0] * 0.72, -t[1] - t[2], t[0] * 1.44, t[2]);
+        ctx.beginPath(); ctx.moveTo(-t[0] - 14, -t[1] - t[2] + 4); ctx.quadraticCurveTo(0, -t[1] - t[2] - 10, t[0] + 14, -t[1] - t[2] + 4); ctx.lineTo(t[0] - 4, -t[1] - t[2] + 8); ctx.lineTo(-t[0] + 4, -t[1] - t[2] + 8); ctx.closePath(); ctx.fill();
+      });
+      ctx.beginPath(); ctx.arc(-20, -124, 7, 0, Math.PI * 2); ctx.arc(20, -124, 7, 0, Math.PI * 2); ctx.fill();
+    } else if (key === 'kagoshima') {
+      /* Sakurajima Volcano + gentle ash plume */
+      ctx.beginPath(); ctx.moveTo(-220, 0); ctx.lineTo(-64, -98); ctx.lineTo(-14, -90); ctx.lineTo(42, -106); ctx.lineTo(220, 0); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.arc(44, -124, 14, 0, Math.PI * 2); ctx.arc(64, -134, 18, 0, Math.PI * 2); ctx.arc(88, -140, 14, 0, Math.PI * 2); ctx.fill();
+    } else if (key === 'japan_pagoda') {
+      /* Five-tier Japanese Pagoda */
+      for (var jp = 0; jp < 5; jp++) {
+        var jw = 54 - jp * 7, jy = -24 - jp * 22;
+        ctx.fillRect(-jw * 0.55, jy, jw * 1.1, 18);
+        ctx.beginPath(); ctx.moveTo(-jw - 12, jy + 2); ctx.quadraticCurveTo(0, jy - 10, jw + 12, jy + 2); ctx.lineTo(jw, jy + 7); ctx.lineTo(-jw, jy + 7); ctx.closePath(); ctx.fill();
+      }
+      ctx.fillRect(-2.5, -156, 5, 32);
+    } else if (key === 'busan') {
+      /* Gwangan Suspension Bridge */
+      ctx.fillRect(-86, -122, 12, 122); ctx.fillRect(74, -122, 12, 122);
+      ctx.fillRect(-86, -96, 12, 6); ctx.fillRect(74, -96, 12, 6);
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(-210, -28); ctx.quadraticCurveTo(-148, -36, -80, -118); ctx.quadraticCurveTo(0, -34, 80, -118); ctx.quadraticCurveTo(148, -36, 210, -28); ctx.stroke();
+      ctx.fillRect(-220, -32, 440, 10);
+    } else if (key === 'jeju') {
+      /* Hallasan shield volcano + Dol Hareubang silhouette */
+      ctx.beginPath(); ctx.moveTo(-230, 0); ctx.quadraticCurveTo(-80, -86, 0, -96); ctx.quadraticCurveTo(80, -86, 230, 0); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.arc(118, -88, 16, 0, Math.PI * 2); ctx.fill();
+      ctx.fillRect(102, -74, 32, 74); ctx.fillRect(98, -96, 40, 8);
+    } else if (key === 'macao') {
+      /* Ruins of St. Paul's baroque facade */
+      ctx.fillRect(-74, -96, 148, 96); ctx.fillRect(-52, -124, 104, 30);
+      ctx.beginPath(); ctx.moveTo(-58, -124); ctx.lineTo(0, -156); ctx.lineTo(58, -124); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = cutColor;
+      ctx.beginPath(); ctx.arc(0, -32, 16, Math.PI, 0); ctx.lineTo(16, 0); ctx.lineTo(-16, 0); ctx.closePath(); ctx.fill();
+      [-46, 46].forEach(function (mx) { ctx.fillRect(mx - 9, -76, 18, 26); });
+    } else if (key === 'taichung') {
+      /* Luce Memorial Chapel sweeping curves */
+      ctx.beginPath(); ctx.moveTo(-88, 0); ctx.quadraticCurveTo(-30, -40, -6, -142); ctx.lineTo(6, -142); ctx.quadraticCurveTo(30, -40, 88, 0); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = cutColor; ctx.fillRect(-4, -138, 8, 138);
+    } else if (key === 'guangzhou') {
+      /* Canton Tower hourglass silhouette */
+      ctx.beginPath(); ctx.moveTo(-40, 0); ctx.quadraticCurveTo(-14, -76, -24, -124); ctx.lineTo(24, -124); ctx.quadraticCurveTo(14, -76, 40, 0); ctx.closePath(); ctx.fill();
+      ctx.fillRect(-3, -162, 6, 42);
+      ctx.fillRect(-130, -44, 26, 44); ctx.fillRect(96, -56, 30, 56);
+    } else if (key === 'shenzhen') {
+      /* Ping An Finance Centre + bay towers */
+      ctx.beginPath(); ctx.moveTo(-26, 0); ctx.lineTo(-18, -130); ctx.lineTo(0, -158); ctx.lineTo(18, -130); ctx.lineTo(26, 0); ctx.closePath(); ctx.fill();
+      ctx.fillRect(-94, -84, 32, 84); ctx.fillRect(58, -96, 34, 96); ctx.fillRect(-146, -50, 34, 50);
+    } else if (key === 'chengdu') {
+      /* Bamboo grove + traditional pavilion */
+      [-110, -86, 86, 110].forEach(function (bx) {
+        ctx.fillRect(bx - 3, -134, 6, 134);
+        ctx.beginPath(); ctx.ellipse(bx + 12, -98, 16, 4, -0.4, 0, Math.PI * 2); ctx.ellipse(bx - 12, -74, 16, 4, 0.4, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.fillRect(-44, -60, 88, 60);
+      ctx.beginPath(); ctx.moveTo(-66, -60); ctx.quadraticCurveTo(0, -98, 66, -60); ctx.closePath(); ctx.fill();
+    } else if (key === 'chongqing') {
+      /* Raffles City curved sails */
+      [-76, -38, 0, 38, 76].forEach(function (cx2, ci) {
+        var ch = 110 + (ci === 2 ? 26 : (ci === 1 || ci === 3 ? 14 : 0));
+        ctx.beginPath(); ctx.moveTo(cx2 - 12, 0); ctx.quadraticCurveTo(cx2 - 18, -ch * 0.5, cx2 - 8, -ch); ctx.lineTo(cx2 + 8, -ch); ctx.quadraticCurveTo(cx2 + 16, -ch * 0.5, cx2 + 12, 0); ctx.closePath(); ctx.fill();
+      });
+      ctx.fillRect(-84, -108, 168, 14);
+    } else if (key === 'hangzhou') {
+      /* West Lake arched stone bridge + Leifeng Pagoda */
+      ctx.beginPath(); ctx.moveTo(-180, 0); ctx.quadraticCurveTo(-50, -56, 80, 0); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = cutColor; ctx.beginPath(); ctx.arc(-50, 0, 34, Math.PI, 0); ctx.fill();
+      ctx.fillStyle = color;
+      for (var hp = 0; hp < 4; hp++) {
+        var hw = 34 - hp * 5, hy = -28 - hp * 24;
+        ctx.fillRect(108 - hw * 0.6, hy, hw * 1.2, 20);
+        ctx.beginPath(); ctx.moveTo(108 - hw - 8, hy + 2); ctx.lineTo(108, hy - 8); ctx.lineTo(108 + hw + 8, hy + 2); ctx.closePath(); ctx.fill();
+      }
+    } else if (key === 'xian') {
+      /* Giant Wild Goose Pagoda (7 stepped brick tiers) */
+      for (var xt = 0; xt < 7; xt++) {
+        var xw = 62 - xt * 6, xy = -18 - xt * 18;
+        ctx.fillRect(-xw / 2, xy, xw, 16);
+        ctx.fillRect(-xw / 2 - 5, xy, xw + 10, 4);
+      }
+      ctx.beginPath(); ctx.moveTo(-16, -142); ctx.lineTo(0, -158); ctx.lineTo(16, -142); ctx.closePath(); ctx.fill();
+    } else if (key === 'harbin') {
+      /* Saint Sophia Cathedral onion domes */
+      ctx.fillRect(-66, -78, 132, 78);
+      ctx.beginPath(); ctx.moveTo(-36, -78); ctx.quadraticCurveTo(-40, -124, 0, -148); ctx.quadraticCurveTo(40, -124, 36, -78); ctx.closePath(); ctx.fill();
+      [-52, 52].forEach(function (hx) {
+        ctx.beginPath(); ctx.moveTo(hx - 18, -78); ctx.quadraticCurveTo(hx - 20, -104, hx, -118); ctx.quadraticCurveTo(hx + 20, -104, hx + 18, -78); ctx.closePath(); ctx.fill();
+      });
+    } else if (key === 'xiamen') {
+      /* Gulangyu coastal hill + twin towers */
+      ctx.beginPath(); ctx.moveTo(-210, 0); ctx.quadraticCurveTo(-60, -82, 80, 0); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(64, 0); ctx.quadraticCurveTo(72, -138, 86, -138); ctx.lineTo(94, 0); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(100, 0); ctx.quadraticCurveTo(108, -138, 122, -138); ctx.lineTo(130, 0); ctx.closePath(); ctx.fill();
+    } else if (key === 'bali') {
+      /* Candi Bentar split temple gate + palm silhouettes */
+      ctx.beginPath(); ctx.moveTo(-84, 0); ctx.lineTo(-84, -36); ctx.lineTo(-68, -68); ctx.lineTo(-48, -104); ctx.lineTo(-28, -136); ctx.lineTo(-22, -136); ctx.lineTo(-22, 0); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(84, 0); ctx.lineTo(84, -36); ctx.lineTo(68, -68); ctx.lineTo(48, -104); ctx.lineTo(28, -136); ctx.lineTo(22, -136); ctx.lineTo(22, 0); ctx.closePath(); ctx.fill();
+      ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(-144, 0); ctx.quadraticCurveTo(-132, -62, -152, -108); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(144, 0); ctx.quadraticCurveTo(132, -62, 152, -108); ctx.stroke();
+    } else if (key === 'phuket') {
+      /* Andaman limestone karst islands + longtail boat */
+      ctx.beginPath(); ctx.moveTo(-190, 0); ctx.lineTo(-150, -96); ctx.lineTo(-110, -118); ctx.lineTo(-76, -84); ctx.lineTo(-48, 0); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(28, 0); ctx.lineTo(54, -126); ctx.lineTo(74, -134); ctx.lineTo(94, -110); ctx.lineTo(116, 0); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-40, -8); ctx.lineTo(18, -8); ctx.lineTo(36, -34); ctx.lineTo(26, -34); ctx.lineTo(10, -16); ctx.lineTo(-32, -16); ctx.closePath(); ctx.fill();
+    } else if (key === 'chiangmai') {
+      /* Wat Phra That Doi Suthep golden chedi */
+      ctx.fillRect(-62, -26, 124, 26); ctx.fillRect(-44, -52, 88, 26);
+      ctx.beginPath(); ctx.moveTo(-34, -52); ctx.quadraticCurveTo(-28, -94, 0, -152); ctx.quadraticCurveTo(28, -94, 34, -52); ctx.closePath(); ctx.fill();
+    } else if (key === 'hanoi') {
+      /* Ha Long Bay karst peaks + One Pillar Pagoda */
+      ctx.beginPath(); ctx.moveTo(-210, 0); ctx.lineTo(-144, -84); ctx.lineTo(-86, -42); ctx.lineTo(-22, -108); ctx.lineTo(44, -46); ctx.lineTo(116, -92); ctx.lineTo(210, 0); ctx.closePath(); ctx.fill();
+    } else if (key === 'danang') {
+      /* Golden Bridge curved deck & giant stone hands */
+      ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(-210, -68); ctx.quadraticCurveTo(0, -108, 210, -68); ctx.stroke();
+      ctx.fillRect(-72, -78, 26, 78); ctx.fillRect(46, -78, 26, 78);
+      ctx.beginPath(); ctx.arc(-59, -82, 22, 0, Math.PI * 2); ctx.arc(59, -82, 22, 0, Math.PI * 2); ctx.fill();
+    } else if (key === 'penang') {
+      /* Penang Bridge cable-stayed twin towers */
+      [-58, 58].forEach(function (px) {
+        ctx.beginPath(); ctx.moveTo(px - 10, 0); ctx.lineTo(px - 4, -138); ctx.lineTo(px + 4, -138); ctx.lineTo(px + 10, 0); ctx.closePath(); ctx.fill();
+        ctx.lineWidth = 2;
+        [-48, -28, 28, 48].forEach(function (dx) { ctx.beginPath(); ctx.moveTo(px, -124); ctx.lineTo(px + dx, -30); ctx.stroke(); });
+      });
+      ctx.fillRect(-200, -32, 400, 10);
+    } else if (key === 'kinabalu') {
+      /* Mount Kinabalu jagged granite summit */
+      ctx.beginPath(); ctx.moveTo(-230, 0); ctx.lineTo(-124, -76); ctx.lineTo(-82, -112); ctx.lineTo(-42, -102); ctx.lineTo(-8, -142); ctx.lineTo(28, -118); ctx.lineTo(66, -128); ctx.lineTo(114, -84); ctx.lineTo(230, 0); ctx.closePath(); ctx.fill();
+    } else if (key === 'cebu') {
+      /* Tropical islands + Magellan's Cross pavilion */
+      ctx.fillRect(-48, -46, 96, 46);
+      ctx.beginPath(); ctx.moveTo(-64, -46); ctx.lineTo(0, -108); ctx.lineTo(64, -46); ctx.closePath(); ctx.fill();
+      ctx.fillRect(-3, -136, 6, 30); ctx.fillRect(-12, -126, 24, 5);
+    } else if (key === 'jakarta') {
+      /* Monas National Monument obelisk */
+      ctx.fillRect(-54, -26, 108, 26); ctx.fillRect(-10, -132, 20, 108);
+      ctx.beginPath(); ctx.moveTo(-20, -130); ctx.lineTo(20, -130); ctx.lineTo(12, -120); ctx.lineTo(-12, -120); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-8, -130); ctx.quadraticCurveTo(0, -158, 8, -130); ctx.closePath(); ctx.fill();
+    } else if (key === 'cambodia') {
+      /* Angkor Wat five lotus towers */
+      ctx.fillRect(-130, -36, 260, 36);
+      [[-92, 74], [-46, 102], [0, 140], [46, 102], [92, 74]].forEach(function (t) {
+        ctx.beginPath(); ctx.moveTo(t[0] - 18, -36); ctx.quadraticCurveTo(t[0] - 16, -t[1] * 0.72, t[0], -t[1]); ctx.quadraticCurveTo(t[0] + 16, -t[1] * 0.72, t[0] + 18, -36); ctx.closePath(); ctx.fill();
+      });
+    } else if (key === 'india') {
+      /* Taj Mahal grand dome + four minarets */
+      ctx.fillRect(-84, -64, 168, 64);
+      ctx.beginPath(); ctx.moveTo(-42, -64); ctx.quadraticCurveTo(-48, -118, 0, -142); ctx.quadraticCurveTo(48, -118, 42, -64); ctx.closePath(); ctx.fill();
+      [-124, -96, 96, 124].forEach(function (mx) { ctx.fillRect(mx - 4, -108, 8, 108); });
+      ctx.fillStyle = cutColor; ctx.beginPath(); ctx.arc(0, -24, 18, Math.PI, 0); ctx.lineTo(18, 0); ctx.lineTo(-18, 0); ctx.closePath(); ctx.fill();
+    } else if (key === 'maldives') {
+      /* Overwater bungalow on stilts + curving coconut palms */
+      ctx.fillRect(-46, -24, 8, 24); ctx.fillRect(38, -24, 8, 24); ctx.fillRect(-56, -30, 112, 8);
+      ctx.fillRect(-40, -68, 80, 38);
+      ctx.beginPath(); ctx.moveTo(-64, -64); ctx.lineTo(0, -110); ctx.lineTo(64, -64); ctx.closePath(); ctx.fill();
+      ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(-124, 0); ctx.quadraticCurveTo(-110, -66, -138, -112); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(-154, -108, 22, 5, -0.4, 0, Math.PI * 2); ctx.ellipse(-122, -112, 22, 5, 0.3, 0, Math.PI * 2); ctx.fill();
+    } else if (key === 'kathmandu') {
+      /* Himalayan peaks + Boudhanath Stupa */
+      ctx.beginPath(); ctx.moveTo(-240, 0); ctx.lineTo(-136, -108); ctx.lineTo(-68, -62); ctx.lineTo(0, -144); ctx.lineTo(74, -66); ctx.lineTo(148, -114); ctx.lineTo(240, 0); ctx.closePath(); ctx.fill();
+    } else if (key === 'abudhabi') {
+      /* Sheikh Zayed Grand Mosque domes & minarets */
+      ctx.fillRect(-110, -48, 220, 48);
+      [[-64, 30], [0, 46], [64, 30]].forEach(function (d) { ctx.beginPath(); ctx.arc(d[0], -48, d[1], Math.PI, 0); ctx.fill(); });
+      [-132, 132].forEach(function (mx) { ctx.fillRect(mx - 5, -132, 10, 132); ctx.beginPath(); ctx.moveTo(mx - 6, -132); ctx.lineTo(mx, -152); ctx.lineTo(mx + 6, -132); ctx.closePath(); ctx.fill(); });
+    } else if (key === 'doha') {
+      /* Museum of Islamic Art stepped geometric pyramid */
+      ctx.fillRect(-92, -38, 184, 38); ctx.fillRect(-66, -74, 132, 36); ctx.fillRect(-44, -112, 88, 38); ctx.fillRect(-26, -138, 52, 26);
+    } else if (key === 'istanbul') {
+      /* Blue Mosque / Hagia Sophia dome + 6 slender minarets */
+      ctx.fillRect(-86, -54, 172, 54);
+      ctx.beginPath(); ctx.arc(0, -54, 58, Math.PI, 0); ctx.fill();
+      [-138, -104, -74, 74, 104, 138].forEach(function (mx, mi) {
+        var mh = (mi === 1 || mi === 4) ? 144 : 126;
+        ctx.fillRect(mx - 4, -mh, 8, mh);
+        ctx.beginPath(); ctx.moveTo(mx - 5, -mh); ctx.lineTo(mx, -mh - 16); ctx.lineTo(mx + 5, -mh); ctx.closePath(); ctx.fill();
+      });
+    } else if (key === 'cairo') {
+      /* Great Pyramids of Giza */
+      ctx.beginPath(); ctx.moveTo(-210, 0); ctx.lineTo(-104, -126); ctx.lineTo(2, 0); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-46, 0); ctx.lineTo(44, -104); ctx.lineTo(134, 0); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(96, 0); ctx.lineTo(154, -66); ctx.lineTo(212, 0); ctx.closePath(); ctx.fill();
+    } else if (key === 'capetown') {
+      /* Table Mountain flat mesa + Lion's Head */
+      ctx.beginPath(); ctx.moveTo(-230, 0); ctx.lineTo(-150, -68); ctx.lineTo(-116, -52); ctx.lineTo(-84, -114); ctx.lineTo(96, -114); ctx.lineTo(148, -64); ctx.lineTo(230, 0); ctx.closePath(); ctx.fill();
+    } else if (key === 'morocco') {
+      /* Koutoubia Minaret + horseshoe arch */
+      ctx.fillRect(-26, -132, 52, 132); ctx.fillRect(-16, -148, 32, 16);
+      ctx.beginPath(); ctx.arc(0, -154, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.fillRect(-110, -56, 84, 56); ctx.fillRect(26, -56, 84, 56);
+    } else if (key === 'brisbane') {
+      /* Story Bridge steel cantilever arch */
+      ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.moveTo(-200, -24); ctx.lineTo(-110, -96); ctx.lineTo(-34, -54); ctx.lineTo(34, -54); ctx.lineTo(110, -96); ctx.lineTo(200, -24); ctx.stroke();
+      ctx.fillRect(-210, -28, 420, 10);
+      ctx.fillRect(-116, -96, 12, 96); ctx.fillRect(104, -96, 12, 96);
+    } else if (key === 'perth') {
+      /* Swan Bell Tower glass spire */
+      ctx.beginPath(); ctx.moveTo(-22, 0); ctx.lineTo(-12, -118); ctx.lineTo(0, -158); ctx.lineTo(12, -118); ctx.lineTo(22, 0); ctx.closePath(); ctx.fill();
+      ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-58, 0); ctx.quadraticCurveTo(-48, -86, -12, -116); ctx.moveTo(58, 0); ctx.quadraticCurveTo(48, -86, 12, -116); ctx.stroke();
+    } else if (key === 'queenstown') {
+      /* The Remarkables jagged alpine range over Lake Wakatipu */
+      ctx.beginPath(); ctx.moveTo(-240, 0); ctx.lineTo(-162, -92); ctx.lineTo(-118, -68); ctx.lineTo(-64, -134); ctx.lineTo(-16, -86); ctx.lineTo(42, -144); ctx.lineTo(106, -78); ctx.lineTo(164, -110); ctx.lineTo(240, 0); ctx.closePath(); ctx.fill();
+    } else if (key === 'southpacific') {
+      /* Bora Bora Mount Otemanu volcanic peak + palms */
+      ctx.beginPath(); ctx.moveTo(-210, 0); ctx.lineTo(-96, -58); ctx.lineTo(-34, -138); ctx.lineTo(12, -114); ctx.lineTo(54, -124); ctx.lineTo(126, -46); ctx.lineTo(210, 0); ctx.closePath(); ctx.fill();
+    } else if (key === 'edinburgh') {
+      /* Edinburgh Castle atop Castle Rock crag */
+      ctx.beginPath(); ctx.moveTo(-190, 0); ctx.lineTo(-124, -74); ctx.lineTo(124, -74); ctx.lineTo(190, 0); ctx.closePath(); ctx.fill();
+      ctx.fillRect(-76, -118, 44, 46); ctx.fillRect(-24, -134, 48, 62); ctx.fillRect(32, -114, 44, 42);
+      ctx.beginPath(); ctx.moveTo(-28, -134); ctx.lineTo(0, -156); ctx.lineTo(28, -134); ctx.closePath(); ctx.fill();
+    } else if (key === 'manchester') {
+      /* Beetham Tower stepped cantilever + Town Hall spire */
+      ctx.fillRect(-68, -144, 34, 144); ctx.fillRect(-68, -144, 48, 66);
+      ctx.fillRect(16, -96, 56, 96); ctx.beginPath(); ctx.moveTo(32, -96); ctx.lineTo(44, -152); ctx.lineTo(56, -96); ctx.closePath(); ctx.fill();
+    } else if (key === 'dublin') {
+      /* Ha'penny Bridge iron arch + Spire of Dublin */
+      ctx.beginPath(); ctx.moveTo(-164, 0); ctx.quadraticCurveTo(0, -84, 164, 0); ctx.lineTo(164, -14); ctx.quadraticCurveTo(0, -98, -164, -14); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-4, 0); ctx.lineTo(0, -162); ctx.lineTo(4, 0); ctx.closePath(); ctx.fill();
+    } else if (key === 'barcelona') {
+      /* Sagrada Familia iconic tall tapered spires */
+      [[-58, 124], [-22, 148], [22, 148], [58, 124]].forEach(function (s) {
+        ctx.beginPath(); ctx.moveTo(s[0] - 14, 0); ctx.quadraticCurveTo(s[0] - 11, -s[1] * 0.65, s[0], -s[1]); ctx.quadraticCurveTo(s[0] + 11, -s[1] * 0.65, s[0] + 14, 0); ctx.closePath(); ctx.fill();
+      });
+      ctx.fillRect(-76, -54, 152, 54);
+    } else if (key === 'madrid') {
+      /* Puerta de Alcala triple triumphal arch */
+      ctx.fillRect(-104, -92, 208, 92);
+      ctx.beginPath(); ctx.moveTo(-48, -92); ctx.lineTo(0, -124); ctx.lineTo(48, -92); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = cutColor;
+      [-58, 0, 58].forEach(function (ax) { ctx.beginPath(); ctx.arc(ax, -32, 18, Math.PI, 0); ctx.lineTo(ax + 18, 0); ctx.lineTo(ax - 18, 0); ctx.closePath(); ctx.fill(); });
+    } else if (key === 'venice') {
+      /* St. Mark's Campanile + Basilica domes */
+      ctx.fillRect(-76, -120, 26, 120);
+      ctx.beginPath(); ctx.moveTo(-80, -120); ctx.lineTo(-63, -158); ctx.lineTo(-46, -120); ctx.closePath(); ctx.fill();
+      ctx.fillRect(-20, -62, 134, 62);
+      [8, 48, 88].forEach(function (dx, di) { ctx.beginPath(); ctx.arc(dx, -62, di === 1 ? 26 : 19, Math.PI, 0); ctx.fill(); });
+    } else if (key === 'milan') {
+      /* Duomo di Milano gothic spires */
+      ctx.beginPath(); ctx.moveTo(-110, 0); ctx.lineTo(-110, -64); ctx.lineTo(0, -118); ctx.lineTo(110, -64); ctx.lineTo(110, 0); ctx.closePath(); ctx.fill();
+      for (var ms = -96; ms <= 96; ms += 24) {
+        var mh2 = 136 - Math.abs(ms) * 0.55;
+        ctx.beginPath(); ctx.moveTo(ms - 4, -50); ctx.lineTo(ms, -mh2); ctx.lineTo(ms + 4, -50); ctx.closePath(); ctx.fill();
+      }
+    } else if (key === 'berlin') {
+      /* Brandenburg Gate + Fernsehturm TV Tower */
+      ctx.fillRect(-114, -76, 132, 14); ctx.fillRect(-94, -92, 92, 16);
+      [-104, -80, -56, -32, -8, 12].forEach(function (bx) { ctx.fillRect(bx - 4, -64, 8, 64); });
+      ctx.fillRect(84, -158, 6, 158); ctx.beginPath(); ctx.arc(87, -112, 18, 0, Math.PI * 2); ctx.fill();
+    } else if (key === 'munich') {
+      /* Frauenkirche twin onion-domed towers */
+      [-46, 46].forEach(function (mx) {
+        ctx.fillRect(mx - 18, -124, 36, 124);
+        ctx.beginPath(); ctx.arc(mx, -124, 18, Math.PI, 0); ctx.fill();
+        ctx.fillRect(mx - 2, -150, 4, 14);
+      });
+      ctx.fillRect(-46, -68, 92, 68);
+    } else if (key === 'vienna') {
+      /* St. Stephen's gothic spire + Giant Ferris Wheel */
+      ctx.beginPath(); ctx.moveTo(-64, 0); ctx.lineTo(-50, -148); ctx.lineTo(-36, 0); ctx.closePath(); ctx.fill();
+      ctx.lineWidth = 4.5; ctx.beginPath(); ctx.arc(62, -68, 48, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(42, 0); ctx.lineTo(62, -68); ctx.lineTo(82, 0); ctx.stroke();
+    } else if (key === 'prague') {
+      /* Charles Bridge gothic towers & arched spans */
+      ctx.fillRect(-160, -28, 320, 28);
+      ctx.fillRect(-84, -104, 32, 104); ctx.beginPath(); ctx.moveTo(-90, -104); ctx.lineTo(-68, -148); ctx.lineTo(-46, -104); ctx.closePath(); ctx.fill();
+      ctx.fillRect(52, -96, 30, 96); ctx.beginPath(); ctx.moveTo(46, -96); ctx.lineTo(67, -138); ctx.lineTo(88, -96); ctx.closePath(); ctx.fill();
+    } else if (key === 'budapest') {
+      /* Hungarian Parliament grand dome + gothic spires */
+      ctx.fillRect(-146, -54, 292, 54);
+      ctx.beginPath(); ctx.moveTo(-28, -54); ctx.quadraticCurveTo(-24, -118, 0, -148); ctx.quadraticCurveTo(24, -118, 28, -54); ctx.closePath(); ctx.fill();
+      [-92, -46, 46, 92].forEach(function (px) { ctx.beginPath(); ctx.moveTo(px - 6, -54); ctx.lineTo(px, -112); ctx.lineTo(px + 6, -54); ctx.closePath(); ctx.fill(); });
+    } else if (key === 'lisbon') {
+      /* Belem Tower + 25 de Abril suspension bridge */
+      ctx.fillRect(-114, -106, 48, 106); ctx.fillRect(-124, -44, 68, 44);
+      ctx.fillRect(36, -124, 10, 124); ctx.fillRect(136, -124, 10, 124);
+      ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(-30, -34); ctx.quadraticCurveTo(41, -120, 41, -120); ctx.quadraticCurveTo(91, -40, 141, -120); ctx.stroke();
+      ctx.fillRect(-30, -34, 210, 8);
+    } else if (key === 'athens') {
+      /* Parthenon Acropolis columns & pediment */
+      ctx.fillRect(-122, -16, 244, 16); ctx.fillRect(-112, -94, 224, 14);
+      ctx.beginPath(); ctx.moveTo(-124, -94); ctx.lineTo(0, -134); ctx.lineTo(124, -94); ctx.closePath(); ctx.fill();
+      for (var ac = -94; ac <= 94; ac += 27) { ctx.fillRect(ac - 5, -82, 10, 66); }
+    } else if (key === 'iceland') {
+      /* Hallgrimskirkja stepped basalt-column church */
+      for (var ic = -6; ic <= 6; ic++) {
+        var ih = 152 - Math.abs(ic) * 18;
+        ctx.fillRect(ic * 16 - 7, -ih, 13, ih);
+      }
+    } else if (key === 'nordic') {
+      /* Helsinki Cathedral / Nordic waterfront domes */
+      ctx.fillRect(-86, -58, 172, 58);
+      ctx.beginPath(); ctx.arc(0, -82, 34, Math.PI, 0); ctx.fill();
+      ctx.fillRect(-34, -82, 68, 28);
+      [-58, 58].forEach(function (nx) { ctx.fillRect(nx - 12, -88, 24, 34); ctx.beginPath(); ctx.arc(nx, -88, 12, Math.PI, 0); ctx.fill(); });
+    } else if (key === 'brussels') {
+      /* Atomium spheres & diagonal tubes */
+      var pts = [[0, -142], [-56, -104], [56, -104], [0, -78], [-56, -46], [56, -46], [0, -18]];
+      ctx.lineWidth = 4;
+      [[0,1],[0,2],[0,3],[1,4],[2,5],[3,4],[3,5],[4,6],[5,6],[1,3],[2,3]].forEach(function (e) {
+        ctx.beginPath(); ctx.moveTo(pts[e[0]][0], pts[e[0]][1]); ctx.lineTo(pts[e[1]][0], pts[e[1]][1]); ctx.stroke();
+      });
+      pts.forEach(function (pt) { ctx.beginPath(); ctx.arc(pt[0], pt[1], 14, 0, Math.PI * 2); ctx.fill(); });
+    } else if (key === 'moscow') {
+      /* St. Basil's Cathedral ornate onion domes */
+      ctx.fillRect(-74, -64, 148, 64);
+      [[-56, 106, 16], [-24, 126, 18], [0, 152, 22], [24, 126, 18], [56, 106, 16]].forEach(function (d) {
+        ctx.fillRect(d[0] - d[2] * 0.6, -d[1] + 24, d[2] * 1.2, d[1] - 64);
+        ctx.beginPath(); ctx.moveTo(d[0] - d[2], -d[1] + 24); ctx.quadraticCurveTo(d[0] - d[2], -d[1] + 4, d[0], -d[1] - 12); ctx.quadraticCurveTo(d[0] + d[2], -d[1] + 4, d[0] + d[2], -d[1] + 24); ctx.closePath(); ctx.fill();
+      });
+    } else if (key === 'seattle') {
+      /* Space Needle saucer & tripod legs */
+      ctx.beginPath(); ctx.moveTo(-36, 0); ctx.quadraticCurveTo(-8, -54, -10, -110); ctx.lineTo(10, -110); ctx.quadraticCurveTo(8, -54, 36, 0); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(0, -114, 48, 12, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillRect(-2, -158, 4, 40);
+    } else if (key === 'chicago') {
+      /* Willis Tower stepped skyscraper + twin antennas */
+      ctx.fillRect(-38, -76, 76, 76); ctx.fillRect(-28, -108, 56, 34); ctx.fillRect(-18, -132, 36, 26);
+      ctx.fillRect(-12, -160, 3, 30); ctx.fillRect(9, -160, 3, 30);
+    } else if (key === 'washington') {
+      /* US Capitol Dome + Washington Monument obelisk */
+      ctx.fillRect(-130, -48, 176, 48);
+      ctx.beginPath(); ctx.arc(-42, -56, 38, Math.PI, 0); ctx.fill();
+      ctx.fillRect(-46, -108, 8, 18);
+      ctx.beginPath(); ctx.moveTo(82, 0); ctx.lineTo(86, -138); ctx.lineTo(92, -154); ctx.lineTo(98, -138); ctx.lineTo(102, 0); ctx.closePath(); ctx.fill();
+    } else if (key === 'boston') {
+      /* Zakim Cable-Stayed Bridge twin inverted-Y towers */
+      [-58, 58].forEach(function (bx) {
+        ctx.beginPath(); ctx.moveTo(bx - 16, 0); ctx.lineTo(bx - 4, -136); ctx.lineTo(bx + 4, -136); ctx.lineTo(bx + 16, 0); ctx.closePath(); ctx.fill();
+        ctx.lineWidth = 2;
+        [-44, -24, 24, 44].forEach(function (dx) { ctx.beginPath(); ctx.moveTo(bx, -124); ctx.lineTo(bx + dx, -26); ctx.stroke(); });
+      });
+      ctx.fillRect(-180, -28, 360, 8);
+    } else if (key === 'hawaii') {
+      /* Diamond Head crater + swaying palm trees */
+      ctx.beginPath(); ctx.moveTo(-220, 0); ctx.lineTo(-110, -86); ctx.lineTo(-42, -74); ctx.lineTo(54, -98); ctx.lineTo(136, -54); ctx.lineTo(220, 0); ctx.closePath(); ctx.fill();
+      ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(-142, 0); ctx.quadraticCurveTo(-132, -62, -152, -108); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(-168, -106, 20, 5, -0.35, 0, Math.PI * 2); ctx.ellipse(-136, -108, 20, 5, 0.35, 0, Math.PI * 2); ctx.fill();
+    } else if (key === 'vegas') {
+      /* Stratosphere Tower + desert skyline */
+      ctx.beginPath(); ctx.moveTo(-14, 0); ctx.lineTo(-6, -118); ctx.lineTo(6, -118); ctx.lineTo(14, 0); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(0, -120, 22, 9, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillRect(-2, -156, 4, 34);
+      ctx.beginPath(); ctx.moveTo(52, 0); ctx.lineTo(96, -72); ctx.lineTo(140, 0); ctx.closePath(); ctx.fill();
+    } else if (key === 'rockies') {
+      /* Canadian Rockies / Banff jagged alpine peaks */
+      ctx.beginPath(); ctx.moveTo(-240, 0); ctx.lineTo(-152, -104); ctx.lineTo(-96, -56); ctx.lineTo(-32, -142); ctx.lineTo(28, -74); ctx.lineTo(92, -132); ctx.lineTo(156, -68); ctx.lineTo(240, 0); ctx.closePath(); ctx.fill();
+    } else if (key === 'montreal') {
+      /* Biosphere geodesic dome + skyline */
+      ctx.beginPath(); ctx.arc(0, -56, 56, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = cutColor; ctx.lineWidth = 2;
+      for (var ma = -40; ma <= 40; ma += 20) {
+        ctx.beginPath(); ctx.moveTo(ma, -112); ctx.lineTo(ma, 0); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-56, -56 + ma); ctx.lineTo(56, -56 + ma); ctx.stroke();
+      }
+    } else if (key === 'rio') {
+      /* Sugarloaf Mountain + Christ the Redeemer on Corcovado */
+      ctx.beginPath(); ctx.moveTo(-200, 0); ctx.quadraticCurveTo(-110, -104, -36, 0); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(16, 0); ctx.lineTo(74, -92); ctx.lineTo(132, 0); ctx.closePath(); ctx.fill();
+      ctx.fillRect(70, -138, 8, 48); ctx.fillRect(50, -128, 48, 7);
+    } else if (key === 'peru') {
+      /* Machu Picchu Huayna Picchu peak + Inca terraces */
+      ctx.beginPath(); ctx.moveTo(-220, 0); ctx.lineTo(-112, -62); ctx.lineTo(-28, -142); ctx.lineTo(36, -68); ctx.lineTo(116, -98); ctx.lineTo(220, 0); ctx.closePath(); ctx.fill();
+    } else if (key === 'mexico') {
+      /* Chichen Itza stepped Mayan pyramid */
+      for (var mp = 0; mp < 6; mp++) {
+        var mw = 190 - mp * 26, my = -18 - mp * 18;
+        ctx.fillRect(-mw / 2, my, mw, 16);
+      }
+      ctx.fillRect(-20, -142, 40, 22);
+    } else if (key === 'buenosaires') {
+      /* Obelisco de Buenos Aires */
+      ctx.beginPath(); ctx.moveTo(-14, 0); ctx.lineTo(-8, -138); ctx.lineTo(0, -158); ctx.lineTo(8, -138); ctx.lineTo(14, 0); ctx.closePath(); ctx.fill();
+      ctx.fillRect(-130, -46, 38, 46); ctx.fillRect(92, -54, 42, 54);
     } else {
       var winW = 104, winH = 136, wx = -winW / 2, wy = -winH - 12;
       ctx.lineWidth = 3.5; drawRoundedRectPath(ctx, wx, wy, winW, winH, 50); ctx.stroke();
@@ -838,7 +1274,9 @@
     var quoteMarkH = 38;
     var gapBetween = feelingText ? 42 : 0;
     var totalContentH = quoteMarkH + storyLines.length * storyLineH + gapBetween + feelingH;
-    var blockStartY = topY + Math.max(0, Math.round((zoneH - totalContentH) * 0.34));
+    var isShort = (storyText.length + (feelingText ? feelingText.length : 0)) < 100;
+    var centerRatio = isShort ? 0.48 : 0.34;
+    var blockStartY = topY + Math.max(0, Math.round((zoneH - totalContentH) * centerRatio));
 
     /* Optional subtle passport / postcard writing rules */
     if (lined) {
@@ -1008,162 +1446,391 @@
     }
   }
 
-  /* Format 1: Modern Editorial Boarding Pass ('paper') */
-  function renderBoardingPass(ctx, W, H, info, theme, assets, lang, isStory, fontSans, fontDisplay) {
-    var padX = 72, cardX = padX, cardW = W - padX * 2, innerPad = 56, contentW = cardW - innerPad * 2;
-    var topY = isStory ? 222 : 84, stubH = isStory ? 250 : 208, stubGap = 18;
-    var totalTicketH = isStory ? 1456 : 1180, mainH = totalTicketH - stubH - stubGap, stubY = topY + mainH + stubGap;
-
-    fillPaperPanel(ctx, cardX, topY, cardW, mainH, 26, theme, theme.topBar);
-    fillPaperPanel(ctx, cardX, stubY, cardW, stubH, 24, theme, null);
-
-    ctx.save();
-    ctx.strokeStyle = theme.coverInk; ctx.lineWidth = 2; ctx.setLineDash([7, 9]);
-    ctx.beginPath(); ctx.moveTo(cardX + 36, topY + mainH + stubGap / 2); ctx.lineTo(cardX + cardW - 36, topY + mainH + stubGap / 2); ctx.stroke();
-    ctx.restore();
-
-    var headerH = isStory ? 142 : 120;
-    var logoY = topY + Math.round((headerH - 52) / 2) + 4;
-    drawBrandHeaderLockup(ctx, cardX + innerPad, logoY, assets.logoColoured, assets.anniBlue, theme.divider, theme.accent, fontDisplay);
-
-    /* Corner 10 medallion */
-    ctx.save();
-    drawRoundedRectPath(ctx, cardX, topY, cardW, headerH, 26); ctx.clip();
-    var medR = isStory ? 114 : 98;
-    ctx.beginPath(); ctx.arc(cardX + cardW - 14, topY + 24, medR, 0, Math.PI * 2);
-    ctx.fillStyle = theme.medallionBg; ctx.fill();
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.20)'; ctx.lineWidth = 1.6;
-    ctx.beginPath(); ctx.arc(cardX + cardW - 14, topY + 24, medR - 9, 0, Math.PI * 2); ctx.stroke();
-    if (assets.anniWhite) {
-      var mh = isStory ? 60 : 50, mw = Math.round(assets.anniWhite.width * (mh / assets.anniWhite.height));
-      ctx.drawImage(assets.anniWhite, cardX + cardW - mw - 26, topY + 34, mw, mh);
+  /* Helper: Draw serrated zigzag edge path (Japan Landing Permission sticker) */
+  function drawSerratedStickerPath(ctx, x, y, w, h, tooth) {
+    var step = tooth || 12;
+    var depth = 5;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    for (var tx = x; tx < x + w; tx += step) {
+      var nx = Math.min(tx + step, x + w);
+      ctx.lineTo((tx + nx) / 2, y - depth);
+      ctx.lineTo(nx, y);
     }
-    ctx.restore();
-
-    var skyTopY = topY + headerH, skyH = isStory ? 292 : 224;
-    drawScenicRouteBand(ctx, cardX, skyTopY, cardW, skyH, innerPad, info, theme, lang, isStory, fontSans, fontDisplay);
-
-    var metaY = skyTopY + skyH + (isStory ? 34 : 24);
-    drawMetadataRow(ctx, cardX, innerPad, contentW, metaY, [
-      { lbl: lang === 'zh-Hant' ? '出發年份' : 'YEAR', val: info.yearStr },
-      { lbl: lang === 'zh-Hant' ? '旅程類別' : 'CHAPTER', val: truncateStory(info.reasonLabel || '-', 20) },
-      { lbl: lang === 'zh-Hant' ? '旅客' : 'PASSENGER', val: truncateStory(info.authorStr, 18) }
-    ], theme, fontSans);
-
-    var bodyDivY = metaY + (isStory ? 80 : 70);
-    ctx.strokeStyle = theme.divider; ctx.lineWidth = 1.3;
-    ctx.beginPath(); ctx.moveTo(cardX + innerPad, bodyDivY); ctx.lineTo(cardX + cardW - innerPad, bodyDivY); ctx.stroke();
-
-    drawStoryBody(ctx, cardX + innerPad, bodyDivY + 30, topY + mainH - 36, contentW, info.storyText, info.feelingText, theme, lang, isStory, fontSans, false);
-    drawFooterStubContent(ctx, cardX, stubY, cardW, stubH, innerPad, info, theme, lang, isStory, fontSans, fontDisplay);
+    for (var ty = y; ty < y + h; ty += step) {
+      var ny = Math.min(ty + step, y + h);
+      ctx.lineTo(x + w + depth, (ty + ny) / 2);
+      ctx.lineTo(x + w, ny);
+    }
+    for (var bx = x + w; bx > x; bx -= step) {
+      var nbx = Math.max(bx - step, x);
+      ctx.lineTo((bx + nbx) / 2, y + h + depth);
+      ctx.lineTo(nbx, y + h);
+    }
+    for (var by = y + h; by > y; by -= step) {
+      var nby = Math.max(by - step, y);
+      ctx.lineTo(x - depth, (by + nby) / 2);
+      ctx.lineTo(x, nby);
+    }
+    ctx.closePath();
   }
 
-  /* Format 2: Archival Passport Visa Page ('dusk') */
+  /* Format 1: 2026 Apple Wallet Boarding Pass ('boarding') */
+  function renderBoardingPass(ctx, W, H, info, theme, assets, lang, isStory, fontSans, fontDisplay) {
+    var padX = 68, cardX = padX, cardW = W - padX * 2, innerPad = 52, contentW = cardW - innerPad * 2;
+    var topY = isStory ? 204 : 78;
+    var cardH = isStory ? 1512 : 1194;
+    var radius = 38;
+
+    /* Single sleek continuous Apple Wallet card with elevation shadow */
+    ctx.save();
+    ctx.shadowColor = theme.passShadow;
+    ctx.shadowBlur = 54;
+    ctx.shadowOffsetY = 22;
+    drawRoundedRectPath(ctx, cardX, topY, cardW, cardH, radius);
+    var pGrad = ctx.createLinearGradient(cardX, topY, cardX, topY + cardH);
+    pGrad.addColorStop(0, theme.passBg);
+    pGrad.addColorStop(1, theme.passBgEnd);
+    ctx.fillStyle = pGrad;
+    ctx.fill();
+    ctx.restore();
+
+    /* Clip entire Wallet pass */
+    ctx.save();
+    drawRoundedRectPath(ctx, cardX, topY, cardW, cardH, radius);
+    ctx.clip();
+
+    /* 2026 Apple Wallet rich tonal top header */
+    var headerH = isStory ? 132 : 108;
+    var hGrad = ctx.createLinearGradient(cardX, topY, cardX + cardW, topY + headerH);
+    hGrad.addColorStop(0, theme.walletHeaderBg);
+    hGrad.addColorStop(1, theme.walletHeaderBgEnd);
+    ctx.fillStyle = hGrad;
+    ctx.fillRect(cardX, topY, cardW, headerH);
+
+    /* White logo + 10 lockup on left of Wallet header */
+    var logoY = topY + Math.round((headerH - 46) / 2);
+    var curX = cardX + innerPad;
+    if (assets.logoWhite) {
+      var lh = 46, lw = Math.round(assets.logoWhite.width * (lh / assets.logoWhite.height));
+      ctx.drawImage(assets.logoWhite, curX, logoY, lw, lh);
+      curX += lw + 18;
+    }
+    if (assets.anniWhite) {
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(curX, logoY + 6); ctx.lineTo(curX, logoY + 40); ctx.stroke();
+      curX += 18;
+      var ah = 44, aw = Math.round(assets.anniWhite.width * (ah / assets.anniWhite.height));
+      ctx.drawImage(assets.anniWhite, curX, logoY + 1, aw, ah);
+    }
+
+    /* Right Wallet pill badge: year + distance */
+    var pillText = info.yearStr + (info.distKm > 0 ? ' · ' + formatKm(info.distKm) + ' KM' : '');
+    ctx.font = '700 20px ' + fontSans;
+    var pillW = Math.ceil(ctx.measureText(pillText).width) + 36;
+    var pillH = 44, pillX = cardX + cardW - innerPad - pillW, pillY = topY + Math.round((headerH - pillH) / 2);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+    drawRoundedRectPath(ctx, pillX, pillY, pillW, pillH, 22);
+    ctx.fill();
+    ctx.fillStyle = theme.walletHeaderInk;
+    ctx.textAlign = 'center';
+    ctx.fillText(pillText, pillX + pillW / 2, pillY + 29);
+
+    /* Apple Wallet Hero Route Strip with subtle destination silhouette */
+    var routeBandY = topY + headerH;
+    var routeBandH = isStory ? 268 : 206;
+    ctx.save();
+    var skyGrad = ctx.createLinearGradient(cardX, routeBandY, cardX, routeBandY + routeBandH);
+    skyGrad.addColorStop(0, theme.skyTop);
+    skyGrad.addColorStop(1, theme.skyBot);
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(cardX, routeBandY, cardW, routeBandH);
+    drawCitySilhouette(ctx, cardX, routeBandY, cardW, routeBandH, info.destCode, theme.silhouette, theme.silhouetteCut);
+    ctx.restore();
+
+    var codeY = routeBandY + (isStory ? 120 : 94);
+    if (info.destCode && !info.isHkgDest) {
+      ctx.textAlign = 'left';
+      ctx.fillStyle = theme.skyCodeInk;
+      ctx.font = '800 ' + (isStory ? 84 : 68) + 'px ' + fontDisplay;
+      ctx.fillText(info.originCode, cardX + innerPad, codeY);
+      ctx.fillStyle = theme.skyCityInk;
+      ctx.font = '600 23px ' + fontSans;
+      ctx.fillText(info.originCity, cardX + innerPad + 2, codeY + 38);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = theme.skyCodeInk;
+      ctx.font = '800 ' + (isStory ? 84 : 68) + 'px ' + fontDisplay;
+      ctx.fillText(info.destCode, cardX + cardW - innerPad, codeY);
+      ctx.fillStyle = theme.skyCityInk;
+      ctx.font = '600 23px ' + fontSans;
+      ctx.fillText(truncateStory(info.destCity, 18), cardX + cardW - innerPad - 2, codeY + 38);
+
+      /* Sleek iOS 26 horizontal flight track with live-progress pill */
+      var lineL = cardX + innerPad + 228;
+      var lineR = cardX + cardW - innerPad - 228;
+      var midX = cardX + cardW / 2;
+      var trackY = codeY - 26;
+      ctx.save();
+      ctx.strokeStyle = theme.skyArc;
+      ctx.lineWidth = 3;
+      ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(lineL, trackY); ctx.lineTo(lineR, trackY); ctx.stroke();
+      ctx.fillStyle = theme.skyAccent;
+      ctx.beginPath(); ctx.arc(lineL, trackY, 5.5, 0, Math.PI * 2); ctx.arc(lineR, trackY, 5.5, 0, Math.PI * 2); ctx.fill();
+      drawPlaneGlyph(ctx, midX, trackY, 32, theme.skyAccent);
+      ctx.restore();
+    } else {
+      ctx.textAlign = 'left';
+      ctx.fillStyle = theme.skyAccent;
+      ctx.font = '700 17px ' + fontSans;
+      ctx.fillText(lang === 'zh-Hant' ? '目的地' : 'DESTINATION', cardX + innerPad, routeBandY + 52);
+      ctx.fillStyle = theme.skyCodeInk;
+      ctx.font = '800 ' + (isStory ? 68 : 54) + 'px ' + fontDisplay;
+      ctx.fillText(truncateStory(info.destCity || 'Hong Kong', 20), cardX + innerPad, routeBandY + (isStory ? 130 : 108));
+    }
+
+    /* Rounded Apple Wallet 3-tile metadata strip */
+    var tileY = routeBandY + routeBandH + (isStory ? 34 : 24);
+    var tileH = isStory ? 96 : 82;
+    var tileGap = 16;
+    var tileW = Math.floor((contentW - tileGap * 2) / 3);
+    var tiles = [
+      { lbl: lang === 'zh-Hant' ? '出發年份' : 'YEAR', val: info.yearStr },
+      { lbl: lang === 'zh-Hant' ? '旅程類別' : 'CHAPTER', val: truncateStory(info.reasonLabel || '-', 16) },
+      { lbl: lang === 'zh-Hant' ? '旅客' : 'PASSENGER', val: truncateStory(info.authorStr, 15) }
+    ];
+    for (var ti = 0; ti < 3; ti++) {
+      var tx = cardX + innerPad + ti * (tileW + tileGap);
+      ctx.fillStyle = theme.walletTileBg;
+      drawRoundedRectPath(ctx, tx, tileY, tileW, tileH, 18);
+      ctx.fill();
+      ctx.textAlign = 'left';
+      ctx.fillStyle = theme.mutedInk;
+      ctx.font = '700 14px ' + fontSans;
+      ctx.fillText(tiles[ti].lbl, tx + 20, tileY + 32);
+      ctx.fillStyle = theme.titleInk;
+      ctx.font = '700 23px ' + fontSans;
+      ctx.fillText(tiles[ti].val, tx + 20, tileY + (isStory ? 68 : 62));
+    }
+
+    /* Story body + soft Apple Wallet reflection card (no vertical bar) */
+    var bodyStartY = tileY + tileH + (isStory ? 44 : 30);
+    var footerH = isStory ? 264 : 216;
+    var footerY = topY + cardH - footerH;
+
+    ctx.textAlign = 'left';
+    var bpShort = (info.storyText.length + info.feelingText.length) < 100;
+    var storyFontSize = isStory
+      ? (info.storyText.length > 140 ? 34 : (bpShort ? 48 : 42))
+      : (info.storyText.length > 120 ? 30 : (bpShort ? 40 : 36));
+    var storyLH = Math.round(storyFontSize * 1.44);
+    ctx.font = '600 ' + storyFontSize + 'px ' + fontSans;
+    var sLines = wrapLines(ctx, info.storyText || (lang === 'zh-Hant' ? '那張登機證還留著。' : 'Some paper still travels.'), contentW, isStory ? 6 : 3);
+    var fLines = [];
+    var boxH = 0;
+    if (info.feelingText) {
+      ctx.font = '500 ' + (isStory ? 25 : 22) + 'px ' + fontSans;
+      fLines = wrapLines(ctx, info.feelingText, contentW - 44, 3);
+      boxH = 44 + fLines.length * (isStory ? 34 : 30) + 18;
+    }
+    var gapH = fLines.length ? (isStory ? 28 : 18) : 0;
+    var totalBodyH = sLines.length * storyLH + gapH + boxH;
+    var availH = (footerY - 24) - bodyStartY;
+    var bpStartY = bodyStartY + Math.max(0, Math.round((availH - totalBodyH) * (bpShort ? 0.46 : 0.25)));
+
+    ctx.fillStyle = theme.bodyInk;
+    ctx.font = '600 ' + storyFontSize + 'px ' + fontSans;
+    var curY = bpStartY + storyFontSize;
+    for (var li = 0; li < sLines.length; li++) {
+      ctx.fillText(sLines[li], cardX + innerPad, curY + li * storyLH);
+    }
+    var afterStoryY = bpStartY + sLines.length * storyLH + gapH;
+
+    if (fLines.length && afterStoryY + boxH < footerY - 12) {
+      ctx.fillStyle = theme.walletTileBg;
+      drawRoundedRectPath(ctx, cardX + innerPad, afterStoryY, contentW, boxH, 18);
+      ctx.fill();
+      ctx.fillStyle = theme.accent;
+      ctx.font = '700 14px ' + fontSans;
+      ctx.fillText(lang === 'zh-Hant' ? '現在的感受' : 'HOW IT FEELS NOW', cardX + innerPad + 22, afterStoryY + 30);
+      ctx.fillStyle = theme.subInk;
+      ctx.font = '500 ' + (isStory ? 25 : 22) + 'px ' + fontSans;
+      for (var fi = 0; fi < fLines.length; fi++) {
+        ctx.fillText(fLines[fi], cardX + innerPad + 22, afterStoryY + 62 + fi * (isStory ? 34 : 30));
+      }
+    }
+
+    /* Subtle Wallet hairline before QR pass footer */
+    ctx.strokeStyle = theme.divider;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(cardX + innerPad, footerY); ctx.lineTo(cardX + cardW - innerPad, footerY); ctx.stroke();
+
+    drawFooterStubContent(ctx, cardX, footerY + 4, cardW, footerH - 8, innerPad, info, theme, lang, isStory, fontSans, fontDisplay);
+
+    ctx.restore();
+
+    /* Crisp glossy inner border rim */
+    ctx.strokeStyle = theme.passStroke;
+    ctx.lineWidth = 1.6;
+    drawRoundedRectPath(ctx, cardX, topY, cardW, cardH, radius);
+    ctx.stroke();
+  }
+
+  /* Format 2: Passport Visa Page with Japan Landing-Permission-Inspired Sticker ('passport') */
   function renderPassportPage(ctx, W, H, info, theme, assets, lang, isStory, fontSans, fontDisplay) {
-    var padX = 76, cardX = padX, cardW = W - padX * 2, innerPad = 58, contentW = cardW - innerPad * 2;
-    var topY = isStory ? 216 : 82, cardH = isStory ? 1472 : 1184;
+    var padX = 72, cardX = padX, cardW = W - padX * 2, innerPad = 54, contentW = cardW - innerPad * 2;
+    var topY = isStory ? 204 : 78, cardH = isStory ? 1512 : 1194;
 
     fillPaperPanel(ctx, cardX, topY, cardW, cardH, 24, theme, null);
 
-    /* Subtle passport security guilloche rings + inner security border */
+    /* Passport security guilloche rings + inner security frame + city watermark */
     ctx.save();
     drawRoundedRectPath(ctx, cardX, topY, cardW, cardH, 24); ctx.clip();
     ctx.strokeStyle = theme.guilloche; ctx.lineWidth = 1.5;
-    for (var r = 140; r <= 420; r += 46) {
-      ctx.beginPath(); ctx.arc(cardX + cardW * 0.5, topY + cardH * 0.48, r, 0, Math.PI * 2); ctx.stroke();
+    for (var r = 130; r <= 440; r += 44) {
+      ctx.beginPath(); ctx.arc(cardX + cardW * 0.5, topY + cardH * 0.54, r, 0, Math.PI * 2); ctx.stroke();
     }
-    ctx.strokeStyle = 'rgba(20, 94, 128, 0.22)'; ctx.lineWidth = 1.4;
+    drawCitySilhouette(ctx, cardX + 20, topY + cardH - (isStory ? 360 : 280), cardW - 40, isStory ? 340 : 260, info.destCode, theme.silhouette, theme.silhouetteCut);
+    ctx.strokeStyle = theme.stickerLine; ctx.lineWidth = 1.4;
     drawRoundedRectPath(ctx, cardX + 20, topY + 20, cardW - 40, cardH - 40, 14); ctx.stroke();
     ctx.restore();
 
-    /* Top Passport Header: ACHK | 10 + Page 10 indicator */
-    var curY = topY + 52;
+    /* Top Passport Page Header */
+    var curY = topY + 48;
     drawBrandHeaderLockup(ctx, cardX + innerPad, curY, assets.logoColoured, assets.anniBlue, theme.divider, theme.accent, fontDisplay);
     ctx.textAlign = 'right';
     ctx.fillStyle = theme.mutedInk;
-    ctx.font = '700 18px ' + fontSans;
-    ctx.fillText(lang === 'zh-Hant' ? '簽證頁 · 10' : 'VISA PAGE · 10', cardX + cardW - innerPad, curY + 34);
+    ctx.font = '700 17px ' + fontSans;
+    ctx.fillText(lang === 'zh-Hant' ? '護照內頁 · 10' : 'PASSPORT · PAGE 10', cardX + cardW - innerPad, curY + 32);
 
-    /* Passport Entry Stamp + Destination Block */
-    var heroTop = curY + (isStory ? 84 : 68);
-    var heroH = isStory ? 270 : 210;
+    /* Japan Landing-Permission-Inspired Serrated Sticker */
+    var stW = contentW;
+    var stH = isStory ? 610 : 510;
+    var stX = cardX + innerPad;
+    var stY = curY + (isStory ? 74 : 62);
 
-    /* Subtle city silhouette watermark behind destination */
-    drawCitySilhouette(ctx, cardX + 22, heroTop, cardW - 44, heroH, info.destCode, theme.silhouette, theme.silhouetteCut);
-
-    /* Authentic Tilted Ink Entry Stamp on top-right */
     ctx.save();
-    var stampCx = cardX + cardW - innerPad - 98;
-    var stampCy = heroTop + (isStory ? 102 : 84);
-    ctx.translate(stampCx, stampCy);
-    ctx.rotate(-0.14);
-    ctx.strokeStyle = theme.stampRed;
-    ctx.lineWidth = 3.2;
-    drawRoundedRectPath(ctx, -96, -54, 192, 108, 16); ctx.stroke();
-    ctx.lineWidth = 1.2;
-    drawRoundedRectPath(ctx, -88, -46, 176, 92, 11); ctx.stroke();
-    ctx.fillStyle = theme.stampRed;
-    ctx.textAlign = 'center';
-    ctx.font = '700 15px ' + fontSans;
-    ctx.fillText(lang === 'zh-Hant' ? '出境印記' : 'IMMIGRATION', 0, -20);
-    ctx.font = '800 32px ' + fontDisplay;
-    ctx.fillText((info.destCode || 'HKG') + ' · ' + info.yearStr, 0, 14);
-    ctx.font = '700 14px ' + fontSans;
-    ctx.fillText(info.distKm > 0 ? ('HKG → ' + info.destCode + ' · ' + formatKm(info.distKm) + ' KM') : 'AVIATION COLLECTIVE HK', 0, 36);
+    /* Subtle realistic sticker shadow */
+    ctx.shadowColor = 'rgba(15, 23, 36, 0.16)';
+    ctx.shadowBlur = 20;
+    ctx.shadowOffsetY = 8;
+    drawSerratedStickerPath(ctx, stX, stY, stW, stH, 16);
+    ctx.fillStyle = theme.stickerBg;
+    ctx.fill();
     ctx.restore();
 
-    /* Left Destination Display */
-    ctx.textAlign = 'left';
-    ctx.fillStyle = theme.accent;
-    ctx.font = '700 16px ' + fontSans;
-    ctx.fillText(lang === 'zh-Hant' ? '目的地 / DESTINATION' : 'DESTINATION / ENTRY', cardX + innerPad, heroTop + 44);
+    /* Fine serrated outline + wavy security pattern inside upper 62% of sticker */
+    ctx.save();
+    drawSerratedStickerPath(ctx, stX, stY, stW, stH, 16);
+    ctx.clip();
+
+    var upperH = Math.round(stH * 0.62);
+    /* Subtle wavy security guilloche lines inside official box */
+    ctx.strokeStyle = theme.stickerLine;
+    ctx.lineWidth = 1;
+    for (var wy = stY + 14; wy < stY + upperH; wy += 10) {
+      ctx.beginPath();
+      for (var wx = stX + 16; wx <= stX + stW - 16; wx += 28) {
+        var wave = Math.sin((wx - stX) * 0.08 + wy * 0.12) * 3.5;
+        if (wx === stX + 16) ctx.moveTo(wx, wy + wave);
+        else ctx.lineTo(wx, wy + wave);
+      }
+      ctx.stroke();
+    }
+
+    /* Official double-line rectangular stamp box (inspired by Japan Landing Permission) */
+    var bx = stX + 24, by = stY + 20, bw = stW - 48, bh = upperH - 28;
+    ctx.strokeStyle = theme.titleInk;
+    ctx.lineWidth = 2.6;
+    ctx.strokeRect(bx, by, bw, bh);
+
+    /* Top official header */
+    ctx.textAlign = 'center';
     ctx.fillStyle = theme.titleInk;
-    ctx.font = '800 ' + (isStory ? 66 : 54) + 'px ' + fontDisplay;
-    ctx.fillText(truncateStory(info.destCity || info.destCode || 'Hong Kong', 14), cardX + innerPad, heroTop + (isStory ? 120 : 102));
+    ctx.font = '700 17px ' + fontSans;
+    ctx.fillText('AVIATION COLLECTIVE HK', bx + bw / 2, by + 30);
+
+    ctx.font = '800 ' + (isStory ? 34 : 28) + 'px ' + fontDisplay;
+    ctx.fillText(lang === 'zh-Hant' ? '上 陸 紀 念' : 'LANDING MEMORY', bx + bw / 2, by + (isStory ? 72 : 62));
+
+    ctx.font = '700 16px ' + fontSans;
     ctx.fillStyle = theme.subInk;
-    ctx.font = '600 22px ' + fontSans;
-    var routeSub = (info.destCode && !info.isHkgDest)
-      ? (info.originCode + ' → ' + info.destCode + (info.distKm > 0 ? ' · ' + formatKm(info.distKm) + ' KM' : ''))
-      : (info.destCode || 'HKG');
-    ctx.fillText(routeSub, cardX + innerPad, heroTop + (isStory ? 160 : 138));
+    ctx.fillText(lang === 'zh-Hant' ? 'TRAVEL PERMISSION · 10TH ANNIVERSARY' : '上陸紀念 · 10TH ANNIVERSARY', bx + bw / 2, by + (isStory ? 98 : 86));
 
-    /* Passport form hairline + 3-col data */
-    var metaY = heroTop + heroH + 16;
-    ctx.strokeStyle = theme.divider; ctx.lineWidth = 1.4;
-    ctx.beginPath(); ctx.moveTo(cardX + innerPad, metaY - 16); ctx.lineTo(cardX + cardW - innerPad, metaY - 16); ctx.stroke();
+    /* Structured official rows inside the sticker */
+    var rowStartY = by + (isStory ? 132 : 114);
+    var rowGap = isStory ? 44 : 36;
+    var rows = [
+      { k: lang === 'zh-Hant' ? '目的地 / Dest:' : 'Destination:', v: truncateStory((info.destCity || 'Hong Kong') + (info.destCode ? ' (' + info.destCode + ')' : ''), 26) },
+      { k: lang === 'zh-Hant' ? '出發年份 / Year:' : 'Date / Year:', v: info.yearStr + (info.distKm > 0 ? '  ·  ' + formatKm(info.distKm) + ' KM' : '') },
+      { k: lang === 'zh-Hant' ? '旅程類別 / Type:' : 'Chapter:', v: truncateStory(info.reasonLabel || '-', 24) },
+      { k: lang === 'zh-Hant' ? '持證人 / Holder:' : 'Holder:', v: truncateStory(info.authorStr, 24) }
+    ];
+    for (var ri = 0; ri < rows.length; ri++) {
+      var ry = rowStartY + ri * rowGap;
+      ctx.textAlign = 'left';
+      ctx.fillStyle = theme.subInk;
+      ctx.font = '600 18px ' + fontSans;
+      ctx.fillText(rows[ri].k, bx + 22, ry);
+      ctx.fillStyle = theme.titleInk;
+      ctx.font = '700 ' + (isStory ? 23 : 20) + 'px ' + fontSans;
+      ctx.fillText(rows[ri].v, bx + 210, ry);
+    }
 
-    drawMetadataRow(ctx, cardX, innerPad, contentW, metaY, [
-      { lbl: lang === 'zh-Hant' ? '年份 / YEAR' : 'YEAR', val: info.yearStr },
-      { lbl: lang === 'zh-Hant' ? '旅程 / CHAPTER' : 'CHAPTER', val: truncateStory(info.reasonLabel || '-', 18) },
-      { lbl: lang === 'zh-Hant' ? '持證人 / HOLDER' : 'HOLDER', val: truncateStory(info.authorStr, 16) }
-    ], theme, fontSans);
+    /* Bottom airport port bar inside box */
+    var portBarY = by + bh - 42;
+    ctx.strokeStyle = theme.titleInk;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.moveTo(bx, portBarY); ctx.lineTo(bx + bw, portBarY); ctx.stroke();
+    ctx.textAlign = 'center';
+    ctx.fillStyle = theme.titleInk;
+    ctx.font = '800 22px ' + fontDisplay;
+    var portStr = (info.destCode && !info.isHkgDest) ? (info.originCode + ' → ' + info.destCode) : (info.destCode || 'HKG');
+    ctx.fillText(portStr + '  (' + info.yearStr + ')', bx + bw / 2, portBarY + 29);
 
-    var bodyDivY = metaY + (isStory ? 80 : 70);
-    ctx.strokeStyle = theme.divider; ctx.lineWidth = 1.2;
-    ctx.beginPath(); ctx.moveTo(cardX + innerPad, bodyDivY); ctx.lineTo(cardX + cardW - innerPad, bodyDivY); ctx.stroke();
+    /* Lower sticker compartment: Serial numbers on left + Scannable QR on right (exact Japan sticker layout!) */
+    var lowY = stY + upperH + 14;
+    var lowH = stH - upperH - 28;
+    var qrSize = Math.min(isStory ? 184 : 154, lowH);
+    var qrX = stX + stW - 28 - qrSize;
+    var qrY = lowY + Math.round((lowH - qrSize) / 2);
 
-    /* Story Body with subtle passport journal lines */
-    var stubH = isStory ? 236 : 196;
-    var stubTopY = topY + cardH - stubH;
-    drawStoryBody(ctx, cardX + innerPad, bodyDivY + 28, stubTopY - 26, contentW, info.storyText, info.feelingText, theme, lang, isStory, fontSans, true);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = theme.mutedInk;
+    ctx.font = '700 16px ' + fontSans;
+    ctx.fillText(lang === 'zh-Hant' ? '檔案編號' : 'PERMIT NO.', stX + 30, lowY + 42);
+    ctx.fillStyle = theme.titleInk;
+    ctx.font = '700 ' + (isStory ? 34 : 28) + 'px ' + fontDisplay;
+    ctx.fillText('ACHK ' + info.yearStr + '10', stX + 30, lowY + (isStory ? 88 : 78));
+    ctx.fillStyle = theme.accent;
+    ctx.font = '700 22px ' + fontSans;
+    ctx.fillText(portStr, stX + 30, lowY + (isStory ? 128 : 112));
+    ctx.fillStyle = theme.mutedInk;
+    ctx.font = '600 15px ' + fontSans;
+    ctx.fillText(lang === 'zh-Hant' ? '掃碼閱讀故事 →' : 'SCAN TO READ →', stX + 30, lowY + (isStory ? 162 : 142));
 
-    /* Passport Bottom Zone: MRZ-style tracked serial + Barcode + QR */
-    ctx.strokeStyle = theme.divider; ctx.lineWidth = 1.4;
-    ctx.beginPath(); ctx.moveTo(cardX + innerPad, stubTopY); ctx.lineTo(cardX + cardW - innerPad, stubTopY); ctx.stroke();
-    drawFooterStubContent(ctx, cardX, stubTopY + 4, cardW, stubH - 12, innerPad, info, theme, lang, isStory, fontSans, fontDisplay);
+    drawQrCode(ctx, info.qrUrl, qrX, qrY, qrSize, theme.titleInk, '#FFFFFF');
+    ctx.restore();
+
+    /* Story written cleanly on the passport page below the sticker */
+    var storyTopY = stY + stH + (isStory ? 44 : 28);
+    var storyBotY = topY + cardH - 44;
+    drawStoryBody(ctx, cardX + innerPad, storyTopY, storyBotY, contentW, info.storyText, info.feelingText, theme, lang, isStory, fontSans, true);
   }
 
-  /* Format 3: Vintage Airmail Postcard ('golden') */
+  /* Format 3: Vintage Airmail Postcard ('postcard') - natural P.S. reflection (no | bar) */
   function renderAirmailPostcard(ctx, W, H, info, theme, assets, lang, isStory, fontSans, fontDisplay) {
     var padX = 72, cardX = padX, cardW = W - padX * 2, innerPad = 56, contentW = cardW - innerPad * 2;
-    var topY = isStory ? 216 : 82, cardH = isStory ? 1472 : 1184;
+    var topY = isStory ? 208 : 78, cardH = isStory ? 1500 : 1192;
 
     fillPaperPanel(ctx, cardX, topY, cardW, cardH, 20, theme, null);
 
     /* Top Panoramic Vintage Travel Poster Art Band */
     var artPad = 24;
     var artX = cardX + artPad, artY = topY + artPad, artW = cardW - artPad * 2;
-    var artH = isStory ? 350 : 272;
+    var artH = isStory ? 350 : 268;
     ctx.save();
     drawRoundedRectPath(ctx, artX, artY, artW, artH, 12); ctx.clip();
     var artGrad = ctx.createLinearGradient(artX, artY, artX, artY + artH);
@@ -1174,10 +1841,12 @@
 
     drawCitySilhouette(ctx, artX, artY, artW, artH, info.destCode, theme.silhouette, theme.silhouetteCut);
 
-    /* Vintage Postcard Top-Left Logo + Par Avion Stamp */
-    if (assets.logoColoured) {
-      var lh = 44, lw = Math.round(assets.logoColoured.width * (lh / assets.logoColoured.height));
-      ctx.drawImage(assets.logoColoured, artX + 30, artY + 26, lw, lh);
+    /* Top-Left Logo (white on dark sky, coloured on light sky) */
+    var useLightLogo = theme.isDarkCard;
+    var logoImg = useLightLogo ? (assets.logoWhite || assets.logoColoured) : assets.logoColoured;
+    if (logoImg) {
+      var lh = 44, lw = Math.round(logoImg.width * (lh / logoImg.height));
+      ctx.drawImage(logoImg, artX + 30, artY + 26, lw, lh);
     }
 
     /* Perforated Postage Stamp Box on Top-Right with the 10 Mark */
@@ -1193,13 +1862,13 @@
       var ah = 54, aw = Math.round(assets.anniWhite.width * (ah / assets.anniWhite.height));
       ctx.drawImage(assets.anniWhite, stX + (stW - aw) / 2, stY + 20, aw, ah);
     }
-    ctx.fillStyle = 'rgba(250, 246, 238, 0.85)';
+    ctx.fillStyle = 'rgba(250, 246, 238, 0.88)';
     ctx.textAlign = 'center';
     ctx.font = '700 12px ' + fontSans;
     ctx.fillText('PAR AVION', stX + stW / 2, stY + stH - 14);
 
     /* Wavy postal cancellation lines brushing left of the stamp */
-    ctx.strokeStyle = 'rgba(46, 33, 22, 0.30)';
+    ctx.strokeStyle = useLightLogo ? 'rgba(255, 255, 255, 0.34)' : 'rgba(46, 33, 22, 0.30)';
     ctx.lineWidth = 2;
     for (var wv = 0; wv < 3; wv++) {
       var wy = stY + 34 + wv * 18;
@@ -1234,83 +1903,202 @@
 
     var stubH = isStory ? 236 : 196;
     var stubTopY = topY + cardH - stubH;
-    drawStoryBody(ctx, cardX + innerPad, bodyDivY + 26, stubTopY - 24, contentW, info.storyText, info.feelingText, theme, lang, isStory, fontSans, true);
+
+    /* Postcard Lined Writing Area with Natural Italic P.S. (NO | HOW IT FEELS NOW bar!) */
+    var writeTopY = bodyDivY + 34;
+    var lineStep = isStory ? 62 : 52;
+    ctx.strokeStyle = theme.divider;
+    ctx.lineWidth = 1;
+    for (var ly = writeTopY + 42; ly < stubTopY - 22; ly += lineStep) {
+      ctx.beginPath(); ctx.moveTo(cardX + innerPad, ly); ctx.lineTo(cardX + cardW - innerPad, ly); ctx.stroke();
+    }
+
+    ctx.textAlign = 'left';
+    var pcShort = (info.storyText.length + info.feelingText.length) < 100;
+    var storyFs = isStory ? (info.storyText.length > 130 ? 34 : (pcShort ? 44 : 40)) : (info.storyText.length > 110 ? 29 : 34);
+    ctx.font = '500 ' + storyFs + 'px ' + fontSans;
+    var pLines = wrapLines(ctx, info.storyText || (lang === 'zh-Hant' ? '那張登機證還留著。' : 'Some paper still travels.'), contentW, isStory ? 5 : 3);
+    var psPrefix = lang === 'zh-Hant' ? '附筆：' : 'P.S. ';
+    var psLines = [];
+    if (info.feelingText) {
+      ctx.font = 'italic 500 ' + (isStory ? 28 : 24) + 'px ' + fontSans;
+      psLines = wrapLines(ctx, psPrefix + info.feelingText, contentW, 2);
+    }
+    var totalRuleRows = Math.max(1, Math.floor((stubTopY - 22 - (writeTopY + 42)) / lineStep) + 1);
+    var usedRows = pLines.length + (psLines.length ? psLines.length + 1 : 0);
+    var startRowOffset = (pcShort && totalRuleRows > usedRows + 1) ? Math.floor((totalRuleRows - usedRows) / 2) : 0;
+
+    ctx.fillStyle = theme.bodyInk;
+    ctx.font = '500 ' + storyFs + 'px ' + fontSans;
+    var textY = writeTopY + 30 + startRowOffset * lineStep;
+    for (var pi = 0; pi < pLines.length; pi++) {
+      ctx.fillText(pLines[pi], cardX + innerPad, textY + pi * lineStep);
+    }
+
+    if (psLines.length) {
+      var psY = textY + (pLines.length + 1) * lineStep;
+      if (psY < stubTopY - 26) {
+        ctx.fillStyle = theme.subInk;
+        ctx.font = 'italic 500 ' + (isStory ? 28 : 24) + 'px ' + fontSans;
+        for (var psi = 0; psi < psLines.length; psi++) {
+          ctx.fillText(psLines[psi], cardX + innerPad, psY + psi * lineStep);
+        }
+      }
+    }
 
     ctx.strokeStyle = theme.divider; ctx.lineWidth = 1.3;
     ctx.beginPath(); ctx.moveTo(cardX + innerPad, stubTopY); ctx.lineTo(cardX + cardW - innerPad, stubTopY); ctx.stroke();
     drawFooterStubContent(ctx, cardX, stubTopY + 4, cardW, stubH - 12, innerPad, info, theme, lang, isStory, fontSans, fontDisplay);
   }
 
-  /* Format 4: Modern Minimalist Monochrome Baggage Tag ('obsidian') */
+  /* Format 4: Authentic Airport Thermal-Printed Bag Tag ('luggage') */
   function renderBaggageTag(ctx, W, H, info, theme, assets, lang, isStory, fontSans, fontDisplay) {
-    var padX = 76, cardX = padX, cardW = W - padX * 2, innerPad = 56, contentW = cardW - innerPad * 2;
-    var topY = isStory ? 210 : 80, stubH = isStory ? 248 : 204, stubGap = 16;
-    var totalH = isStory ? 1480 : 1188, mainH = totalH - stubH - stubGap, stubY = topY + mainH + stubGap;
+    /* Slightly taller, authentic airport bag-tag proportions */
+    var padX = 92, cardX = padX, cardW = W - padX * 2, innerPad = 48, contentW = cardW - innerPad * 2;
+    var topY = isStory ? 196 : 74, stubH = isStory ? 248 : 200, stubGap = 14;
+    var totalH = isStory ? 1524 : 1202, mainH = totalH - stubH - stubGap, stubY = topY + mainH + stubGap;
 
-    fillPaperPanel(ctx, cardX, topY, cardW, mainH, 28, theme, null);
-    fillPaperPanel(ctx, cardX, stubY, cardW, stubH, 24, theme, null);
+    fillPaperPanel(ctx, cardX, topY, cardW, mainH, 22, theme, null);
+    fillPaperPanel(ctx, cardX, stubY, cardW, stubH, 20, theme, null);
 
-    /* Top Priority Hang-Tag Punch Hole & Reinforced Ring */
-    var holeY = topY + 48;
+    /* Top Airport Bag-Tag Fold Strip + Strap Eyelet Hole */
+    var holeY = topY + 44;
     ctx.save();
     ctx.fillStyle = theme.coverBg;
-    ctx.beginPath(); ctx.arc(cardX + cardW / 2, holeY, 22, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = 'rgba(20, 23, 28, 0.24)'; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.arc(cardX + cardW / 2, holeY, 26, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cardX + cardW / 2, holeY, 20, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(20, 23, 28, 0.25)'; ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.arc(cardX + cardW / 2, holeY, 24, 0, Math.PI * 2); ctx.stroke();
+
+    /* Dashed FOLD HERE thermal guide line below eyelet */
+    var foldY = topY + 86;
+    ctx.strokeStyle = theme.divider; ctx.lineWidth = 1.6; ctx.setLineDash([6, 6]);
+    ctx.beginPath(); ctx.moveTo(cardX + 24, foldY); ctx.lineTo(cardX + cardW - 24, foldY); ctx.stroke();
+    ctx.setLineDash([]);
     ctx.restore();
 
-    /* Left & Right Minimal Brand Marks flanking the eyelet */
+    /* Flanking Brand Marks beside eyelet */
     if (assets.logoColoured) {
-      var lh = 42, lw = Math.round(assets.logoColoured.width * (lh / assets.logoColoured.height));
-      ctx.drawImage(assets.logoColoured, cardX + innerPad, topY + 30, lw, lh);
+      var lh = 38, lw = Math.round(assets.logoColoured.width * (lh / assets.logoColoured.height));
+      ctx.drawImage(assets.logoColoured, cardX + innerPad, topY + 26, lw, lh);
     }
     if (assets.anniBlue) {
-      var ah = 42, aw = Math.round(assets.anniBlue.width * (ah / assets.anniBlue.height));
-      ctx.drawImage(assets.anniBlue, cardX + cardW - innerPad - aw, topY + 28, aw, ah);
+      var ah = 38, aw = Math.round(assets.anniBlue.width * (ah / assets.anniBlue.height));
+      ctx.drawImage(assets.anniBlue, cardX + cardW - innerPad - aw, topY + 25, aw, ah);
     }
 
-    /* Dramatic Monochrome Charcoal IATA Hero Strip with City Silhouette */
-    var skyTopY = topY + (isStory ? 104 : 92);
-    var skyH = isStory ? 316 : 240;
-    drawScenicRouteBand(ctx, cardX, skyTopY, cardW, skyH, innerPad, info, theme, lang, isStory, fontSans, fontDisplay);
+    /* Top Bold Airport Thermal Bar: PRIORITY · BAGGAGE TAG */
+    var bar1Y = foldY + 18;
+    var bar1H = 44;
+    ctx.fillStyle = theme.tagBarBg;
+    ctx.fillRect(cardX + innerPad, bar1Y, contentW, bar1H);
+    ctx.fillStyle = theme.tagBarInk;
+    ctx.textAlign = 'left';
+    ctx.font = '800 18px ' + fontSans;
+    ctx.fillText(lang === 'zh-Hant' ? '優先行李牌 · 10TH' : 'PRIORITY · BAG TAG', cardX + innerPad + 18, bar1Y + 28);
+    ctx.textAlign = 'right';
+    ctx.font = '700 18px ' + fontSans;
+    ctx.fillText(info.yearStr + (info.distKm > 0 ? ' · ' + formatKm(info.distKm) + ' KM' : ''), cardX + cardW - innerPad - 18, bar1Y + 28);
 
-    /* Bold Priority Metadata Row */
-    var metaY = skyTopY + skyH + (isStory ? 34 : 24);
+    /* Giant Authentic Airport Bag-Tag IATA Hero Block */
+    var iataBoxY = bar1Y + bar1H;
+    var iataBoxH = isStory ? 276 : 216;
+    ctx.save();
+    ctx.strokeStyle = theme.tagBarBg;
+    ctx.lineWidth = 3;
+    ctx.strokeRect(cardX + innerPad, iataBoxY, contentW, iataBoxH);
+    ctx.beginPath(); ctx.rect(cardX + innerPad, iataBoxY, contentW, iataBoxH); ctx.clip();
+
+    /* Subtle destination silhouette anchored at bottom of thermal IATA box */
+    drawCitySilhouette(ctx, cardX + innerPad, iataBoxY + 20, contentW, iataBoxH - 20, info.destCode, theme.silhouette, theme.passBg);
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = theme.mutedInk;
+    ctx.font = '700 16px ' + fontSans;
+    ctx.fillText((info.destCode && !info.isHkgDest) ? ('VIA ' + info.originCode + ' →') : 'DEST', cardX + innerPad + 22, iataBoxY + 38);
+
+    ctx.fillStyle = theme.titleInk;
+    ctx.font = '900 ' + (isStory ? 148 : 116) + 'px ' + fontDisplay;
+    ctx.fillText(info.destCode || 'HKG', cardX + innerPad + 18, iataBoxY + (isStory ? 174 : 140));
+
+    ctx.fillStyle = theme.subInk;
+    ctx.font = '800 ' + (isStory ? 34 : 28) + 'px ' + fontDisplay;
+    ctx.fillText(truncateStory((info.destCity || 'HONG KONG').toUpperCase(), 20), cardX + innerPad + 24, iataBoxY + (isStory ? 236 : 188));
+
+    /* Vertical thermal flight badge on right side of IATA box */
+    ctx.textAlign = 'right';
+    ctx.fillStyle = theme.titleInk;
+    ctx.font = '800 26px ' + fontDisplay;
+    ctx.fillText('ACHK', cardX + cardW - innerPad - 22, iataBoxY + 52);
+    ctx.fillStyle = theme.accent;
+    ctx.font = '800 22px ' + fontSans;
+    ctx.fillText('NO. 10', cardX + cardW - innerPad - 22, iataBoxY + 84);
+    ctx.restore();
+
+    /* Authentic Thermal-Printed Horizontal Barcode Strip right under IATA box */
+    var topBarY = iataBoxY + iataBoxH + 16;
+    var topBarH = isStory ? 54 : 42;
+    drawBarcodeStub(ctx, cardX + innerPad, topBarY, contentW, topBarH, info.serialCode, theme.barcodeInk);
+
+    /* Crisp Thermal Tag Metadata Grid */
+    var metaY = topBarY + topBarH + (isStory ? 24 : 18);
+    ctx.strokeStyle = theme.tagBarBg; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(cardX + innerPad, metaY - 10); ctx.lineTo(cardX + cardW - innerPad, metaY - 10); ctx.stroke();
+
     drawMetadataRow(ctx, cardX, innerPad, contentW, metaY, [
       { lbl: lang === 'zh-Hant' ? '年份' : 'YEAR', val: info.yearStr },
-      { lbl: lang === 'zh-Hant' ? '旅程類別' : 'CHAPTER', val: truncateStory(info.reasonLabel || '-', 20) },
-      { lbl: lang === 'zh-Hant' ? '旅客' : 'PASSENGER', val: truncateStory(info.authorStr, 18) }
+      { lbl: lang === 'zh-Hant' ? '旅程類別' : 'CHAPTER', val: truncateStory(info.reasonLabel || '-', 18) },
+      { lbl: lang === 'zh-Hant' ? '旅客' : 'PASSENGER', val: truncateStory(info.authorStr, 16) }
     ], theme, fontSans);
 
-    var bodyDivY = metaY + (isStory ? 80 : 68);
+    var bodyDivY = metaY + (isStory ? 76 : 64);
     ctx.strokeStyle = theme.divider; ctx.lineWidth = 1.4;
     ctx.beginPath(); ctx.moveTo(cardX + innerPad, bodyDivY); ctx.lineTo(cardX + cardW - innerPad, bodyDivY); ctx.stroke();
 
-    drawStoryBody(ctx, cardX + innerPad, bodyDivY + 28, topY + mainH - 36, contentW, info.storyText, info.feelingText, theme, lang, isStory, fontSans, false);
+    drawStoryBody(ctx, cardX + innerPad, bodyDivY + 24, topY + mainH - 28, contentW, info.storyText, info.feelingText, theme, lang, isStory, fontSans, false);
 
     /* Perforated tear line & detached baggage-claim stub */
     ctx.save();
     ctx.strokeStyle = theme.coverInk; ctx.lineWidth = 2; ctx.setLineDash([7, 9]);
-    ctx.beginPath(); ctx.moveTo(cardX + 36, topY + mainH + stubGap / 2); ctx.lineTo(cardX + cardW - 36, topY + mainH + stubGap / 2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cardX + 32, topY + mainH + stubGap / 2); ctx.lineTo(cardX + cardW - 32, topY + mainH + stubGap / 2); ctx.stroke();
     ctx.restore();
 
     drawFooterStubContent(ctx, cardX, stubY, cardW, stubH, innerPad, info, theme, lang, isStory, fontSans, fontDisplay);
   }
 
+  function resolveOptions(optsOrTheme) {
+    var layout = 'boarding';
+    var color = 'paper';
+    if (optsOrTheme && typeof optsOrTheme === 'object') {
+      if (LAYOUTS.indexOf(optsOrTheme.layout) !== -1) layout = optsOrTheme.layout;
+      if (THEMES[optsOrTheme.color]) color = optsOrTheme.color;
+    } else if (typeof optsOrTheme === 'string') {
+      if (THEMES[optsOrTheme]) {
+        color = optsOrTheme;
+        if (optsOrTheme === 'dusk') layout = 'passport';
+        else if (optsOrTheme === 'golden') layout = 'postcard';
+        else if (optsOrTheme === 'obsidian') layout = 'luggage';
+      } else if (LAYOUTS.indexOf(optsOrTheme) !== -1) {
+        layout = optsOrTheme;
+      }
+    }
+    return { layout: layout, color: color };
+  }
+
   function renderCardCanvas(dot, lang, format, themeOrCb, maybeCb) {
-    var themeKey = 'paper';
+    var opts = { layout: 'boarding', color: 'paper' };
     var cb = maybeCb;
     if (typeof themeOrCb === 'function') {
       cb = themeOrCb;
-    } else if (typeof themeOrCb === 'string' && THEMES[themeOrCb]) {
-      themeKey = themeOrCb;
+    } else {
+      opts = resolveOptions(themeOrCb);
     }
 
     loadBrandAssets(function (logoColoured, logoWhite, anniBlue, anniWhite) {
       var isStory = format !== '4:5';
       var W = 1080;
       var H = isStory ? 1920 : 1350;
-      var theme = THEMES[themeKey] || THEMES.paper;
+      var theme = THEMES[opts.color] || THEMES.paper;
+      var renderTheme = Object.assign({}, theme, { airmailTrim: opts.layout === 'postcard' });
 
       var canvas = document.createElement('canvas');
       canvas.width = W;
@@ -1324,7 +2112,7 @@
         ? '"Noto Sans TC", "PingFang HK", "Plus Jakarta Sans", sans-serif'
         : '"Plus Jakarta Sans", "Inter", sans-serif';
 
-      drawCoverBackdrop(ctx, W, H, theme, lang, isStory);
+      drawCoverBackdrop(ctx, W, H, renderTheme, lang, isStory);
 
       var cityObj = global.ACHK_CITIES && global.ACHK_CITIES.findCity(dot.destinationCode || dot.destination);
       var destCity = cityObj
@@ -1360,14 +2148,14 @@
         anniWhite: anniWhite
       };
 
-      if (theme.style === 'passport') {
-        renderPassportPage(ctx, W, H, info, theme, assets, lang, isStory, fontSans, fontDisplay);
-      } else if (theme.style === 'postcard') {
-        renderAirmailPostcard(ctx, W, H, info, theme, assets, lang, isStory, fontSans, fontDisplay);
-      } else if (theme.style === 'tag') {
-        renderBaggageTag(ctx, W, H, info, theme, assets, lang, isStory, fontSans, fontDisplay);
+      if (opts.layout === 'passport') {
+        renderPassportPage(ctx, W, H, info, renderTheme, assets, lang, isStory, fontSans, fontDisplay);
+      } else if (opts.layout === 'postcard') {
+        renderAirmailPostcard(ctx, W, H, info, renderTheme, assets, lang, isStory, fontSans, fontDisplay);
+      } else if (opts.layout === 'luggage') {
+        renderBaggageTag(ctx, W, H, info, renderTheme, assets, lang, isStory, fontSans, fontDisplay);
       } else {
-        renderBoardingPass(ctx, W, H, info, theme, assets, lang, isStory, fontSans, fontDisplay);
+        renderBoardingPass(ctx, W, H, info, renderTheme, assets, lang, isStory, fontSans, fontDisplay);
       }
 
       if (typeof cb === 'function') cb(canvas);
@@ -1384,11 +2172,11 @@
   }
 
   function shareToStoryOrFallback(dot, lang, themeOrFallback, formatOrFallback, maybeFallback) {
-    var themeKey = 'paper', format = '9:16', onFallbackDownload = null;
+    var opts = { layout: 'boarding', color: 'paper' }, format = '9:16', onFallbackDownload = null;
     if (typeof themeOrFallback === 'function') {
       onFallbackDownload = themeOrFallback;
     } else {
-      themeKey = THEMES[themeOrFallback] ? themeOrFallback : 'paper';
+      opts = resolveOptions(themeOrFallback);
       if (typeof formatOrFallback === 'function') {
         onFallbackDownload = formatOrFallback;
       } else {
@@ -1397,8 +2185,8 @@
       }
     }
     var suffix = format === '4:5' ? '4x5' : '9x16';
-    var filename = 'achk-paper-' + (dot.destinationCode || 'story').toLowerCase() + '-' + (dot.year || '2026') + '-' + suffix + '.png';
-    renderCardCanvas(dot, lang, format, themeKey, function (canvas) {
+    var filename = 'achk-' + opts.layout + '-' + (dot.destinationCode || 'story').toLowerCase() + '-' + (dot.year || '2026') + '-' + suffix + '.png';
+    renderCardCanvas(dot, lang, format, opts, function (canvas) {
       if (canvas.toBlob && navigator.share && navigator.canShare) {
         canvas.toBlob(function (blob) {
           if (!blob) { downloadCanvas(canvas, filename); if (onFallbackDownload) onFallbackDownload(); return; }
@@ -1436,6 +2224,7 @@
   }
 
   global.ACHK_CARD = {
+    LAYOUTS: LAYOUTS,
     THEMES: THEMES,
     truncateStory: truncateStory,
     haversineKm: haversineKm,
