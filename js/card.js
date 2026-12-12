@@ -4845,11 +4845,15 @@
     var layout = 'boarding';
     var variant = '';
     var color = 'paper';
+    var hkEdition = 'special';
     if (optsOrTheme && typeof optsOrTheme === 'object') {
       if (LAYOUTS.indexOf(optsOrTheme.layout) !== -1) layout = optsOrTheme.layout;
       if (THEMES[optsOrTheme.color]) color = optsOrTheme.color;
       if (optsOrTheme.variant && LAYOUT_VARIANTS[layout] && LAYOUT_VARIANTS[layout].indexOf(optsOrTheme.variant) !== -1) {
         variant = optsOrTheme.variant;
+      }
+      if (typeof optsOrTheme.hkEdition === 'string' && optsOrTheme.hkEdition) {
+        hkEdition = optsOrTheme.hkEdition;
       }
     } else if (typeof optsOrTheme === 'string') {
       if (THEMES[optsOrTheme]) {
@@ -4862,7 +4866,7 @@
       }
     }
     if (!variant) variant = DEFAULT_VARIANTS[layout] || 'archival';
-    return { layout: layout, variant: variant, color: color };
+    return { layout: layout, variant: variant, color: color, hkEdition: hkEdition };
   }
 
   function renderCardCanvas(dot, lang, format, themeOrCb, maybeCb) {
