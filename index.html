@@ -4,16 +4,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#F6F5F1">
-  <title>10 Anniversary - Some Paper Still Travels | Aviation Collective HK</title>
+  <title>10th Anniversary: Some Paper Still Travels | Aviation Collective HK</title>
   <link rel="canonical" href="https://achk10.vercel.app/">
   <meta name="description" content="To a stranger, it is just a faded piece of paper. To you, it is a story. Pin where it took you, keep a custom travel card, and seal a quiet note for five years from now (December 2031).">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://achk10.vercel.app/">
-  <meta property="og:title" content="10 Anniversary - Some Paper Still Travels | Aviation Collective HK">
+  <meta property="og:title" content="10th Anniversary: Some Paper Still Travels | Aviation Collective HK">
   <meta property="og:description" content="To a stranger, it is just a faded piece of paper. To you, it is a story. Pin where it took you, keep a custom travel card, and seal a quiet note for five years from now (December 2031).">
   <meta property="og:image" content="https://achk10.vercel.app/assets/og-thumbnail.png">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="10 Anniversary - Some Paper Still Travels | Aviation Collective HK">
+  <meta name="twitter:title" content="10th Anniversary: Some Paper Still Travels | Aviation Collective HK">
   <meta name="twitter:description" content="To a stranger, it is just a faded piece of paper. To you, it is a story. Pin where it took you, keep a custom travel card, and seal a quiet note for five years from now (December 2031).">
   <meta name="twitter:image" content="https://achk10.vercel.app/assets/og-thumbnail.png">
   <link rel="icon" type="image/png" href="assets/favicon.png">
@@ -521,43 +521,6 @@
         </div>
       </div>
     </section>
-
-
-    <!-- Collapsible Submission Terms & Privacy Notice (collapsed by default) -->
-    <details id="privacy" class="privacy-accordion">
-      <summary class="privacy-accordion-summary">
-        <span class="privacy-accordion-title" data-i18n="privacyTitle">Submission Terms &amp; Privacy Notice</span>
-        <span class="privacy-accordion-cue" data-i18n="privacyToggleCue">Read terms</span>
-      </summary>
-      <div class="privacy-accordion-body">
-        <p class="privacy-effective" data-i18n="privacyEffective">Aviation Collective HK · 10th Anniversary Archive</p>
-        <div class="privacy-clause">
-          <h3 data-i18n="privacyPublicLabel">1. Public Archive Fields &amp; Anonymity</h3>
-          <p data-i18n="privacyPublicText"></p>
-        </div>
-        <div class="privacy-clause">
-          <h3 data-i18n="privacyPrivateLabel">2. Private &amp; Non-Published Information</h3>
-          <p data-i18n="privacyPrivateText"></p>
-        </div>
-        <div class="privacy-clause" id="privacyCapsulePara">
-          <h3 data-i18n="privacyConsentLabel">3. Five-Year Time Capsule &amp; Separate Consents</h3>
-          <p data-i18n="privacyConsentText"></p>
-          <p data-i18n="privacyCapsuleLine"></p>
-        </div>
-        <div class="privacy-clause">
-          <h3 data-i18n="privacyModerationLabel">4. Editorial Curation &amp; Content Standards</h3>
-          <p data-i18n="privacyModerationText"></p>
-        </div>
-        <div class="privacy-clause">
-          <h3 data-i18n="privacyStorageLabel">5. Data Handling &amp; Retention</h3>
-          <p data-i18n="privacyStorageText"></p>
-        </div>
-        <div class="privacy-clause">
-          <h3 data-i18n="privacyDeletionLabel">6. Access, Correction &amp; Deletion Requests</h3>
-          <p data-i18n="privacyDeletionText"></p>
-        </div>
-      </div>
-    </details>
     </div>
   </main>
 
@@ -609,55 +572,61 @@
 
   <!-- Share Modal for every story -->
   <div id="shareModal" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
-    <div class="modal-panel">
+    <div class="modal-panel modal-panel-share-studio">
       <div class="modal-header">
         <h3 id="shareModalTitle" class="city-panel-title" data-i18n="shareModalTitle">Share this story</h3>
-        <button type="button" id="shareModalClose" class="btn-secondary" data-i18n="closePanel">Close</button>
+        <button type="button" id="shareModalClose" class="reader-icon-btn reader-icon-close" aria-label="Close" title="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
       </div>
-      <div class="card-customiser card-customiser-modal">
-        <div class="customiser-group">
-          <span class="customiser-group-label" data-i18n="customiserStyleLabel">Style</span>
-          <div class="card-layout-tabs" id="modalLayoutRow" role="group" aria-label="Style">
-            <button type="button" class="layout-tab-btn is-active" data-modal-layout="boarding"><span data-i18n="layoutBoarding">Boarding Pass</span></button>
-            <button type="button" class="layout-tab-btn" data-modal-layout="passport"><span data-i18n="layoutPassport">Passport</span></button>
-            <button type="button" class="layout-tab-btn" data-modal-layout="postcard"><span data-i18n="layoutPostcard">Postcard</span></button>
-            <button type="button" class="layout-tab-btn" data-modal-layout="luggage"><span data-i18n="layoutLuggage">Luggage Tag</span></button>
-          </div>
+      <div class="share-studio-grid">
+        <div class="share-studio-preview">
+          <img id="shareModalPreview" class="modal-preview-img" alt="Shareable travel card preview">
         </div>
-        <div class="customiser-group">
-          <span class="customiser-group-label" data-i18n="customiserVariantLabel">Variant</span>
-          <div class="card-variant-row" id="modalVariantRow" role="group" aria-label="Variant"></div>
-        </div>
-        <div class="card-customiser-top">
-          <div class="customiser-group customiser-group-inline">
-            <span class="customiser-group-label" data-i18n="customiserFormatLabel">Format</span>
-            <div class="card-format-tabs" role="group" aria-label="Format">
-              <button type="button" id="modalFmtStoryBtn" class="card-format-btn is-active" data-i18n="cardFormatStory">Story (9:16)</button>
-              <button type="button" id="modalFmtFeedBtn" class="card-format-btn" data-i18n="cardFormatFeed">Feed (4:5)</button>
+        <div class="share-studio-controls">
+          <div class="card-customiser card-customiser-modal">
+            <div class="customiser-group">
+              <span class="customiser-group-label" data-i18n="customiserStyleLabel">Style</span>
+              <div class="card-layout-tabs" id="modalLayoutRow" role="group" aria-label="Style">
+                <button type="button" class="layout-tab-btn is-active" data-modal-layout="boarding"><span data-i18n="layoutBoarding">Boarding Pass</span></button>
+                <button type="button" class="layout-tab-btn" data-modal-layout="passport"><span data-i18n="layoutPassport">Passport</span></button>
+                <button type="button" class="layout-tab-btn" data-modal-layout="postcard"><span data-i18n="layoutPostcard">Postcard</span></button>
+                <button type="button" class="layout-tab-btn" data-modal-layout="luggage"><span data-i18n="layoutLuggage">Luggage Tag</span></button>
+              </div>
+            </div>
+            <div class="customiser-group">
+              <span class="customiser-group-label" data-i18n="customiserVariantLabel">Variant</span>
+              <div class="card-variant-row" id="modalVariantRow" role="group" aria-label="Variant"></div>
+            </div>
+            <div class="card-customiser-top">
+              <div class="customiser-group customiser-group-inline">
+                <span class="customiser-group-label" data-i18n="customiserFormatLabel">Format</span>
+                <div class="card-format-tabs" role="group" aria-label="Format">
+                  <button type="button" id="modalFmtStoryBtn" class="card-format-btn is-active" data-i18n="cardFormatStory">Story (9:16)</button>
+                  <button type="button" id="modalFmtFeedBtn" class="card-format-btn" data-i18n="cardFormatFeed">Feed (4:5)</button>
+                </div>
+              </div>
+              <div class="customiser-group customiser-group-inline">
+                <span class="customiser-group-label" data-i18n="customiserColourLabel">Colour</span>
+                <div class="card-color-dots" id="modalThemeRow" role="group" aria-label="Colour">
+                  <button type="button" class="color-dot-btn is-active" data-modal-theme="paper" title="Cream" aria-label="Cream"><span class="swatch-dot swatch-paper"></span></button>
+                  <button type="button" class="color-dot-btn" data-modal-theme="dusk" title="Aviation Blue" aria-label="Aviation Blue"><span class="swatch-dot swatch-dusk"></span></button>
+                  <button type="button" class="color-dot-btn" data-modal-theme="golden" title="Kraft" aria-label="Kraft"><span class="swatch-dot swatch-golden"></span></button>
+                  <button type="button" class="color-dot-btn" data-modal-theme="obsidian" title="Charcoal" aria-label="Charcoal"><span class="swatch-dot swatch-obsidian"></span></button>
+                </div>
+              </div>
             </div>
           </div>
-          <div class="customiser-group customiser-group-inline">
-            <span class="customiser-group-label" data-i18n="customiserColourLabel">Colour</span>
-            <div class="card-color-dots" id="modalThemeRow" role="group" aria-label="Colour">
-              <button type="button" class="color-dot-btn is-active" data-modal-theme="paper" title="Cream" aria-label="Cream"><span class="swatch-dot swatch-paper"></span></button>
-              <button type="button" class="color-dot-btn" data-modal-theme="dusk" title="Aviation Blue" aria-label="Aviation Blue"><span class="swatch-dot swatch-dusk"></span></button>
-              <button type="button" class="color-dot-btn" data-modal-theme="golden" title="Kraft" aria-label="Kraft"><span class="swatch-dot swatch-golden"></span></button>
-              <button type="button" class="color-dot-btn" data-modal-theme="obsidian" title="Charcoal" aria-label="Charcoal"><span class="swatch-dot swatch-obsidian"></span></button>
+          <div id="shareModalStatus" class="inline-status" role="status" aria-live="polite"></div>
+          <div class="modal-actions">
+            <div class="card-actions card-actions-pair">
+              <button type="button" id="modalShareStoryBtn" class="btn-primary" data-i18n="shareCardBtn">Share your card</button>
+              <button type="button" id="modalInviteFriendBtn" class="btn-primary btn-companion" data-i18n="inviteFriendBtn">Send to someone from this trip</button>
+            </div>
+            <div class="modal-download-row">
+              <button type="button" id="modalCopyImageBtn" class="btn-secondary" data-i18n="cardCopyImage">Copy image</button>
+              <button type="button" id="modalDownloadBtn" class="btn-secondary" data-i18n="cardDownload">Download card</button>
+              <button type="button" id="modalCopyLinkBtn" class="btn-secondary" data-i18n="shareCopyLinkBtn">Copy link</button>
             </div>
           </div>
-        </div>
-      </div>
-      <img id="shareModalPreview" class="modal-preview-img" alt="Shareable travel card preview">
-      <div id="shareModalStatus" class="inline-status" role="status" aria-live="polite"></div>
-      <div class="modal-actions">
-        <div class="card-actions card-actions-pair">
-          <button type="button" id="modalShareStoryBtn" class="btn-primary" data-i18n="shareCardBtn">Share your card</button>
-          <button type="button" id="modalInviteFriendBtn" class="btn-primary btn-companion" data-i18n="inviteFriendBtn">Send to someone from this trip</button>
-        </div>
-        <div class="modal-download-row">
-          <button type="button" id="modalCopyImageBtn" class="btn-secondary" data-i18n="cardCopyImage">Copy image</button>
-          <button type="button" id="modalDownloadBtn" class="btn-secondary" data-i18n="cardDownload">Download card</button>
-          <button type="button" id="modalCopyLinkBtn" class="btn-secondary" data-i18n="shareCopyLinkBtn">Copy link</button>
         </div>
       </div>
     </div>

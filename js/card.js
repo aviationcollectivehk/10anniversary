@@ -179,7 +179,7 @@
       skyCityInk: '#B8C7D6',
       skyAccent: '#89C3E1',
       skyArc: 'rgba(137, 195, 225, 0.48)',
-      silhouette: 'rgba(137, 195, 225, 0.18)',
+      silhouette: 'rgba(155, 208, 236, 0.28)',
       silhouetteCut: '#1B2532',
       stampBg: '#258FBC',
       stampRed: 'rgba(235, 118, 112, 0.88)',

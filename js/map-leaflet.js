@@ -122,7 +122,8 @@
           maxBounds: [[-65, -180], [82, 180]],
           maxBoundsViscosity: 1.0,
           zoomControl: false,
-          scrollWheelZoom: false,
+          scrollWheelZoom: true,
+          touchZoom: true,
           wheelDebounceTime: 60,
           wheelPxPerZoomLevel: 90,
           doubleClickZoom: true,
@@ -242,9 +243,34 @@
       return true;
     }
 
+    function getStoryClusterCenter() {
+      // Default anchor: Hong Kong / East Asia story cluster rather than Africa/Atlantic
+      var hkLat = 22.3193, hkLon = 114.1694;
+      if (!currentGroups || !currentGroups.length) return [hkLat, hkLon];
+      var latSum = hkLat * 2, lonSum = hkLon * 2, weightSum = 2;
+      for (var i = 0; i < currentGroups.length; i++) {
+        var g = currentGroups[i];
+        if (typeof g.lat === 'number' && typeof g.lon === 'number' && g.lon > 65 && g.lon < 160 && g.lat > -15 && g.lat < 55) {
+          var w = Math.min(4, (g.dots ? g.dots.length : 1));
+          latSum += g.lat * w;
+          lonSum += g.lon * w;
+          weightSum += w;
+        }
+      }
+      return [latSum / weightSum, lonSum / weightSum];
+    }
+
     function zoomIn() {
       if (fallbackCtrl) return fallbackCtrl.zoomIn();
-      if (map) map.setZoom(Math.min(map.getMaxZoom(), map.getZoom() + 0.5), { animate: true });
+      if (!map) return;
+      var curZ = map.getZoom();
+      var worldZ = CONTINENT_VIEWS.World.zoom;
+      var nextZ = Math.min(map.getMaxZoom(), curZ + 0.5);
+      if (!focusedContinent && curZ <= worldZ + 0.15) {
+        map.setView(getStoryClusterCenter(), Math.min(map.getMaxZoom(), Math.max(nextZ, worldZ + 1.0)), { animate: true });
+      } else {
+        map.setZoom(nextZ, { animate: true });
+      }
     }
 
     function zoomOut() {

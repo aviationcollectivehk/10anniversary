@@ -7573,3 +7573,243 @@ body.is-reader-open {
     height: 64px;
   }
 }
+
+/* ==========================================================================
+   v51 Targeted Fixes & v50.4 Polish
+   ========================================================================== */
+
+/* 1. Stories & Back to stories anchor: land cleanly below sticky header */
+#map-section,
+#add-dot-section,
+.section-card {
+  scroll-margin-top: 84px;
+}
+
+/* 2. Map zoom: remove stray focus rectangle outline artefact */
+.leaflet-container:focus,
+.leaflet-container:focus-visible,
+.leaflet-interactive:focus,
+.leaflet-interactive:focus-visible,
+.leaflet-zoom-box,
+.leaflet-map-canvas:focus,
+.leaflet-map-canvas:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* 3. Remove legacy outer dark ring on active paper stock button */
+.hero-pass-controls .hero-theme-dot.is-active,
+.hero-theme-dot.is-active {
+  box-shadow: none !important;
+  outline: none !important;
+  border-color: #1D6C8F !important;
+  background: rgba(29, 108, 143, 0.06) !important;
+}
+
+/* 4. Consistent left-aligned customiser group labels (Style, Variant, Format, Colour) */
+.card-customiser,
+.card-customiser-modal {
+  text-align: left !important;
+  align-items: stretch !important;
+}
+.customiser-group,
+.customiser-group-inline {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  text-align: left !important;
+}
+.customiser-group-label {
+  display: block !important;
+  text-align: left !important;
+  align-self: flex-start !important;
+  margin-left: 0 !important;
+}
+.card-variant-row,
+.card-format-tabs,
+.card-color-dots {
+  justify-content: flex-start !important;
+  margin-left: 0 !important;
+  margin-right: auto !important;
+}
+.card-customiser-top {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+  gap: 14px 24px !important;
+}
+
+/* 5. Share Modal 2-Column Studio & Generous Preview Scaling (incl. Postcard & Luggage Tag) */
+.modal-panel-share-studio {
+  max-width: 880px !important;
+  width: calc(100% - 28px) !important;
+  padding: 20px 24px 22px !important;
+  max-height: 92vh !important;
+  overflow-y: auto !important;
+}
+.share-studio-grid {
+  display: grid;
+  grid-template-columns: minmax(250px, 340px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+  margin-top: 12px;
+}
+.share-studio-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #F4F1EA;
+  border-radius: 12px;
+  padding: 14px;
+  min-height: 360px;
+}
+.share-studio-preview .modal-preview-img {
+  width: 100% !important;
+  max-width: 312px !important;
+  max-height: min(64vh, 520px) !important;
+  height: auto !important;
+  object-fit: contain !important;
+  margin: 0 auto !important;
+  display: block !important;
+  border-radius: 10px;
+}
+.card-preview-canvas {
+  width: auto !important;
+  max-width: min(100%, 340px) !important;
+  max-height: 460px !important;
+  height: auto !important;
+  margin: 12px auto !important;
+  display: block !important;
+}
+.share-studio-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.share-studio-controls .card-customiser-modal {
+  margin: 0 !important;
+  padding: 14px 16px !important;
+}
+.share-studio-controls .modal-actions {
+  margin-top: 4px !important;
+}
+@media (max-width: 780px) {
+  .modal-panel-share-studio {
+    max-width: 540px !important;
+    padding: 16px 16px 18px !important;
+  }
+  .share-studio-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .share-studio-preview {
+    min-height: 240px;
+    padding: 10px;
+  }
+  .share-studio-preview .modal-preview-img {
+    max-height: 360px !important;
+    max-width: 260px !important;
+  }
+}
+
+/* 6. Even Story Card Grid Rows, Flush-Left City Names & Single-Row Bottom Footer */
+#latestDotsList.dots-list,
+.dots-list {
+  align-items: stretch !important;
+}
+#latestDotsList.dots-list .dot-entry,
+.dot-entry {
+  height: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  padding: 20px 22px 16px !important;
+}
+.dot-card-head {
+  display: flex !important;
+  align-items: flex-start !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  margin-bottom: 10px !important;
+}
+.dot-card-place {
+  display: flex !important;
+  flex-direction: column !important;
+  flex-wrap: nowrap !important;
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+  text-align: left !important;
+  gap: 3px !important;
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+}
+.dot-title-row {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 8px !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+.dot-card-head .dot-dest,
+.dot-dest {
+  margin: 0 !important;
+  padding: 0 !important;
+  text-align: left !important;
+}
+.dot-meta-line {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  flex-wrap: wrap !important;
+  gap: 5px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  line-height: 1.35 !important;
+}
+.dot-card-head .dot-stamp,
+.dot-stamp {
+  letter-spacing: 0.02em !important;
+  gap: 0 !important;
+}
+.dot-reason-pill {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  color: #5C6672 !important;
+  font-size: 0.78rem !important;
+  font-weight: 500 !important;
+}
+.dot-story,
+.dot-feeling-box,
+.dot-quoted-card {
+  margin: 0 0 12px !important;
+}
+.dot-entry .dot-footer.dot-footer-main {
+  margin-top: auto !important;
+  padding-top: 12px !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: nowrap !important;
+  gap: 10px !important;
+  border-top: 1px solid rgba(20, 32, 46, 0.08) !important;
+}
+.dot-entry .dot-footer.dot-footer-main .dot-author {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  text-align: left !important;
+}
+.dot-entry .dot-footer.dot-footer-main .dot-footer-actions {
+  width: auto !important;
+  flex: 0 0 auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  flex-wrap: nowrap !important;
+  gap: 6px !important;
+}
