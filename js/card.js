@@ -379,7 +379,7 @@
       if (reg.indexOf('united states') !== -1) return true;
     }
     var destRaw = String(dot.destination || '').toLowerCase();
-    return destRaw.indexOf('united states') !== -1 || destRaw.indexOf('usa') !== -1 || destRaw.indexOf('美國') !== -1;
+    return destRaw.indexOf('united states') !== -1 || /\busa\b/i.test(destRaw) || destRaw.indexOf('美國') !== -1;
   }
 
   var AU_IATA_CODES = {
@@ -1040,7 +1040,7 @@
       SDJ: 'sendai', TAK: 'takamatsu', KMQ: 'kanazawa', OKJ: 'okayama',
       /* Korea (3) */
       ICN: 'seoul', GMP: 'seoul', SEL: 'seoul',
-      PUS: 'dokdo', TAE: 'dokdo', CJU: 'jeju',
+      PUS: 'busan', TAE: 'eastkorea', CJU: 'jeju',
       /* Taiwan region (3) */
       TPE: 'taipei', TSA: 'taipei', KHH: 'kaohsiung', RMQ: 'taichung',
       /* Chinese Mainland (11) */
@@ -1092,7 +1092,7 @@
       HNL: 'honolulu', LAS: 'lasvegas',
       YYZ: 'toronto', YVR: 'vancouver', YYC: 'calgary', YUL: 'montreal',
       GIG: 'rio', LIM: 'lima', MEX: 'mexicocity', CUN: 'cancun',
-      EZE: 'buenosaires', AEP: 'buenosaires', SXM: 'sintmaarten', USN: 'dokdo', KPO: 'dokdo'
+      EZE: 'buenosaires', AEP: 'buenosaires', SXM: 'sintmaarten', USN: 'eastkorea', KPO: 'eastkorea'
     };
     return map[c] || 'window';
   }
@@ -1202,6 +1202,68 @@
     [[-26, -8], [-20, 6], [-10, -16], [12, -16], [24, -6], [20, 8]].forEach(function (fr) {
       ctx.beginPath(); ctx.moveTo(tx, ty); ctx.quadraticCurveTo(tx + fr[0] * 0.5, ty + fr[1] - 8, tx + fr[0], ty + fr[1]); ctx.stroke();
     });
+    ctx.restore();
+  }
+
+  /* Distant Dokdo islets on the East Sea horizon (scaled to remain clearly visible behind coastal skylines) */
+  function _silDistantDokdo(ctx, cx, baseY, sc, cutColor) {
+    ctx.save();
+    ctx.translate(cx, baseY);
+    ctx.scale(sc, sc);
+    /* Soft full moon + halo rising above the distant volcanic peaks */
+    ctx.save();
+    ctx.globalAlpha *= 0.22;
+    ctx.beginPath(); ctx.arc(24, -124, 23, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    ctx.save();
+    ctx.globalAlpha *= 0.68;
+    ctx.beginPath(); ctx.arc(24, -124, 13.5, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    /* Main rugged volcanic peak (Seodo / Dongdo) */
+    ctx.save();
+    ctx.globalAlpha *= 0.88;
+    ctx.beginPath();
+    ctx.moveTo(-104, 0);
+    ctx.lineTo(-88, -32);
+    ctx.lineTo(-74, -56);
+    ctx.lineTo(-56, -72);
+    ctx.lineTo(-36, -84);
+    ctx.lineTo(-22, -76);
+    ctx.lineTo(-4, -96);
+    ctx.lineTo(14, -78);
+    ctx.lineTo(30, -58);
+    ctx.lineTo(42, -40);
+    ctx.lineTo(50, -52);
+    ctx.lineTo(58, -22);
+    ctx.lineTo(74, 0);
+    ctx.closePath();
+    ctx.fill();
+    /* Subtle ridge shadow facet */
+    ctx.save();
+    ctx.globalAlpha *= 0.28;
+    ctx.fillStyle = cutColor;
+    ctx.beginPath();
+    ctx.moveTo(-36, -84); ctx.lineTo(-24, -54); ctx.lineTo(-40, -20); ctx.lineTo(-56, -72); ctx.closePath(); ctx.fill();
+    ctx.restore();
+    /* Small harbour shelter notch */
+    ctx.save();
+    ctx.fillStyle = cutColor;
+    ctx.fillRect(-38, -14, 15, 10);
+    ctx.fillRect(-42, -6, 26, 3);
+    ctx.restore();
+    /* Iconic sea stack spire */
+    ctx.beginPath();
+    ctx.moveTo(96, 0); ctx.lineTo(100, -24); ctx.lineTo(105, -32); ctx.lineTo(109, -20); ctx.lineTo(113, 0); ctx.closePath(); ctx.fill();
+    /* Iconic sea-arch rock (Elephant / Independence Gate Rock) */
+    ctx.beginPath();
+    ctx.moveTo(116, 0); ctx.lineTo(122, -20); ctx.lineTo(132, -36); ctx.lineTo(144, -42); ctx.lineTo(156, -32); ctx.lineTo(166, -16); ctx.lineTo(176, 0); ctx.closePath(); ctx.fill();
+    ctx.save();
+    ctx.fillStyle = cutColor;
+    ctx.beginPath();
+    ctx.arc(141, -7, 8.5, Math.PI, 0, false);
+    ctx.lineTo(149.5, 0); ctx.lineTo(132.5, 0); ctx.closePath(); ctx.fill();
+    ctx.restore();
+    ctx.restore();
     ctx.restore();
   }
 
@@ -1652,8 +1714,11 @@
       ctx.beginPath(); ctx.moveTo(118, -6); ctx.lineTo(132, -168); ctx.lineTo(142, -168); ctx.lineTo(156, -6); ctx.closePath(); ctx.fill();
       _silWater(ctx, -4, cutColor);
     } else if (key === 'busan') {
-      /* Busan: Gwangan Diamond Bridge + Marine City towers + Haeundae sea */
-      _silHills(ctx, [[-250, -26], [-160, -66], [160, -64], [250, -24]], 0.28);
+      /* Busan: Gwangan Diamond Bridge + Marine City towers + Haeundae sea (+ distant Dokdo on East Sea horizon in special mode) */
+      _silHills(ctx, [[-250, -26], [-160, -66], [160, -64], [250, -24]], 0.26);
+      if (hkHeritageMode === 'dokdo') {
+        _silDistantDokdo(ctx, 2, -26, 0.56, cutColor);
+      }
       _silSkyline(ctx, [[-224, 20, 96], [-198, 22, 118], [-170, 20, 88], [156, 22, 102], [184, 24, 82]], 0.60);
       _silBridge(ctx, -148, 148, -28, [{ x: -64, top: -98 }, { x: 64, top: -98 }], -32);
       _silWater(ctx, -4, cutColor);
@@ -2634,101 +2699,13 @@
       ctx.fillRect(-2, 16, 4, 16); ctx.fillRect(-24, 10, 3, 20); ctx.fillRect(21, 10, 3, 20);
       ctx.restore();
       _silWater(ctx, -4, cutColor);
-    } else if (key === 'dokdo') {
-      /* Dokdo (Ulsan USN / Pohang KPO): Moonlit volcanic islets rising from the East Sea with sea-arch rock & harbour shelter */
-      /* Full moon + soft halo above the main peak */
-      ctx.save();
-      ctx.globalAlpha *= 0.24;
-      ctx.beginPath(); ctx.arc(28, -124, 24, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-      ctx.save();
-      ctx.globalAlpha *= 0.72;
-      ctx.beginPath(); ctx.arc(28, -124, 14, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-
-      /* Far-left low volcanic shoals */
-      ctx.beginPath();
-      ctx.moveTo(-206, -4); ctx.lineTo(-194, -12); ctx.lineTo(-176, -10); ctx.lineTo(-162, -4); ctx.closePath(); ctx.fill();
-      ctx.beginPath();
-      ctx.moveTo(-150, -4); ctx.lineTo(-138, -14); ctx.lineTo(-124, -12); ctx.lineTo(-114, -4); ctx.closePath(); ctx.fill();
-
-      /* Main rugged volcanic peak (Seodo / Dongdo dramatic silhouette) */
-      ctx.beginPath();
-      ctx.moveTo(-112, -4);
-      ctx.lineTo(-96, -34);
-      ctx.lineTo(-82, -56);
-      ctx.lineTo(-64, -72);
-      ctx.lineTo(-42, -84);
-      ctx.lineTo(-26, -78);
-      ctx.lineTo(-8, -98);
-      ctx.lineTo(12, -82);
-      ctx.lineTo(28, -62);
-      ctx.lineTo(40, -44);
-      ctx.lineTo(48, -56);
-      ctx.lineTo(54, -52);
-      ctx.lineTo(60, -24);
-      ctx.lineTo(74, -14);
-      ctx.lineTo(82, -4);
-      ctx.closePath();
-      ctx.fill();
-
-      /* Layered ridge highlight facet on main peak */
-      ctx.save();
-      ctx.globalAlpha *= 0.26;
-      ctx.fillStyle = cutColor;
-      ctx.beginPath();
-      ctx.moveTo(-42, -84); ctx.lineTo(-28, -56); ctx.lineTo(-46, -24); ctx.lineTo(-64, -72); ctx.closePath(); ctx.fill();
-      ctx.beginPath();
-      ctx.moveTo(-8, -98); ctx.lineTo(6, -54); ctx.lineTo(-10, -24); ctx.lineTo(-22, -62); ctx.closePath(); ctx.fill();
-      ctx.restore();
-
-      /* Small harbour dock & shelter cutout at the base + moonlight shimmer */
-      ctx.save();
-      ctx.fillStyle = cutColor;
-      ctx.fillRect(-44, -18, 18, 12);
-      ctx.fillRect(-48, -9, 32, 3);
-      ctx.fillRect(-38, -24, 6, 6);
-      ctx.restore();
-
-      /* Iconic right-hand sea stack spire (Chotdaebawi) */
-      ctx.beginPath();
-      ctx.moveTo(106, -4);
-      ctx.lineTo(110, -26);
-      ctx.lineTo(115, -34);
-      ctx.lineTo(119, -22);
-      ctx.lineTo(123, -4);
-      ctx.closePath();
-      ctx.fill();
-
-      /* Iconic right-hand sea-arch rock (Elephant / Independence Gate Rock) */
-      ctx.beginPath();
-      ctx.moveTo(126, -4);
-      ctx.lineTo(132, -22);
-      ctx.lineTo(142, -38);
-      ctx.lineTo(154, -44);
-      ctx.lineTo(166, -34);
-      ctx.lineTo(176, -18);
-      ctx.lineTo(188, -4);
-      ctx.closePath();
-      ctx.fill();
-      /* Sea arch cutout */
-      ctx.save();
-      ctx.fillStyle = cutColor;
-      ctx.beginPath();
-      ctx.arc(151, -10, 9, Math.PI, 0, false);
-      ctx.lineTo(160, -4);
-      ctx.lineTo(142, -4);
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
-
-      /* Moonlight water reflection & waves */
-      ctx.save();
-      ctx.globalAlpha *= 0.45;
-      ctx.fillStyle = cutColor;
-      ctx.fillRect(-42, -3, 14, 2);
-      ctx.fillRect(-40, 1, 10, 2);
-      ctx.restore();
+    } else if (key === 'eastkorea') {
+      /* Eastern Korea (Daegu TAE / Ulsan USN / Pohang KPO): Coastal hills & harbour skyline (+ distant Dokdo on East Sea horizon in special mode) */
+      _silHills(ctx, [[-250, -22], [-178, -68], [-96, -42], [-28, -24], [86, -26], [176, -54], [250, -20]], 0.30);
+      if (hkHeritageMode === 'dokdo') {
+        _silDistantDokdo(ctx, 28, -14, 0.62, cutColor);
+      }
+      _silSkyline(ctx, [[-228, 20, 62], [-202, 22, 78], [-174, 20, 56], [-146, 18, 48], [164, 20, 58], [190, 22, 72], [216, 18, 50]], 0.56);
       _silWater(ctx, -4, cutColor);
     } else if (key === 'adelaide') {
       /* Adelaide (FTA / Parafield): Cadet training aircraft climbing over Adelaide Hills & Parafield runway/tower */
@@ -4372,7 +4349,7 @@
       ctx.fillText('★', rx * 0.66, ry * 0.78);
 
       // Top curved arc header: U.S. CUSTOMS AND BORDER PROTECTION
-      var usArcStr = 'DEPT. OF HOMELAND SECURITY • AVIATION COLLECTIVE HK';
+      var usArcStr = 'UNITED STATES OF AMERICA • AVIATION COLLECTIVE HK';
       ctx.save();
       ctx.fillStyle = usBlue;
       ctx.font = '700 8.2px ' + fontSans;
@@ -4961,7 +4938,7 @@
         isUs: isUsDestination(dot),
         isAu: isAuDestination(dot),
         isSg: isSgDestination(dot),
-        hkHeritageMode: (opts.hkEdition === 'normal') ? '' : getHkHeritageEdition(dot),
+        hkHeritageMode: (opts.hkEdition === 'normal') ? '' : (getHkHeritageEdition(dot) || (isDokdoDestination(dot) ? 'dokdo' : '')),
         monthStr: dot.month ? String(dot.month).padStart(2, '0') : '',
         originCode: originCode,
         originCity: originCity,

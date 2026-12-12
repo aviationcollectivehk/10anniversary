@@ -1986,6 +1986,9 @@
     var bar = document.getElementById(isModal ? 'modalHkEasterBar' : 'postHkEasterBar');
     if (!bar) return;
     var edition = (cardMod && cardMod.getHkHeritageEdition && dot) ? cardMod.getHkHeritageEdition(dot) : '';
+    if (!edition && cardMod && cardMod.isDokdoDestination && dot && cardMod.isDokdoDestination(dot)) {
+      edition = 'dokdo';
+    }
     if (!edition) {
       bar.classList.add('is-hidden');
       bar.innerHTML = '';
@@ -1996,7 +1999,9 @@
       ? (t('hkKaiTakLabel') || (state.lang === 'zh-Hant' ? '啟德' : 'Kai Tak'))
       : (edition === 'goodbye'
         ? (t('hkGoodbyeLabel') || (state.lang === 'zh-Hant' ? '再見' : 'Goodbye'))
-        : (t('hkMoveBeyondLabel') || (state.lang === 'zh-Hant' ? '志在飛躍' : 'Move Beyond')));
+        : (edition === 'dokdo'
+          ? (t('dokdoSpecialLabel') || (state.lang === 'zh-Hant' ? '獨島' : 'Dokdo'))
+          : (t('hkMoveBeyondLabel') || (state.lang === 'zh-Hant' ? '志在飛躍' : 'Move Beyond'))));
     var normLabel = t('hkNormalLabel') || (state.lang === 'zh-Hant' ? '標準版' : 'Normal');
     var attr = isModal ? 'data-modal-hk-edition' : 'data-post-hk-edition';
     var isSpecialActive = cur !== 'normal';
@@ -2026,7 +2031,7 @@
     { id: 'hk_kaitak', code: '1998', en: 'Hong Kong · Kai Tak', zh: '香港 · 啟德', clueEn: 'Checkerboard Hill & Runway 13, 1998', clueZh: '1998 年 · 格仔山與十三跑道', accent: '#B43B32' },
     { id: 'hk_goodbye', code: '2016', en: 'Hong Kong · Goodbye', zh: '香港 · 再見', clueEn: 'Queen of the Skies over Victoria Harbour, 2016', clueZh: '2016 年 · 空中女皇低飛維港', accent: '#0B6A88' },
     { id: 'hk_movebeyond', code: '1946+', en: 'Hong Kong · Move Beyond', zh: '香港 · 志在飛躍', clueEn: 'Betsy (VR-HDB) every 5 years since 1946', clueZh: '自 1946 年起每五年一遇的 Betsy', accent: '#006564' },
-    { id: 'dokdo', code: 'DOK', en: 'Dokdo · Eastern Korea', zh: '獨島 · 韓國東岸', clueEn: 'A beautiful island of Korea', clueZh: '韓國的一座美麗島嶼', accent: '#1B4D7A' },
+    { id: 'dokdo', code: 'DOK', en: 'Dokdo · Eastern Korea', zh: '獨島 · 韓國東岸', clueEn: 'Beautiful island of Korea in the East Sea', clueZh: '東海上的韓國美麗島嶼', accent: '#1B4D7A' },
     { id: 'toulouse', code: 'TLS', en: 'Toulouse · Airbus Delivery', zh: '圖盧茲 · 空中巴士交付', clueEn: 'Widebody climbing from Blagnac hangar', clueZh: '廣體客機從布拉尼亞克廠房起飛', accent: '#1D4ED8' },
     { id: 'seattle', code: 'SEA', en: 'Seattle · Boeing Delivery', zh: '西雅圖 · 波音交付', clueEn: 'Widebody climbing past Mount Rainier', clueZh: '廣體客機掠過雷尼爾山與太空針塔', accent: '#0F4C81' },
     { id: 'sintmaarten', code: 'SXM', en: 'Sint Maarten · Maho Beach', zh: '聖馬丁 · 馬霍海灘', clueEn: 'Widebody skimming low over the beach fence', clueZh: '廣體客機貼近海灘圍欄低空掠過', accent: '#0E7490' }

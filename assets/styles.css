@@ -8438,7 +8438,7 @@ body.is-reader-open {
 }
 .post-share-studio .card-layout-tabs {
   display: grid !important;
-  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  grid-template-columns: repeat(4, auto) !important;
   width: 100% !important;
   padding: 3px !important;
   border-radius: 9px !important;
@@ -8447,8 +8447,8 @@ body.is-reader-open {
 }
 .post-share-studio .layout-tab-btn {
   min-height: 36px !important;
-  padding: 6px 8px !important;
-  font-size: 0.8rem !important;
+  padding: 6px 6px !important;
+  font-size: 0.77rem !important;
   line-height: 1.2 !important;
   border-radius: 7px !important;
   white-space: nowrap !important;
