@@ -1879,7 +1879,7 @@
 
   var VARIANT_LABELS = {
     boarding: { archival: 'variantBoardingArchival', wallet: 'variantBoardingWallet' },
-    passport: { stamp: 'variantPassportStamp', sticker: 'variantPassportSticker', schengen: 'variantPassportSchengen', schengen_exit: 'variantPassportSchengenExit', maldives: 'variantPassportMaldives', adelaide: 'variantPassportAdelaide', uk: 'variantPassportUk', us: 'variantPassportUs', au: 'variantPassportAu' },
+    passport: { stamp: 'variantPassportStamp', sticker: 'variantPassportSticker', schengen: 'variantPassportSchengen', schengen_exit: 'variantPassportSchengenExit', maldives: 'variantPassportMaldives', adelaide: 'variantPassportAdelaide', uk: 'variantPassportUk', us: 'variantPassportUs', au: 'variantPassportAu', sg: 'variantPassportSg' },
     postcard: { vintage: 'variantPostcardVintage', minimal: 'variantPostcardMinimal' },
     luggage: { minimal: 'variantLuggageMinimal', airport: 'variantLuggageAirport' }
   };
@@ -1892,6 +1892,7 @@
       if (cardMod.isUkDestination && cardMod.isUkDestination(dot)) return 'uk';
       if (cardMod.isUsDestination && cardMod.isUsDestination(dot)) return 'us';
       if (cardMod.isAuDestination && cardMod.isAuDestination(dot)) return 'au';
+      if (cardMod.isSgDestination && cardMod.isSgDestination(dot)) return 'sg';
       if (cardMod.isSchengenOrigin && cardMod.isSchengenOrigin(dot)) return 'schengen_exit';
     }
     var defs = (cardMod && cardMod.DEFAULT_VARIANTS) || { boarding: 'wallet', passport: 'stamp', postcard: 'vintage', luggage: 'minimal' };
@@ -1913,6 +1914,7 @@
     var isUk = Boolean(cardMod && cardMod.isUkDestination && activeDot && cardMod.isUkDestination(activeDot));
     var isUs = Boolean(cardMod && cardMod.isUsDestination && activeDot && cardMod.isUsDestination(activeDot));
     var isAu = Boolean(cardMod && cardMod.isAuDestination && activeDot && cardMod.isAuDestination(activeDot));
+    var isSg = Boolean(cardMod && cardMod.isSgDestination && activeDot && cardMod.isSgDestination(activeDot));
     var rawVariants = (cardMod && cardMod.LAYOUT_VARIANTS && cardMod.LAYOUT_VARIANTS[lay]) || [getDefaultVariant(lay, activeDot)];
     var variants = rawVariants.filter(function (v) {
       if (lay === 'passport' && v === 'sticker') return isJapan;
@@ -1923,6 +1925,7 @@
       if (lay === 'passport' && v === 'uk') return isUk;
       if (lay === 'passport' && v === 'us') return isUs;
       if (lay === 'passport' && v === 'au') return isAu;
+      if (lay === 'passport' && v === 'sg') return isSg;
       return true;
     });
     if (lay === 'passport') {
@@ -1932,7 +1935,8 @@
         : (isUk ? 'uk'
         : (isUs ? 'us'
         : (isAu ? 'au'
-        : (isSchengenExit ? 'schengen_exit' : ''))))));
+        : (isSg ? 'sg'
+        : (isSchengenExit ? 'schengen_exit' : '')))))));
       if (pref && variants.indexOf(pref) > 0) {
         variants = [pref].concat(variants.filter(function (v) { return v !== pref; }));
       }
@@ -1952,6 +1956,7 @@
     var ukTag = t('ukExclusiveTag') || (state.lang === 'zh-Hant' ? '英國限定' : 'UK EXCLUSIVE');
     var usTag = t('usExclusiveTag') || (state.lang === 'zh-Hant' ? '美國限定' : 'US EXCLUSIVE');
     var auTag = t('auExclusiveTag') || (state.lang === 'zh-Hant' ? '澳洲限定' : 'AU EXCLUSIVE');
+    var sgTag = t('sgExclusiveTag') || (state.lang === 'zh-Hant' ? '新加坡限定' : 'SIN EXCLUSIVE');
     row.innerHTML = variants.map(function (v) {
       var lbl = labelMap[v] ? t(labelMap[v]) : v;
       var badge = '';
@@ -1969,6 +1974,8 @@
         badge = ' <span class="variant-excl-badge">' + escapeHtml(usTag) + '</span>';
       } else if (lay === 'passport' && v === 'au') {
         badge = ' <span class="variant-excl-badge">' + escapeHtml(auTag) + '</span>';
+      } else if (lay === 'passport' && v === 'sg') {
+        badge = ' <span class="variant-excl-badge">' + escapeHtml(sgTag) + '</span>';
       }
       return '<button type="button" class="variant-seg-btn' + (cur === v ? ' is-active' : '') + '" ' + attr + '="' + escapeHtml(v) + '"><span class="variant-seg-lbl">' + escapeHtml(lbl) + '</span>' + badge + '</button>';
     }).join('');
@@ -2014,11 +2021,15 @@
     { id: 'maldives', code: 'MLE', en: 'Maldives · Marine Stamp', zh: '馬爾代夫 · 海洋印章', clueEn: 'Reef sharks, sea turtle & turquoise lagoon', clueZh: '礁鯊、海龜與熱帶環礁印章', accent: '#2B5B4E' },
     { id: 'adelaide', code: 'FTA', en: 'Adelaide · FTA Cadet Log', zh: '阿德萊德 · FTA 飛行日誌', clueEn: 'Where cadet pilots earn their wings', clueZh: '見習機師振翅高飛之地', accent: '#123E6C' },
     { id: 'uk', code: 'UK', en: 'UK · Immigration Officer', zh: '英國 · 入境官印章', clueEn: 'Double-border stamp & six months endorsement', clueZh: '雙框印章與六個月逗留批註', accent: '#181C22' },
-    { id: 'us', code: 'US', en: 'US · CBP Admitted', zh: '美國 · CBP 入境橢圓章', clueEn: 'Royal-blue oval with bold red date', clueZh: '藍色橢圓邊框與紅色入境日期', accent: '#2254A6' },
+    { id: 'us', code: 'US', en: 'US · Admitted', zh: '美國 · 入境橢圓章', clueEn: 'Royal-blue oval with bold red date', clueZh: '藍色橢圓邊框與紅色入境日期', accent: '#2254A6' },
     { id: 'au', code: 'AU', en: 'Australia · Arrival Stamp', zh: '澳洲 · 經典入境印章', clueEn: 'Curved-barrel immigration arrival stamp', clueZh: '弧形邊框經典澳洲入境印章', accent: '#27272A' },
     { id: 'hk_kaitak', code: '1998', en: 'Hong Kong · Kai Tak', zh: '香港 · 啟德', clueEn: 'Checkerboard Hill & Runway 13, 1998', clueZh: '1998 年 · 格仔山與十三跑道', accent: '#B43B32' },
     { id: 'hk_goodbye', code: '2016', en: 'Hong Kong · Goodbye', zh: '香港 · 再見', clueEn: 'Queen of the Skies over Victoria Harbour, 2016', clueZh: '2016 年 · 空中女皇低飛維港', accent: '#0B6A88' },
-    { id: 'hk_movebeyond', code: '1946+', en: 'Hong Kong · Move Beyond', zh: '香港 · 志在飛躍', clueEn: 'Betsy (VR-HDB) every 5 years since 1946', clueZh: '自 1946 年起每五年一遇的 Betsy', accent: '#006564' }
+    { id: 'hk_movebeyond', code: '1946+', en: 'Hong Kong · Move Beyond', zh: '香港 · 志在飛躍', clueEn: 'Betsy (VR-HDB) every 5 years since 1946', clueZh: '自 1946 年起每五年一遇的 Betsy', accent: '#006564' },
+    { id: 'sg', code: 'SIN', en: 'Singapore · Changi Stamp', zh: '新加坡 · 樟宜印章', clueEn: 'Changi arrival stamp in sea-teal ink', clueZh: '樟宜機場藍綠色入境印章', accent: '#105666' },
+    { id: 'toulouse', code: 'TLS', en: 'Toulouse · Airbus Delivery', zh: '圖盧茲 · 空中巴士交付', clueEn: 'Widebody climbing from Blagnac hangar', clueZh: '廣體客機從布拉尼亞克廠房起飛', accent: '#1D4ED8' },
+    { id: 'seattle', code: 'SEA', en: 'Seattle · Boeing Delivery', zh: '西雅圖 · 波音交付', clueEn: 'Widebody climbing past Mount Rainier', clueZh: '廣體客機掠過雷尼爾山與太空針塔', accent: '#0F4C81' },
+    { id: 'sintmaarten', code: 'SXM', en: 'Sint Maarten · Maho Beach', zh: '聖馬丁 · 馬霍海灘', clueEn: 'Widebody skimming low over the beach fence', clueZh: '廣體客機貼近海灘圍欄低空掠過', accent: '#0E7490' }
   ];
 
   function loadUnlockedSpecials() {
@@ -2051,9 +2062,11 @@
     if (!dot || !cardMod) return;
     var unlocked = loadUnlockedSpecials();
     var changed = false;
+    var newlyUnlocked = [];
     function unlock(id) {
       if (unlocked.indexOf(id) === -1) {
         unlocked.push(id);
+        newlyUnlocked.push(id);
         changed = true;
       }
     }
@@ -2065,14 +2078,38 @@
     if (cardMod.isUkDestination && cardMod.isUkDestination(dot)) unlock('uk');
     if (cardMod.isUsDestination && cardMod.isUsDestination(dot)) unlock('us');
     if (cardMod.isAuDestination && cardMod.isAuDestination(dot)) unlock('au');
+    if (cardMod.isSgDestination && cardMod.isSgDestination(dot)) unlock('sg');
+    if (cardMod.isToulouseDestination && cardMod.isToulouseDestination(dot)) unlock('toulouse');
+    if (cardMod.isSeattleDestination && cardMod.isSeattleDestination(dot)) unlock('seattle');
+    if (cardMod.isSintMaartenDestination && cardMod.isSintMaartenDestination(dot)) unlock('sintmaarten');
     if (cardMod.getHkHeritageEdition) {
       var hkEd = cardMod.getHkHeritageEdition(dot);
       if (hkEd === 'kaitak') unlock('hk_kaitak');
       else if (hkEd === 'goodbye') unlock('hk_goodbye');
       else if (hkEd === 'movebeyond') unlock('hk_movebeyond');
     }
-    if (changed) saveUnlockedSpecials(unlocked);
+    if (changed) {
+      saveUnlockedSpecials(unlocked);
+      if (newlyUnlocked.length) showSpecialUnlockToast(newlyUnlocked[0], unlocked.length);
+    }
     updatePassportBookBadge();
+  }
+
+  var specialToastTimer = null;
+  function showSpecialUnlockToast(editionId, totalUnlocked) {
+    var toast = document.getElementById('specialUnlockToast');
+    var txt = document.getElementById('specialUnlockToastText');
+    if (!toast || !txt) return;
+    var ed = SPECIAL_EDITIONS.find(function (item) { return item.id === editionId; });
+    if (!ed) return;
+    var isZh = state.lang === 'zh-Hant';
+    var name = isZh ? ed.zh : ed.en;
+    txt.textContent = (isZh ? '已解鎖特別版 · ' : 'Unlocked · ') + name + ' (' + totalUnlocked + '/' + SPECIAL_EDITIONS.length + ')';
+    toast.classList.remove('is-hidden');
+    if (specialToastTimer) clearTimeout(specialToastTimer);
+    specialToastTimer = setTimeout(function () {
+      toast.classList.add('is-hidden');
+    }, 4800);
   }
 
   function dotMatchesSpecialEdition(dot, editionId) {
@@ -2088,6 +2125,10 @@
     if (editionId === 'hk_kaitak') return Boolean(cardMod.getHkHeritageEdition && cardMod.getHkHeritageEdition(dot) === 'kaitak');
     if (editionId === 'hk_goodbye') return Boolean(cardMod.getHkHeritageEdition && cardMod.getHkHeritageEdition(dot) === 'goodbye');
     if (editionId === 'hk_movebeyond') return Boolean(cardMod.getHkHeritageEdition && cardMod.getHkHeritageEdition(dot) === 'movebeyond');
+    if (editionId === 'sg') return Boolean(cardMod.isSgDestination && cardMod.isSgDestination(dot));
+    if (editionId === 'toulouse') return Boolean(cardMod.isToulouseDestination && cardMod.isToulouseDestination(dot));
+    if (editionId === 'seattle') return Boolean(cardMod.isSeattleDestination && cardMod.isSeattleDestination(dot));
+    if (editionId === 'sintmaarten') return Boolean(cardMod.isSintMaartenDestination && cardMod.isSintMaartenDestination(dot));
     return false;
   }
 
@@ -2098,6 +2139,8 @@
     var isZh = state.lang === 'zh-Hant';
     var allDots = Array.isArray(state.dots) ? state.dots : [];
     updatePassportBookBadge();
+    var colBanner = document.getElementById('passportCollectorBanner');
+    if (colBanner) colBanner.classList.toggle('is-hidden', unlocked.length < SPECIAL_EDITIONS.length);
     grid.innerHTML = SPECIAL_EDITIONS.map(function (ed) {
       var isOpen = unlocked.indexOf(ed.id) !== -1;
       var hasSubmitted = allDots.some(function (d) { return dotMatchesSpecialEdition(d, ed.id); });
@@ -2115,7 +2158,7 @@
             '<button type="button" class="passport-slot-cta" data-pb-submit="1">' + escapeHtml(t('passportBookSubmitCta') || (isZh ? '分享故事' : 'Share a story')) + ' &rarr;</button>';
         }
       }
-      return '<div class="passport-slot' + (isOpen ? ' is-unlocked' : ' is-locked') + '">' +
+      return '<div class="passport-slot' + (isOpen ? ' is-unlocked' : (' is-locked' + (hasSubmitted ? '' : ' is-unclaimed'))) + '">' +
         '<div class="passport-slot-emblem" style="' + (isOpen ? ('border-color:' + ed.accent + ';color:' + ed.accent + ';') : '') + '">' +
           escapeHtml(isOpen ? ed.code : '?') +
         '</div>' +
@@ -4153,6 +4196,27 @@
     attachTicketTilt(document.getElementById('shareModalPreview'), 5.5);
     initFooterAccordions();
     updatePassportBookBadge();
+    var toastViewBtn = document.getElementById('specialUnlockToastBtn');
+    if (toastViewBtn) {
+      toastViewBtn.addEventListener('click', function () {
+        var tEl = document.getElementById('specialUnlockToast');
+        if (tEl) tEl.classList.add('is-hidden');
+        openPassportBookModal();
+      });
+    }
+    var dlCollectorBtn = document.getElementById('downloadCollectorPassportBtn');
+    if (dlCollectorBtn) {
+      dlCollectorBtn.addEventListener('click', function () {
+        if (!cardMod || !cardMod.renderCollectorPassportCanvas) return;
+        var nameInput = document.getElementById('collectorNameInput');
+        var holderName = nameInput ? nameInput.value.trim() : '';
+        cardMod.renderCollectorPassportCanvas(holderName, state.lang, SPECIAL_EDITIONS, function (canvas) {
+          if (cardMod.downloadCanvas) {
+            cardMod.downloadCanvas(canvas, 'achk-10th-collectors-passport-15of15.png');
+          }
+        });
+      });
+    }
     var openPbBtn = document.getElementById('openPassportBookBtn');
     if (openPbBtn) openPbBtn.addEventListener('click', openPassportBookModal);
     var closePbBtn = document.getElementById('passportBookClose');
