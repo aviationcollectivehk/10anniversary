@@ -78,41 +78,41 @@
       id: 'dusk',
       isDarkCard: false,
       coverBg: '#1D6C8F',
-      coverBgEnd: '#165571',
-      coverInk: 'rgba(235, 246, 252, 0.72)',
-      coverLine: 'rgba(137, 195, 225, 0.24)',
-      passBg: '#F8FBFD',
-      passBgEnd: '#EDF5FA',
-      passStroke: 'rgba(29, 108, 143, 0.16)',
-      passShadow: 'rgba(12, 42, 58, 0.42)',
-      walletHeaderBg: '#258FBC',
-      walletHeaderBgEnd: '#165571',
+      coverBgEnd: '#12465E',
+      coverInk: 'rgba(235, 246, 252, 0.78)',
+      coverLine: 'rgba(137, 195, 225, 0.28)',
+      passBg: '#EAF4FA',
+      passBgEnd: '#D8EAF5',
+      passStroke: 'rgba(29, 108, 143, 0.22)',
+      passShadow: 'rgba(10, 36, 52, 0.44)',
+      walletHeaderBg: '#165571',
+      walletHeaderBgEnd: '#0E3B50',
       walletHeaderInk: '#FFFFFF',
-      walletTileBg: '#E7F2F8',
-      skyTop: '#DFF0F8',
-      skyBot: '#C7E3F2',
-      skyCodeInk: '#122636',
-      skyCityInk: '#25536E',
-      skyAccent: '#258FBC',
-      skyArc: 'rgba(37, 143, 188, 0.48)',
-      silhouette: 'rgba(29, 108, 143, 0.20)',
-      silhouetteCut: '#CEE6F3',
-      stampBg: '#258FBC',
-      stampRed: 'rgba(166, 52, 48, 0.82)',
-      guilloche: 'rgba(37, 143, 188, 0.12)',
-      stickerBg: '#F9FCFE',
-      stickerLine: 'rgba(37, 143, 188, 0.26)',
-      tagBarBg: '#165571',
+      walletTileBg: '#D4E7F3',
+      skyTop: '#CBE4F4',
+      skyBot: '#B2D6EC',
+      skyCodeInk: '#0D2234',
+      skyCityInk: '#1E4C66',
+      skyAccent: '#165571',
+      skyArc: 'rgba(22, 85, 113, 0.48)',
+      silhouette: 'rgba(22, 85, 113, 0.22)',
+      silhouetteCut: '#BCDCEE',
+      stampBg: '#1D6C8F',
+      stampRed: 'rgba(166, 52, 48, 0.84)',
+      guilloche: 'rgba(29, 108, 143, 0.14)',
+      stickerBg: '#F4FAFD',
+      stickerLine: 'rgba(29, 108, 143, 0.28)',
+      tagBarBg: '#144963',
       tagBarInk: '#FFFFFF',
-      titleInk: '#122636',
-      bodyInk: '#1E3446',
-      subInk: '#3F5D73',
-      mutedInk: '#617F95',
-      accent: '#258FBC',
-      medallionBg: '#258FBC',
-      topBar: '#258FBC',
-      divider: 'rgba(29, 108, 143, 0.14)',
-      barcodeInk: 'rgba(18, 38, 54, 0.88)',
+      titleInk: '#0E2436',
+      bodyInk: '#173145',
+      subInk: '#345870',
+      mutedInk: '#547890',
+      accent: '#1D6C8F',
+      medallionBg: '#1D6C8F',
+      topBar: '#1D6C8F',
+      divider: 'rgba(22, 85, 113, 0.16)',
+      barcodeInk: 'rgba(14, 36, 54, 0.90)',
       airmailTrim: false,
       grainAlpha: 0.035
     },
@@ -121,29 +121,29 @@
       isDarkCard: false,
       coverBg: '#36291D',
       coverBgEnd: '#221911',
-      coverInk: 'rgba(238, 222, 196, 0.62)',
-      coverLine: 'rgba(238, 222, 196, 0.14)',
-      passBg: '#F6EBD8',
-      passBgEnd: '#EBDAC0',
-      passStroke: 'rgba(54, 40, 26, 0.16)',
+      coverInk: 'rgba(238, 222, 196, 0.68)',
+      coverLine: 'rgba(238, 222, 196, 0.16)',
+      passBg: '#F4E5CA',
+      passBgEnd: '#E5CFA9',
+      passStroke: 'rgba(54, 40, 26, 0.18)',
       passShadow: 'rgba(14, 9, 5, 0.44)',
       walletHeaderBg: '#7A4326',
       walletHeaderBgEnd: '#592E18',
       walletHeaderInk: '#FDF7EE',
-      walletTileBg: '#EADBC3',
-      skyTop: '#E6D1B1',
-      skyBot: '#D6BA91',
+      walletTileBg: '#E6D3B3',
+      skyTop: '#E2C9A2',
+      skyBot: '#D1B183',
       skyCodeInk: '#261A10',
       skyCityInk: '#5B422B',
       skyAccent: '#8C4327',
-      skyArc: 'rgba(140, 67, 39, 0.42)',
-      silhouette: 'rgba(84, 54, 26, 0.20)',
-      silhouetteCut: '#D9BE96',
+      skyArc: 'rgba(140, 67, 39, 0.44)',
+      silhouette: 'rgba(84, 54, 26, 0.22)',
+      silhouetteCut: '#D6B78B',
       stampBg: '#8C4327',
-      stampRed: 'rgba(140, 67, 39, 0.82)',
-      guilloche: 'rgba(122, 67, 38, 0.10)',
-      stickerBg: '#FBF3E4',
-      stickerLine: 'rgba(122, 67, 38, 0.22)',
+      stampRed: 'rgba(140, 67, 39, 0.84)',
+      guilloche: 'rgba(122, 67, 38, 0.11)',
+      stickerBg: '#FAF0DC',
+      stickerLine: 'rgba(122, 67, 38, 0.24)',
       tagBarBg: '#362619',
       tagBarInk: '#FBF3E4',
       titleInk: '#241910',
@@ -151,52 +151,230 @@
       subInk: '#594533',
       mutedInk: '#7A644E',
       accent: '#8C4327',
-      divider: 'rgba(46, 33, 22, 0.14)',
-      barcodeInk: 'rgba(36, 25, 16, 0.88)',
+      medallionBg: '#7A4326',
+      topBar: '#7A4326',
+      divider: 'rgba(46, 33, 22, 0.15)',
+      barcodeInk: 'rgba(36, 25, 16, 0.90)',
       airmailTrim: true,
       grainAlpha: 0.055
     },
     obsidian: {
       id: 'obsidian',
       isDarkCard: true,
-      coverBg: '#121418',
-      coverBgEnd: '#090A0D',
-      coverInk: 'rgba(236, 234, 228, 0.56)',
-      coverLine: 'rgba(255, 255, 255, 0.09)',
-      passBg: '#F8F7F4',
-      passBgEnd: '#EFECE6',
+      coverBg: '#0E1218',
+      coverBgEnd: '#07090D',
+      coverInk: 'rgba(226, 234, 244, 0.62)',
+      coverLine: 'rgba(137, 195, 225, 0.16)',
+      passBg: '#1D2430',
+      passBgEnd: '#151B24',
       passStroke: 'rgba(255, 255, 255, 0.14)',
-      passShadow: 'rgba(0, 0, 0, 0.62)',
-      walletHeaderBg: '#191D23',
-      walletHeaderBgEnd: '#101317',
+      passShadow: 'rgba(0, 0, 0, 0.68)',
+      walletHeaderBg: '#10151D',
+      walletHeaderBgEnd: '#0A0D13',
       walletHeaderInk: '#FFFFFF',
-      walletTileBg: '#ECEAE4',
-      skyTop: '#1B1F26',
-      skyBot: '#272D36',
-      skyCodeInk: '#F7F5F0',
-      skyCityInk: '#C4CBD4',
-      skyAccent: '#8BBCD4',
-      skyArc: 'rgba(139, 188, 212, 0.44)',
-      silhouette: 'rgba(247, 245, 240, 0.14)',
-      silhouetteCut: '#222830',
-      stampBg: '#1B1F26',
-      stampRed: 'rgba(166, 52, 48, 0.82)',
-      guilloche: 'rgba(24, 28, 34, 0.09)',
-      stickerBg: '#FAF9F6',
-      stickerLine: 'rgba(24, 28, 34, 0.22)',
-      tagBarBg: '#14171C',
+      walletTileBg: '#273040',
+      skyTop: '#131A24',
+      skyBot: '#1F2A38',
+      skyCodeInk: '#F5F8FC',
+      skyCityInk: '#B8C7D6',
+      skyAccent: '#89C3E1',
+      skyArc: 'rgba(137, 195, 225, 0.48)',
+      silhouette: 'rgba(137, 195, 225, 0.18)',
+      silhouetteCut: '#1B2532',
+      stampBg: '#258FBC',
+      stampRed: 'rgba(235, 118, 112, 0.88)',
+      guilloche: 'rgba(137, 195, 225, 0.10)',
+      stickerBg: '#F6F8FB',
+      stickerLine: 'rgba(29, 108, 143, 0.24)',
+      tagBarBg: '#0E131A',
       tagBarInk: '#FFFFFF',
-      titleInk: '#14171C',
-      bodyInk: '#1E2229',
-      subInk: '#4A505A',
-      mutedInk: '#6E747E',
-      accent: '#145E80',
-      divider: 'rgba(20, 23, 28, 0.12)',
-      barcodeInk: 'rgba(18, 21, 26, 0.90)',
+      titleInk: '#F5F8FC',
+      bodyInk: '#E3EAF2',
+      subInk: '#B4C2D2',
+      mutedInk: '#8EA0B4',
+      accent: '#89C3E1',
+      medallionBg: '#258FBC',
+      topBar: '#258FBC',
+      divider: 'rgba(255, 255, 255, 0.14)',
+      barcodeInk: 'rgba(240, 245, 250, 0.90)',
       airmailTrim: false,
-      grainAlpha: 0.035
+      grainAlpha: 0.03
     }
   };
+
+
+  var JAPAN_IATA_CODES = {
+    NRT: 1, HND: 1, TYO: 1, KIX: 1, ITM: 1, OSA: 1, CTS: 1, SPK: 1, FUK: 1, OKA: 1,
+    HIJ: 1, NGO: 1, KOJ: 1, SDJ: 1, TAK: 1, OKJ: 1, KMQ: 1, UKB: 1, NGS: 1, OIT: 1,
+    MYJ: 1, KMI: 1, KMJ: 1, AOJ: 1, AXT: 1, HKD: 1, ASJ: 1, ISG: 1, MMY: 1, TOY: 1,
+    FKS: 1, NGT: 1, SHM: 1, TKS: 1, KCZ: 1, UBJ: 1, IWK: 1, YGJ: 1, TJH: 1, FSZ: 1,
+    OBO: 1, AKJ: 1, KUH: 1, MMB: 1, WKJ: 1, MSJ: 1, GAJ: 1, HNA: 1, ONJ: 1, SYO: 1,
+    KIJ: 1, NKM: 1, HSG: 1, TNE: 1, KUM: 1, OGN: 1, IZO: 1, IWJ: 1, TTJ: 1, OIM: 1
+  };
+
+  function isJapanDestination(dot) {
+    if (!dot) return false;
+    var code = String(dot.destinationCode || '').trim().toUpperCase();
+    if (code && JAPAN_IATA_CODES[code]) return true;
+    var cityObj = global.ACHK_CITIES && global.ACHK_CITIES.findCity(code || dot.destination);
+    if (cityObj) {
+      if (cityObj.code && JAPAN_IATA_CODES[String(cityObj.code).toUpperCase()]) return true;
+      var reg = String(cityObj.region || '').toLowerCase();
+      if (reg === 'japan' || reg.indexOf('japan') !== -1) return true;
+    }
+    var destRaw = String(dot.destination || '').toLowerCase();
+    if (destRaw.indexOf('japan') !== -1 || destRaw.indexOf('日本') !== -1) return true;
+    return false;
+  }
+
+  /* Wrap full text into lines without ANY truncation or ellipsis (handles English words + CJK chars) */
+  function wrapAllLines(ctx, text, maxW) {
+    var raw = String(text || '').replace(/\r\n/g, '\n').trim();
+    if (!raw) return [];
+    var paragraphs = raw.split('\n');
+    var allLines = [];
+    for (var p = 0; p < paragraphs.length; p++) {
+      var para = paragraphs[p].trim();
+      if (!para) continue;
+      /* Split into tokens preserving spaces for Latin words and individual CJK characters */
+      var tokens = [];
+      var buf = '';
+      for (var i = 0; i < para.length; i++) {
+        var ch = para[i];
+        var code = para.charCodeAt(i);
+        var isCjk = (code >= 0x2E80 && code <= 0x9FFF) || (code >= 0xF900 && code <= 0xFAFF) || (code >= 0xFF00 && code <= 0xFFEF) || (code >= 0x3000 && code <= 0x30FF);
+        if (ch === ' ') {
+          if (buf) { tokens.push(buf); buf = ''; }
+          tokens.push(' ');
+        } else if (isCjk) {
+          if (buf) { tokens.push(buf); buf = ''; }
+          tokens.push(ch);
+        } else {
+          buf += ch;
+        }
+      }
+      if (buf) tokens.push(buf);
+
+      var line = '';
+      for (var t = 0; t < tokens.length; t++) {
+        var tok = tokens[t];
+        if (!line && tok === ' ') continue;
+        var candidate = line + tok;
+        if (ctx.measureText(candidate).width <= maxW) {
+          line = candidate;
+        } else if (!line) {
+          /* Single long word wider than maxW: break by character */
+          var piece = '';
+          for (var ci = 0; ci < tok.length; ci++) {
+            if (piece && ctx.measureText(piece + tok[ci]).width > maxW) {
+              allLines.push(piece);
+              piece = tok[ci];
+            } else {
+              piece += tok[ci];
+            }
+          }
+          line = piece;
+        } else {
+          allLines.push(line.replace(/\s+$/, ''));
+          line = tok === ' ' ? '' : tok;
+        }
+      }
+      if (line.replace(/\s+$/, '')) allLines.push(line.replace(/\s+$/, ''));
+    }
+    return allLines;
+  }
+
+  /* Draw a label value (such as Passenger/Holder display name) with ZERO truncation: auto-shrinks or wraps up to maxLines */
+  function drawFittedValue(ctx, text, x, y, maxW, startFs, minFs, maxLines, fontWeight, fontSans) {
+    var val = String(text || '').trim();
+    if (!val) return;
+    var fs = startFs;
+    var lines = [];
+    while (fs >= minFs) {
+      ctx.font = fontWeight + ' ' + fs + 'px ' + fontSans;
+      lines = wrapAllLines(ctx, val, maxW);
+      if (lines.length <= maxLines) break;
+      fs -= 1;
+    }
+    if (lines.length > maxLines) {
+      /* Even at minFs, keep stepping down so full text is ALWAYS visible with zero truncation */
+      while (fs > 10 && lines.length > maxLines) {
+        fs -= 1;
+        ctx.font = fontWeight + ' ' + fs + 'px ' + fontSans;
+        lines = wrapAllLines(ctx, val, maxW);
+      }
+    }
+    var lh = Math.round(fs * 1.22);
+    var offsetY = lines.length > 1 ? -Math.round((lines.length - 1) * lh * 0.35) : 0;
+    for (var i = 0; i < lines.length; i++) {
+      ctx.fillText(lines[i], x, y + offsetY + i * lh);
+    }
+  }
+
+  /* Dedicated blue Mount Fuji graphic for Japan Landing Permission Sticker (always Mount Fuji on Sticker) */
+  function drawJapanMountFuji(ctx, x, y, w, h, accentColor) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x, y, w, h);
+    ctx.clip();
+    var baseY = y + h - 4;
+    var cx = x + w * 0.5;
+    var peakY = y + h * 0.16;
+    /* Outer mountain body */
+    ctx.fillStyle = accentColor || '#1D6C8F';
+    ctx.globalAlpha = 0.20;
+    ctx.beginPath();
+    ctx.moveTo(x + w * 0.06, baseY);
+    ctx.quadraticCurveTo(x + w * 0.32, y + h * 0.66, cx - w * 0.08, peakY);
+    ctx.lineTo(cx + w * 0.08, peakY);
+    ctx.quadraticCurveTo(x + w * 0.68, y + h * 0.66, x + w * 0.94, baseY);
+    ctx.closePath();
+    ctx.fill();
+    /* Crisp snowcap ridge */
+    ctx.fillStyle = '#FFFFFF';
+    ctx.globalAlpha = 0.85;
+    ctx.beginPath();
+    ctx.moveTo(cx - w * 0.08, peakY);
+    ctx.lineTo(cx + w * 0.08, peakY);
+    ctx.lineTo(cx + w * 0.18, peakY + h * 0.24);
+    ctx.lineTo(cx + w * 0.09, peakY + h * 0.18);
+    ctx.lineTo(cx, peakY + h * 0.26);
+    ctx.lineTo(cx - w * 0.09, peakY + h * 0.18);
+    ctx.lineTo(cx - w * 0.18, peakY + h * 0.24);
+    ctx.closePath();
+    ctx.fill();
+    /* Crisp Fuji contour outline */
+    ctx.strokeStyle = accentColor || '#1D6C8F';
+    ctx.globalAlpha = 0.55;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(x + w * 0.06, baseY);
+    ctx.quadraticCurveTo(x + w * 0.32, y + h * 0.66, cx - w * 0.08, peakY);
+    ctx.lineTo(cx + w * 0.08, peakY);
+    ctx.quadraticCurveTo(x + w * 0.68, y + h * 0.66, x + w * 0.94, baseY);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  /* Draw QR code with clean contrast pad on dark themes + tiny 'SCAN' label only */
+  function drawQrWithScanLabel(ctx, qrX, qrY, qrSize, url, theme, fontSans, forceLightBg) {
+    if (theme.isDarkCard || forceLightBg) {
+      ctx.save();
+      ctx.fillStyle = '#FFFFFF';
+      drawRoundedRectPath(ctx, qrX - 6, qrY - 6, qrSize + 12, qrSize + 12, 8);
+      ctx.fill();
+      ctx.restore();
+      drawQrCode(ctx, qrX, qrY, qrSize, url, '#141B24');
+    } else {
+      drawQrCode(ctx, qrX, qrY, qrSize, url, theme.titleInk);
+    }
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.fillStyle = forceLightBg ? '#546474' : theme.mutedInk;
+    ctx.font = '700 12px ' + fontSans;
+    ctx.fillText('SCAN', qrX + qrSize / 2, qrY + qrSize + (theme.isDarkCard || forceLightBg ? 20 : 18));
+    ctx.restore();
+  }
 
   var cachedGrainCanvas = null;
   function getGrainCanvas() {
@@ -1397,40 +1575,50 @@
   }
 
   function drawStoryBody(ctx, x, topY, bottomY, contentW, storyText, feelingText, theme, lang, isStory, fontSans, lined) {
-    var zoneH = bottomY - topY;
-    var storyFontSize = isStory ? 48 : 38;
-    if (storyText.length > 180) storyFontSize = isStory ? 32 : 27;
-    else if (storyText.length > 110) storyFontSize = isStory ? 37 : 31;
-    else if (storyText.length > 55) storyFontSize = isStory ? 43 : 35;
+    var zoneH = Math.max(120, bottomY - topY);
+    var safeStory = String(storyText || '').trim() || (lang === 'zh-Hant' ? '那張登機證還留著。' : 'Some paper still travels.');
+    var safeFeeling = String(feelingText || '').trim();
 
-    var storyLineH = Math.round(storyFontSize * 1.44);
-    ctx.font = '500 ' + storyFontSize + 'px ' + fontSans;
-    var maxStoryLines = isStory ? (feelingText ? 8 : 11) : (feelingText ? 5 : 8);
-    var storyLines = wrapLines(ctx, storyText, contentW - 8, maxStoryLines);
+    /* Adaptively size story & feeling typography so 100% fits with ZERO truncation and NO awkward blank void */
+    var startFs = isStory ? 46 : 36;
+    if (safeStory.length > 260) startFs = isStory ? 28 : 23;
+    else if (safeStory.length > 160) startFs = isStory ? 34 : 28;
+    else if (safeStory.length > 80) startFs = isStory ? 40 : 32;
 
-    var feelingFontSize = isStory ? 27 : 22;
-    var feelingLineH = Math.round(feelingFontSize * 1.44);
-    var feelingLines = [];
-    var feelingH = 0;
-    if (feelingText) {
-      ctx.font = '500 ' + feelingFontSize + 'px ' + fontSans;
-      feelingLines = wrapLines(ctx, feelingText, contentW - 36, isStory ? 4 : 3);
-      feelingH = 36 + feelingLines.length * feelingLineH;
+    var storyFontSize = startFs;
+    var feelingFontSize = Math.max(16, Math.round(storyFontSize * 0.68));
+    var storyLineH, feelingLineH, storyLines, feelingLines, feelingH, quoteMarkH, gapBetween, totalContentH;
+
+    for (var attempt = 0; attempt < 28; attempt++) {
+      storyLineH = Math.round(storyFontSize * 1.44);
+      ctx.font = '500 ' + storyFontSize + 'px ' + fontSans;
+      storyLines = wrapAllLines(ctx, safeStory, contentW - 8);
+
+      feelingFontSize = Math.max(14, Math.min(isStory ? 27 : 22, Math.round(storyFontSize * 0.72)));
+      feelingLineH = Math.round(feelingFontSize * 1.42);
+      feelingLines = [];
+      feelingH = 0;
+      if (safeFeeling) {
+        ctx.font = '500 ' + feelingFontSize + 'px ' + fontSans;
+        feelingLines = wrapAllLines(ctx, safeFeeling, contentW - 34);
+        feelingH = 30 + feelingLines.length * feelingLineH;
+      }
+
+      quoteMarkH = storyFontSize >= 30 ? 34 : 22;
+      gapBetween = safeFeeling ? Math.max(20, Math.round(storyFontSize * 0.9)) : 0;
+      totalContentH = quoteMarkH + storyLines.length * storyLineH + gapBetween + feelingH;
+      if (totalContentH <= zoneH - 12 || storyFontSize <= 14) break;
+      storyFontSize -= 1.5;
     }
 
-    var quoteMarkH = 38;
-    var gapBetween = feelingText ? 42 : 0;
-    var totalContentH = quoteMarkH + storyLines.length * storyLineH + gapBetween + feelingH;
-    var isShort = (storyText.length + (feelingText ? feelingText.length : 0)) < 100;
-    var centerRatio = isShort ? 0.48 : 0.34;
+    var centerRatio = totalContentH < zoneH * 0.55 ? 0.44 : 0.30;
     var blockStartY = topY + Math.max(0, Math.round((zoneH - totalContentH) * centerRatio));
 
-    /* Optional subtle passport / postcard writing rules */
     if (lined) {
       ctx.save();
       ctx.strokeStyle = theme.divider;
       ctx.lineWidth = 1;
-      for (var ly = blockStartY + quoteMarkH + storyFontSize + 10; ly < bottomY - 12; ly += storyLineH) {
+      for (var ly = blockStartY + quoteMarkH + storyFontSize + 10; ly < bottomY - 10; ly += storyLineH) {
         ctx.beginPath(); ctx.moveTo(x, ly); ctx.lineTo(x + contentW, ly); ctx.stroke();
       }
       ctx.restore();
@@ -1439,8 +1627,8 @@
     ctx.textAlign = 'left';
     ctx.fillStyle = theme.accent;
     ctx.globalAlpha = 0.34;
-    ctx.font = '700 82px Georgia, serif';
-    ctx.fillText('“', x - 6, blockStartY + 42);
+    ctx.font = '700 ' + (storyFontSize >= 30 ? 78 : 54) + 'px Georgia, serif';
+    ctx.fillText('“', x - 6, blockStartY + quoteMarkH + 4);
     ctx.globalAlpha = 1;
 
     var textY = blockStartY + quoteMarkH + storyFontSize;
@@ -1451,72 +1639,79 @@
       textY += storyLineH;
     }
 
-    if (feelingText && feelingLines.length) {
-      var fTop = textY + (gapBetween - storyLineH) + 30;
-      if (fTop + feelingH > bottomY) fTop = bottomY - feelingH;
+    if (safeFeeling && feelingLines.length) {
+      var fTop = textY - storyLineH + gapBetween + 8;
+      if (fTop + feelingH > bottomY) fTop = Math.max(textY - storyLineH + 12, bottomY - feelingH);
       ctx.fillStyle = theme.accent;
-      ctx.fillRect(x, fTop + 4, 4, feelingH - 6);
+      ctx.fillRect(x, fTop + 4, 4, Math.max(24, feelingH - 6));
 
       ctx.fillStyle = theme.accent;
-      ctx.font = '700 16px ' + fontSans;
-      ctx.fillText(lang === 'zh-Hant' ? '現在的感受' : 'HOW IT FEELS NOW', x + 22, fTop + 20);
+      ctx.font = '700 15px ' + fontSans;
+      ctx.fillText(lang === 'zh-Hant' ? '現在的感受' : 'HOW IT FEELS NOW', x + 20, fTop + 18);
 
       ctx.fillStyle = theme.subInk;
       ctx.font = '500 ' + feelingFontSize + 'px ' + fontSans;
-      var fLineY = fTop + 28 + feelingFontSize;
+      var fLineY = fTop + 26 + feelingFontSize;
       for (var fIdx = 0; fIdx < feelingLines.length; fIdx++) {
-        ctx.fillText(feelingLines[fIdx], x + 22, fLineY);
+        ctx.fillText(feelingLines[fIdx], x + 20, fLineY);
         fLineY += feelingLineH;
       }
     }
   }
 
-  function drawFooterStubContent(ctx, cardX, stubY, cardW, stubH, innerPad, info, theme, lang, isStory, fontSans, fontDisplay) {
-    var qrSize = isStory ? 164 : 138;
+  function drawFooterStubContent(ctx, cardX, stubY, cardW, stubH, innerPad, info, theme, lang, isStory, fontSans, fontDisplay, hideBarcode) {
+    var qrSize = isStory ? 156 : 132;
     var qrX = cardX + cardW - innerPad - qrSize;
     var qrY = stubY + Math.round((stubH - qrSize - 24) / 2);
-    drawQrCode(ctx, qrX, qrY, qrSize, info.qrUrl, theme.titleInk);
-
-    ctx.textAlign = 'center';
-    ctx.fillStyle = theme.mutedInk;
-    ctx.font = '700 13px ' + fontSans;
-    ctx.fillText(lang === 'zh-Hant' ? '掃碼閱讀' : 'SCAN', qrX + qrSize / 2, qrY + qrSize + 20);
+    drawQrWithScanLabel(ctx, qrX, qrY, qrSize, info.qrUrl, theme, fontSans, false);
 
     var leftStubW = qrX - (cardX + innerPad) - 42;
     var stubTitleY = stubY + (isStory ? 54 : 44);
-    var stubHeading = (info.destCode && !info.isHkgDest)
-      ? (info.originCode + ' → ' + info.destCode + ' · ' + info.yearStr)
-      : (truncateStory(info.destCity || info.destCode || 'HKG', 18) + ' · ' + info.yearStr);
+    var stubHeading = info.hasRoute
+      ? ((info.originCode || info.originCity) + ' → ' + (info.destCode || info.destCity) + ' · ' + info.yearStr)
+      : ((info.destCity || info.destCode || '') + (info.destCity || info.destCode ? ' · ' : '') + info.yearStr);
     ctx.textAlign = 'left';
     ctx.fillStyle = theme.titleInk;
-    ctx.font = '700 ' + (isStory ? 28 : 24) + 'px ' + fontDisplay;
-    ctx.fillText(stubHeading, cardX + innerPad, stubTitleY);
+    drawFittedValue(ctx, stubHeading, cardX + innerPad, stubTitleY, leftStubW, isStory ? 28 : 24, 16, 1, '700', fontDisplay);
 
-    var barcodeY = stubTitleY + (isStory ? 24 : 18);
-    var barcodeH = isStory ? 70 : 56;
-    drawBarcodeStub(ctx, cardX + innerPad, barcodeY, Math.min(440, leftStubW), barcodeH, info.serialCode + info.authorStr, theme.barcodeInk);
-
-    ctx.fillStyle = theme.mutedInk;
-    ctx.font = '600 16px ' + fontSans;
-    ctx.fillText(info.serialCode, cardX + innerPad, barcodeY + barcodeH + 28);
+    if (!hideBarcode) {
+      var barcodeY = stubTitleY + (isStory ? 24 : 18);
+      var barcodeH = isStory ? 68 : 54;
+      drawBarcodeStub(ctx, cardX + innerPad, barcodeY, Math.min(440, leftStubW), barcodeH, info.serialCode + info.authorStr, theme.barcodeInk);
+      ctx.fillStyle = theme.mutedInk;
+      ctx.font = '600 16px ' + fontSans;
+      ctx.fillText(info.serialCode, cardX + innerPad, barcodeY + barcodeH + 28);
+    } else {
+      ctx.fillStyle = theme.subInk;
+      ctx.font = '600 18px ' + fontSans;
+      ctx.fillText(info.serialCode, cardX + innerPad, stubTitleY + (isStory ? 44 : 36));
+      ctx.fillStyle = theme.mutedInk;
+      ctx.font = '600 15px ' + fontSans;
+      ctx.fillText(lang === 'zh-Hant' ? '紙上重逢 · 十週年紀念' : 'SOME PAPER STILL TRAVELS · 10TH', cardX + innerPad, stubTitleY + (isStory ? 80 : 68));
+    }
   }
 
   function drawMetadataRow(ctx, cardX, innerPad, contentW, metaY, cols, theme, fontSans) {
-    var colW = contentW / cols.length;
+    /* Support proportional column weights so long display names (up to 40 chars) never truncate */
+    var totalWeight = 0;
+    for (var w = 0; w < cols.length; w++) totalWeight += (cols[w].weight || 1);
+    var curX = cardX + innerPad;
     ctx.textAlign = 'left';
     for (var c = 0; c < cols.length; c++) {
-      var cx = cardX + innerPad + c * colW;
+      var colW = contentW * ((cols[c].weight || 1) / totalWeight);
+      var cx = curX;
       if (c > 0) {
         ctx.strokeStyle = theme.divider;
         ctx.lineWidth = 1.2;
-        ctx.beginPath(); ctx.moveTo(cx - 16, metaY); ctx.lineTo(cx - 16, metaY + 54); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cx - 14, metaY); ctx.lineTo(cx - 14, metaY + 58); ctx.stroke();
       }
       ctx.fillStyle = theme.mutedInk;
-      ctx.font = '700 15px ' + fontSans;
-      ctx.fillText(cols[c].lbl, cx, metaY + 17);
+      ctx.font = '700 14px ' + fontSans;
+      ctx.fillText(cols[c].lbl, cx, metaY + 16);
       ctx.fillStyle = theme.titleInk;
-      ctx.font = '700 24px ' + fontSans;
-      ctx.fillText(cols[c].val, cx, metaY + 50);
+      var maxTextW = colW - (c < cols.length - 1 ? 26 : 4);
+      drawFittedValue(ctx, cols[c].val, cx, metaY + 48, maxTextW, 23, 13, cols[c].maxLines || 2, '700', fontSans);
+      curX += colW;
     }
   }
 
@@ -1539,22 +1734,22 @@
     ctx.restore();
 
     var routeY = skyTopY + (isStory ? 112 : 90);
-    if (info.destCode && !info.isHkgDest) {
+    if (info.hasRoute) {
       ctx.textAlign = 'left';
       ctx.fillStyle = theme.skyCodeInk;
       ctx.font = '800 ' + (isStory ? 72 : 60) + 'px ' + fontDisplay;
-      ctx.fillText(info.originCode, cardX + innerPad, routeY);
+      ctx.fillText(info.originCode || info.originCity, cardX + innerPad, routeY);
       ctx.fillStyle = theme.skyCityInk;
       ctx.font = '600 22px ' + fontSans;
-      ctx.fillText(info.originCity, cardX + innerPad + 2, routeY + 36);
+      if (info.originCode) ctx.fillText(info.originCity, cardX + innerPad + 2, routeY + 36);
 
       ctx.textAlign = 'right';
       ctx.fillStyle = theme.skyCodeInk;
       ctx.font = '800 ' + (isStory ? 72 : 60) + 'px ' + fontDisplay;
-      ctx.fillText(info.destCode, cardX + cardW - innerPad, routeY);
+      ctx.fillText(info.destCode || info.destCity, cardX + cardW - innerPad, routeY);
       ctx.fillStyle = theme.skyCityInk;
       ctx.font = '600 22px ' + fontSans;
-      ctx.fillText(truncateStory(info.destCity, 20), cardX + cardW - innerPad - 2, routeY + 36);
+      if (info.destCode) ctx.fillText(info.destCity, cardX + cardW - innerPad - 2, routeY + 36);
 
       var lineL = cardX + innerPad + 212;
       var lineR = cardX + cardW - innerPad - 212;
@@ -1582,8 +1777,7 @@
       ctx.font = '700 17px ' + fontSans;
       ctx.fillText(lang === 'zh-Hant' ? '目的地' : 'DESTINATION', cardX + innerPad, skyTopY + 52);
       ctx.fillStyle = theme.skyCodeInk;
-      ctx.font = '800 ' + (isStory ? 64 : 52) + 'px ' + fontDisplay;
-      ctx.fillText(truncateStory(info.destCity || info.destCode || 'Hong Kong', 22), cardX + innerPad, skyTopY + (isStory ? 128 : 108));
+      drawFittedValue(ctx, info.destCity || info.destCode || '', cardX + innerPad, skyTopY + (isStory ? 128 : 108), cardW - innerPad * 2 - (info.destCode ? 160 : 0), isStory ? 64 : 52, 34, 1, '800', fontDisplay);
       if (info.destCode) {
         ctx.textAlign = 'right';
         ctx.fillStyle = theme.skyAccent;
@@ -1622,14 +1816,13 @@
     ctx.closePath();
   }
 
-  /* Format 1: 2026 Apple Wallet Boarding Pass ('boarding') */
+  /* Variant 1A (Default): Apple Wallet Boarding Pass */
   function renderBoardingPass(ctx, W, H, info, theme, assets, lang, isStory, fontSans, fontDisplay) {
     var padX = 68, cardX = padX, cardW = W - padX * 2, innerPad = 52, contentW = cardW - innerPad * 2;
     var topY = isStory ? 204 : 78;
     var cardH = isStory ? 1512 : 1194;
     var radius = 38;
 
-    /* Single sleek continuous Apple Wallet card with elevation shadow */
     ctx.save();
     ctx.shadowColor = theme.passShadow;
     ctx.shadowBlur = 54;
@@ -1642,12 +1835,11 @@
     ctx.fill();
     ctx.restore();
 
-    /* Clip entire Wallet pass */
     ctx.save();
     drawRoundedRectPath(ctx, cardX, topY, cardW, cardH, radius);
     ctx.clip();
 
-    /* 2026 Apple Wallet rich tonal top header */
+    /* Rich tonal top header */
     var headerH = isStory ? 132 : 108;
     var hGrad = ctx.createLinearGradient(cardX, topY, cardX + cardW, topY + headerH);
     hGrad.addColorStop(0, theme.walletHeaderBg);
@@ -1655,7 +1847,7 @@
     ctx.fillStyle = hGrad;
     ctx.fillRect(cardX, topY, cardW, headerH);
 
-    /* White logo + 10 lockup on left of Wallet header */
+    /* White logo + single 10 mark on left of Wallet header */
     var logoY = topY + Math.round((headerH - 46) / 2);
     var curX = cardX + innerPad;
     if (assets.logoWhite) {
@@ -1672,7 +1864,6 @@
       ctx.drawImage(assets.anniWhite, curX, logoY + 1, aw, ah);
     }
 
-    /* Right Wallet pill badge: clean boarding pass label */
     var pillText = lang === 'zh-Hant' ? '登機證' : 'BOARDING PASS';
     ctx.font = '700 20px ' + fontSans;
     var pillW = Math.ceil(ctx.measureText(pillText).width) + 36;
@@ -1684,7 +1875,7 @@
     ctx.textAlign = 'center';
     ctx.fillText(pillText, pillX + pillW / 2, pillY + 29);
 
-    /* Apple Wallet Hero Route Strip with subtle destination silhouette */
+    /* Route Strip with dynamic destination silhouette */
     var routeBandY = topY + headerH;
     var routeBandH = isStory ? 268 : 206;
     ctx.save();
@@ -1697,24 +1888,23 @@
     ctx.restore();
 
     var codeY = routeBandY + (isStory ? 120 : 94);
-    if (info.destCode && !info.isHkgDest) {
+    if (info.hasRoute) {
       ctx.textAlign = 'left';
       ctx.fillStyle = theme.skyCodeInk;
       ctx.font = '800 ' + (isStory ? 84 : 68) + 'px ' + fontDisplay;
-      ctx.fillText(info.originCode, cardX + innerPad, codeY);
+      ctx.fillText(info.originCode || info.originCity, cardX + innerPad, codeY);
       ctx.fillStyle = theme.skyCityInk;
       ctx.font = '600 23px ' + fontSans;
-      ctx.fillText(info.originCity, cardX + innerPad + 2, codeY + 38);
+      if (info.originCode) ctx.fillText(info.originCity, cardX + innerPad + 2, codeY + 38);
 
       ctx.textAlign = 'right';
       ctx.fillStyle = theme.skyCodeInk;
       ctx.font = '800 ' + (isStory ? 84 : 68) + 'px ' + fontDisplay;
-      ctx.fillText(info.destCode, cardX + cardW - innerPad, codeY);
+      ctx.fillText(info.destCode || info.destCity, cardX + cardW - innerPad, codeY);
       ctx.fillStyle = theme.skyCityInk;
       ctx.font = '600 23px ' + fontSans;
-      ctx.fillText(truncateStory(info.destCity, 18), cardX + cardW - innerPad - 2, codeY + 38);
+      if (info.destCode) ctx.fillText(info.destCity, cardX + cardW - innerPad - 2, codeY + 38);
 
-      /* Sleek iOS 26 horizontal flight track with live-progress pill */
       var lineL = cardX + innerPad + 228;
       var lineR = cardX + cardW - innerPad - 228;
       var midX = cardX + cardW / 2;
@@ -1728,11 +1918,10 @@
       ctx.beginPath(); ctx.arc(lineL, trackY, 5.5, 0, Math.PI * 2); ctx.arc(lineR, trackY, 5.5, 0, Math.PI * 2); ctx.fill();
       drawPlaneGlyph(ctx, midX, trackY, 32, theme.skyAccent);
       if (info.distKm > 0) {
-        var kmLabel = formatKm(info.distKm) + ' KM';
         ctx.font = '700 17px ' + fontSans;
         ctx.textAlign = 'center';
         ctx.fillStyle = theme.skyCityInk;
-        ctx.fillText(kmLabel, midX, trackY + 40);
+        ctx.fillText(formatKm(info.distKm) + ' KM', midX, trackY + 40);
       }
       ctx.restore();
     } else {
@@ -1741,247 +1930,294 @@
       ctx.font = '700 17px ' + fontSans;
       ctx.fillText(lang === 'zh-Hant' ? '目的地' : 'DESTINATION', cardX + innerPad, routeBandY + 52);
       ctx.fillStyle = theme.skyCodeInk;
-      ctx.font = '800 ' + (isStory ? 68 : 54) + 'px ' + fontDisplay;
-      ctx.fillText(truncateStory(info.destCity || 'Hong Kong', 20), cardX + innerPad, routeBandY + (isStory ? 130 : 108));
+      drawFittedValue(ctx, info.destCity || info.destCode || '', cardX + innerPad, routeBandY + (isStory ? 132 : 110), contentW - (info.destCode ? 160 : 0), isStory ? 68 : 54, 34, 1, '800', fontDisplay);
+      if (info.destCode) {
+        ctx.textAlign = 'right';
+        ctx.fillStyle = theme.skyAccent;
+        ctx.font = '800 ' + (isStory ? 58 : 46) + 'px ' + fontDisplay;
+        ctx.fillText(info.destCode, cardX + cardW - innerPad, routeBandY + (isStory ? 130 : 108));
+      }
     }
 
-    /* Rounded Apple Wallet 3-tile metadata strip */
-    var tileY = routeBandY + routeBandH + (isStory ? 34 : 24);
-    var tileH = isStory ? 96 : 82;
-    var tileGap = 16;
-    var tileW = Math.floor((contentW - tileGap * 2) / 3);
-    var tiles = [
-      { lbl: lang === 'zh-Hant' ? '出發年份' : 'YEAR', val: info.yearStr },
-      { lbl: lang === 'zh-Hant' ? '旅程類別' : 'CHAPTER', val: truncateStory(info.reasonLabel || '-', 16) },
-      { lbl: lang === 'zh-Hant' ? '旅客' : 'PASSENGER', val: truncateStory(info.authorStr, 15) }
+    /* Proportional Apple Wallet 3-tile metadata strip (wider Passenger tile + auto-fit wrap so 40-char names NEVER truncate) */
+    var tileY = routeBandY + routeBandH + (isStory ? 30 : 22);
+    var tileH = isStory ? 104 : 90;
+    var tileGap = 14;
+    var usableW = contentW - tileGap * 2;
+    var tileSpecs = [
+      { lbl: lang === 'zh-Hant' ? '出發年份' : 'YEAR', val: info.yearStr, w: Math.round(usableW * 0.21), maxLines: 1 },
+      { lbl: lang === 'zh-Hant' ? '旅程類別' : 'CHAPTER', val: info.reasonLabel || '-', w: Math.round(usableW * 0.33), maxLines: 2 },
+      { lbl: lang === 'zh-Hant' ? '旅客' : 'PASSENGER', val: info.authorStr, w: usableW - Math.round(usableW * 0.21) - Math.round(usableW * 0.33), maxLines: 2 }
     ];
-    for (var ti = 0; ti < 3; ti++) {
-      var tx = cardX + innerPad + ti * (tileW + tileGap);
+    var tx = cardX + innerPad;
+    for (var ti = 0; ti < tileSpecs.length; ti++) {
+      var sp = tileSpecs[ti];
       ctx.fillStyle = theme.walletTileBg;
-      drawRoundedRectPath(ctx, tx, tileY, tileW, tileH, 18);
+      drawRoundedRectPath(ctx, tx, tileY, sp.w, tileH, 18);
       ctx.fill();
       ctx.textAlign = 'left';
       ctx.fillStyle = theme.mutedInk;
-      ctx.font = '700 14px ' + fontSans;
-      ctx.fillText(tiles[ti].lbl, tx + 20, tileY + 32);
+      ctx.font = '700 13px ' + fontSans;
+      ctx.fillText(sp.lbl, tx + 18, tileY + 30);
       ctx.fillStyle = theme.titleInk;
-      ctx.font = '700 23px ' + fontSans;
-      ctx.fillText(tiles[ti].val, tx + 20, tileY + (isStory ? 68 : 62));
+      drawFittedValue(ctx, sp.val, tx + 18, tileY + (isStory ? 66 : 60), sp.w - 32, 22, 13, sp.maxLines, '700', fontSans);
+      tx += sp.w + tileGap;
     }
 
-    /* Story body + soft Apple Wallet reflection card (no vertical bar) */
-    var bodyStartY = tileY + tileH + (isStory ? 44 : 30);
-    var footerH = isStory ? 264 : 216;
+    /* Full story + soft Wallet reflection card (zero truncation, balanced whitespace) */
+    var bodyStartY = tileY + tileH + (isStory ? 34 : 24);
+    var footerH = isStory ? 260 : 212;
     var footerY = topY + cardH - footerH;
+    var availH = (footerY - 22) - bodyStartY;
+
+    var safeStory = info.storyText || (lang === 'zh-Hant' ? '那張登機證還留著。' : 'Some paper still travels.');
+    var safeFeeling = info.feelingText || '';
+    var storyFs = isStory ? 44 : 36;
+    if (safeStory.length > 260) storyFs = isStory ? 27 : 22;
+    else if (safeStory.length > 160) storyFs = isStory ? 33 : 27;
+    else if (safeStory.length > 90) storyFs = isStory ? 38 : 31;
+
+    var sLines, fLines, storyLH, fFs, fLH, boxH, gapH, totalBodyH;
+    for (var at = 0; at < 28; at++) {
+      storyLH = Math.round(storyFs * 1.44);
+      ctx.font = '600 ' + storyFs + 'px ' + fontSans;
+      sLines = wrapAllLines(ctx, safeStory, contentW);
+      fLines = [];
+      boxH = 0;
+      fFs = Math.max(14, Math.min(isStory ? 25 : 21, Math.round(storyFs * 0.70)));
+      fLH = Math.round(fFs * 1.40);
+      if (safeFeeling) {
+        ctx.font = '500 ' + fFs + 'px ' + fontSans;
+        fLines = wrapAllLines(ctx, safeFeeling, contentW - 44);
+        boxH = 42 + fLines.length * fLH + 16;
+      }
+      gapH = fLines.length ? Math.max(18, Math.round(storyFs * 0.7)) : 0;
+      totalBodyH = sLines.length * storyLH + gapH + boxH;
+      if (totalBodyH <= availH - 8 || storyFs <= 14) break;
+      storyFs -= 1.5;
+    }
+
+    var bpCenterRatio = totalBodyH < availH * 0.55 ? 0.44 : 0.28;
+    var bpStartY = bodyStartY + Math.max(0, Math.round((availH - totalBodyH) * bpCenterRatio));
 
     ctx.textAlign = 'left';
-    var bpShort = (info.storyText.length + info.feelingText.length) < 100;
-    var storyFontSize = isStory
-      ? (info.storyText.length > 140 ? 34 : (bpShort ? 48 : 42))
-      : (info.storyText.length > 120 ? 30 : (bpShort ? 40 : 36));
-    var storyLH = Math.round(storyFontSize * 1.44);
-    ctx.font = '600 ' + storyFontSize + 'px ' + fontSans;
-    var sLines = wrapLines(ctx, info.storyText || (lang === 'zh-Hant' ? '那張登機證還留著。' : 'Some paper still travels.'), contentW, isStory ? 6 : 3);
-    var fLines = [];
-    var boxH = 0;
-    if (info.feelingText) {
-      ctx.font = '500 ' + (isStory ? 25 : 22) + 'px ' + fontSans;
-      fLines = wrapLines(ctx, info.feelingText, contentW - 44, 3);
-      boxH = 44 + fLines.length * (isStory ? 34 : 30) + 18;
-    }
-    var gapH = fLines.length ? (isStory ? 28 : 18) : 0;
-    var totalBodyH = sLines.length * storyLH + gapH + boxH;
-    var availH = (footerY - 24) - bodyStartY;
-    var bpStartY = bodyStartY + Math.max(0, Math.round((availH - totalBodyH) * (bpShort ? 0.46 : 0.25)));
-
     ctx.fillStyle = theme.bodyInk;
-    ctx.font = '600 ' + storyFontSize + 'px ' + fontSans;
-    var curY = bpStartY + storyFontSize;
+    ctx.font = '600 ' + storyFs + 'px ' + fontSans;
+    var curY = bpStartY + storyFs;
     for (var li = 0; li < sLines.length; li++) {
       ctx.fillText(sLines[li], cardX + innerPad, curY + li * storyLH);
     }
     var afterStoryY = bpStartY + sLines.length * storyLH + gapH;
 
-    if (fLines.length && afterStoryY + boxH < footerY - 12) {
+    if (fLines.length) {
       ctx.fillStyle = theme.walletTileBg;
       drawRoundedRectPath(ctx, cardX + innerPad, afterStoryY, contentW, boxH, 18);
       ctx.fill();
       ctx.fillStyle = theme.accent;
       ctx.font = '700 14px ' + fontSans;
-      ctx.fillText(lang === 'zh-Hant' ? '現在的感受' : 'HOW IT FEELS NOW', cardX + innerPad + 22, afterStoryY + 30);
+      ctx.fillText(lang === 'zh-Hant' ? '現在的感受' : 'HOW IT FEELS NOW', cardX + innerPad + 22, afterStoryY + 28);
       ctx.fillStyle = theme.subInk;
-      ctx.font = '500 ' + (isStory ? 25 : 22) + 'px ' + fontSans;
+      ctx.font = '500 ' + fFs + 'px ' + fontSans;
       for (var fi = 0; fi < fLines.length; fi++) {
-        ctx.fillText(fLines[fi], cardX + innerPad + 22, afterStoryY + 62 + fi * (isStory ? 34 : 30));
+        ctx.fillText(fLines[fi], cardX + innerPad + 22, afterStoryY + 42 + fFs + fi * fLH);
       }
     }
 
-    /* Subtle Wallet hairline before QR pass footer */
     ctx.strokeStyle = theme.divider;
     ctx.lineWidth = 1.4;
     ctx.beginPath(); ctx.moveTo(cardX + innerPad, footerY); ctx.lineTo(cardX + cardW - innerPad, footerY); ctx.stroke();
 
-    drawFooterStubContent(ctx, cardX, footerY + 4, cardW, footerH - 8, innerPad, info, theme, lang, isStory, fontSans, fontDisplay);
-
+    drawFooterStubContent(ctx, cardX, footerY + 4, cardW, footerH - 8, innerPad, info, theme, lang, isStory, fontSans, fontDisplay, false);
     ctx.restore();
 
-    /* Crisp glossy inner border rim */
     ctx.strokeStyle = theme.passStroke;
     ctx.lineWidth = 1.6;
     drawRoundedRectPath(ctx, cardX, topY, cardW, cardH, radius);
     ctx.stroke();
   }
 
-  /* Format 2: Passport Visa Page with Japan Landing-Permission-Inspired Sticker ('passport') */
+  /* Variant 2B (Japan Exclusive): Passport Visa Page with Japan Landing Permission Sticker */
   function renderPassportPage(ctx, W, H, info, theme, assets, lang, isStory, fontSans, fontDisplay) {
+    /* Safety guard: Sticker is strictly Japan-only */
+    if (!info.isJapan) {
+      renderPassportPageStamp(ctx, W, H, info, theme, assets, lang, isStory, fontSans, fontDisplay);
+      return;
+    }
+
     var padX = 72, cardX = padX, cardW = W - padX * 2, innerPad = 54, contentW = cardW - innerPad * 2;
     var topY = isStory ? 204 : 78, cardH = isStory ? 1512 : 1194;
 
     fillPaperPanel(ctx, cardX, topY, cardW, cardH, 24, theme, null);
 
-    /* Passport security guilloche rings + inner security frame + city watermark */
+    /* Passport security guilloche rings + inner border (Mount Fuji watermark only on Sticker) */
     ctx.save();
     drawRoundedRectPath(ctx, cardX, topY, cardW, cardH, 24); ctx.clip();
     ctx.strokeStyle = theme.guilloche; ctx.lineWidth = 1.5;
     for (var r = 130; r <= 440; r += 44) {
       ctx.beginPath(); ctx.arc(cardX + cardW * 0.5, topY + cardH * 0.54, r, 0, Math.PI * 2); ctx.stroke();
     }
-    drawCitySilhouette(ctx, cardX + 20, topY + cardH - (isStory ? 360 : 280), cardW - 40, isStory ? 340 : 260, info.destCode, theme.silhouette, theme.silhouetteCut);
     ctx.strokeStyle = theme.stickerLine; ctx.lineWidth = 1.4;
     drawRoundedRectPath(ctx, cardX + 20, topY + 20, cardW - 40, cardH - 40, 14); ctx.stroke();
     ctx.restore();
 
     /* Top Passport Page Header */
-    var curY = topY + 48;
-    drawBrandHeaderLockup(ctx, cardX + innerPad, curY, assets.logoColoured, assets.anniBlue, theme.divider, theme.accent, fontDisplay);
+    var curY = topY + 46;
+    var hdrLogo = theme.isDarkCard ? (assets.logoWhite || assets.logoColoured) : assets.logoColoured;
+    var hdrAnni = theme.isDarkCard ? (assets.anniWhite || assets.anniBlue) : assets.anniBlue;
+    drawBrandHeaderLockup(ctx, cardX + innerPad, curY, hdrLogo, hdrAnni, theme.divider, theme.accent, fontDisplay);
     ctx.textAlign = 'right';
     ctx.fillStyle = theme.mutedInk;
     ctx.font = '700 17px ' + fontSans;
     ctx.fillText(lang === 'zh-Hant' ? '護照內頁 · 10' : 'PASSPORT · PAGE 10', cardX + cardW - innerPad, curY + 32);
 
-    /* Japan Landing-Permission-Inspired Serrated Sticker */
+    /* Authentic Japan Landing Permission Serrated Sticker (keepsake edition) */
     var stW = contentW;
-    var stH = isStory ? 610 : 510;
+    var stH = isStory ? 632 : 526;
     var stX = cardX + innerPad;
-    var stY = curY + (isStory ? 74 : 62);
+    var stY = curY + (isStory ? 72 : 60);
 
     ctx.save();
-    /* Subtle realistic sticker shadow */
-    ctx.shadowColor = 'rgba(15, 23, 36, 0.16)';
-    ctx.shadowBlur = 20;
+    ctx.shadowColor = 'rgba(15, 23, 36, 0.20)';
+    ctx.shadowBlur = 22;
     ctx.shadowOffsetY = 8;
     drawSerratedStickerPath(ctx, stX, stY, stW, stH, 16);
     ctx.fillStyle = theme.stickerBg;
     ctx.fill();
     ctx.restore();
 
-    /* Fine serrated outline + wavy security pattern inside upper 62% of sticker */
+    /* Sticker ink palette (always crisp dark ink on light security-paper sticker stock) */
+    var stInk = '#132638';
+    var stSub = '#3B5870';
+    var stBlue = '#1D6C8F';
+    var stLine = 'rgba(29, 108, 143, 0.30)';
+
     ctx.save();
     drawSerratedStickerPath(ctx, stX, stY, stW, stH, 16);
     ctx.clip();
 
     var upperH = Math.round(stH * 0.62);
-    /* Subtle wavy security guilloche lines inside official box */
-    ctx.strokeStyle = theme.stickerLine;
+    /* Wavy security guilloche lines inside upper sticker compartment */
+    ctx.strokeStyle = 'rgba(29, 108, 143, 0.14)';
     ctx.lineWidth = 1;
     for (var wy = stY + 14; wy < stY + upperH; wy += 10) {
       ctx.beginPath();
       for (var wx = stX + 16; wx <= stX + stW - 16; wx += 28) {
-        var wave = Math.sin((wx - stX) * 0.08 + wy * 0.12) * 3.5;
+        var wave = Math.sin((wx - stX) * 0.08 + wy * 0.12) * 3.2;
         if (wx === stX + 16) ctx.moveTo(wx, wy + wave);
         else ctx.lineTo(wx, wy + wave);
       }
       ctx.stroke();
     }
 
-    /* Official double-line rectangular stamp box (inspired by Japan Landing Permission) */
-    var bx = stX + 24, by = stY + 20, bw = stW - 48, bh = upperH - 28;
-    ctx.strokeStyle = theme.titleInk;
-    ctx.lineWidth = 2.6;
+    /* Bordered official-style table box */
+    var bx = stX + 24, by = stY + 20, bw = stW - 48, bh = upperH - 26;
+    ctx.strokeStyle = stInk;
+    ctx.lineWidth = 2.4;
     ctx.strokeRect(bx, by, bw, bh);
 
-    /* Top official header */
+    /* Blue Mount Fuji graphic inside the sticker table (Mount Fuji ONLY for every Japan destination) */
+    drawJapanMountFuji(ctx, bx + bw * 0.24, by + bh * 0.26, bw * 0.52, bh * 0.60, stBlue);
+
+    /* Exact Japanese kanji heading: 上陸許可 (never translated or altered) + anniversary keepsake label */
     ctx.textAlign = 'center';
-    ctx.fillStyle = theme.titleInk;
-    ctx.font = '700 17px ' + fontSans;
-    ctx.fillText('AVIATION COLLECTIVE HK', bx + bw / 2, by + 30);
+    ctx.fillStyle = stInk;
+    ctx.font = '800 ' + (isStory ? 38 : 32) + 'px ' + fontDisplay;
+    ctx.fillText('上 陸 許 可', bx + bw / 2, by + (isStory ? 48 : 42));
 
-    ctx.font = '800 ' + (isStory ? 34 : 28) + 'px ' + fontDisplay;
-    ctx.fillText(lang === 'zh-Hant' ? '上 陸 紀 念' : 'LANDING MEMORY', bx + bw / 2, by + (isStory ? 72 : 62));
+    ctx.fillStyle = stSub;
+    ctx.font = '700 14px ' + fontSans;
+    ctx.fillText('LANDING PERMISSION · ACHK 10TH ANNIVERSARY KEEPSAKE', bx + bw / 2, by + (isStory ? 74 : 64));
 
-    ctx.font = '700 16px ' + fontSans;
-    ctx.fillStyle = theme.subInk;
-    ctx.fillText(lang === 'zh-Hant' ? 'TRAVEL PERMISSION · 10TH ANNIVERSARY' : '上陸紀念 · 10TH ANNIVERSARY', bx + bw / 2, by + (isStory ? 98 : 86));
+    /* Horizontal divider under sticker heading */
+    var headLineY = by + (isStory ? 88 : 76);
+    ctx.strokeStyle = stInk;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(bx, headLineY); ctx.lineTo(bx + bw, headLineY); ctx.stroke();
 
-    /* Structured official rows inside the sticker */
-    var rowStartY = by + (isStory ? 132 : 114);
-    var rowGap = isStory ? 44 : 36;
-    var rows = [
-      { k: lang === 'zh-Hant' ? '目的地 / Dest:' : 'Destination:', v: truncateStory((info.destCity || 'Hong Kong') + (info.destCode ? ' (' + info.destCode + ')' : ''), 26) },
-      { k: lang === 'zh-Hant' ? '出發年份 / Year:' : 'Date / Year:', v: info.yearStr + (info.distKm > 0 ? '  ·  ' + formatKm(info.distKm) + ' KM' : '') },
-      { k: lang === 'zh-Hant' ? '旅程類別 / Type:' : 'Chapter:', v: truncateStory(info.reasonLabel || '-', 24) },
-      { k: lang === 'zh-Hant' ? '持證人 / Holder:' : 'Holder:', v: truncateStory(info.authorStr, 24) }
-    ];
-    for (var ri = 0; ri < rows.length; ri++) {
-      var ry = rowStartY + ri * rowGap;
+    /* Structured bordered table rows */
+    var destVal = info.destCity + (info.destCode ? ' (' + info.destCode + ')' : '');
+    var routeOrYearVal = info.hasRoute
+      ? ((info.originCode || info.originCity) + ' → ' + (info.destCode || info.destCity) + (info.distKm > 0 ? ' · ' + formatKm(info.distKm) + ' KM' : ''))
+      : info.yearStr;
+    var tblRows = info.hasRoute
+      ? [
+          { k: '目的地 / Dest', v: destVal },
+          { k: '航線 / Route', v: routeOrYearVal },
+          { k: '年份 / Year', v: info.yearStr + ' · ' + (info.reasonLabel || '-') },
+          { k: '持證人 / Holder', v: info.authorStr }
+        ]
+      : [
+          { k: '目的地 / Dest', v: destVal },
+          { k: '年份 / Year', v: info.yearStr },
+          { k: '旅程 / Chapter', v: info.reasonLabel || '-' },
+          { k: '持證人 / Holder', v: info.authorStr }
+        ];
+
+    var tblH = (by + bh) - headLineY;
+    var rowH = tblH / tblRows.length;
+    var colSplitX = bx + 206;
+
+    ctx.strokeStyle = stLine;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(colSplitX, headLineY); ctx.lineTo(colSplitX, by + bh); ctx.stroke();
+
+    for (var ri = 0; ri < tblRows.length; ri++) {
+      var rTop = headLineY + ri * rowH;
+      if (ri > 0) {
+        ctx.strokeStyle = stLine;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(bx, rTop); ctx.lineTo(bx + bw, rTop); ctx.stroke();
+      }
+      var rMidY = rTop + rowH * 0.62;
       ctx.textAlign = 'left';
-      ctx.fillStyle = theme.subInk;
-      ctx.font = '600 18px ' + fontSans;
-      ctx.fillText(rows[ri].k, bx + 22, ry);
-      ctx.fillStyle = theme.titleInk;
-      ctx.font = '700 ' + (isStory ? 23 : 20) + 'px ' + fontSans;
-      ctx.fillText(rows[ri].v, bx + 210, ry);
+      ctx.fillStyle = stSub;
+      ctx.font = '700 16px ' + fontSans;
+      ctx.fillText(tblRows[ri].k, bx + 16, rMidY);
+      ctx.fillStyle = stInk;
+      drawFittedValue(ctx, tblRows[ri].v, colSplitX + 16, rMidY, (bx + bw) - (colSplitX + 28), isStory ? 21 : 18, 13, 2, '700', fontSans);
     }
 
-    /* Bottom airport port bar inside box */
-    var portBarY = by + bh - 42;
-    ctx.strokeStyle = theme.titleInk;
-    ctx.lineWidth = 1.8;
-    ctx.beginPath(); ctx.moveTo(bx, portBarY); ctx.lineTo(bx + bw, portBarY); ctx.stroke();
-    ctx.textAlign = 'center';
-    ctx.fillStyle = theme.titleInk;
-    ctx.font = '800 22px ' + fontDisplay;
-    var portStr = (info.destCode && !info.isHkgDest) ? (info.originCode + ' → ' + info.destCode) : (info.destCode || 'HKG');
-    ctx.fillText(portStr + '  (' + info.yearStr + ')', bx + bw / 2, portBarY + 29);
-
-    /* Lower sticker compartment: Serial numbers on left + Scannable QR on right (exact Japan sticker layout!) */
-    var lowY = stY + upperH + 14;
-    var lowH = stH - upperH - 28;
-    var qrSize = Math.min(isStory ? 184 : 154, lowH);
+    /* Lower sticker compartment: Anniversary reference on left + Large QR code on bottom right + tiny 'SCAN' only */
+    var lowY = stY + upperH + 10;
+    var lowH = stH - upperH - 20;
+    var qrSize = Math.min(isStory ? 182 : 148, lowH - 26);
     var qrX = stX + stW - 28 - qrSize;
-    var qrY = lowY + Math.round((lowH - qrSize) / 2);
+    var qrY = lowY + Math.round((lowH - qrSize - 18) / 2);
 
     ctx.textAlign = 'left';
-    ctx.fillStyle = theme.mutedInk;
-    ctx.font = '700 16px ' + fontSans;
-    ctx.fillText(lang === 'zh-Hant' ? '檔案編號' : 'PERMIT NO.', stX + 30, lowY + 42);
-    ctx.fillStyle = theme.titleInk;
-    ctx.font = '700 ' + (isStory ? 34 : 28) + 'px ' + fontDisplay;
-    ctx.fillText('ACHK ' + info.yearStr + '10', stX + 30, lowY + (isStory ? 88 : 78));
-    ctx.fillStyle = theme.accent;
-    ctx.font = '700 22px ' + fontSans;
-    ctx.fillText(portStr, stX + 30, lowY + (isStory ? 128 : 112));
-    ctx.fillStyle = theme.mutedInk;
-    ctx.font = '600 15px ' + fontSans;
-    ctx.fillText(lang === 'zh-Hant' ? '掃碼閱讀故事 →' : 'SCAN TO READ →', stX + 30, lowY + (isStory ? 162 : 142));
+    ctx.fillStyle = stSub;
+    ctx.font = '700 15px ' + fontSans;
+    ctx.fillText('KEEPSAKE REF.', stX + 30, lowY + (isStory ? 48 : 40));
+    ctx.fillStyle = stInk;
+    ctx.font = '800 ' + (isStory ? 34 : 28) + 'px ' + fontDisplay;
+    ctx.fillText('ACHK ' + info.yearStr + ' · 10', stX + 30, lowY + (isStory ? 96 : 82));
+    ctx.fillStyle = stBlue;
+    ctx.font = '700 20px ' + fontSans;
+    var refSub = info.hasRoute
+      ? ((info.originCode || info.originCity) + ' → ' + (info.destCode || info.destCity))
+      : (info.destCity || info.destCode || '');
+    drawFittedValue(ctx, refSub, stX + 30, lowY + (isStory ? 136 : 116), qrX - (stX + 52), 20, 14, 1, '700', fontSans);
+    ctx.fillStyle = stSub;
+    ctx.font = '600 14px ' + fontSans;
+    ctx.fillText('AVIATION COLLECTIVE HK', stX + 30, lowY + (isStory ? 172 : 148));
 
-    drawQrCode(ctx, info.qrUrl, qrX, qrY, qrSize, theme.titleInk, '#FFFFFF');
+    /* Large QR code in bottom-right of sticker with tiny 'SCAN' only */
+    drawQrWithScanLabel(ctx, qrX, qrY, qrSize, info.qrUrl, theme, fontSans, true);
     ctx.restore();
 
-    /* Story written cleanly on the passport page below the sticker */
-    var storyTopY = stY + stH + (isStory ? 44 : 28);
-    var storyBotY = topY + cardH - 44;
+    /* Story neatly balanced on the passport page below the sticker (zero truncation) */
+    var storyTopY = stY + stH + (isStory ? 36 : 24);
+    var storyBotY = topY + cardH - 38;
     drawStoryBody(ctx, cardX + innerPad, storyTopY, storyBotY, contentW, info.storyText, info.feelingText, theme, lang, isStory, fontSans, true);
   }
 
-  /* Format 3: Vintage Airmail Postcard ('postcard') - natural P.S. reflection (no | bar) */
+  /* Variant 3A (Default): Vintage Airmail Postcard */
   function renderAirmailPostcard(ctx, W, H, info, theme, assets, lang, isStory, fontSans, fontDisplay) {
     var padX = 72, cardX = padX, cardW = W - padX * 2, innerPad = 56, contentW = cardW - innerPad * 2;
     var topY = isStory ? 208 : 78, cardH = isStory ? 1500 : 1192;
 
     fillPaperPanel(ctx, cardX, topY, cardW, cardH, 20, theme, null);
 
-    /* Top Panoramic Vintage Travel Poster Art Band */
     var artPad = 24;
     var artX = cardX + artPad, artY = topY + artPad, artW = cardW - artPad * 2;
     var artH = isStory ? 350 : 268;
@@ -1995,7 +2231,6 @@
 
     drawCitySilhouette(ctx, artX, artY, artW, artH, info.destCode, theme.silhouette, theme.silhouetteCut);
 
-    /* Top-Left Logo (white on dark sky, coloured on light sky) */
     var useLightLogo = theme.isDarkCard;
     var logoImg = useLightLogo ? (assets.logoWhite || assets.logoColoured) : assets.logoColoured;
     if (logoImg) {
@@ -2003,7 +2238,6 @@
       ctx.drawImage(logoImg, artX + 30, artY + 26, lw, lh);
     }
 
-    /* Perforated Postage Stamp Box on Top-Right with the 10 Mark */
     var stW = 94, stH = 110, stX = artX + artW - stW - 28, stY = artY + 22;
     ctx.fillStyle = theme.stampBg;
     ctx.fillRect(stX, stY, stW, stH);
@@ -2021,7 +2255,6 @@
     ctx.font = '700 12px ' + fontSans;
     ctx.fillText('PAR AVION', stX + stW / 2, stY + stH - 14);
 
-    /* Wavy postal cancellation lines brushing left of the stamp */
     ctx.strokeStyle = useLightLogo ? 'rgba(255, 255, 255, 0.34)' : 'rgba(46, 33, 22, 0.30)';
     ctx.lineWidth = 2;
     for (var wv = 0; wv < 3; wv++) {
@@ -2032,115 +2265,124 @@
       ctx.stroke();
     }
 
-    /* Bold Vintage Destination Title inside the Panoramic Banner */
     ctx.textAlign = 'left';
     ctx.fillStyle = theme.skyCodeInk;
-    ctx.font = '800 ' + (isStory ? 70 : 58) + 'px ' + fontDisplay;
-    ctx.fillText(truncateStory(info.destCity || info.destCode || 'Hong Kong', 16), artX + 32, artY + artH - 68);
+    drawFittedValue(ctx, info.destCity || info.destCode || '', artX + 32, artY + artH - 68, artW - 64, isStory ? 70 : 58, 36, 1, '800', fontDisplay);
     ctx.fillStyle = theme.skyAccent;
     ctx.font = '700 21px ' + fontSans;
-    var postMeta = (info.destCode && !info.isHkgDest ? (info.originCode + ' → ' + info.destCode + ' · ') : '') + info.yearStr + (info.distKm > 0 ? ' · ' + formatKm(info.distKm) + ' KM' : '');
+    var postMeta = (info.hasRoute ? ((info.originCode || info.originCity) + ' → ' + (info.destCode || info.destCity) + ' · ') : '') + info.yearStr + (info.hasRoute && info.distKm > 0 ? ' · ' + formatKm(info.distKm) + ' KM' : '');
     ctx.fillText(postMeta, artX + 34, artY + artH - 30);
     ctx.restore();
 
-    /* Postcard Metadata Line */
-    var metaY = artY + artH + (isStory ? 34 : 24);
+    /* Proportional Postcard Metadata Line (full display name, zero truncation) */
+    var metaY = artY + artH + (isStory ? 30 : 22);
     drawMetadataRow(ctx, cardX, innerPad, contentW, metaY, [
-      { lbl: lang === 'zh-Hant' ? '寄件人' : 'FROM', val: truncateStory(info.authorStr, 18) },
-      { lbl: lang === 'zh-Hant' ? '旅程類別' : 'CHAPTER', val: truncateStory(info.reasonLabel || '-', 20) },
-      { lbl: lang === 'zh-Hant' ? '年份' : 'YEAR', val: info.yearStr }
+      { lbl: lang === 'zh-Hant' ? '寄件人' : 'FROM', val: info.authorStr, weight: 1.5, maxLines: 2 },
+      { lbl: lang === 'zh-Hant' ? '旅程類別' : 'CHAPTER', val: info.reasonLabel || '-', weight: 1.15, maxLines: 2 },
+      { lbl: lang === 'zh-Hant' ? '年份' : 'YEAR', val: info.yearStr, weight: 0.65, maxLines: 1 }
     ], theme, fontSans);
 
-    var bodyDivY = metaY + (isStory ? 80 : 68);
+    var bodyDivY = metaY + (isStory ? 82 : 70);
     ctx.strokeStyle = theme.divider; ctx.lineWidth = 1.3;
     ctx.beginPath(); ctx.moveTo(cardX + innerPad, bodyDivY); ctx.lineTo(cardX + cardW - innerPad, bodyDivY); ctx.stroke();
 
     var stubH = isStory ? 236 : 196;
     var stubTopY = topY + cardH - stubH;
 
-    /* Postcard Lined Writing Area with Natural Italic P.S. (NO | HOW IT FEELS NOW bar!) */
-    var writeTopY = bodyDivY + 34;
-    var lineStep = isStory ? 62 : 52;
+    /* Adaptive Postcard Lined Writing Area with Full Story + Italic P.S. (zero truncation, balanced whitespace) */
+    var writeTopY = bodyDivY + 26;
+    var availH = (stubTopY - 22) - writeTopY;
+    var safeStory = info.storyText || (lang === 'zh-Hant' ? '那張登機證還留著。' : 'Some paper still travels.');
+    var psPrefix = lang === 'zh-Hant' ? '附筆：' : 'P.S. ';
+    var safePs = info.feelingText ? (psPrefix + info.feelingText) : '';
+
+    var storyFs = isStory ? 42 : 34;
+    if (safeStory.length > 260) storyFs = isStory ? 26 : 21;
+    else if (safeStory.length > 150) storyFs = isStory ? 32 : 26;
+    else if (safeStory.length > 80) storyFs = isStory ? 37 : 30;
+
+    var lineStep, pLines, psLines, psFs, usedRows, totalRuleRows;
+    for (var at = 0; at < 28; at++) {
+      lineStep = Math.round(storyFs * 1.48);
+      ctx.font = '500 ' + storyFs + 'px ' + fontSans;
+      pLines = wrapAllLines(ctx, safeStory, contentW);
+      psFs = Math.max(14, Math.min(isStory ? 28 : 23, Math.round(storyFs * 0.76)));
+      psLines = [];
+      if (safePs) {
+        ctx.font = 'italic 500 ' + psFs + 'px ' + fontSans;
+        psLines = wrapAllLines(ctx, safePs, contentW);
+      }
+      usedRows = pLines.length + (psLines.length ? psLines.length + 1 : 0);
+      totalRuleRows = Math.max(1, Math.floor(availH / lineStep));
+      if (usedRows <= totalRuleRows || storyFs <= 14) break;
+      storyFs -= 1.5;
+    }
+
     ctx.strokeStyle = theme.divider;
     ctx.lineWidth = 1;
-    for (var ly = writeTopY + 42; ly < stubTopY - 22; ly += lineStep) {
-      ctx.beginPath(); ctx.moveTo(cardX + innerPad, ly); ctx.lineTo(cardX + cardW - innerPad, ly); ctx.stroke();
+    for (var ri = 0; ri < totalRuleRows; ri++) {
+      var ly = writeTopY + (ri + 1) * lineStep;
+      if (ly < stubTopY - 14) {
+        ctx.beginPath(); ctx.moveTo(cardX + innerPad, ly); ctx.lineTo(cardX + cardW - innerPad, ly); ctx.stroke();
+      }
     }
 
+    var startRowOffset = totalRuleRows > usedRows + 1 ? Math.floor((totalRuleRows - usedRows) * 0.42) : 0;
     ctx.textAlign = 'left';
-    var pcShort = (info.storyText.length + info.feelingText.length) < 100;
-    var storyFs = isStory ? (info.storyText.length > 130 ? 34 : (pcShort ? 44 : 40)) : (info.storyText.length > 110 ? 29 : 34);
-    ctx.font = '500 ' + storyFs + 'px ' + fontSans;
-    var pLines = wrapLines(ctx, info.storyText || (lang === 'zh-Hant' ? '那張登機證還留著。' : 'Some paper still travels.'), contentW, isStory ? 5 : 3);
-    var psPrefix = lang === 'zh-Hant' ? '附筆：' : 'P.S. ';
-    var psLines = [];
-    if (info.feelingText) {
-      ctx.font = 'italic 500 ' + (isStory ? 28 : 24) + 'px ' + fontSans;
-      psLines = wrapLines(ctx, psPrefix + info.feelingText, contentW, 2);
-    }
-    var totalRuleRows = Math.max(1, Math.floor((stubTopY - 22 - (writeTopY + 42)) / lineStep) + 1);
-    var usedRows = pLines.length + (psLines.length ? psLines.length + 1 : 0);
-    var startRowOffset = (pcShort && totalRuleRows > usedRows + 1) ? Math.floor((totalRuleRows - usedRows) / 2) : 0;
-
     ctx.fillStyle = theme.bodyInk;
     ctx.font = '500 ' + storyFs + 'px ' + fontSans;
-    var textY = writeTopY + 30 + startRowOffset * lineStep;
     for (var pi = 0; pi < pLines.length; pi++) {
-      ctx.fillText(pLines[pi], cardX + innerPad, textY + pi * lineStep);
+      var rowBaseY = writeTopY + (startRowOffset + pi + 1) * lineStep - Math.round(lineStep * 0.22);
+      ctx.fillText(pLines[pi], cardX + innerPad, rowBaseY);
     }
 
     if (psLines.length) {
-      var psY = textY + (pLines.length + 1) * lineStep;
-      if (psY < stubTopY - 26) {
-        ctx.fillStyle = theme.subInk;
-        ctx.font = 'italic 500 ' + (isStory ? 28 : 24) + 'px ' + fontSans;
-        for (var psi = 0; psi < psLines.length; psi++) {
-          ctx.fillText(psLines[psi], cardX + innerPad, psY + psi * lineStep);
-        }
+      ctx.fillStyle = theme.subInk;
+      ctx.font = 'italic 500 ' + psFs + 'px ' + fontSans;
+      for (var psi = 0; psi < psLines.length; psi++) {
+        var psBaseY = writeTopY + (startRowOffset + pLines.length + 1 + psi + 1) * lineStep - Math.round(lineStep * 0.22);
+        ctx.fillText(psLines[psi], cardX + innerPad, psBaseY);
       }
     }
 
     ctx.strokeStyle = theme.divider; ctx.lineWidth = 1.3;
     ctx.beginPath(); ctx.moveTo(cardX + innerPad, stubTopY); ctx.lineTo(cardX + cardW - innerPad, stubTopY); ctx.stroke();
-    drawFooterStubContent(ctx, cardX, stubTopY + 4, cardW, stubH - 12, innerPad, info, theme, lang, isStory, fontSans, fontDisplay);
+    drawFooterStubContent(ctx, cardX, stubTopY + 4, cardW, stubH - 12, innerPad, info, theme, lang, isStory, fontSans, fontDisplay, false);
   }
 
-  /* Format 4: Authentic Airport Thermal-Printed Bag Tag ('luggage') */
+  /* Variant 4B: Airport Thermal Bag Tag (ONE barcode at top + ONE QR code in bottom stub) */
   function renderBaggageTag(ctx, W, H, info, theme, assets, lang, isStory, fontSans, fontDisplay) {
-    /* Slightly taller, authentic airport bag-tag proportions */
     var padX = 92, cardX = padX, cardW = W - padX * 2, innerPad = 48, contentW = cardW - innerPad * 2;
-    var topY = isStory ? 196 : 74, stubH = isStory ? 248 : 200, stubGap = 14;
+    var topY = isStory ? 196 : 74, stubH = isStory ? 236 : 192, stubGap = 14;
     var totalH = isStory ? 1524 : 1202, mainH = totalH - stubH - stubGap, stubY = topY + mainH + stubGap;
 
     fillPaperPanel(ctx, cardX, topY, cardW, mainH, 22, theme, null);
     fillPaperPanel(ctx, cardX, stubY, cardW, stubH, 20, theme, null);
 
-    /* Top Airport Bag-Tag Fold Strip + Strap Eyelet Hole */
     var holeY = topY + 44;
     ctx.save();
     ctx.fillStyle = theme.coverBg;
     ctx.beginPath(); ctx.arc(cardX + cardW / 2, holeY, 20, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = 'rgba(20, 23, 28, 0.25)'; ctx.lineWidth = 3.5;
+    ctx.strokeStyle = theme.isDarkCard ? 'rgba(255, 255, 255, 0.22)' : 'rgba(20, 23, 28, 0.25)'; ctx.lineWidth = 3.5;
     ctx.beginPath(); ctx.arc(cardX + cardW / 2, holeY, 24, 0, Math.PI * 2); ctx.stroke();
 
-    /* Dashed FOLD HERE thermal guide line below eyelet */
     var foldY = topY + 86;
     ctx.strokeStyle = theme.divider; ctx.lineWidth = 1.6; ctx.setLineDash([6, 6]);
     ctx.beginPath(); ctx.moveTo(cardX + 24, foldY); ctx.lineTo(cardX + cardW - 24, foldY); ctx.stroke();
     ctx.setLineDash([]);
     ctx.restore();
 
-    /* Flanking Brand Marks beside eyelet */
-    if (assets.logoColoured) {
-      var lh = 38, lw = Math.round(assets.logoColoured.width * (lh / assets.logoColoured.height));
-      ctx.drawImage(assets.logoColoured, cardX + innerPad, topY + 26, lw, lh);
+    var hdrLogo = theme.isDarkCard ? (assets.logoWhite || assets.logoColoured) : assets.logoColoured;
+    var hdrAnni = theme.isDarkCard ? (assets.anniWhite || assets.anniBlue) : assets.anniBlue;
+    if (hdrLogo) {
+      var lh = 38, lw = Math.round(hdrLogo.width * (lh / hdrLogo.height));
+      ctx.drawImage(hdrLogo, cardX + innerPad, topY + 26, lw, lh);
     }
-    if (assets.anniBlue) {
-      var ah = 38, aw = Math.round(assets.anniBlue.width * (ah / assets.anniBlue.height));
-      ctx.drawImage(assets.anniBlue, cardX + cardW - innerPad - aw, topY + 25, aw, ah);
+    if (hdrAnni) {
+      var ah = 38, aw = Math.round(hdrAnni.width * (ah / hdrAnni.height));
+      ctx.drawImage(hdrAnni, cardX + cardW - innerPad - aw, topY + 25, aw, ah);
     }
 
-    /* Top Bold Airport Thermal Bar: PRIORITY · BAGGAGE TAG */
     var bar1Y = foldY + 18;
     var bar1H = 44;
     ctx.fillStyle = theme.tagBarBg;
@@ -2151,34 +2393,30 @@
     ctx.fillText(lang === 'zh-Hant' ? '優先行李牌 · 10TH' : 'PRIORITY · BAG TAG', cardX + innerPad + 18, bar1Y + 28);
     ctx.textAlign = 'right';
     ctx.font = '700 18px ' + fontSans;
-    ctx.fillText(info.yearStr + (info.distKm > 0 ? ' · ' + formatKm(info.distKm) + ' KM' : ''), cardX + cardW - innerPad - 18, bar1Y + 28);
+    ctx.fillText(info.yearStr + (info.hasRoute && info.distKm > 0 ? ' · ' + formatKm(info.distKm) + ' KM' : ''), cardX + cardW - innerPad - 18, bar1Y + 28);
 
-    /* Giant Authentic Airport Bag-Tag IATA Hero Block */
     var iataBoxY = bar1Y + bar1H;
     var iataBoxH = isStory ? 276 : 216;
     ctx.save();
-    ctx.strokeStyle = theme.tagBarBg;
+    ctx.strokeStyle = theme.isDarkCard ? theme.divider : theme.tagBarBg;
     ctx.lineWidth = 3;
     ctx.strokeRect(cardX + innerPad, iataBoxY, contentW, iataBoxH);
     ctx.beginPath(); ctx.rect(cardX + innerPad, iataBoxY, contentW, iataBoxH); ctx.clip();
 
-    /* Subtle destination silhouette anchored at bottom of thermal IATA box */
     drawCitySilhouette(ctx, cardX + innerPad, iataBoxY + 20, contentW, iataBoxH - 20, info.destCode, theme.silhouette, theme.passBg);
 
     ctx.textAlign = 'left';
     ctx.fillStyle = theme.mutedInk;
     ctx.font = '700 16px ' + fontSans;
-    ctx.fillText((info.destCode && !info.isHkgDest) ? ('VIA ' + info.originCode + ' →') : 'DEST', cardX + innerPad + 22, iataBoxY + 38);
+    ctx.fillText(info.hasRoute ? ('FROM ' + (info.originCode || info.originCity) + ' →') : 'DEST', cardX + innerPad + 22, iataBoxY + 38);
 
     ctx.fillStyle = theme.titleInk;
     ctx.font = '900 ' + (isStory ? 148 : 116) + 'px ' + fontDisplay;
-    ctx.fillText(info.destCode || 'HKG', cardX + innerPad + 18, iataBoxY + (isStory ? 174 : 140));
+    ctx.fillText(info.destCode || (info.destCity || '').slice(0, 3).toUpperCase(), cardX + innerPad + 18, iataBoxY + (isStory ? 174 : 140));
 
     ctx.fillStyle = theme.subInk;
-    ctx.font = '800 ' + (isStory ? 34 : 28) + 'px ' + fontDisplay;
-    ctx.fillText(truncateStory((info.destCity || 'HONG KONG').toUpperCase(), 20), cardX + innerPad + 24, iataBoxY + (isStory ? 236 : 188));
+    drawFittedValue(ctx, (info.destCity || '').toUpperCase(), cardX + innerPad + 24, iataBoxY + (isStory ? 236 : 188), contentW - 48, isStory ? 34 : 28, 20, 1, '800', fontDisplay);
 
-    /* Vertical thermal flight badge on right side of IATA box */
     ctx.textAlign = 'right';
     ctx.fillStyle = theme.titleInk;
     ctx.font = '800 26px ' + fontDisplay;
@@ -2188,39 +2426,37 @@
     ctx.fillText('NO. 10', cardX + cardW - innerPad - 22, iataBoxY + 84);
     ctx.restore();
 
-    /* Authentic Thermal-Printed Horizontal Barcode Strip right under IATA box */
+    /* Single Thermal-Printed Horizontal Barcode Strip */
     var topBarY = iataBoxY + iataBoxH + 16;
     var topBarH = isStory ? 54 : 42;
     drawBarcodeStub(ctx, cardX + innerPad, topBarY, contentW, topBarH, info.serialCode, theme.barcodeInk);
 
-    /* Crisp Thermal Tag Metadata Grid */
     var metaY = topBarY + topBarH + (isStory ? 24 : 18);
-    ctx.strokeStyle = theme.tagBarBg; ctx.lineWidth = 2;
+    ctx.strokeStyle = theme.isDarkCard ? theme.divider : theme.tagBarBg; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(cardX + innerPad, metaY - 10); ctx.lineTo(cardX + cardW - innerPad, metaY - 10); ctx.stroke();
 
     drawMetadataRow(ctx, cardX, innerPad, contentW, metaY, [
-      { lbl: lang === 'zh-Hant' ? '年份' : 'YEAR', val: info.yearStr },
-      { lbl: lang === 'zh-Hant' ? '旅程類別' : 'CHAPTER', val: truncateStory(info.reasonLabel || '-', 18) },
-      { lbl: lang === 'zh-Hant' ? '旅客' : 'PASSENGER', val: truncateStory(info.authorStr, 16) }
+      { lbl: lang === 'zh-Hant' ? '年份' : 'YEAR', val: info.yearStr, weight: 0.65, maxLines: 1 },
+      { lbl: lang === 'zh-Hant' ? '旅程類別' : 'CHAPTER', val: info.reasonLabel || '-', weight: 1.15, maxLines: 2 },
+      { lbl: lang === 'zh-Hant' ? '旅客' : 'PASSENGER', val: info.authorStr, weight: 1.5, maxLines: 2 }
     ], theme, fontSans);
 
-    var bodyDivY = metaY + (isStory ? 76 : 64);
+    var bodyDivY = metaY + (isStory ? 80 : 68);
     ctx.strokeStyle = theme.divider; ctx.lineWidth = 1.4;
     ctx.beginPath(); ctx.moveTo(cardX + innerPad, bodyDivY); ctx.lineTo(cardX + cardW - innerPad, bodyDivY); ctx.stroke();
 
     drawStoryBody(ctx, cardX + innerPad, bodyDivY + 24, topY + mainH - 28, contentW, info.storyText, info.feelingText, theme, lang, isStory, fontSans, false);
 
-    /* Perforated tear line & detached baggage-claim stub */
     ctx.save();
     ctx.strokeStyle = theme.coverInk; ctx.lineWidth = 2; ctx.setLineDash([7, 9]);
     ctx.beginPath(); ctx.moveTo(cardX + 32, topY + mainH + stubGap / 2); ctx.lineTo(cardX + cardW - 32, topY + mainH + stubGap / 2); ctx.stroke();
     ctx.restore();
 
-    drawFooterStubContent(ctx, cardX, stubY, cardW, stubH, innerPad, info, theme, lang, isStory, fontSans, fontDisplay);
+    /* Bottom claim stub: NO second barcode (hideBarcode = true), keeps 1 barcode + 1 QR total */
+    drawFooterStubContent(ctx, cardX, stubY, cardW, stubH, innerPad, info, theme, lang, isStory, fontSans, fontDisplay, true);
   }
 
-
-  /* Variant 1A: Archival Boarding Pass (Classic Two-Piece with Scenic Band & Corner Medallion) */
+  /* Variant 1B: Archival Boarding Pass (Single 10 mark in corner medallion only - no duplicate 10 beside logo!) */
   function renderBoardingPassArchival(ctx, W, H, info, theme, assets, lang, isStory, fontSans, fontDisplay) {
     var padX = 72, cardX = padX, cardW = W - padX * 2, innerPad = 56, contentW = cardW - innerPad * 2;
     var topY = isStory ? 222 : 84, stubH = isStory ? 250 : 208, stubGap = 18;
@@ -2236,14 +2472,23 @@
 
     var headerH = isStory ? 142 : 120;
     var logoY = topY + Math.round((headerH - 52) / 2) + 4;
-    drawBrandHeaderLockup(ctx, cardX + innerPad, logoY, assets.logoColoured, assets.anniBlue, theme.divider, theme.accent, fontDisplay);
+    var hdrLogo = theme.isDarkCard ? (assets.logoWhite || assets.logoColoured) : assets.logoColoured;
+    if (hdrLogo) {
+      var lh = 50, lw = Math.round(hdrLogo.width * (lh / hdrLogo.height));
+      ctx.drawImage(hdrLogo, cardX + innerPad, logoY, lw, lh);
+    } else {
+      ctx.fillStyle = theme.accent;
+      ctx.font = '700 24px ' + fontDisplay;
+      ctx.textAlign = 'left';
+      ctx.fillText('AVIATION COLLECTIVE HK', cardX + innerPad, logoY + 34);
+    }
 
-    /* Corner 10 medallion */
+    /* Single Corner 10 medallion */
     ctx.save();
     drawRoundedRectPath(ctx, cardX, topY, cardW, headerH, 26); ctx.clip();
     var medR = isStory ? 114 : 98;
     ctx.beginPath(); ctx.arc(cardX + cardW - 14, topY + 24, medR, 0, Math.PI * 2);
-    ctx.fillStyle = theme.medallionBg; ctx.fill();
+    ctx.fillStyle = theme.medallionBg || theme.accent; ctx.fill();
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.20)'; ctx.lineWidth = 1.6;
     ctx.beginPath(); ctx.arc(cardX + cardW - 14, topY + 24, medR - 9, 0, Math.PI * 2); ctx.stroke();
     if (assets.anniWhite) {
@@ -2255,54 +2500,53 @@
     var skyTopY = topY + headerH, skyH = isStory ? 292 : 224;
     drawScenicRouteBand(ctx, cardX, skyTopY, cardW, skyH, innerPad, info, theme, lang, isStory, fontSans, fontDisplay);
 
-    var metaY = skyTopY + skyH + (isStory ? 34 : 24);
+    var metaY = skyTopY + skyH + (isStory ? 30 : 22);
     drawMetadataRow(ctx, cardX, innerPad, contentW, metaY, [
-      { lbl: lang === 'zh-Hant' ? '出發年份' : 'YEAR', val: info.yearStr },
-      { lbl: lang === 'zh-Hant' ? '旅程類別' : 'CHAPTER', val: truncateStory(info.reasonLabel || '-', 20) },
-      { lbl: lang === 'zh-Hant' ? '旅客' : 'PASSENGER', val: truncateStory(info.authorStr, 18) }
+      { lbl: lang === 'zh-Hant' ? '出發年份' : 'YEAR', val: info.yearStr, weight: 0.65, maxLines: 1 },
+      { lbl: lang === 'zh-Hant' ? '旅程類別' : 'CHAPTER', val: info.reasonLabel || '-', weight: 1.15, maxLines: 2 },
+      { lbl: lang === 'zh-Hant' ? '旅客' : 'PASSENGER', val: info.authorStr, weight: 1.5, maxLines: 2 }
     ], theme, fontSans);
 
-    var bodyDivY = metaY + (isStory ? 80 : 70);
+    var bodyDivY = metaY + (isStory ? 82 : 70);
     ctx.strokeStyle = theme.divider; ctx.lineWidth = 1.3;
     ctx.beginPath(); ctx.moveTo(cardX + innerPad, bodyDivY); ctx.lineTo(cardX + cardW - innerPad, bodyDivY); ctx.stroke();
 
-    drawStoryBody(ctx, cardX + innerPad, bodyDivY + 30, topY + mainH - 36, contentW, info.storyText, info.feelingText, theme, lang, isStory, fontSans, false);
-    drawFooterStubContent(ctx, cardX, stubY, cardW, stubH, innerPad, info, theme, lang, isStory, fontSans, fontDisplay);
+    drawStoryBody(ctx, cardX + innerPad, bodyDivY + 28, topY + mainH - 32, contentW, info.storyText, info.feelingText, theme, lang, isStory, fontSans, false);
+    drawFooterStubContent(ctx, cardX, stubY, cardW, stubH, innerPad, info, theme, lang, isStory, fontSans, fontDisplay, false);
   }
 
-  /* Variant 2A: Archival Passport Visa Page with Tilted Red Ink Stamp */
+  /* Variant 2A (Default): Archival Passport Visa Page with Tilted Red Ink Stamp */
   function renderPassportPageStamp(ctx, W, H, info, theme, assets, lang, isStory, fontSans, fontDisplay) {
     var padX = 76, cardX = padX, cardW = W - padX * 2, innerPad = 58, contentW = cardW - innerPad * 2;
     var topY = isStory ? 216 : 82, cardH = isStory ? 1472 : 1184;
 
     fillPaperPanel(ctx, cardX, topY, cardW, cardH, 24, theme, null);
 
-    /* Subtle passport security guilloche rings + inner security border */
     ctx.save();
     drawRoundedRectPath(ctx, cardX, topY, cardW, cardH, 24); ctx.clip();
     ctx.strokeStyle = theme.guilloche; ctx.lineWidth = 1.5;
     for (var r = 140; r <= 420; r += 46) {
       ctx.beginPath(); ctx.arc(cardX + cardW * 0.5, topY + cardH * 0.48, r, 0, Math.PI * 2); ctx.stroke();
     }
-    ctx.strokeStyle = 'rgba(20, 94, 128, 0.22)'; ctx.lineWidth = 1.4;
+    ctx.strokeStyle = theme.stickerLine; ctx.lineWidth = 1.4;
     drawRoundedRectPath(ctx, cardX + 20, topY + 20, cardW - 40, cardH - 40, 14); ctx.stroke();
     ctx.restore();
 
-    /* Top Passport Header */
     var curY = topY + 52;
-    drawBrandHeaderLockup(ctx, cardX + innerPad, curY, assets.logoColoured, assets.anniBlue, theme.divider, theme.accent, fontDisplay);
+    var hdrLogo = theme.isDarkCard ? (assets.logoWhite || assets.logoColoured) : assets.logoColoured;
+    var hdrAnni = theme.isDarkCard ? (assets.anniWhite || assets.anniBlue) : assets.anniBlue;
+    drawBrandHeaderLockup(ctx, cardX + innerPad, curY, hdrLogo, hdrAnni, theme.divider, theme.accent, fontDisplay);
     ctx.textAlign = 'right';
     ctx.fillStyle = theme.mutedInk;
     ctx.font = '700 18px ' + fontSans;
     ctx.fillText(lang === 'zh-Hant' ? '簽證頁 · 10' : 'VISA PAGE · 10', cardX + cardW - innerPad, curY + 34);
 
-    /* Passport Entry Stamp + Destination Block */
     var heroTop = curY + (isStory ? 84 : 68);
     var heroH = isStory ? 270 : 210;
 
     drawCitySilhouette(ctx, cardX + 22, heroTop, cardW - 44, heroH, info.destCode, theme.silhouette, theme.silhouetteCut);
 
-    /* Tilted Ink Entry Stamp on top-right */
+    /* Tilted Ink Entry Stamp on top-right (respects origin blank vs provided!) */
     ctx.save();
     var stampCx = cardX + cardW - innerPad - 98;
     var stampCy = heroTop + (isStory ? 102 : 84);
@@ -2310,68 +2554,67 @@
     ctx.rotate(-0.14);
     ctx.strokeStyle = theme.stampRed;
     ctx.lineWidth = 3.2;
-    drawRoundedRectPath(ctx, -96, -54, 192, 108, 16); ctx.stroke();
+    drawRoundedRectPath(ctx, -98, -54, 196, 108, 16); ctx.stroke();
     ctx.lineWidth = 1.2;
-    drawRoundedRectPath(ctx, -88, -46, 176, 92, 11); ctx.stroke();
+    drawRoundedRectPath(ctx, -90, -46, 180, 92, 11); ctx.stroke();
     ctx.fillStyle = theme.stampRed;
     ctx.textAlign = 'center';
     ctx.font = '700 15px ' + fontSans;
     ctx.fillText(lang === 'zh-Hant' ? '出境印記' : 'IMMIGRATION', 0, -20);
-    ctx.font = '800 32px ' + fontDisplay;
-    ctx.fillText((info.destCode || 'HKG') + ' · ' + info.yearStr, 0, 14);
-    ctx.font = '700 14px ' + fontSans;
-    ctx.fillText(info.distKm > 0 ? ('HKG → ' + info.destCode + ' · ' + formatKm(info.distKm) + ' KM') : 'AVIATION COLLECTIVE HK', 0, 36);
+    ctx.font = '800 30px ' + fontDisplay;
+    ctx.fillText((info.destCode || (info.destCity || '').slice(0, 6).toUpperCase()) + ' · ' + info.yearStr, 0, 14);
+    ctx.font = '700 13px ' + fontSans;
+    var stampSub = (info.hasRoute && info.distKm > 0)
+      ? ((info.originCode || info.originCity) + ' → ' + (info.destCode || info.destCity) + ' · ' + formatKm(info.distKm) + ' KM')
+      : (info.hasRoute ? ((info.originCode || info.originCity) + ' → ' + (info.destCode || info.destCity)) : 'AVIATION COLLECTIVE HK');
+    ctx.fillText(stampSub, 0, 36);
     ctx.restore();
 
-    /* Left Destination Display */
     ctx.textAlign = 'left';
     ctx.fillStyle = theme.accent;
     ctx.font = '700 16px ' + fontSans;
     ctx.fillText(lang === 'zh-Hant' ? '目的地 / DESTINATION' : 'DESTINATION / ENTRY', cardX + innerPad, heroTop + 44);
     ctx.fillStyle = theme.titleInk;
-    ctx.font = '800 ' + (isStory ? 66 : 54) + 'px ' + fontDisplay;
-    ctx.fillText(truncateStory(info.destCity || info.destCode || 'Hong Kong', 14), cardX + innerPad, heroTop + (isStory ? 120 : 102));
+    drawFittedValue(ctx, info.destCity || info.destCode || '', cardX + innerPad, heroTop + (isStory ? 120 : 102), contentW - 224, isStory ? 66 : 54, 34, 1, '800', fontDisplay);
     ctx.fillStyle = theme.subInk;
     ctx.font = '600 22px ' + fontSans;
-    var routeSub = (info.destCode && !info.isHkgDest)
-      ? (info.originCode + ' → ' + info.destCode + (info.distKm > 0 ? ' · ' + formatKm(info.distKm) + ' KM' : ''))
-      : (info.destCode || 'HKG');
-    ctx.fillText(routeSub, cardX + innerPad, heroTop + (isStory ? 160 : 138));
+    var routeSub = info.hasRoute
+      ? ((info.originCode || info.originCity) + ' → ' + (info.destCode || info.destCity) + (info.distKm > 0 ? ' · ' + formatKm(info.distKm) + ' KM' : ''))
+      : (info.destCode || '');
+    if (routeSub) ctx.fillText(routeSub, cardX + innerPad, heroTop + (isStory ? 160 : 138));
 
     var metaY = heroTop + heroH + 16;
     ctx.strokeStyle = theme.divider; ctx.lineWidth = 1.4;
     ctx.beginPath(); ctx.moveTo(cardX + innerPad, metaY - 16); ctx.lineTo(cardX + cardW - innerPad, metaY - 16); ctx.stroke();
 
     drawMetadataRow(ctx, cardX, innerPad, contentW, metaY, [
-      { lbl: lang === 'zh-Hant' ? '年份 / YEAR' : 'YEAR', val: info.yearStr },
-      { lbl: lang === 'zh-Hant' ? '旅程 / CHAPTER' : 'CHAPTER', val: truncateStory(info.reasonLabel || '-', 18) },
-      { lbl: lang === 'zh-Hant' ? '持證人 / HOLDER' : 'HOLDER', val: truncateStory(info.authorStr, 16) }
+      { lbl: lang === 'zh-Hant' ? '年份 / YEAR' : 'YEAR', val: info.yearStr, weight: 0.65, maxLines: 1 },
+      { lbl: lang === 'zh-Hant' ? '旅程 / CHAPTER' : 'CHAPTER', val: info.reasonLabel || '-', weight: 1.15, maxLines: 2 },
+      { lbl: lang === 'zh-Hant' ? '持證人 / HOLDER' : 'HOLDER', val: info.authorStr, weight: 1.5, maxLines: 2 }
     ], theme, fontSans);
 
-    var bodyDivY = metaY + (isStory ? 80 : 70);
+    var bodyDivY = metaY + (isStory ? 82 : 70);
     ctx.strokeStyle = theme.divider; ctx.lineWidth = 1.2;
     ctx.beginPath(); ctx.moveTo(cardX + innerPad, bodyDivY); ctx.lineTo(cardX + cardW - innerPad, bodyDivY); ctx.stroke();
 
     var stubH = isStory ? 236 : 196;
     var stubTopY = topY + cardH - stubH;
-    drawStoryBody(ctx, cardX + innerPad, bodyDivY + 28, stubTopY - 26, contentW, info.storyText, info.feelingText, theme, lang, isStory, fontSans, true);
+    drawStoryBody(ctx, cardX + innerPad, bodyDivY + 26, stubTopY - 24, contentW, info.storyText, info.feelingText, theme, lang, isStory, fontSans, true);
 
     ctx.strokeStyle = theme.divider; ctx.lineWidth = 1.4;
     ctx.beginPath(); ctx.moveTo(cardX + innerPad, stubTopY); ctx.lineTo(cardX + cardW - innerPad, stubTopY); ctx.stroke();
-    drawFooterStubContent(ctx, cardX, stubTopY + 4, cardW, stubH - 12, innerPad, info, theme, lang, isStory, fontSans, fontDisplay);
+    drawFooterStubContent(ctx, cardX, stubTopY + 4, cardW, stubH - 12, innerPad, info, theme, lang, isStory, fontSans, fontDisplay, false);
   }
 
-  /* Variant 3B: Redesigned Minimal Gallery Stationery Postcard */
+  /* Variant 3B: Minimal Gallery Stationery Postcard (with QR + tiny 'SCAN', NO Vercel subdomain!) */
   function renderPostcardMinimal(ctx, W, H, info, theme, assets, lang, isStory, fontSans, fontDisplay) {
     var padX = 72, cardX = padX, cardW = W - padX * 2, innerPad = 64, contentW = cardW - innerPad * 2;
     var topY = isStory ? 212 : 80, cardH = isStory ? 1484 : 1190;
     var radius = 26;
 
-    /* Clean elevated stationery card */
     fillPaperPanel(ctx, cardX, topY, cardW, cardH, radius, theme, null);
 
-    /* Full-bleed upper scenic artwork half clipped cleanly to rounded top corners */
-    var artH = isStory ? 560 : 410;
+    var artH = isStory ? 540 : 396;
     ctx.save();
     drawRoundedRectPath(ctx, cardX, topY, cardW, cardH, radius);
     ctx.clip();
@@ -2382,16 +2625,14 @@
     ctx.fillStyle = skyGrad;
     ctx.fillRect(cardX, topY, cardW, artH);
 
-    /* Subtle destination landmark silhouette grounded along the art horizon */
     drawCitySilhouette(ctx, cardX + 24, topY + 60, cardW - 48, artH - 60, info.destCode, theme.silhouette, theme.silhouetteCut);
 
-    /* Quiet top-left eyebrow inside art window */
     ctx.textAlign = 'left';
     ctx.fillStyle = theme.skyCityInk;
     ctx.font = '700 16px ' + fontSans;
     ctx.fillText(lang === 'zh-Hant' ? '明信片 · 紙上重逢' : 'POSTCARD · SOME PAPER STILL TRAVELS', cardX + innerPad, topY + 56);
 
-    /* Minimalist fine-line postage stamp box in top-right with 10 mark */
+    /* Minimalist fine-line postage stamp box in top-right with single 10 mark */
     var stW = 92, stH = 108, stX = cardX + cardW - innerPad - stW, stY = topY + 34;
     ctx.strokeStyle = theme.skyArc;
     ctx.lineWidth = 1.6;
@@ -2401,16 +2642,16 @@
     ctx.strokeStyle = theme.skyArc;
     ctx.lineWidth = 1;
     ctx.strokeRect(stX + 7, stY + 7, stW - 14, stH - 14);
-    if (assets.anniBlue) {
-      var ah = 40, aw = Math.round(assets.anniBlue.width * (ah / assets.anniBlue.height));
-      ctx.drawImage(assets.anniBlue, stX + Math.round((stW - aw) / 2), stY + 24, aw, ah);
+    var stampAnni = theme.isDarkCard ? (assets.anniWhite || assets.anniBlue) : assets.anniBlue;
+    if (stampAnni) {
+      var ah = 40, aw = Math.round(stampAnni.width * (ah / stampAnni.height));
+      ctx.drawImage(stampAnni, stX + Math.round((stW - aw) / 2), stY + 24, aw, ah);
     }
     ctx.textAlign = 'center';
     ctx.fillStyle = theme.skyCityInk;
     ctx.font = '700 13px ' + fontSans;
     ctx.fillText(info.yearStr, stX + stW / 2, stY + stH - 16);
 
-    /* Crisp bottom horizon rule separating art half from editorial paper half */
     ctx.strokeStyle = theme.divider;
     ctx.lineWidth = 1.4;
     ctx.beginPath();
@@ -2421,49 +2662,57 @@
 
     /* Lower Editorial Typography Half */
     var contentX = cardX + innerPad;
-    var titleY = topY + artH + (isStory ? 84 : 66);
+    var titleY = topY + artH + (isStory ? 80 : 62);
 
-    /* Destination City Title + quiet single-line route/year/distance meta */
     ctx.textAlign = 'left';
     ctx.fillStyle = theme.titleInk;
-    ctx.font = '800 ' + (isStory ? 60 : 48) + 'px ' + fontDisplay;
-    ctx.fillText(truncateStory(info.destCity || info.destCode || 'Hong Kong', 16), contentX, titleY);
+    drawFittedValue(ctx, info.destCity || info.destCode || '', contentX, titleY, contentW, isStory ? 60 : 48, 34, 1, '800', fontDisplay);
 
     ctx.fillStyle = theme.mutedInk;
     ctx.font = '600 19px ' + fontSans;
     var metaParts = [];
-    if (info.destCode && !info.isHkgDest) metaParts.push(info.originCode + ' → ' + info.destCode);
+    if (info.hasRoute) metaParts.push((info.originCode || info.originCity) + ' → ' + (info.destCode || info.destCity));
     else if (info.destCode) metaParts.push(info.destCode);
     metaParts.push(info.yearStr);
-    if (info.distKm > 0) metaParts.push(formatKm(info.distKm) + ' KM');
-    if (info.reasonLabel) metaParts.push(truncateStory(info.reasonLabel, 20));
-    ctx.fillText(metaParts.join(' · '), contentX, titleY + 36);
+    if (info.hasRoute && info.distKm > 0) metaParts.push(formatKm(info.distKm) + ' KM');
+    if (info.reasonLabel) metaParts.push(info.reasonLabel);
+    drawFittedValue(ctx, metaParts.join(' · '), contentX, titleY + 36, contentW, 19, 14, 1, '600', fontSans);
 
-    /* Short refined accent dash (52px) */
-    var ruleY = titleY + 62;
+    var ruleY = titleY + 60;
     ctx.fillStyle = theme.accent;
     ctx.fillRect(contentX, ruleY, 52, 3);
 
-    /* Generous story body + italic P.S. reflection */
-    var footH = isStory ? 164 : 138;
+    /* Full story + italic P.S. reflection (zero truncation, balanced vertical fit) */
+    var footH = isStory ? 186 : 154;
     var footTop = topY + cardH - footH;
-    var isShort = (info.storyText || '').length < 100 && !(info.feelingText && info.feelingText.length > 60);
-    var storySize = isStory ? (isShort ? 36 : 30) : (isShort ? 30 : 26);
-    var lineH = Math.round(storySize * 1.52);
-    ctx.font = '500 ' + storySize + 'px ' + fontSans;
-    var lines = wrapLines(ctx, info.storyText || '', contentW, isStory ? 9 : 6);
+    var availTop = ruleY + 24;
+    var availH = (footTop - 22) - availTop;
+    var safeStory = info.storyText || (lang === 'zh-Hant' ? '那張登機證還留著。' : 'Some paper still travels.');
+    var safePs = info.feelingText ? ((lang === 'zh-Hant' ? '附筆：' : 'P.S. ') + info.feelingText) : '';
 
-    var psLines = [];
-    if (info.feelingText) {
-      ctx.font = 'italic 500 ' + (isStory ? 23 : 20) + 'px ' + fontSans;
-      psLines = wrapLines(ctx, (lang === 'zh-Hant' ? '附筆：' : 'P.S. ') + info.feelingText, contentW, 3);
+    var storySize = isStory ? 38 : 31;
+    if (safeStory.length > 260) storySize = isStory ? 25 : 20;
+    else if (safeStory.length > 150) storySize = isStory ? 30 : 25;
+    else if (safeStory.length > 80) storySize = isStory ? 34 : 28;
+
+    var lineH, lines, psLines, psSize, psLineH, blockH;
+    for (var at = 0; at < 28; at++) {
+      lineH = Math.round(storySize * 1.50);
+      ctx.font = '500 ' + storySize + 'px ' + fontSans;
+      lines = wrapAllLines(ctx, safeStory, contentW);
+      psSize = Math.max(14, Math.min(isStory ? 24 : 20, Math.round(storySize * 0.72)));
+      psLineH = Math.round(psSize * 1.44);
+      psLines = [];
+      if (safePs) {
+        ctx.font = 'italic 500 ' + psSize + 'px ' + fontSans;
+        psLines = wrapAllLines(ctx, safePs, contentW);
+      }
+      blockH = lines.length * lineH + (psLines.length ? (22 + psLines.length * psLineH) : 0);
+      if (blockH <= availH - 8 || storySize <= 14) break;
+      storySize -= 1.5;
     }
 
-    var blockH = lines.length * lineH + (psLines.length ? (24 + psLines.length * (isStory ? 34 : 28)) : 0);
-    var availTop = ruleY + 26;
-    var availH = (footTop - 24) - availTop;
-    var textY = availTop + (isShort && availH > blockH ? Math.round((availH - blockH) * 0.40) : 10);
-
+    var textY = availTop + Math.max(0, Math.round((availH - blockH) * (blockH < availH * 0.55 ? 0.42 : 0.25)));
     ctx.textAlign = 'left';
     ctx.fillStyle = theme.bodyInk;
     ctx.font = '500 ' + storySize + 'px ' + fontSans;
@@ -2472,16 +2721,16 @@
       textY += lineH;
     }
     if (psLines.length) {
-      textY += 22;
+      textY += 20;
       ctx.fillStyle = theme.subInk;
-      ctx.font = 'italic 500 ' + (isStory ? 23 : 20) + 'px ' + fontSans;
+      ctx.font = 'italic 500 ' + psSize + 'px ' + fontSans;
       for (var pi = 0; pi < psLines.length; pi++) {
-        ctx.fillText(psLines[pi], contentX, textY + (isStory ? 23 : 20));
-        textY += (isStory ? 34 : 28);
+        ctx.fillText(psLines[pi], contentX, textY + psSize);
+        textY += psLineH;
       }
     }
 
-    /* Quiet Minimal Stationery Footer (no heavy barcode stub): Logo + Author on left, clean QR on right */
+    /* Quiet Minimal Stationery Footer: Logo + full display name on left (NO Vercel subdomain!), QR + tiny 'SCAN' on right */
     ctx.strokeStyle = theme.divider;
     ctx.lineWidth = 1.1;
     ctx.beginPath();
@@ -2489,23 +2738,28 @@
     ctx.lineTo(cardX + cardW - innerPad, footTop);
     ctx.stroke();
 
+    var qrSize = isStory ? 120 : 98;
+    var qrX = cardX + cardW - innerPad - qrSize;
+    var qrY = footTop + Math.round((footH - qrSize - 20) / 2);
+    drawQrWithScanLabel(ctx, qrX, qrY, qrSize, info.qrUrl, theme, fontSans, false);
+
+    var leftW = qrX - contentX - 32;
     var footMidY = footTop + Math.round(footH / 2);
-    if (assets.logoColoured) {
-      var flh = 34, flw = Math.round(assets.logoColoured.width * (flh / assets.logoColoured.height));
-      ctx.drawImage(assets.logoColoured, contentX, footMidY - flh + 2, flw, flh);
+    var footLogo = theme.isDarkCard ? (assets.logoWhite || assets.logoColoured) : assets.logoColoured;
+    if (footLogo) {
+      var flh = 34, flw = Math.round(footLogo.width * (flh / footLogo.height));
+      ctx.drawImage(footLogo, contentX, footMidY - flh - 2, flw, flh);
     }
     ctx.textAlign = 'left';
-    ctx.fillStyle = theme.mutedInk;
-    ctx.font = '600 18px ' + fontSans;
-    ctx.fillText(truncateStory(info.authorStr, 26) + ' · ' + getDisplayDomain(), contentX, footMidY + 34);
-
-    var qrSize = isStory ? 104 : 88;
-    var qrX = cardX + cardW - innerPad - qrSize;
-    var qrY = footTop + Math.round((footH - qrSize) / 2);
-    drawQrCode(ctx, info.qrUrl || ('https://' + getDisplayDomain()), qrX, qrY, qrSize, theme.titleInk, 'transparent');
+    ctx.fillStyle = theme.subInk;
+    var customDomain = (global.ACHK_PORTAL_CONFIG && global.ACHK_PORTAL_CONFIG.SITE_DISPLAY_DOMAIN) ? String(global.ACHK_PORTAL_CONFIG.SITE_DISPLAY_DOMAIN).trim() : '';
+    var footerCredit = (customDomain && customDomain.indexOf('vercel.app') === -1)
+      ? (info.authorStr + ' · ' + customDomain)
+      : info.authorStr;
+    drawFittedValue(ctx, footerCredit, contentX, footMidY + 30, leftW, 19, 13, 2, '600', fontSans);
   }
 
-  /* Variant 4A: Classic Minimalist Hang-Tag Luggage Tag */
+  /* Variant 4A (Default): Classic Minimalist Hang-Tag Luggage Tag */
   function renderBaggageTagMinimal(ctx, W, H, info, theme, assets, lang, isStory, fontSans, fontDisplay) {
     var padX = 76, cardX = padX, cardW = W - padX * 2, innerPad = 56, contentW = cardW - innerPad * 2;
     var topY = isStory ? 210 : 80, stubH = isStory ? 248 : 204, stubGap = 16;
@@ -2514,48 +2768,48 @@
     fillPaperPanel(ctx, cardX, topY, cardW, mainH, 28, theme, null);
     fillPaperPanel(ctx, cardX, stubY, cardW, stubH, 24, theme, null);
 
-    /* Top Priority Hang-Tag Punch Hole & Reinforced Ring */
     var holeY = topY + 48;
     ctx.save();
     ctx.fillStyle = theme.coverBg;
     ctx.beginPath(); ctx.arc(cardX + cardW / 2, holeY, 22, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = 'rgba(20, 23, 28, 0.24)'; ctx.lineWidth = 4;
+    ctx.strokeStyle = theme.isDarkCard ? 'rgba(255, 255, 255, 0.22)' : 'rgba(20, 23, 28, 0.24)'; ctx.lineWidth = 4;
     ctx.beginPath(); ctx.arc(cardX + cardW / 2, holeY, 26, 0, Math.PI * 2); ctx.stroke();
     ctx.restore();
 
-    /* Left & Right Minimal Brand Marks flanking the eyelet */
-    if (assets.logoColoured) {
-      var lh = 42, lw = Math.round(assets.logoColoured.width * (lh / assets.logoColoured.height));
-      ctx.drawImage(assets.logoColoured, cardX + innerPad, topY + 30, lw, lh);
+    var hdrLogo = theme.isDarkCard ? (assets.logoWhite || assets.logoColoured) : assets.logoColoured;
+    var hdrAnni = theme.isDarkCard ? (assets.anniWhite || assets.anniBlue) : assets.anniBlue;
+    if (hdrLogo) {
+      var lh = 42, lw = Math.round(hdrLogo.width * (lh / hdrLogo.height));
+      ctx.drawImage(hdrLogo, cardX + innerPad, topY + 30, lw, lh);
     }
-    if (assets.anniBlue) {
-      var ah = 42, aw = Math.round(assets.anniBlue.width * (ah / assets.anniBlue.height));
-      ctx.drawImage(assets.anniBlue, cardX + cardW - innerPad - aw, topY + 28, aw, ah);
+    if (hdrAnni) {
+      var ah = 42, aw = Math.round(hdrAnni.width * (ah / hdrAnni.height));
+      ctx.drawImage(hdrAnni, cardX + cardW - innerPad - aw, topY + 28, aw, ah);
     }
 
     var skyTopY = topY + (isStory ? 104 : 92);
     var skyH = isStory ? 316 : 240;
     drawScenicRouteBand(ctx, cardX, skyTopY, cardW, skyH, innerPad, info, theme, lang, isStory, fontSans, fontDisplay);
 
-    var metaY = skyTopY + skyH + (isStory ? 34 : 24);
+    var metaY = skyTopY + skyH + (isStory ? 30 : 22);
     drawMetadataRow(ctx, cardX, innerPad, contentW, metaY, [
-      { lbl: lang === 'zh-Hant' ? '年份' : 'YEAR', val: info.yearStr },
-      { lbl: lang === 'zh-Hant' ? '旅程類別' : 'CHAPTER', val: truncateStory(info.reasonLabel || '-', 20) },
-      { lbl: lang === 'zh-Hant' ? '旅客' : 'PASSENGER', val: truncateStory(info.authorStr, 18) }
+      { lbl: lang === 'zh-Hant' ? '年份' : 'YEAR', val: info.yearStr, weight: 0.65, maxLines: 1 },
+      { lbl: lang === 'zh-Hant' ? '旅程類別' : 'CHAPTER', val: info.reasonLabel || '-', weight: 1.15, maxLines: 2 },
+      { lbl: lang === 'zh-Hant' ? '旅客' : 'PASSENGER', val: info.authorStr, weight: 1.5, maxLines: 2 }
     ], theme, fontSans);
 
-    var bodyDivY = metaY + (isStory ? 80 : 68);
+    var bodyDivY = metaY + (isStory ? 82 : 70);
     ctx.strokeStyle = theme.divider; ctx.lineWidth = 1.4;
     ctx.beginPath(); ctx.moveTo(cardX + innerPad, bodyDivY); ctx.lineTo(cardX + cardW - innerPad, bodyDivY); ctx.stroke();
 
-    drawStoryBody(ctx, cardX + innerPad, bodyDivY + 28, topY + mainH - 36, contentW, info.storyText, info.feelingText, theme, lang, isStory, fontSans, false);
+    drawStoryBody(ctx, cardX + innerPad, bodyDivY + 26, topY + mainH - 32, contentW, info.storyText, info.feelingText, theme, lang, isStory, fontSans, false);
 
     ctx.save();
     ctx.strokeStyle = theme.coverInk; ctx.lineWidth = 2; ctx.setLineDash([7, 9]);
     ctx.beginPath(); ctx.moveTo(cardX + 36, topY + mainH + stubGap / 2); ctx.lineTo(cardX + cardW - 36, topY + mainH + stubGap / 2); ctx.stroke();
     ctx.restore();
 
-    drawFooterStubContent(ctx, cardX, stubY, cardW, stubH, innerPad, info, theme, lang, isStory, fontSans, fontDisplay);
+    drawFooterStubContent(ctx, cardX, stubY, cardW, stubH, innerPad, info, theme, lang, isStory, fontSans, fontDisplay, false);
   }
 
   function resolveOptions(optsOrTheme) {
@@ -2617,18 +2871,33 @@
         ? (lang === 'zh-Hant' ? cityObj.zhCity : cityObj.city)
         : String(dot.destination || '').split(',')[0].trim();
       var destCode = (cityObj && cityObj.code) || (dot.destinationCode ? String(dot.destinationCode).toUpperCase() : '');
-      var isHkgDest = destCode === 'HKG';
-      var distKm = (cityObj && !isHkgDest && typeof cityObj.lat === 'number' && typeof cityObj.lon === 'number')
-        ? haversineKm(22.3080, 113.9185, cityObj.lat, cityObj.lon)
+
+      /* Origin: NEVER invent Hong Kong if origin is blank */
+      var rawOrigin = String(dot.originCode || dot.origin || '').trim();
+      var originObj = rawOrigin && global.ACHK_CITIES ? global.ACHK_CITIES.findCity(rawOrigin) : null;
+      var hasOrigin = Boolean(rawOrigin);
+      var originCity = hasOrigin
+        ? (originObj ? (lang === 'zh-Hant' ? originObj.zhCity : originObj.city) : rawOrigin.split(',')[0].trim())
+        : '';
+      var originCode = hasOrigin
+        ? ((originObj && originObj.code) || (dot.originCode ? String(dot.originCode).toUpperCase() : ''))
+        : '';
+      var hasRoute = hasOrigin && Boolean(destCity || destCode) && (
+        (originCode && destCode) ? (originCode !== destCode) : (originCity.toLowerCase() !== destCity.toLowerCase())
+      );
+      var distKm = (hasRoute && originObj && cityObj && typeof originObj.lat === 'number' && typeof originObj.lon === 'number' && typeof cityObj.lat === 'number' && typeof cityObj.lon === 'number')
+        ? haversineKm(originObj.lat, originObj.lon, cityObj.lat, cityObj.lon)
         : 0;
       var yearStr = String(dot.year || '2026');
 
       var info = {
-        originCode: 'HKG',
-        originCity: lang === 'zh-Hant' ? '香港' : 'Hong Kong',
+        hasOrigin: hasOrigin,
+        hasRoute: hasRoute,
+        isJapan: isJapanDestination(dot),
+        originCode: originCode,
+        originCity: originCity,
         destCity: destCity,
         destCode: destCode,
-        isHkgDest: isHkgDest,
         distKm: distKm,
         yearStr: yearStr,
         reasonLabel: global.ACHK_I18N ? global.ACHK_I18N.getReasonLabel(dot.reason, lang) : (dot.reason || ''),
@@ -2800,6 +3069,7 @@
   global.ACHK_CARD = {
     LAYOUTS: LAYOUTS,
     LAYOUT_VARIANTS: LAYOUT_VARIANTS,
+    isJapanDestination: isJapanDestination,
     DEFAULT_VARIANTS: DEFAULT_VARIANTS,
     THEMES: THEMES,
     truncateStory: truncateStory,

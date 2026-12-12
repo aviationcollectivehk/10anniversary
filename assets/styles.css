@@ -6589,3 +6589,117 @@ body.is-reader-open {
 .swatch-dot.swatch-obsidian {
   background: #191F28;
 }
+
+
+/* ==========================================================================
+   v49: Targeted Card Customiser Polish, Fullscreen Name Wrap & Japan Exclusive Tag
+   ========================================================================== */
+.variant-seg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 32px;
+}
+
+.variant-excl-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 6px;
+  border-radius: 999px;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  line-height: 1.1;
+  text-transform: uppercase;
+  background: rgba(29, 108, 143, 0.14);
+  color: #165571;
+  white-space: nowrap;
+}
+
+.variant-seg-btn.is-active .variant-excl-badge {
+  background: rgba(255, 255, 255, 0.22);
+  color: #FFFFFF;
+}
+
+.card-customiser {
+  gap: 10px;
+  padding: 12px 14px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(20, 32, 46, 0.08);
+  border-radius: 16px;
+  box-sizing: border-box;
+}
+
+.card-customiser-modal {
+  padding: 10px 12px;
+}
+
+.card-layout-tabs {
+  background: rgba(20, 32, 46, 0.06);
+}
+
+.layout-tab-btn {
+  min-height: 36px;
+}
+
+.layout-tab-btn.is-active {
+  background: #FFFFFF;
+  color: #165571;
+  box-shadow: 0 1px 4px rgba(16, 28, 42, 0.14);
+}
+
+.color-dot-btn.is-active {
+  border-color: #1D6C8F;
+  box-shadow: 0 0 0 2px rgba(29, 108, 143, 0.22);
+}
+
+.reader-sheet-foot .dot-author,
+#readerAuthor {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  max-width: 100%;
+  line-height: 1.4;
+}
+
+@media (max-width: 480px) {
+  .card-customiser {
+    padding: 10px;
+    gap: 8px;
+    max-width: 100%;
+  }
+  .card-customiser-top,
+  .card-customiser-sub {
+    justify-content: center;
+    gap: 8px;
+  }
+  .card-layout-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .layout-tab-btn {
+    font-size: 0.78rem;
+    padding: 8px 6px;
+  }
+  .card-variant-row {
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 100%;
+  }
+  .variant-seg-btn {
+    padding: 6px 11px;
+    font-size: 0.75rem;
+  }
+  .card-actions-pair {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    max-width: 100%;
+  }
+  .card-actions-pair .btn-primary {
+    width: 100%;
+    min-height: 44px;
+  }
+}

@@ -300,8 +300,8 @@
         btn.setAttribute('aria-label', lbl);
       }
     });
-    renderVariantButtons('post');
-    renderVariantButtons('modal');
+    renderVariantButtons('post', dot);
+    renderVariantButtons('modal', dot);
     renderYearFilters();
     renderChapterFilters();
     updateArchiveFilterBadge();
@@ -1735,13 +1735,20 @@
     return defs[layout] || 'wallet';
   }
 
-  function renderVariantButtons(target) {
+  function renderVariantButtons(target, dotOverride) {
     var isModal = target === 'modal';
     var row = document.getElementById(isModal ? 'modalVariantRow' : 'postVariantRow');
     if (!row) return;
     var lay = isModal ? (state.modalCardLayout || 'boarding') : (state.postCardLayout || 'boarding');
     var cur = isModal ? (state.modalCardVariant || getDefaultVariant(lay)) : (state.postCardVariant || getDefaultVariant(lay));
-    var variants = (cardMod && cardMod.LAYOUT_VARIANTS && cardMod.LAYOUT_VARIANTS[lay]) || [getDefaultVariant(lay)];
+    var activeDot = dotOverride || (isModal ? state.modalDot : state.submittedDot);
+    var isJapan = Boolean(cardMod && cardMod.isJapanDestination && activeDot && cardMod.isJapanDestination(activeDot));
+    var rawVariants = (cardMod && cardMod.LAYOUT_VARIANTS && cardMod.LAYOUT_VARIANTS[lay]) || [getDefaultVariant(lay)];
+    var variants = rawVariants.filter(function (v) {
+      if (lay === 'passport' && v === 'sticker') return isJapan;
+      return true;
+    });
+    if (!variants.length) variants = [getDefaultVariant(lay)];
     if (variants.indexOf(cur) === -1) {
       cur = variants[0];
       if (isModal) state.modalCardVariant = cur;
@@ -1749,9 +1756,13 @@
     }
     var attr = isModal ? 'data-modal-variant' : 'data-card-variant';
     var labelMap = VARIANT_LABELS[lay] || {};
+    var exclTag = t('japanExclusiveTag') || (state.lang === 'zh-Hant' ? '日本限定' : 'JAPAN EXCLUSIVE');
     row.innerHTML = variants.map(function (v) {
       var lbl = labelMap[v] ? t(labelMap[v]) : v;
-      return '<button type="button" class="variant-seg-btn' + (cur === v ? ' is-active' : '') + '" ' + attr + '="' + escapeHtml(v) + '">' + escapeHtml(lbl) + '</button>';
+      var badge = (lay === 'passport' && v === 'sticker')
+        ? ' <span class="variant-excl-badge">' + escapeHtml(exclTag) + '</span>'
+        : '';
+      return '<button type="button" class="variant-seg-btn' + (cur === v ? ' is-active' : '') + '" ' + attr + '="' + escapeHtml(v) + '"><span class="variant-seg-lbl">' + escapeHtml(lbl) + '</span>' + badge + '</button>';
     }).join('');
   }
 
