@@ -34,6 +34,7 @@
     postCardVariant: 'wallet',
     postVariantsByLayout: { boarding: 'wallet' },
     postCardTheme: 'paper',
+    postHkEdition: 'movebeyond',
     postCardBlob: null,
     postCardCanvas: null,
     modalCardFormat: '9:16',
@@ -43,6 +44,7 @@
     modalCardBlob: null,
     modalCardCanvas: null,
     modalCardTheme: 'paper',
+    modalHkEdition: 'movebeyond',
     lastReaderScrollY: 0,
     lastReaderDotId: '',
     specimenIndex: 0,
@@ -1972,6 +1974,32 @@
     }).join('');
   }
 
+  function renderHkEasterBar(target, dot) {
+    var isModal = target === 'modal';
+    var bar = document.getElementById(isModal ? 'modalHkEasterBar' : 'postHkEasterBar');
+    if (!bar) return;
+    var active = Boolean(cardMod && cardMod.isHkMilestoneYear && dot && cardMod.isHkMilestoneYear(dot));
+    if (!active) {
+      bar.classList.add('is-hidden');
+      bar.innerHTML = '';
+      return;
+    }
+    var yr = String(dot.year || '');
+    var cur = isModal ? (state.modalHkEdition || 'movebeyond') : (state.postHkEdition || 'movebeyond');
+    var mbLabel = t('hkMoveBeyondLabel') || (state.lang === 'zh-Hant' ? '志在飛躍' : 'Move Beyond');
+    var normLabel = t('hkNormalLabel') || (state.lang === 'zh-Hant' ? '標準版' : 'Normal');
+    var attr = isModal ? 'data-modal-hk-edition' : 'data-post-hk-edition';
+    bar.innerHTML =
+      '<span class="hk-easter-sparkle" aria-hidden="true">✦</span>' +
+      '<button type="button" class="hk-easter-btn' + (cur === 'movebeyond' ? ' is-active' : '') + '" ' + attr + '="movebeyond">' +
+        escapeHtml(mbLabel) +
+      '</button>' +
+      '<button type="button" class="hk-easter-btn' + (cur === 'normal' ? ' is-active' : '') + '" ' + attr + '="normal">' +
+        escapeHtml(normLabel) +
+      '</button>';
+    bar.classList.remove('is-hidden');
+  }
+
   function renderPostSubmitCard(dot) {
     var canvas = document.getElementById('postSubmitCanvas');
     var fmt = state.postCardFormat || '9:16';
@@ -1989,9 +2017,10 @@
       b.classList.toggle('is-active', b.getAttribute('data-card-theme') === th);
     });
     renderVariantButtons('post', dot);
+    renderHkEasterBar('post', dot);
     state.postCardBlob = null;
     state.postCardCanvas = null;
-    cardMod.renderCardCanvas(dot, state.lang, fmt, { layout: lay, variant: state.postCardVariant || vnt, color: th }, function (rendered) {
+    cardMod.renderCardCanvas(dot, state.lang, fmt, { layout: lay, variant: state.postCardVariant || vnt, color: th, hkEdition: state.postHkEdition || 'movebeyond' }, function (rendered) {
       var ctx = canvas.getContext('2d');
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(rendered, 0, 0);
@@ -2004,6 +2033,7 @@
 
   function openShareModal(dot) {
     state.modalDot = dot;
+    state.modalHkEdition = 'movebeyond';
     if (state.modalVariantsByLayout) delete state.modalVariantsByLayout.passport;
     if (state.modalCardLayout === 'passport') {
       state.modalCardVariant = getDefaultVariant('passport', dot);
@@ -2030,9 +2060,10 @@
       b.classList.toggle('is-active', b.getAttribute('data-modal-theme') === mth);
     });
     renderVariantButtons('modal', dot);
+    renderHkEasterBar('modal', dot);
     state.modalCardBlob = null;
     state.modalCardCanvas = null;
-    cardMod.renderCardCanvas(dot, state.lang, mfmt, { layout: mlay, variant: state.modalCardVariant || mvnt, color: mth }, function (canvas) {
+    cardMod.renderCardCanvas(dot, state.lang, mfmt, { layout: mlay, variant: state.modalCardVariant || mvnt, color: mth, hkEdition: state.modalHkEdition || 'movebeyond' }, function (canvas) {
       img.src = canvas.toDataURL('image/png');
       state.modalCardCanvas = canvas;
       if (cardMod.canvasToPngBlob) {
@@ -2607,6 +2638,7 @@
       state.isSubmitting = false;
       state.submittedDot = publicDot;
       state.postCardFormat = '9:16';
+      state.postHkEdition = 'movebeyond';
       if (state.postVariantsByLayout) delete state.postVariantsByLayout.passport;
       if (state.postCardLayout === 'passport') {
         state.postCardVariant = getDefaultVariant('passport', publicDot);
@@ -3036,6 +3068,25 @@
       });
     }
 
+    var postHkBar = document.getElementById('postHkEasterBar');
+    if (postHkBar) {
+      postHkBar.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-post-hk-edition]');
+        if (!btn || !state.submittedDot) return;
+        state.postHkEdition = btn.getAttribute('data-post-hk-edition') || 'movebeyond';
+        renderPostSubmitCard(state.submittedDot);
+      });
+    }
+    var modalHkBar = document.getElementById('modalHkEasterBar');
+    if (modalHkBar) {
+      modalHkBar.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-modal-hk-edition]');
+        if (!btn || !state.modalDot) return;
+        state.modalHkEdition = btn.getAttribute('data-modal-hk-edition') || 'movebeyond';
+        renderShareModalPreview(state.modalDot);
+      });
+    }
+
     var modalThemeRow = document.getElementById('modalThemeRow');
     if (modalThemeRow) {
       modalThemeRow.addEventListener('click', function (e) {
@@ -3366,7 +3417,7 @@
         });
         return;
       }
-      cardMod.shareToStoryOrFallback(state.submittedDot, state.lang, { layout: lay, variant: state.postCardVariant || getDefaultVariant(lay), color: state.postCardTheme || 'paper' }, fmt, function () {
+      cardMod.shareToStoryOrFallback(state.submittedDot, state.lang, { layout: lay, variant: state.postCardVariant || getDefaultVariant(lay, state.submittedDot), color: state.postCardTheme || 'paper', hkEdition: state.postHkEdition || 'movebeyond' }, fmt, function () {
         document.getElementById('postCardStatus').textContent = t('shareStoryFallback');
       });
     });
@@ -3395,7 +3446,7 @@
         if (state.postCardCanvas) {
           doCopy(state.postCardCanvas);
         } else {
-          cardMod.renderCardCanvas(state.submittedDot, state.lang, fmt, { layout: lay, variant: state.postCardVariant || getDefaultVariant(lay), color: state.postCardTheme || 'paper' }, doCopy);
+          cardMod.renderCardCanvas(state.submittedDot, state.lang, fmt, { layout: lay, variant: state.postCardVariant || getDefaultVariant(lay, state.submittedDot), color: state.postCardTheme || 'paper', hkEdition: state.postHkEdition || 'movebeyond' }, doCopy);
         }
       });
     }
@@ -3422,7 +3473,7 @@
         if (statusEl) statusEl.textContent = t('cardDownloadStarted');
         return;
       }
-      cardMod.renderCardCanvas(state.submittedDot, state.lang, fmt, { layout: lay, variant: state.postCardVariant || getDefaultVariant(lay), color: state.postCardTheme || 'paper' }, function (canvas) {
+      cardMod.renderCardCanvas(state.submittedDot, state.lang, fmt, { layout: lay, variant: state.postCardVariant || getDefaultVariant(lay, state.submittedDot), color: state.postCardTheme || 'paper', hkEdition: state.postHkEdition || 'movebeyond' }, function (canvas) {
         cardMod.downloadCanvas(canvas, name);
         if (statusEl) statusEl.textContent = t('cardDownloadStarted');
       });
@@ -3532,7 +3583,7 @@
         });
         return;
       }
-      cardMod.shareToStoryOrFallback(state.modalDot, state.lang, { layout: mlay, variant: state.modalCardVariant || getDefaultVariant(mlay), color: state.modalCardTheme || 'paper' }, '9:16', function () {
+      cardMod.shareToStoryOrFallback(state.modalDot, state.lang, { layout: mlay, variant: state.modalCardVariant || getDefaultVariant(mlay, state.modalDot), color: state.modalCardTheme || 'paper', hkEdition: state.modalHkEdition || 'movebeyond' }, '9:16', function () {
         document.getElementById('shareModalStatus').textContent = t('shareStoryFallback');
       });
     });
@@ -3576,7 +3627,7 @@
         if (state.modalCardCanvas) {
           doCopy(state.modalCardCanvas);
         } else {
-          cardMod.renderCardCanvas(state.modalDot, state.lang, mfmt, { layout: mlay, variant: state.modalCardVariant || getDefaultVariant(mlay), color: state.modalCardTheme || 'paper' }, doCopy);
+          cardMod.renderCardCanvas(state.modalDot, state.lang, mfmt, { layout: mlay, variant: state.modalCardVariant || getDefaultVariant(mlay, state.modalDot), color: state.modalCardTheme || 'paper', hkEdition: state.modalHkEdition || 'movebeyond' }, doCopy);
         }
       });
     }
@@ -3595,7 +3646,7 @@
           if (statusEl) statusEl.textContent = t('cardDownloadStarted');
           return;
         }
-        cardMod.renderCardCanvas(state.modalDot, state.lang, mfmt, { layout: mlay, variant: state.modalCardVariant || getDefaultVariant(mlay), color: state.modalCardTheme || 'paper' }, function (canvas) {
+        cardMod.renderCardCanvas(state.modalDot, state.lang, mfmt, { layout: mlay, variant: state.modalCardVariant || getDefaultVariant(mlay, state.modalDot), color: state.modalCardTheme || 'paper', hkEdition: state.modalHkEdition || 'movebeyond' }, function (canvas) {
           cardMod.downloadCanvas(canvas, name);
           if (statusEl) statusEl.textContent = t('cardDownloadStarted');
         });

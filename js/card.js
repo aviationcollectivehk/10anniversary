@@ -400,6 +400,19 @@
     return destRaw.indexOf('australia') !== -1 || destRaw.indexOf('澳洲') !== -1;
   }
 
+  function isHkMilestoneYear(dot) {
+    if (!dot) return false;
+    var yr = parseInt(dot.year, 10);
+    if (!yr || yr < 1946 || ((yr - 1946) % 5 !== 0)) return false;
+    var code = String(dot.destinationCode || '').trim().toUpperCase();
+    if (code === 'HKG') return true;
+    var citiesMod = global.ACHK_CITIES;
+    var cityObj = citiesMod && citiesMod.findCity ? citiesMod.findCity(dot.destinationCode || dot.destination) : null;
+    if (cityObj && String(cityObj.code || '').toUpperCase() === 'HKG') return true;
+    var destRaw = String(dot.destination || '').toLowerCase();
+    return destRaw.indexOf('hong kong') !== -1 || destRaw.indexOf('香港') !== -1;
+  }
+
 
   /* Wrap full text into lines without ANY truncation or ellipsis (handles English words + CJK chars) */
   function wrapAllLines(ctx, text, maxW) {
@@ -1137,7 +1150,7 @@
     ctx.restore();
   }
 
-  function drawCitySilhouette(ctx, x, y, w, h, code, color, cutColor, yearStr) {
+  function drawCitySilhouette(ctx, x, y, w, h, code, color, cutColor, yearStr, showBetsy) {
     var key = getCitySilhouetteKey(code);
     ctx.save();
     ctx.beginPath();
@@ -1226,7 +1239,7 @@
 
       /* Easter egg: Betsy (VR-HDB, Douglas DC-3) over Hong Kong on every 5-year milestone since 1946 (1946, 1951 ... 2016, 2021, 2026) */
       var hkYr = parseInt(yearStr, 10);
-      if (hkYr >= 1946 && (hkYr - 1946) % 5 === 0) {
+      if (showBetsy !== false && hkYr >= 1946 && (hkYr - 1946) % 5 === 0) {
         ctx.save();
         ctx.translate(128, -138);
         ctx.rotate(0.05);
@@ -2847,7 +2860,7 @@
     ctx.fillStyle = skyGrad;
     ctx.fillRect(cardX + 1, skyTopY, cardW - 2, skyH);
 
-    drawCitySilhouette(ctx, cardX + 1, skyTopY, cardW - 2, skyH, info.destCode, theme.silhouette, theme.silhouetteCut, info.yearStr);
+    drawCitySilhouette(ctx, cardX + 1, skyTopY, cardW - 2, skyH, info.destCode, theme.silhouette, theme.silhouetteCut, info.yearStr, info.showBetsy);
 
     ctx.strokeStyle = theme.divider;
     ctx.lineWidth = 1.2;
@@ -3004,7 +3017,7 @@
     skyGrad.addColorStop(1, theme.skyBot);
     ctx.fillStyle = skyGrad;
     ctx.fillRect(cardX, routeBandY, cardW, routeBandH);
-    drawCitySilhouette(ctx, cardX, routeBandY, cardW, routeBandH, info.destCode, theme.silhouette, theme.silhouetteCut, info.yearStr);
+    drawCitySilhouette(ctx, cardX, routeBandY, cardW, routeBandH, info.destCode, theme.silhouette, theme.silhouetteCut, info.yearStr, info.showBetsy);
     ctx.restore();
 
     var codeY = routeBandY + (isStory ? 120 : 94);
@@ -3349,7 +3362,7 @@
     ctx.fillStyle = artGrad;
     ctx.fillRect(artX, artY, artW, artH);
 
-    drawCitySilhouette(ctx, artX, artY, artW, artH, info.destCode, theme.silhouette, theme.silhouetteCut, info.yearStr);
+    drawCitySilhouette(ctx, artX, artY, artW, artH, info.destCode, theme.silhouette, theme.silhouetteCut, info.yearStr, info.showBetsy);
 
     var useLightLogo = theme.isDarkCard;
     var logoImg = useLightLogo ? (assets.logoWhite || assets.logoColoured) : assets.logoColoured;
@@ -3523,7 +3536,7 @@
     ctx.strokeRect(cardX + innerPad, iataBoxY, contentW, iataBoxH);
     ctx.beginPath(); ctx.rect(cardX + innerPad, iataBoxY, contentW, iataBoxH); ctx.clip();
 
-    drawCitySilhouette(ctx, cardX + innerPad, iataBoxY + 20, contentW, iataBoxH - 20, info.destCode, theme.silhouette, theme.passBg, info.yearStr);
+    drawCitySilhouette(ctx, cardX + innerPad, iataBoxY + 20, contentW, iataBoxH - 20, info.destCode, theme.silhouette, theme.passBg, info.yearStr, info.showBetsy);
 
     ctx.textAlign = 'left';
     ctx.fillStyle = theme.mutedInk;
@@ -3667,7 +3680,7 @@
     var heroTop = curY + (isStory ? 84 : 68);
     var heroH = isStory ? 270 : 210;
 
-    drawCitySilhouette(ctx, cardX + 22, heroTop, cardW - 44, heroH, info.destCode, theme.silhouette, theme.silhouetteCut, info.yearStr);
+    drawCitySilhouette(ctx, cardX + 22, heroTop, cardW - 44, heroH, info.destCode, theme.silhouette, theme.silhouetteCut, info.yearStr, info.showBetsy);
 
     if ((stampVariant === 'schengen' && info.schengenCode) || (stampVariant === 'schengen_exit' && info.schengenOriginCode)) {
       /* Authentic Two-Tone Schengen Area Entry (sharp corners, -> in) or Exit (rounded corners, <- out) Stamp */
@@ -4089,17 +4102,16 @@
       ctx.font = '800 12.5px ' + fontSans;
       ctx.fillText(ukPort, 0, -hy + 96);
 
-      // Iconic UK Endorsement right underneath: Leave to Enter / No Recourse to Public Funds
-      var endY = hy + 12;
+      // Iconic UK Endorsement right underneath in a proper rectangular box
+      var endY = hy + 10;
+      var endH = 44;
       ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      ctx.moveTo(-hx + 2, endY);
-      ctx.lineTo(hx - 2, endY);
+      drawRoundedRectPath(ctx, -hx, endY, sw, endH, 3);
       ctx.stroke();
       ctx.font = '700 8.5px ' + fontSans;
-      ctx.fillText('LEAVE TO ENTER FOR SIX MONTHS:', 0, endY + 12);
-      ctx.fillText('EMPLOYMENT AND RECOURSE TO', 0, endY + 23);
-      ctx.fillText('PUBLIC FUNDS PROHIBITED', 0, endY + 34);
+      ctx.fillText('LEAVE TO ENTER FOR SIX MONTHS:', 0, endY + 13);
+      ctx.fillText('EMPLOYMENT AND RECOURSE TO', 0, endY + 25);
+      ctx.fillText('PUBLIC FUNDS PROHIBITED', 0, endY + 37);
       ctx.restore();
     } else if (stampVariant === 'us' && info.isUs) {
       /* Authentic US CBP Royal-Blue Oval Admission Stamp + Bold Red Date */
@@ -4391,7 +4403,7 @@
     ctx.fillStyle = skyGrad;
     ctx.fillRect(cardX, topY, cardW, artH);
 
-    drawCitySilhouette(ctx, cardX + 24, topY + 60, cardW - 48, artH - 60, info.destCode, theme.silhouette, theme.silhouetteCut, info.yearStr);
+    drawCitySilhouette(ctx, cardX + 24, topY + 60, cardW - 48, artH - 60, info.destCode, theme.silhouette, theme.silhouetteCut, info.yearStr, info.showBetsy);
 
     ctx.textAlign = 'left';
     ctx.fillStyle = theme.skyCityInk;
@@ -4674,6 +4686,7 @@
         isUk: isUkDestination(dot),
         isUs: isUsDestination(dot),
         isAu: isAuDestination(dot),
+        showBetsy: isHkMilestoneYear(dot) && opts.hkEdition !== 'normal',
         monthStr: dot.month ? String(dot.month).padStart(2, '0') : '',
         originCode: originCode,
         originCity: originCity,
@@ -4912,6 +4925,7 @@
     isUkDestination: isUkDestination,
     isUsDestination: isUsDestination,
     isAuDestination: isAuDestination,
+    isHkMilestoneYear: isHkMilestoneYear,
     DEFAULT_VARIANTS: DEFAULT_VARIANTS,
     THEMES: THEMES,
     truncateStory: truncateStory,

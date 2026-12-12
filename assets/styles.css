@@ -8597,3 +8597,55 @@ body.is-reader-open {
     justify-content: center !important;
   }
 }
+
+
+/* ==========================================================================
+   v51.4 Hong Kong 1946-Milestone "Move Beyond" Easter Egg Toggle
+   ========================================================================== */
+.modal-panel-share-studio .share-studio-preview,
+.post-share-studio .share-studio-preview {
+  flex-direction: column !important;
+  gap: 12px !important;
+}
+.hk-easter-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 4px 3px 9px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  border: 1px solid rgba(25, 31, 40, 0.10);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+  max-width: 100%;
+}
+.hk-easter-bar.is-hidden {
+  display: none !important;
+}
+.hk-easter-sparkle {
+  font-size: 0.72rem;
+  color: #0E7490;
+  margin-right: 2px;
+  line-height: 1;
+}
+.hk-easter-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: #4B5563;
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  font-weight: 600;
+  line-height: 1;
+  padding: 6px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+.hk-easter-btn:hover {
+  color: #111827;
+}
+.hk-easter-btn.is-active {
+  background: #0B6A88;
+  color: #FFFFFF;
+}
