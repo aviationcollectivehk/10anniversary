@@ -63,7 +63,7 @@ body {
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 h1 {
@@ -6560,4 +6560,32 @@ body.is-reader-open {
     padding: 0 11px;
     font-size: 0.82rem;
   }
+}
+
+/* === v47: Pin Header Flush to Very Top on Mobile === */
+@media (max-width: 768px) {
+  .site-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    z-index: 120;
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+  body {
+    padding-top: calc(64px + env(safe-area-inset-top, 0px));
+  }
+  .header-inner {
+    min-height: 62px;
+    padding: 10px 14px;
+  }
+}
+
+/* v47 ACHK Brand Swatch Colours */
+.swatch-dot.swatch-dusk {
+  background: linear-gradient(135deg, #258FBC 0%, #1D6C8F 100%);
+}
+.swatch-dot.swatch-obsidian {
+  background: #191F28;
 }

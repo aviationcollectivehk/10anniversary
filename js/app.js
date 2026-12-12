@@ -30,10 +30,14 @@
     submittedDot: null,
     postCardFormat: '9:16',
     postCardLayout: 'boarding',
-    postCardVariant: 'archival',
+    postCardVariant: 'wallet',
     postCardTheme: 'paper',
+    postCardBlob: null,
+    postCardCanvas: null,
     modalCardLayout: 'boarding',
-    modalCardVariant: 'archival',
+    modalCardVariant: 'wallet',
+    modalCardBlob: null,
+    modalCardCanvas: null,
     modalCardTheme: 'paper',
     specimenIndex: 0,
     modalDot: null,
@@ -1727,8 +1731,8 @@
   };
 
   function getDefaultVariant(layout) {
-    var defs = (cardMod && cardMod.DEFAULT_VARIANTS) || { boarding: 'archival', passport: 'stamp', postcard: 'vintage', luggage: 'minimal' };
-    return defs[layout] || 'archival';
+    var defs = (cardMod && cardMod.DEFAULT_VARIANTS) || { boarding: 'wallet', passport: 'stamp', postcard: 'vintage', luggage: 'minimal' };
+    return defs[layout] || 'wallet';
   }
 
   function renderVariantButtons(target) {
@@ -1768,10 +1772,16 @@
       b.classList.toggle('is-active', b.getAttribute('data-card-theme') === th);
     });
     renderVariantButtons('post');
+    state.postCardBlob = null;
+    state.postCardCanvas = null;
     cardMod.renderCardCanvas(dot, state.lang, fmt, { layout: lay, variant: state.postCardVariant || vnt, color: th }, function (rendered) {
       var ctx = canvas.getContext('2d');
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(rendered, 0, 0);
+      state.postCardCanvas = rendered;
+      if (cardMod.canvasToPngBlob) {
+        cardMod.canvasToPngBlob(rendered, function (blob) { state.postCardBlob = blob; });
+      }
     });
   }
 
@@ -1794,8 +1804,14 @@
       b.classList.toggle('is-active', b.getAttribute('data-modal-theme') === mth);
     });
     renderVariantButtons('modal');
+    state.modalCardBlob = null;
+    state.modalCardCanvas = null;
     cardMod.renderCardCanvas(dot, state.lang, '9:16', { layout: mlay, variant: state.modalCardVariant || mvnt, color: mth }, function (canvas) {
       img.src = canvas.toDataURL('image/png');
+      state.modalCardCanvas = canvas;
+      if (cardMod.canvasToPngBlob) {
+        cardMod.canvasToPngBlob(canvas, function (blob) { state.modalCardBlob = blob; });
+      }
     });
   }
 
@@ -3037,7 +3053,17 @@
     });
     document.getElementById('postShareStoryBtn').addEventListener('click', function () {
       if (!state.submittedDot) return;
-      cardMod.shareToStoryOrFallback(state.submittedDot, state.lang, { layout: state.postCardLayout || 'boarding', variant: state.postCardVariant || getDefaultVariant(state.postCardLayout || 'boarding'), color: state.postCardTheme || 'paper' }, state.postCardFormat || '9:16', function () {
+      var fmt = state.postCardFormat || '9:16';
+      var suffix = fmt === '4:5' ? '4x5' : '9x16';
+      var lay = state.postCardLayout || 'boarding';
+      var name = 'achk-' + lay + '-' + (state.submittedDot.destinationCode || 'story').toLowerCase() + '-' + (state.submittedDot.year || '2026') + '-' + suffix + '.png';
+      if (state.postCardBlob && cardMod.shareBlobOrFallback) {
+        cardMod.shareBlobOrFallback(state.postCardBlob, name, state.postCardCanvas, function () {
+          document.getElementById('postCardStatus').textContent = t('shareStoryFallback');
+        });
+        return;
+      }
+      cardMod.shareToStoryOrFallback(state.submittedDot, state.lang, { layout: lay, variant: state.postCardVariant || getDefaultVariant(lay), color: state.postCardTheme || 'paper' }, fmt, function () {
         document.getElementById('postCardStatus').textContent = t('shareStoryFallback');
       });
     });
@@ -3048,8 +3074,13 @@
       if (!state.submittedDot) return;
       var fmt = state.postCardFormat || '9:16';
       var suffix = fmt === '4:5' ? '4x5' : '9x16';
-      cardMod.renderCardCanvas(state.submittedDot, state.lang, fmt, { layout: state.postCardLayout || 'boarding', variant: state.postCardVariant || getDefaultVariant(state.postCardLayout || 'boarding'), color: state.postCardTheme || 'paper' }, function (canvas) {
-        var name = 'achk-paper-' + (state.submittedDot.destinationCode || 'story').toLowerCase() + '-' + state.submittedDot.year + '-' + suffix + '.png';
+      var lay = state.postCardLayout || 'boarding';
+      var name = 'achk-' + lay + '-' + (state.submittedDot.destinationCode || 'story').toLowerCase() + '-' + (state.submittedDot.year || '2026') + '-' + suffix + '.png';
+      if (state.postCardBlob && cardMod.downloadBlob) {
+        cardMod.downloadBlob(state.postCardBlob, name, state.postCardCanvas);
+        return;
+      }
+      cardMod.renderCardCanvas(state.submittedDot, state.lang, fmt, { layout: lay, variant: state.postCardVariant || getDefaultVariant(lay), color: state.postCardTheme || 'paper' }, function (canvas) {
         cardMod.downloadCanvas(canvas, name);
       });
     });
@@ -3147,15 +3178,28 @@
 
     document.getElementById('modalShareStoryBtn').addEventListener('click', function () {
       if (!state.modalDot) return;
-      cardMod.shareToStoryOrFallback(state.modalDot, state.lang, { layout: state.modalCardLayout || 'boarding', variant: state.modalCardVariant || getDefaultVariant(state.modalCardLayout || 'boarding'), color: state.modalCardTheme || 'paper' }, '9:16', function () {
+      var mlay = state.modalCardLayout || 'boarding';
+      var name = 'achk-' + mlay + '-' + (state.modalDot.destinationCode || 'story').toLowerCase() + '-' + (state.modalDot.year || '2026') + '-9x16.png';
+      if (state.modalCardBlob && cardMod.shareBlobOrFallback) {
+        cardMod.shareBlobOrFallback(state.modalCardBlob, name, state.modalCardCanvas, function () {
+          document.getElementById('shareModalStatus').textContent = t('shareStoryFallback');
+        });
+        return;
+      }
+      cardMod.shareToStoryOrFallback(state.modalDot, state.lang, { layout: mlay, variant: state.modalCardVariant || getDefaultVariant(mlay), color: state.modalCardTheme || 'paper' }, '9:16', function () {
         document.getElementById('shareModalStatus').textContent = t('shareStoryFallback');
       });
     });
 
     document.getElementById('modalDownloadStoryBtn').addEventListener('click', function () {
       if (!state.modalDot) return;
-      cardMod.renderCardCanvas(state.modalDot, state.lang, '9:16', { layout: state.modalCardLayout || 'boarding', variant: state.modalCardVariant || getDefaultVariant(state.modalCardLayout || 'boarding'), color: state.modalCardTheme || 'paper' }, function (canvas) {
-        var name = 'achk-paper-' + (state.modalDot.destinationCode || 'story').toLowerCase() + '-' + state.modalDot.year + '-9x16.png';
+      var mlay = state.modalCardLayout || 'boarding';
+      var name = 'achk-' + mlay + '-' + (state.modalDot.destinationCode || 'story').toLowerCase() + '-' + (state.modalDot.year || '2026') + '-9x16.png';
+      if (state.modalCardBlob && cardMod.downloadBlob) {
+        cardMod.downloadBlob(state.modalCardBlob, name, state.modalCardCanvas);
+        return;
+      }
+      cardMod.renderCardCanvas(state.modalDot, state.lang, '9:16', { layout: mlay, variant: state.modalCardVariant || getDefaultVariant(mlay), color: state.modalCardTheme || 'paper' }, function (canvas) {
         cardMod.downloadCanvas(canvas, name);
       });
     });

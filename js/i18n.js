@@ -147,7 +147,7 @@
       layoutPostcard: 'Postcard',
       layoutLuggage: 'Luggage Tag',
       themePaper: 'Cream',
-      themeDusk: 'Airmail Blue',
+      themeDusk: 'Aviation Blue',
       themeGolden: 'Kraft',
       themeObsidian: 'Charcoal',
       variantBoardingArchival: 'Archival',
