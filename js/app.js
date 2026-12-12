@@ -1881,7 +1881,10 @@
     luggage: { minimal: 'variantLuggageMinimal', airport: 'variantLuggageAirport' }
   };
 
-  function getDefaultVariant(layout) {
+  function getDefaultVariant(layout, dot) {
+    if (layout === 'passport' && dot && cardMod && cardMod.isSchengenDestination && cardMod.isSchengenDestination(dot)) {
+      return 'schengen';
+    }
     var defs = (cardMod && cardMod.DEFAULT_VARIANTS) || { boarding: 'wallet', passport: 'stamp', postcard: 'vintage', luggage: 'minimal' };
     return defs[layout] || 'wallet';
   }
@@ -1891,17 +1894,20 @@
     var row = document.getElementById(isModal ? 'modalVariantRow' : 'postVariantRow');
     if (!row) return;
     var lay = isModal ? (state.modalCardLayout || 'boarding') : (state.postCardLayout || 'boarding');
-    var cur = isModal ? (state.modalCardVariant || getDefaultVariant(lay)) : (state.postCardVariant || getDefaultVariant(lay));
     var activeDot = dotOverride || (isModal ? state.modalDot : state.submittedDot);
+    var cur = isModal ? (state.modalCardVariant || getDefaultVariant(lay, activeDot)) : (state.postCardVariant || getDefaultVariant(lay, activeDot));
     var isJapan = Boolean(cardMod && cardMod.isJapanDestination && activeDot && cardMod.isJapanDestination(activeDot));
     var isSchengen = Boolean(cardMod && cardMod.isSchengenDestination && activeDot && cardMod.isSchengenDestination(activeDot));
-    var rawVariants = (cardMod && cardMod.LAYOUT_VARIANTS && cardMod.LAYOUT_VARIANTS[lay]) || [getDefaultVariant(lay)];
+    var rawVariants = (cardMod && cardMod.LAYOUT_VARIANTS && cardMod.LAYOUT_VARIANTS[lay]) || [getDefaultVariant(lay, activeDot)];
     var variants = rawVariants.filter(function (v) {
       if (lay === 'passport' && v === 'sticker') return isJapan;
       if (lay === 'passport' && v === 'schengen') return isSchengen;
       return true;
     });
-    if (!variants.length) variants = [getDefaultVariant(lay)];
+    if (lay === 'passport' && isSchengen && variants.indexOf('schengen') > 0) {
+      variants = ['schengen'].concat(variants.filter(function (v) { return v !== 'schengen'; }));
+    }
+    if (!variants.length) variants = [getDefaultVariant(lay, activeDot)];
     if (variants.indexOf(cur) === -1) {
       cur = variants[0];
       if (isModal) state.modalCardVariant = cur;
@@ -1931,7 +1937,7 @@
     document.getElementById('postFmtStoryBtn').classList.toggle('is-active', fmt === '9:16');
     document.getElementById('postFmtFeedBtn').classList.toggle('is-active', fmt === '4:5');
     var lay = state.postCardLayout || 'boarding';
-    var vnt = state.postCardVariant || getDefaultVariant(lay);
+    var vnt = state.postCardVariant || getDefaultVariant(lay, dot);
     var th = state.postCardTheme || 'paper';
     document.querySelectorAll('#postLayoutRow [data-card-layout]').forEach(function (b) {
       b.classList.toggle('is-active', b.getAttribute('data-card-layout') === lay);
@@ -1955,6 +1961,10 @@
 
   function openShareModal(dot) {
     state.modalDot = dot;
+    if (state.modalVariantsByLayout) delete state.modalVariantsByLayout.passport;
+    if (state.modalCardLayout === 'passport') {
+      state.modalCardVariant = getDefaultVariant('passport', dot);
+    }
     document.getElementById('shareModalStatus').textContent = '';
     document.getElementById('shareModal').classList.remove('is-hidden');
     renderShareModalPreview(dot);
@@ -1964,7 +1974,7 @@
     var img = document.getElementById('shareModalPreview');
     var mfmt = state.modalCardFormat || '9:16';
     var mlay = state.modalCardLayout || 'boarding';
-    var mvnt = state.modalCardVariant || getDefaultVariant(mlay);
+    var mvnt = state.modalCardVariant || getDefaultVariant(mlay, dot);
     var mth = state.modalCardTheme || 'paper';
     var mStoryBtn = document.getElementById('modalFmtStoryBtn');
     var mFeedBtn = document.getElementById('modalFmtFeedBtn');
@@ -2299,6 +2309,8 @@
     document.getElementById('thankYouBox').classList.add('is-hidden');
     document.getElementById('postCardStatus').textContent = '';
     form.classList.remove('is-hidden');
+    var reqLegReset = document.querySelector('#add-dot-section .required-legend');
+    if (reqLegReset) reqLegReset.classList.remove('is-hidden');
     form.querySelectorAll('.is-invalid, .is-valid').forEach(function (el) {
       el.classList.remove('is-invalid', 'is-valid');
     });
@@ -2552,11 +2564,17 @@
       state.isSubmitting = false;
       state.submittedDot = publicDot;
       state.postCardFormat = '9:16';
+      if (state.postVariantsByLayout) delete state.postVariantsByLayout.passport;
+      if (state.postCardLayout === 'passport') {
+        state.postCardVariant = getDefaultVariant('passport', publicDot);
+      }
       state.dots.unshift(publicDot);
       try { recordStampSubmitted(); } catch (e) {}
       try { renderMapAndLists(); } catch (e) {}
 
       document.getElementById('dotForm').classList.add('is-hidden');
+      var reqLeg = document.querySelector('#add-dot-section .required-legend');
+      if (reqLeg) reqLeg.classList.add('is-hidden');
       var ty = document.getElementById('thankYouBox');
       ty.classList.remove('is-hidden');
       document.getElementById('thankYouMessage').textContent = (cfg.TIME_CAPSULE_ENABLED && consentCapsule)
@@ -2924,7 +2942,7 @@
         if (!btn || !state.submittedDot) return;
         var nextLay = btn.getAttribute('data-card-layout') || 'boarding';
         state.postCardLayout = nextLay;
-        state.postCardVariant = state.postVariantsByLayout[nextLay] || getDefaultVariant(nextLay);
+        state.postCardVariant = state.postVariantsByLayout[nextLay] || getDefaultVariant(nextLay, state.submittedDot);
         renderPostSubmitCard(state.submittedDot);
       });
     }
@@ -2958,7 +2976,7 @@
         if (!btn || !state.modalDot) return;
         var nextLay = btn.getAttribute('data-modal-layout') || 'boarding';
         state.modalCardLayout = nextLay;
-        state.modalCardVariant = state.modalVariantsByLayout[nextLay] || getDefaultVariant(nextLay);
+        state.modalCardVariant = state.modalVariantsByLayout[nextLay] || getDefaultVariant(nextLay, state.modalDot);
         renderShareModalPreview(state.modalDot);
       });
     }
@@ -3336,6 +3354,17 @@
         } else {
           cardMod.renderCardCanvas(state.submittedDot, state.lang, fmt, { layout: lay, variant: state.postCardVariant || getDefaultVariant(lay), color: state.postCardTheme || 'paper' }, doCopy);
         }
+      });
+    }
+    var postCopyLinkBtn = document.getElementById('postCopyLinkBtn');
+    if (postCopyLinkBtn) {
+      postCopyLinkBtn.addEventListener('click', function () {
+        if (!state.submittedDot) return;
+        var shareUrl = getShareBaseUrl() + '#dot-' + state.submittedDot.submissionId;
+        copyTextToClipboard(shareUrl, function () {
+          var statusEl = document.getElementById('postCardStatus');
+          if (statusEl) statusEl.textContent = t('shareLinkCopied');
+        });
       });
     }
     document.getElementById('postDownloadBtn').addEventListener('click', function () {

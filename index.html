@@ -465,53 +465,64 @@
         </div>
       </form>
 
-      <!-- Post-submit Thank-you + 9:16 / 4:5 Shareable Boarding-Pass Card Preview -->
+      <!-- Post-submit Thank-you + 9:16 / 4:5 Shareable Card Studio -->
       <div id="thankYouBox" class="thank-you-box is-hidden" aria-live="polite">
         <p id="thankYouMessage" class="thank-you-message"></p>
-        <div class="card-preview-wrap">
-          <h3 class="sub-heading" data-i18n="cardTitle">Your boarding-pass card</h3>
-          <div class="card-customiser">
-            <div class="customiser-group">
-              <span class="customiser-group-label" data-i18n="customiserStyleLabel">Style</span>
-              <div class="card-layout-tabs" id="postLayoutRow" role="group" aria-label="Style">
-                <button type="button" class="layout-tab-btn is-active" data-card-layout="boarding"><span data-i18n="layoutBoarding">Boarding Pass</span></button>
-                <button type="button" class="layout-tab-btn" data-card-layout="passport"><span data-i18n="layoutPassport">Passport</span></button>
-                <button type="button" class="layout-tab-btn" data-card-layout="postcard"><span data-i18n="layoutPostcard">Postcard</span></button>
-                <button type="button" class="layout-tab-btn" data-card-layout="luggage"><span data-i18n="layoutLuggage">Luggage Tag</span></button>
-              </div>
+        <div class="card-preview-wrap post-share-studio">
+          <div class="post-studio-header">
+            <h3 class="city-panel-title" data-i18n="cardTitle">Your travel card</h3>
+          </div>
+          <div class="share-studio-grid">
+            <div class="share-studio-preview">
+              <canvas id="postSubmitCanvas" class="card-preview-canvas" width="1080" height="1920"></canvas>
             </div>
-            <div class="customiser-group">
-              <span class="customiser-group-label" data-i18n="customiserVariantLabel">Variant</span>
-              <div class="card-variant-row" id="postVariantRow" role="group" aria-label="Variant"></div>
-            </div>
-            <div class="card-customiser-top">
-              <div class="customiser-group customiser-group-inline">
-                <span class="customiser-group-label" data-i18n="customiserFormatLabel">Format</span>
-                <div class="card-format-tabs" role="group" aria-label="Format">
-                  <button type="button" id="postFmtStoryBtn" class="card-format-btn is-active" data-i18n="cardFormatStory">Story (9:16)</button>
-                  <button type="button" id="postFmtFeedBtn" class="card-format-btn" data-i18n="cardFormatFeed">Feed (4:5)</button>
+            <div class="share-studio-controls">
+              <div class="card-customiser card-customiser-modal">
+                <div class="customiser-group">
+                  <span class="customiser-group-label" data-i18n="customiserStyleLabel">Style</span>
+                  <div class="card-layout-tabs" id="postLayoutRow" role="group" aria-label="Style">
+                    <button type="button" class="layout-tab-btn is-active" data-card-layout="boarding"><span data-i18n="layoutBoarding">Boarding Pass</span></button>
+                    <button type="button" class="layout-tab-btn" data-card-layout="passport"><span data-i18n="layoutPassport">Passport</span></button>
+                    <button type="button" class="layout-tab-btn" data-card-layout="postcard"><span data-i18n="layoutPostcard">Postcard</span></button>
+                    <button type="button" class="layout-tab-btn" data-card-layout="luggage"><span data-i18n="layoutLuggage">Luggage Tag</span></button>
+                  </div>
+                </div>
+                <div class="customiser-group">
+                  <span class="customiser-group-label" data-i18n="customiserVariantLabel">Variant</span>
+                  <div class="card-variant-row" id="postVariantRow" role="group" aria-label="Variant"></div>
+                </div>
+                <div class="card-customiser-top">
+                  <div class="customiser-group customiser-group-inline">
+                    <span class="customiser-group-label" data-i18n="customiserFormatLabel">Format</span>
+                    <div class="card-format-tabs" role="group" aria-label="Format">
+                      <button type="button" id="postFmtStoryBtn" class="card-format-btn is-active" data-i18n="cardFormatStory">Story (9:16)</button>
+                      <button type="button" id="postFmtFeedBtn" class="card-format-btn" data-i18n="cardFormatFeed">Feed (4:5)</button>
+                    </div>
+                  </div>
+                  <div class="customiser-group customiser-group-inline">
+                    <span class="customiser-group-label" data-i18n="customiserColourLabel">Colour</span>
+                    <div class="card-color-dots" id="postThemeRow" role="group" aria-label="Colour">
+                      <button type="button" class="color-dot-btn is-active" data-card-theme="paper" title="Cream" aria-label="Cream"><span class="swatch-dot swatch-paper"></span></button>
+                      <button type="button" class="color-dot-btn" data-card-theme="dusk" title="Azure Blue" aria-label="Azure Blue"><span class="swatch-dot swatch-dusk"></span></button>
+                      <button type="button" class="color-dot-btn" data-card-theme="golden" title="Kraft" aria-label="Kraft"><span class="swatch-dot swatch-golden"></span></button>
+                      <button type="button" class="color-dot-btn" data-card-theme="obsidian" title="Charcoal" aria-label="Charcoal"><span class="swatch-dot swatch-obsidian"></span></button>
+                    </div>
+                  </div>
                 </div>
               </div>
-              <div class="customiser-group customiser-group-inline">
-                <span class="customiser-group-label" data-i18n="customiserColourLabel">Colour</span>
-                <div class="card-color-dots" id="postThemeRow" role="group" aria-label="Colour">
-                  <button type="button" class="color-dot-btn is-active" data-card-theme="paper" title="Cream" aria-label="Cream"><span class="swatch-dot swatch-paper"></span></button>
-                  <button type="button" class="color-dot-btn" data-card-theme="dusk" title="Azure Blue" aria-label="Azure Blue"><span class="swatch-dot swatch-dusk"></span></button>
-                  <button type="button" class="color-dot-btn" data-card-theme="golden" title="Kraft" aria-label="Kraft"><span class="swatch-dot swatch-golden"></span></button>
-                  <button type="button" class="color-dot-btn" data-card-theme="obsidian" title="Charcoal" aria-label="Charcoal"><span class="swatch-dot swatch-obsidian"></span></button>
+              <div id="postCardStatus" class="inline-status" role="status" aria-live="polite"></div>
+              <div class="modal-actions">
+                <div class="card-actions card-actions-pair">
+                  <button type="button" id="postShareStoryBtn" class="btn-primary" data-i18n="shareCardBtn">Share your card</button>
+                  <button type="button" id="postInviteFriendBtn" class="btn-primary btn-companion" data-i18n="inviteFriendBtn">Send to someone from this trip</button>
+                </div>
+                <div class="modal-download-row">
+                  <button type="button" id="postCopyImageBtn" class="btn-secondary" data-i18n="cardCopyImage">Copy image</button>
+                  <button type="button" id="postDownloadBtn" class="btn-secondary" data-i18n="cardDownload">Download card</button>
+                  <button type="button" id="postCopyLinkBtn" class="btn-secondary" data-i18n="shareCopyLinkBtn">Copy link</button>
                 </div>
               </div>
             </div>
-          </div>
-          <canvas id="postSubmitCanvas" class="card-preview-canvas" width="1080" height="1920"></canvas>
-          <div id="postCardStatus" class="inline-status" role="status" aria-live="polite"></div>
-          <div class="card-actions card-actions-pair">
-            <button type="button" id="postShareStoryBtn" class="btn-primary" data-i18n="shareCardBtn">Share your card</button>
-            <button type="button" id="postInviteFriendBtn" class="btn-primary btn-companion" data-i18n="inviteFriendBtn">Send to someone from this trip</button>
-          </div>
-          <div class="card-actions-secondary">
-            <button type="button" id="postCopyImageBtn" class="btn-secondary" data-i18n="cardCopyImage">Copy image</button>
-            <button type="button" id="postDownloadBtn" class="btn-secondary" data-i18n="cardDownload">Download card</button>
           </div>
           <div class="thank-you-footer-links">
             <button type="button" id="viewOnMapBtn" class="btn-link" data-i18n="viewOnMapBtn">View your story on the map &rarr;</button>
