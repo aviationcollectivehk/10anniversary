@@ -2166,9 +2166,9 @@
         }
       }
       return '<div class="passport-slot' + (isOpen ? ' is-unlocked' : (' is-locked' + (hasSubmitted ? '' : ' is-unclaimed'))) + '">' +
-        '<div class="passport-slot-emblem" style="' + (isOpen ? ('border-color:' + ed.accent + ';color:' + ed.accent + ';') : '') + '">' +
-          escapeHtml(isOpen ? ed.code : '?') +
-        '</div>' +
+        (isOpen && cardMod && cardMod.renderSpecialMiniStamp
+          ? '<img class="passport-slot-stamp-img" src="' + cardMod.renderSpecialMiniStamp(ed, state.lang) + '" alt="' + escapeHtml(title) + '">'
+          : '<div class="passport-slot-emblem" style="' + (isOpen ? ('border-color:' + ed.accent + ';color:' + ed.accent + ';') : '') + '">' + escapeHtml(isOpen ? ed.code : '?') + '</div>') +
         '<div class="passport-slot-body">' +
           '<div class="passport-slot-title">' + escapeHtml(isOpen ? title : statusLbl) + '</div>' +
           '<div class="passport-slot-clue">' + escapeHtml(clue) + '</div>' +
@@ -2264,7 +2264,108 @@
 
 
   /* Fullscreen Story Reader */
-  var readerState = { list: [], index: -1, dot: null };
+  var readerState = { list: [], index: -1, dot: null, layout: 'boarding', variant: '', hkEdition: 'special', canvas: null, blob: null, renderSeq: 0 };
+
+  function getPreferredReaderLayout(dot) {
+    if (!dot || !cardMod) return 'boarding';
+    var hasStampSpecial = Boolean(
+      (cardMod.isJapanDestination && cardMod.isJapanDestination(dot)) ||
+      (cardMod.isSchengenDestination && cardMod.isSchengenDestination(dot)) ||
+      (cardMod.isSchengenOrigin && cardMod.isSchengenOrigin(dot)) ||
+      (cardMod.isMaldivesDestination && cardMod.isMaldivesDestination(dot)) ||
+      (cardMod.isAdelaideDestination && cardMod.isAdelaideDestination(dot)) ||
+      (cardMod.isUkDestination && cardMod.isUkDestination(dot)) ||
+      (cardMod.isUsDestination && cardMod.isUsDestination(dot)) ||
+      (cardMod.isAuDestination && cardMod.isAuDestination(dot))
+    );
+    return hasStampSpecial ? 'passport' : 'boarding';
+  }
+
+  function renderReaderCardDock(dot) {
+    var img = document.getElementById('readerCardPreview');
+    if (!img || !dot || !cardMod) return;
+    var lay = readerState.layout || 'boarding';
+    var vnt = readerState.variant || getDefaultVariant(lay, dot);
+    readerState.variant = vnt;
+
+    document.querySelectorAll('#readerLayoutRow [data-reader-layout]').forEach(function (b) {
+      b.classList.toggle('is-active', b.getAttribute('data-reader-layout') === lay);
+    });
+
+    /* Special edition toggle bar (HK Heritage / Dokdo) */
+    var hkBar = document.getElementById('readerHkEasterBar');
+    if (hkBar) {
+      var edition = (cardMod.getHkHeritageEdition && dot) ? cardMod.getHkHeritageEdition(dot) : '';
+      if (!edition && cardMod.isDokdoDestination && cardMod.isDokdoDestination(dot)) edition = 'dokdo';
+      if (!edition) {
+        hkBar.classList.add('is-hidden');
+        hkBar.innerHTML = '';
+      } else {
+        var specialLabel = edition === 'kaitak'
+          ? (t('hkKaiTakLabel') || (state.lang === 'zh-Hant' ? '啟德' : 'Kai Tak'))
+          : (edition === 'goodbye'
+            ? (t('hkGoodbyeLabel') || (state.lang === 'zh-Hant' ? '再見' : 'Goodbye'))
+            : (edition === 'dokdo'
+              ? (t('dokdoSpecialLabel') || (state.lang === 'zh-Hant' ? '獨島' : 'Dokdo'))
+              : (t('hkMoveBeyondLabel') || (state.lang === 'zh-Hant' ? '志在飛躍' : 'Move Beyond'))));
+        var normLabel = edition === 'dokdo'
+          ? (t('dokdoSkylineLabel') || (state.lang === 'zh-Hant' ? '城市剪影' : 'City skyline'))
+          : (t('hkNormalLabel') || (state.lang === 'zh-Hant' ? '標準版' : 'Normal'));
+        var isSp = (readerState.hkEdition || 'special') !== 'normal';
+        hkBar.innerHTML =
+          '<button type="button" class="hk-easter-btn' + (isSp ? ' is-active' : '') + '" data-reader-hk-edition="special">' + escapeHtml(specialLabel) + '</button>' +
+          '<button type="button" class="hk-easter-btn' + (!isSp ? ' is-active' : '') + '" data-reader-hk-edition="normal">' + escapeHtml(normLabel) + '</button>';
+        hkBar.classList.remove('is-hidden');
+      }
+    }
+
+    /* Compact variant row (especially useful for Passport exclusive stamps) */
+    var vRow = document.getElementById('readerVariantRow');
+    if (vRow) {
+      var list = (LAYOUT_VARIANTS_UI[lay] || []).filter(function (v) {
+        if (lay === 'passport' && v === 'sticker') return Boolean(cardMod.isJapanDestination && cardMod.isJapanDestination(dot));
+        if (lay === 'passport' && v === 'schengen') return Boolean(cardMod.isSchengenDestination && cardMod.isSchengenDestination(dot));
+        if (lay === 'passport' && v === 'schengen_exit') return Boolean(cardMod.isSchengenOrigin && cardMod.isSchengenOrigin(dot));
+        if (lay === 'passport' && v === 'maldives') return Boolean(cardMod.isMaldivesDestination && cardMod.isMaldivesDestination(dot));
+        if (lay === 'passport' && v === 'adelaide') return Boolean(cardMod.isAdelaideDestination && cardMod.isAdelaideDestination(dot));
+        if (lay === 'passport' && v === 'uk') return Boolean(cardMod.isUkDestination && cardMod.isUkDestination(dot));
+        if (lay === 'passport' && v === 'us') return Boolean(cardMod.isUsDestination && cardMod.isUsDestination(dot));
+        if (lay === 'passport' && v === 'au') return Boolean(cardMod.isAuDestination && cardMod.isAuDestination(dot));
+        if (lay === 'passport' && v === 'sg') return Boolean(cardMod.isSgDestination && cardMod.isSgDestination(dot));
+        return true;
+      });
+      if (list.length <= 1) {
+        vRow.classList.add('is-hidden');
+        vRow.innerHTML = '';
+      } else {
+        vRow.innerHTML = list.map(function (v) {
+          var key = VARIANT_I18N_KEY[lay + '_' + v];
+          var lbl = (key && t(key)) || v;
+          return '<button type="button" class="reader-variant-btn' + (vnt === v ? ' is-active' : '') + '" data-reader-variant="' + escapeHtml(v) + '">' + escapeHtml(lbl) + '</button>';
+        }).join('');
+        vRow.classList.remove('is-hidden');
+      }
+    }
+
+    readerState.canvas = null;
+    readerState.blob = null;
+    var seq = ++readerState.renderSeq;
+    cardMod.renderCardCanvas(dot, state.lang, '4:5', {
+      layout: lay,
+      variant: vnt,
+      color: 'paper',
+      hkEdition: readerState.hkEdition || 'special'
+    }, function (canvas) {
+      if (seq !== readerState.renderSeq) return;
+      img.src = canvas.toDataURL('image/png');
+      readerState.canvas = canvas;
+      if (cardMod.canvasToPngBlob) {
+        cardMod.canvasToPngBlob(canvas, function (blob) {
+          if (seq === readerState.renderSeq) readerState.blob = blob;
+        });
+      }
+    });
+  }
 
   function renderStoryReader() {
     var modal = document.getElementById('storyReaderModal');
@@ -2359,6 +2460,10 @@
     document.getElementById('readerPrevBtn').disabled = total <= 1;
     document.getElementById('readerNextBtn').disabled = total <= 1;
     document.getElementById('readerInlineStatus').textContent = '';
+    readerState.layout = getPreferredReaderLayout(dot);
+    readerState.variant = getDefaultVariant(readerState.layout, dot);
+    readerState.hkEdition = 'special';
+    renderReaderCardDock(dot);
   }
 
   function openStoryReader(dotId, statusMsg) {
@@ -4224,6 +4329,65 @@
         });
       });
     }
+    /* Side-by-side Story Reader Travel Card Dock controls */
+    var rLayoutRow = document.getElementById('readerLayoutRow');
+    if (rLayoutRow) {
+      rLayoutRow.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-reader-layout]');
+        if (!btn || !readerState.dot) return;
+        readerState.layout = btn.getAttribute('data-reader-layout') || 'boarding';
+        readerState.variant = getDefaultVariant(readerState.layout, readerState.dot);
+        renderReaderCardDock(readerState.dot);
+      });
+    }
+    var rVarRow = document.getElementById('readerVariantRow');
+    if (rVarRow) {
+      rVarRow.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-reader-variant]');
+        if (!btn || !readerState.dot) return;
+        readerState.variant = btn.getAttribute('data-reader-variant') || getDefaultVariant(readerState.layout, readerState.dot);
+        renderReaderCardDock(readerState.dot);
+      });
+    }
+    var rHkBar = document.getElementById('readerHkEasterBar');
+    if (rHkBar) {
+      rHkBar.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-reader-hk-edition]');
+        if (!btn || !readerState.dot) return;
+        readerState.hkEdition = btn.getAttribute('data-reader-hk-edition') || 'special';
+        renderReaderCardDock(readerState.dot);
+      });
+    }
+    var rCustomizeBtn = document.getElementById('readerCustomizeBtn');
+    if (rCustomizeBtn) {
+      rCustomizeBtn.addEventListener('click', function () {
+        if (!readerState.dot) return;
+        var targetDot = readerState.dot;
+        state.modalCardLayout = readerState.layout || 'boarding';
+        state.modalCardVariant = readerState.variant || getDefaultVariant(state.modalCardLayout, targetDot);
+        if (state.modalVariantsByLayout) state.modalVariantsByLayout[state.modalCardLayout] = state.modalCardVariant;
+        var pickedHk = readerState.hkEdition || 'special';
+        openShareModal(targetDot);
+        state.modalHkEdition = pickedHk;
+        renderShareModalPreview(targetDot);
+      });
+    }
+    var rDlBtn = document.getElementById('readerDownloadCardBtn');
+    if (rDlBtn) {
+      rDlBtn.addEventListener('click', function () {
+        if (!readerState.dot || !cardMod) return;
+        var lay = readerState.layout || 'boarding';
+        var name = 'achk-' + lay + '-' + (readerState.dot.destinationCode || 'story').toLowerCase() + '-' + (readerState.dot.year || '2026') + '-4x5.png';
+        if (readerState.blob && cardMod.downloadBlob) {
+          cardMod.downloadBlob(readerState.blob, name, readerState.canvas);
+          return;
+        }
+        if (readerState.canvas && cardMod.downloadCanvas) {
+          cardMod.downloadCanvas(readerState.canvas, name);
+        }
+      });
+    }
+
     var openPbBtn = document.getElementById('openPassportBookBtn');
     if (openPbBtn) openPbBtn.addEventListener('click', openPassportBookModal);
     var closePbBtn = document.getElementById('passportBookClose');

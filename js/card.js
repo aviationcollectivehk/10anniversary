@@ -5171,9 +5171,256 @@
   }
 
 
-  /* 15/15 Collector's Keepsake Passport Page (1080x1350 4:5 Archival Stamp Sheet) */
+  /* Shared bespoke mini-stamp renderer used by both the Passport Book UI and 15/15 Collector's Passport */
+  function drawSpecialEditionMiniStamp(ctx, ed, cx, cy, bw, bh, tilt, isZh, fontSans, fontDisplay) {
+    var id = String((ed && ed.id) || '');
+    var ink = (ed && ed.accent) || '#0B6A88';
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(tilt || 0);
+    ctx.strokeStyle = ink;
+    ctx.fillStyle = ink;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    function drawFrameRect(r, dashedInner) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 2.6;
+      drawRoundedRectPath(ctx, -bw / 2, -bh / 2, bw, bh, r);
+      ctx.fill(); ctx.stroke();
+      if (dashedInner) {
+        ctx.lineWidth = 1.1;
+        ctx.setLineDash([4, 3]);
+        drawRoundedRectPath(ctx, -bw / 2 + 6, -bh / 2 + 6, bw - 12, bh - 12, Math.max(2, r - 3));
+        ctx.stroke();
+        ctx.setLineDash([]);
+      } else {
+        ctx.lineWidth = 0.9;
+        ctx.globalAlpha = 0.45;
+        drawRoundedRectPath(ctx, -bw / 2 + 5, -bh / 2 + 5, bw - 10, bh - 10, Math.max(2, r - 3));
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawFrameOval(openBottom) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      if (openBottom) {
+        ctx.ellipse(0, 0, bw * 0.49, bh * 0.48, 0, 0.72 * Math.PI, 2.28 * Math.PI);
+      } else {
+        ctx.ellipse(0, 0, bw * 0.49, bh * 0.47, 0, 0, Math.PI * 2);
+      }
+      ctx.fill(); ctx.stroke();
+      if (!openBottom) {
+        ctx.lineWidth = 1.0;
+        ctx.globalAlpha = 0.5;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, bw * 0.43, bh * 0.40, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawFrameBarrel() {
+      var hw = bw * 0.47, hh = bh * 0.37;
+      ctx.save();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(-hw, -hh); ctx.quadraticCurveTo(0, -hh - 14, hw, -hh);
+      ctx.lineTo(hw, hh); ctx.quadraticCurveTo(0, hh + 14, -hw, hh);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.lineWidth = 0.9; ctx.globalAlpha = 0.45;
+      ctx.beginPath();
+      ctx.moveTo(-hw + 6, -hh + 5); ctx.quadraticCurveTo(0, -hh - 6, hw - 6, -hh + 5);
+      ctx.lineTo(hw - 6, hh - 5); ctx.quadraticCurveTo(0, hh + 6, -hw + 6, hh - 5);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawTinyJet(jx, jy, jScale, jRot) {
+      ctx.save();
+      ctx.translate(jx, jy);
+      ctx.rotate(jRot || 0);
+      ctx.scale(jScale || 1, jScale || 1);
+      ctx.beginPath();
+      ctx.moveTo(16, 0); ctx.lineTo(4, -2.2); ctx.lineTo(-4, -12); ctx.lineTo(-7, -12); ctx.lineTo(-3, -2.2);
+      ctx.lineTo(-11, -1.8); ctx.lineTo(-15, -6); ctx.lineTo(-17, -6); ctx.lineTo(-14, 0);
+      ctx.lineTo(-17, 6); ctx.lineTo(-15, 6); ctx.lineTo(-11, 1.8); ctx.lineTo(-3, 2.2);
+      ctx.lineTo(-7, 12); ctx.lineTo(-4, 12); ctx.lineTo(4, 2.2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    if (id === 'japan') {
+      drawFrameRect(6, true);
+      ctx.save(); ctx.globalAlpha = 0.22;
+      ctx.beginPath(); ctx.moveTo(-58, 12); ctx.lineTo(-18, -22); ctx.lineTo(18, -22); ctx.lineTo(58, 12); ctx.closePath(); ctx.fill();
+      ctx.restore();
+      ctx.font = '800 12px ' + fontSans;
+      ctx.fillText('上陸許可 · JAPAN', 0, -24);
+      ctx.font = '800 22px ' + fontDisplay;
+      ctx.fillText('JP', 0, 2);
+      ctx.font = '700 10.5px ' + fontSans;
+      ctx.fillText(isZh ? '富士山貼紙' : 'LANDING PERMISSION', 0, 28);
+    } else if (id === 'schengen' || id === 'schengen_exit') {
+      var isExit = id === 'schengen_exit';
+      drawFrameRect(isExit ? 16 : 3, false);
+      ctx.font = '800 10.5px ' + fontSans;
+      ctx.fillText(isExit ? '← SCHENGEN EXIT' : 'SCHENGEN ENTRY →', 0, -24);
+      drawTinyJet(isExit ? -42 : 42, 2, 0.85, isExit ? Math.PI : 0);
+      ctx.font = '800 22px ' + fontDisplay;
+      ctx.fillText('EU', 0, 2);
+      ctx.font = '700 10.5px ' + fontSans;
+      ctx.fillText(isZh ? (isExit ? '神根出境印章' : '神根入境印章') : (isExit ? 'OUTBOUND BORDER' : '29 BORDERS'), 0, 28);
+    } else if (id === 'maldives') {
+      drawFrameBarrel();
+      ctx.save(); ctx.globalAlpha = 0.25;
+      ctx.beginPath(); ctx.arc(46, -18, 9, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      ctx.font = '800 10.5px ' + fontSans;
+      ctx.fillText('MALDIVES IMMIGRATION', 0, -22);
+      ctx.fillStyle = '#C4342C';
+      ctx.font = '800 20px ' + fontDisplay;
+      ctx.fillText('MLE', 0, 3);
+      ctx.fillStyle = ink;
+      ctx.font = '700 10.5px ' + fontSans;
+      ctx.fillText(isZh ? '馬爾代夫海洋章' : 'MARINE LAGOON', 0, 25);
+    } else if (id === 'adelaide') {
+      drawFrameRect(8, true);
+      ctx.save(); ctx.strokeStyle = ink; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(-48, -22); ctx.lineTo(-14, -22); ctx.moveTo(14, -22); ctx.lineTo(48, -22); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, -22, 6, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+      ctx.font = '800 22px ' + fontDisplay;
+      ctx.fillText('FTA · ADL', 0, 2);
+      ctx.font = '700 10.5px ' + fontSans;
+      ctx.fillText(isZh ? '阿德萊德飛行日誌' : 'CADET FLIGHT LOG', 0, 27);
+    } else if (id === 'uk') {
+      drawFrameRect(5, true);
+      ctx.font = '700 10.5px ' + fontSans;
+      ctx.fillText('★ IMMIGRATION OFFICER ★', 0, -24);
+      ctx.font = '800 22px ' + fontDisplay;
+      ctx.fillText('UK', 0, 1);
+      ctx.font = '700 10px ' + fontSans;
+      ctx.fillText(isZh ? '英國入境官印章' : 'LEAVE TO ENTER · 1016', 0, 27);
+    } else if (id === 'us') {
+      drawFrameOval(true);
+      ctx.font = '700 11px ' + fontSans;
+      ctx.fillText('★', -bw * 0.34, bh * 0.36);
+      ctx.fillText('★', bw * 0.34, bh * 0.36);
+      ctx.font = '800 11px ' + fontSans;
+      ctx.fillText('ADMITTED · USA', 0, -22);
+      ctx.fillStyle = '#C4342C';
+      ctx.font = '800 22px ' + fontDisplay;
+      ctx.fillText('10 · 2026', 0, 3);
+      ctx.fillStyle = ink;
+      ctx.font = '700 9.5px ' + fontSans;
+      ctx.fillText('AVIATION COLLECTIVE HK', 0, 25);
+    } else if (id === 'au') {
+      drawFrameBarrel();
+      ctx.font = '800 10.5px ' + fontSans;
+      ctx.fillText('IMMIGRATION · ARRIVED', 0, -22);
+      ctx.font = '800 22px ' + fontDisplay;
+      ctx.fillText('AUSTRALIA', 0, 3);
+      ctx.font = '700 10.5px ' + fontSans;
+      ctx.fillText(isZh ? '澳洲經典入境章' : 'DOWN UNDER', 0, 25);
+    } else if (id === 'hk_kaitak') {
+      drawFrameRect(4, true);
+      ctx.save(); ctx.globalAlpha = 0.25;
+      for (var cr = 0; cr < 2; cr++) {
+        for (var cc = 0; cc < 4; cc++) {
+          if ((cr + cc) % 2 === 0) ctx.fillRect(-74 + cc * 8, -32 + cr * 8, 8, 8);
+        }
+      }
+      ctx.restore();
+      ctx.font = '800 10.5px ' + fontSans;
+      ctx.fillText('HONG KONG · RWY 13', 0, -24);
+      ctx.font = '800 23px ' + fontDisplay;
+      ctx.fillText('1998', 0, 2);
+      ctx.font = '700 10.5px ' + fontSans;
+      ctx.fillText(isZh ? '啟德 · 格仔山' : 'KAI TAK HERITAGE', 0, 27);
+    } else if (id === 'hk_goodbye') {
+      drawFrameOval(false);
+      drawTinyJet(0, -24, 0.85, -0.06);
+      ctx.font = '800 23px ' + fontDisplay;
+      ctx.fillText('2016', 0, 3);
+      ctx.font = '700 10.5px ' + fontSans;
+      ctx.fillText(isZh ? '香港 · 再見 747' : 'HKG · GOODBYE 747', 0, 26);
+    } else if (id === 'hk_movebeyond') {
+      drawFrameRect(14, false);
+      drawTinyJet(0, -24, 0.8, 0);
+      ctx.font = '800 21px ' + fontDisplay;
+      ctx.fillText('VR-HDB', 0, 2);
+      ctx.font = '700 10.5px ' + fontSans;
+      ctx.fillText(isZh ? '香港 · 志在飛躍' : 'MOVE BEYOND · 1946+', 0, 27);
+    } else if (id === 'dokdo') {
+      drawFrameBarrel();
+      ctx.save(); ctx.globalAlpha = 0.26;
+      ctx.beginPath(); ctx.arc(44, -20, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-46, 12); ctx.lineTo(-22, -16); ctx.lineTo(-4, -22); ctx.lineTo(18, 12); ctx.closePath(); ctx.fill();
+      ctx.restore();
+      ctx.font = '800 10.5px ' + fontSans;
+      ctx.fillText('EAST SEA · KOREA', 0, -22);
+      ctx.font = '800 22px ' + fontDisplay;
+      ctx.fillText('DOKDO', 0, 3);
+      ctx.font = '700 10.5px ' + fontSans;
+      ctx.fillText(isZh ? '獨島 · 韓國東岸' : 'EASTERN KOREA', 0, 25);
+    } else if (id === 'toulouse') {
+      drawFrameRect(6, true);
+      drawTinyJet(0, -24, 0.85, -0.22);
+      ctx.font = '800 22px ' + fontDisplay;
+      ctx.fillText('TLS', 0, 2);
+      ctx.font = '700 10.5px ' + fontSans;
+      ctx.fillText(isZh ? '圖盧茲 · 空中巴士' : 'TOULOUSE · AIRBUS', 0, 27);
+    } else if (id === 'seattle') {
+      drawFrameOval(false);
+      drawTinyJet(0, -24, 0.85, -0.22);
+      ctx.font = '800 22px ' + fontDisplay;
+      ctx.fillText('SEA', 0, 2);
+      ctx.font = '700 10.5px ' + fontSans;
+      ctx.fillText(isZh ? '西雅圖 · 波音交付' : 'SEATTLE · BOEING', 0, 26);
+    } else {
+      drawFrameRect(14, false);
+      drawTinyJet(0, -24, 0.9, 0.08);
+      ctx.font = '800 22px ' + fontDisplay;
+      ctx.fillText('SXM', 0, 2);
+      ctx.font = '700 10.5px ' + fontSans;
+      ctx.fillText(isZh ? '聖馬丁 · 馬霍海灘' : 'MAHO BEACH', 0, 27);
+    }
+
+    ctx.restore();
+  }
+
+  function renderSpecialMiniStamp(ed, lang) {
+    try {
+      var c = document.createElement('canvas');
+      c.width = 280;
+      c.height = 156;
+      var ctx = c.getContext('2d');
+      var isZh = lang === 'zh-Hant';
+      var fontSans = isZh ? '"Noto Sans TC", "PingFang HK", "Inter", sans-serif' : '"Inter", -apple-system, sans-serif';
+      var fontDisplay = isZh ? '"Noto Sans TC", "Garet", sans-serif' : '"Garet", "Inter", sans-serif';
+      drawSpecialEditionMiniStamp(ctx, ed, 140, 78, 244, 120, -0.04, isZh, fontSans, fontDisplay);
+      return c.toDataURL('image/png');
+    } catch (e) {
+      return '';
+    }
+  }
+
+  /* 15/15 Collector's Keepsake Passport Page (1080x1350 4:5 Archival Visa Sheet) */
   function renderCollectorPassportCanvas(holderName, lang, editions, callback) {
-    loadBrandAssets(function (assets) {
+    loadBrandAssets(function (logoColoured, logoWhite, anniBlue, anniWhite) {
       var W = 1080, H = 1350;
       var canvas = document.createElement('canvas');
       canvas.width = W;
@@ -5184,79 +5431,109 @@
       var fontDisplay = isZh ? '"Noto Sans TC", "Garet", sans-serif' : '"Garet", "Inter", sans-serif';
       var theme = THEMES.paper;
 
-      // Outer linen backdrop
-      ctx.fillStyle = theme.coverBg || '#E6DFD3';
-      ctx.fillRect(0, 0, W, H);
+      drawCoverBackdrop(ctx, W, H, theme, lang, false);
 
-      var padX = 56, padY = 56, cardX = padX, cardY = padY, cardW = W - padX * 2, cardH = H - padY * 2;
-      fillPaperPanel(ctx, cardX, cardY, cardW, cardH, 24, theme, null);
+      var padX = 52, padY = 56, cardX = padX, cardY = padY, cardW = W - padX * 2, cardH = H - padY * 2;
+      fillPaperPanel(ctx, cardX, cardY, cardW, cardH, 22, theme, null);
 
-      // Subtle guilloche passport rings & fine border
       ctx.save();
-      drawRoundedRectPath(ctx, cardX, cardY, cardW, cardH, 24);
+      drawRoundedRectPath(ctx, cardX, cardY, cardW, cardH, 22);
       ctx.clip();
-      ctx.strokeStyle = theme.guilloche || 'rgba(11, 106, 136, 0.05)';
-      ctx.lineWidth = 1.4;
-      for (var gr = 120; gr <= 460; gr += 44) {
+
+      var pageGrad = ctx.createLinearGradient(cardX, cardY, cardX, cardY + cardH);
+      pageGrad.addColorStop(0, 'rgba(250, 248, 242, 0.55)');
+      pageGrad.addColorStop(1, 'rgba(241, 236, 224, 0.45)');
+      ctx.fillStyle = pageGrad;
+      ctx.fillRect(cardX, cardY, cardW, cardH);
+
+      ctx.strokeStyle = 'rgba(11, 106, 136, 0.045)';
+      ctx.lineWidth = 1;
+      for (var ly = cardY + 220; ly < cardY + cardH - 110; ly += 28) {
+        ctx.beginPath(); ctx.moveTo(cardX + 32, ly); ctx.lineTo(cardX + cardW - 32, ly); ctx.stroke();
+      }
+
+      var gcx = cardX + cardW * 0.5, gcy = cardY + cardH * 0.54;
+      ctx.strokeStyle = 'rgba(11, 106, 136, 0.065)';
+      ctx.lineWidth = 1.2;
+      for (var gr = 110; gr <= 450; gr += 46) {
+        ctx.beginPath(); ctx.arc(gcx, gcy, gr, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.strokeStyle = 'rgba(11, 106, 136, 0.04)';
+      for (var ga = 0; ga < 8; ga++) {
+        var ang = ga * Math.PI / 4;
         ctx.beginPath();
-        ctx.arc(cardX + cardW * 0.5, cardY + cardH * 0.52, gr, 0, Math.PI * 2);
+        ctx.moveTo(gcx + Math.cos(ang) * 70, gcy + Math.sin(ang) * 70);
+        ctx.lineTo(gcx + Math.cos(ang) * 430, gcy + Math.sin(ang) * 430);
         ctx.stroke();
       }
-      ctx.strokeStyle = theme.stickerLine || 'rgba(25, 31, 40, 0.12)';
+
+      ctx.strokeStyle = 'rgba(11, 106, 136, 0.18)';
       ctx.lineWidth = 1.4;
-      drawRoundedRectPath(ctx, cardX + 20, cardY + 20, cardW - 40, cardH - 40, 14);
+      drawRoundedRectPath(ctx, cardX + 18, cardY + 18, cardW - 36, cardH - 36, 14);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(25, 31, 40, 0.07)';
+      ctx.lineWidth = 1;
+      drawRoundedRectPath(ctx, cardX + 24, cardY + 24, cardW - 48, cardH - 48, 10);
       ctx.stroke();
       ctx.restore();
 
-      var innerX = cardX + 54, innerW = cardW - 108, curY = cardY + 50;
-      drawBrandHeaderLockup(ctx, innerX, curY, assets.logoColoured, assets.anniBlue, theme.divider, theme.accent, fontDisplay);
+      var innerX = cardX + 52, innerW = cardW - 104, curY = cardY + 46;
+      drawBrandHeaderLockup(ctx, innerX, curY, logoColoured, anniBlue, theme.divider, theme.accent, fontDisplay);
 
       ctx.textAlign = 'right';
+      ctx.fillStyle = theme.accent;
+      ctx.font = '700 14px ' + fontSans;
+      ctx.fillText(isZh ? '十週年典藏護照 · 簽證頁' : "COLLECTOR'S PASSPORT · VISA PAGE", innerX + innerW, curY + 20);
       ctx.fillStyle = theme.mutedInk;
-      ctx.font = '700 17px ' + fontSans;
-      ctx.fillText(isZh ? '十週年典藏護照頁 · 15 / 15' : 'COLLECTOR\'S PASSPORT · 15 / 15', innerX + innerW, curY + 32);
+      ctx.font = '600 13px ' + fontSans;
+      ctx.fillText(isZh ? '全套 15 / 15 特別印章' : 'COMPLETE EDITION · 15 OF 15', innerX + innerW, curY + 40);
 
-      curY += 86;
-      ctx.textAlign = 'left';
-      ctx.fillStyle = theme.titleInk;
-      ctx.font = '700 36px ' + fontDisplay;
-      ctx.fillText(isZh ? '紙上重逢 · 特別版印章頁' : 'Some Paper Still Travels', innerX, curY);
+      curY += 72;
+      ctx.strokeStyle = 'rgba(25, 31, 40, 0.12)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(innerX, curY); ctx.lineTo(innerX + innerW, curY); ctx.stroke();
 
-      curY += 34;
       var cleanName = String(holderName || '').trim();
       var holderDisplay = cleanName || (isZh ? '紙上重逢旅人' : 'ACHK TRAVELLER');
+      var metaTop = curY + 24;
+
+      ctx.textAlign = 'left';
       ctx.fillStyle = theme.mutedInk;
-      ctx.font = '700 13px ' + fontSans;
-      ctx.fillText(isZh ? '持有人' : 'PASSPORT HOLDER', innerX, curY + 18);
+      ctx.font = '700 11.5px ' + fontSans;
+      ctx.fillText(isZh ? '持有人 HOLDER' : 'PASSPORT HOLDER', innerX, metaTop);
       ctx.fillStyle = theme.titleInk;
-      ctx.font = '700 22px ' + fontSans;
-      ctx.fillText(holderDisplay, innerX, curY + 46);
+      ctx.font = '700 26px ' + fontDisplay;
+      ctx.fillText(holderDisplay.slice(0, 26), innerX, metaTop + 31);
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = theme.mutedInk;
+      ctx.font = '700 11.5px ' + fontSans;
+      ctx.fillText(isZh ? '企劃 ARCHIVE' : 'ARCHIVE', innerX + innerW * 0.56, metaTop);
+      ctx.fillStyle = theme.titleInk;
+      ctx.font = '700 18px ' + fontSans;
+      ctx.fillText(isZh ? '紙上重逢' : 'Some Paper Still Travels', innerX + innerW * 0.56, metaTop + 28);
 
       ctx.textAlign = 'right';
       ctx.fillStyle = theme.mutedInk;
-      ctx.font = '700 13px ' + fontSans;
-      ctx.fillText(isZh ? '集齊日期' : 'ISSUED', innerX + innerW, curY + 18);
+      ctx.font = '700 11.5px ' + fontSans;
+      ctx.fillText(isZh ? '紀念年份 ISSUED' : 'ISSUED', innerX + innerW, metaTop);
       ctx.fillStyle = theme.accent;
-      ctx.font = '700 20px ' + fontSans;
-      ctx.fillText('2016 – 2026 · 15/15', innerX + innerW, curY + 46);
+      ctx.font = '800 19px ' + fontSans;
+      ctx.fillText('2016–2026', innerX + innerW, metaTop + 28);
 
-      curY += 68;
-      ctx.strokeStyle = 'rgba(25, 31, 40, 0.10)';
+      curY += 72;
+      ctx.strokeStyle = 'rgba(25, 31, 40, 0.12)';
       ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.moveTo(innerX, curY);
-      ctx.lineTo(innerX + innerW, curY);
-      ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(innerX, curY); ctx.lineTo(innerX + innerW, curY); ctx.stroke();
 
-      // 3x5 Grid of all 15 Special Edition Stamps
       var list = Array.isArray(editions) ? editions.slice(0, 15) : [];
       var cols = 3, rows = 5;
-      var gapX = 24, gapY = 18;
+      var gapX = 20, gapY = 16;
       var cellW = (innerW - gapX * (cols - 1)) / cols;
-      var gridTop = curY + 24;
-      var gridH = cardY + cardH - 134 - gridTop;
+      var gridTop = curY + 20;
+      var gridH = cardY + cardH - 128 - gridTop;
       var cellH = (gridH - gapY * (rows - 1)) / rows;
-      var tilts = [-0.07, 0.05, -0.04, 0.06, -0.06, 0.04, -0.05, 0.07, -0.03, 0.05, -0.06, 0.04, -0.05, 0.06, -0.04];
+      var tilts = [-0.065, 0.045, -0.04, 0.055, -0.05, 0.04, -0.045, 0.06, -0.035, 0.05, -0.055, 0.04, -0.05, 0.055, -0.035];
 
       for (var i = 0; i < list.length; i++) {
         var ed = list[i];
@@ -5264,78 +5541,27 @@
         var row = Math.floor(i / cols);
         var cx = innerX + col * (cellW + gapX) + cellW / 2;
         var cy = gridTop + row * (cellH + gapY) + cellH / 2;
-        var ink = ed.accent || '#0B6A88';
-
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.rotate(tilts[i % tilts.length]);
-
-        // Distinct stamp frame silhouette per index (rect, double-rect, oval, barrel, circle)
-        var bw = cellW * 0.88, bh = cellH * 0.84;
-        ctx.strokeStyle = ink;
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
-        ctx.lineWidth = 2.4;
-        var shape = i % 4;
-        if (shape === 0) {
-          drawRoundedRectPath(ctx, -bw / 2, -bh / 2, bw, bh, 8);
-          ctx.fill(); ctx.stroke();
-          ctx.lineWidth = 1.1;
-          ctx.setLineDash([4, 3]);
-          drawRoundedRectPath(ctx, -bw / 2 + 6, -bh / 2 + 6, bw - 12, bh - 12, 5);
-          ctx.stroke();
-          ctx.setLineDash([]);
-        } else if (shape === 1) {
-          ctx.beginPath();
-          ctx.ellipse(0, 0, bw * 0.5, bh * 0.48, 0, 0, Math.PI * 2);
-          ctx.fill(); ctx.stroke();
-          ctx.lineWidth = 1.1;
-          ctx.beginPath();
-          ctx.ellipse(0, 0, bw * 0.44, bh * 0.41, 0, 0, Math.PI * 2);
-          ctx.stroke();
-        } else if (shape === 2) {
-          drawRoundedRectPath(ctx, -bw / 2, -bh / 2, bw, bh, 18);
-          ctx.fill(); ctx.stroke();
-        } else {
-          // Barrel shape
-          var hw = bw * 0.48, hh = bh * 0.38;
-          ctx.beginPath();
-          ctx.moveTo(-hw, -hh); ctx.quadraticCurveTo(0, -hh - 14, hw, -hh);
-          ctx.lineTo(hw, hh); ctx.quadraticCurveTo(0, hh + 14, -hw, hh);
-          ctx.closePath();
-          ctx.fill(); ctx.stroke();
-        }
-
-        ctx.fillStyle = ink;
-        ctx.textAlign = 'center';
-        ctx.font = '800 22px ' + fontDisplay;
-        ctx.fillText(String(ed.code || ''), 0, -4);
-
-        var shortTitle = String(isZh ? ed.zh : ed.en).replace(/ · /g, ' · ');
-        ctx.font = '700 12.5px ' + fontSans;
-        ctx.fillText(shortTitle.slice(0, 24), 0, 20);
-        ctx.restore();
+        drawSpecialEditionMiniStamp(ctx, ed, cx, cy, cellW * 0.91, cellH * 0.86, tilts[i % tilts.length], isZh, fontSans, fontDisplay);
       }
 
-      // Archival MRZ Footer
-      var mrzY = cardY + cardH - 86;
-      ctx.strokeStyle = 'rgba(25, 31, 40, 0.10)';
+      var mrzY = cardY + cardH - 82;
+      ctx.strokeStyle = 'rgba(25, 31, 40, 0.12)';
       ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.moveTo(innerX, mrzY - 22);
-      ctx.lineTo(innerX + innerW, mrzY - 22);
-      ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(innerX, mrzY - 22); ctx.lineTo(innerX + innerW, mrzY - 22); ctx.stroke();
 
+      var mrzName = (cleanName || 'TRAVELLER').toUpperCase().replace(/[^A-Z0-9]+/g, '<').replace(/^<+|<+$/g, '').slice(0, 22) || 'TRAVELLER';
+      var mrz1 = ('P<ACHK<<' + mrzName + '<<SOME<PAPER<STILL<TRAVELS<<<<<<<<<<<<').slice(0, 44);
+      var mrz2 = 'ACHK10<<2016<<2026<<COLLECTOR<<15OF15<<<<<<<';
       ctx.textAlign = 'left';
-      ctx.fillStyle = theme.mutedInk;
-      ctx.font = '600 14px ' + fontSans;
-      var mrzName = (cleanName || 'TRAVELLER').toUpperCase().replace(/[^A-Z0-9]+/g, '<').slice(0, 18);
-      ctx.fillText('P<ACHK<<' + mrzName + '<<SOME<PAPER<STILL<TRAVELS<<<<<', innerX, mrzY + 4);
-      ctx.fillText('ACHK10<<2016<<2026<<COLLECTOR<<15OF15<<<<<<<<<<<', innerX, mrzY + 26);
+      ctx.fillStyle = 'rgba(25, 31, 40, 0.48)';
+      ctx.font = '600 13.5px "Courier New", Courier, monospace';
+      ctx.fillText(mrz1, innerX, mrzY + 4);
+      ctx.fillText(mrz2, innerX, mrzY + 24);
 
       ctx.textAlign = 'right';
       ctx.fillStyle = theme.accent;
-      ctx.font = '700 14px ' + fontSans;
-      ctx.fillText('achk10.vercel.app', innerX + innerW, mrzY + 16);
+      ctx.font = '700 14.5px ' + fontSans;
+      ctx.fillText('achk10.vercel.app', innerX + innerW, mrzY + 14);
 
       if (typeof callback === 'function') callback(canvas);
     });
@@ -5362,6 +5588,7 @@
     isSintMaartenDestination: isSintMaartenDestination,
     isDokdoDestination: isDokdoDestination,
     renderCollectorPassportCanvas: renderCollectorPassportCanvas,
+    renderSpecialMiniStamp: renderSpecialMiniStamp,
     DEFAULT_VARIANTS: DEFAULT_VARIANTS,
     THEMES: THEMES,
     truncateStory: truncateStory,

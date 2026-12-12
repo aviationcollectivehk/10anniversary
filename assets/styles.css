@@ -8923,3 +8923,156 @@ body.is-reader-open {
   font-size: 0.84rem !important;
   white-space: nowrap !important;
 }
+
+
+/* ==========================================================================
+   v51.16 Side-by-Side Travel Card Dock inside Fullscreen Story Reader
+   ========================================================================== */
+.story-reader-shell {
+  max-width: 1180px !important;
+}
+.story-reader-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 330px;
+  gap: 20px;
+  align-items: start;
+}
+.reader-card-dock {
+  background: #FAF8F2;
+  border: 1px solid rgba(25, 31, 40, 0.12);
+  border-radius: 16px;
+  padding: 14px 14px 16px;
+  box-shadow: 0 24px 64px rgba(10, 22, 34, 0.34);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.reader-card-dock-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.reader-card-dock-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #6B7684;
+}
+.reader-card-dock-link {
+  appearance: none;
+  border: none;
+  background: transparent;
+  padding: 2px 4px;
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #0B6A88;
+  cursor: pointer;
+}
+.reader-card-dock-link:hover {
+  text-decoration: underline;
+}
+.reader-card-preview-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  background: #EFECE4;
+  border: 1px solid rgba(25, 31, 40, 0.06);
+  border-radius: 12px;
+  padding: 10px;
+}
+.reader-card-preview-img {
+  width: 100%;
+  max-width: 268px;
+  height: auto;
+  display: block;
+  border-radius: 8px;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14);
+}
+.reader-card-style-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  background: #EFECE4;
+  padding: 3px;
+  border-radius: 9px;
+}
+.reader-style-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: #4B5563;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 6px 6px;
+  border-radius: 7px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.reader-style-btn.is-active {
+  background: #FFFFFF;
+  color: #191F28;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+}
+.reader-card-variant-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  background: #EFECE4;
+  padding: 3px;
+  border-radius: 9px;
+}
+.reader-variant-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: #4B5563;
+  font-family: var(--font-sans);
+  font-size: 0.73rem;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+  flex: 1 1 auto;
+  text-align: center;
+}
+.reader-variant-btn.is-active {
+  background: #0B6A88;
+  color: #FFFFFF;
+}
+.reader-card-dock-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.reader-dock-dl-btn {
+  width: 100%;
+  min-height: 38px !important;
+  padding: 8px 14px !important;
+  font-size: 0.82rem !important;
+  border-radius: 9px !important;
+}
+@media (max-width: 960px) {
+  .story-reader-stage {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .reader-card-dock {
+    max-width: 440px;
+    width: 100%;
+    margin: 0 auto;
+  }
+}
+
+.passport-slot-stamp-img {
+  width: 100%;
+  max-width: 164px;
+  height: auto;
+  display: block;
+  margin: 0 auto 2px;
+}

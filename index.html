@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+TC:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
-  <link rel="stylesheet" href="assets/styles.css?v=51.15">
+  <link rel="stylesheet" href="assets/styles.css?v=51.18">
 </head>
 <body>
   <div id="scrollProgressBar" class="scroll-progress-bar" aria-hidden="true"></div>
@@ -662,6 +662,7 @@
           <button type="button" id="readerCloseBtn" class="reader-icon-btn reader-icon-close" aria-label="Close" title="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
         </div>
       </div>
+      <div class="story-reader-stage">
       <article class="story-reader-sheet story-reader-bp" id="readerSheet">
         <div class="reader-bp-banner">
           <div class="reader-bp-brand">
@@ -717,6 +718,27 @@
           </aside>
         </div>
       </article>
+      <aside class="reader-card-dock" id="readerCardDock" aria-label="Travel card preview">
+        <div class="reader-card-dock-head">
+          <span class="reader-card-dock-title" data-i18n="readerCardDockTitle">Travel card</span>
+          <button type="button" id="readerCustomizeBtn" class="reader-card-dock-link" data-i18n="readerCardCustomize">Customise &amp; share &rarr;</button>
+        </div>
+        <div class="reader-card-preview-stage">
+          <img id="readerCardPreview" class="reader-card-preview-img" alt="Travel card preview">
+          <div id="readerHkEasterBar" class="hk-easter-bar is-hidden" role="group" aria-label="Special edition"></div>
+        </div>
+        <div class="reader-card-style-tabs" id="readerLayoutRow" role="group" aria-label="Card style">
+          <button type="button" class="reader-style-btn is-active" data-reader-layout="boarding" data-i18n="layoutBoarding">Boarding Pass</button>
+          <button type="button" class="reader-style-btn" data-reader-layout="passport" data-i18n="layoutPassport">Passport</button>
+          <button type="button" class="reader-style-btn" data-reader-layout="postcard" data-i18n="layoutPostcard">Postcard</button>
+          <button type="button" class="reader-style-btn" data-reader-layout="luggage" data-i18n="layoutLuggage">Luggage Tag</button>
+        </div>
+        <div id="readerVariantRow" class="reader-card-variant-row is-hidden" role="group" aria-label="Card variant"></div>
+        <div class="reader-card-dock-actions">
+          <button type="button" id="readerDownloadCardBtn" class="btn-primary reader-dock-dl-btn" data-i18n="cardDownload">Download card</button>
+        </div>
+      </aside>
+      </div>
     </div>
   </div>
 
@@ -807,14 +829,14 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script src="js/config.js"></script>
-  <script src="js/i18n.js?v=51.15"></script>
-  <script src="js/cities.js?v=51.15"></script>
+  <script src="js/i18n.js?v=51.18"></script>
+  <script src="js/cities.js?v=51.18"></script>
   <script src="js/seed-examples.js"></script>
   <script src="js/map-svg.js"></script>
   <script src="js/map-leaflet.js"></script>
-  <script src="js/card.js?v=51.15"></script>
+  <script src="js/card.js?v=51.18"></script>
   <script src="js/bcbp.js"></script>
-  <script src="js/app.js?v=51.15"></script>
+  <script src="js/app.js?v=51.18"></script>
   <!-- Quiet Special Edition Unlock Toast -->
   <div id="specialUnlockToast" class="special-unlock-toast is-hidden" role="status" aria-live="polite">
     <span id="specialUnlockToastText" class="special-unlock-toast-text"></span>
