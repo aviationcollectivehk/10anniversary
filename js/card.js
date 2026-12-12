@@ -460,6 +460,14 @@
     return destRaw.indexOf('sint maarten') !== -1 || destRaw.indexOf('st maarten') !== -1 || destRaw.indexOf('st. maarten') !== -1 || destRaw.indexOf('聖馬丁') !== -1;
   }
 
+  function isDokdoDestination(dot) {
+    if (!dot) return false;
+    var code = String(dot.destinationCode || '').trim().toUpperCase();
+    if (code === 'PUS' || code === 'TAE' || code === 'USN' || code === 'KPO') return true;
+    var destRaw = String(dot.destination || '').toLowerCase();
+    return destRaw.indexOf('busan') !== -1 || destRaw.indexOf('daegu') !== -1 || destRaw.indexOf('ulsan') !== -1 || destRaw.indexOf('pohang') !== -1 || destRaw.indexOf('dokdo') !== -1 || destRaw.indexOf('ulleung') !== -1 || destRaw.indexOf('釜山') !== -1 || destRaw.indexOf('大邱') !== -1 || destRaw.indexOf('蔚山') !== -1 || destRaw.indexOf('浦項') !== -1 || destRaw.indexOf('獨島') !== -1 || destRaw.indexOf('鬱陵') !== -1;
+  }
+
 
   /* Wrap full text into lines without ANY truncation or ellipsis (handles English words + CJK chars) */
   function wrapAllLines(ctx, text, maxW) {
@@ -1032,7 +1040,7 @@
       SDJ: 'sendai', TAK: 'takamatsu', KMQ: 'kanazawa', OKJ: 'okayama',
       /* Korea (3) */
       ICN: 'seoul', GMP: 'seoul', SEL: 'seoul',
-      PUS: 'busan', CJU: 'jeju',
+      PUS: 'dokdo', TAE: 'dokdo', CJU: 'jeju',
       /* Taiwan region (3) */
       TPE: 'taipei', TSA: 'taipei', KHH: 'kaohsiung', RMQ: 'taichung',
       /* Chinese Mainland (11) */
@@ -1084,7 +1092,7 @@
       HNL: 'honolulu', LAS: 'lasvegas',
       YYZ: 'toronto', YVR: 'vancouver', YYC: 'calgary', YUL: 'montreal',
       GIG: 'rio', LIM: 'lima', MEX: 'mexicocity', CUN: 'cancun',
-      EZE: 'buenosaires', AEP: 'buenosaires', SXM: 'sintmaarten'
+      EZE: 'buenosaires', AEP: 'buenosaires', SXM: 'sintmaarten', USN: 'dokdo', KPO: 'dokdo'
     };
     return map[c] || 'window';
   }
@@ -2624,6 +2632,102 @@
       ctx.beginPath(); ctx.ellipse(-52, 12, 12, 10, 0, 0, Math.PI * 2); ctx.fill();
       ctx.beginPath(); ctx.ellipse(52, 12, 12, 10, 0, 0, Math.PI * 2); ctx.fill();
       ctx.fillRect(-2, 16, 4, 16); ctx.fillRect(-24, 10, 3, 20); ctx.fillRect(21, 10, 3, 20);
+      ctx.restore();
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'dokdo') {
+      /* Dokdo (Ulsan USN / Pohang KPO): Moonlit volcanic islets rising from the East Sea with sea-arch rock & harbour shelter */
+      /* Full moon + soft halo above the main peak */
+      ctx.save();
+      ctx.globalAlpha *= 0.24;
+      ctx.beginPath(); ctx.arc(28, -124, 24, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      ctx.save();
+      ctx.globalAlpha *= 0.72;
+      ctx.beginPath(); ctx.arc(28, -124, 14, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      /* Far-left low volcanic shoals */
+      ctx.beginPath();
+      ctx.moveTo(-206, -4); ctx.lineTo(-194, -12); ctx.lineTo(-176, -10); ctx.lineTo(-162, -4); ctx.closePath(); ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(-150, -4); ctx.lineTo(-138, -14); ctx.lineTo(-124, -12); ctx.lineTo(-114, -4); ctx.closePath(); ctx.fill();
+
+      /* Main rugged volcanic peak (Seodo / Dongdo dramatic silhouette) */
+      ctx.beginPath();
+      ctx.moveTo(-112, -4);
+      ctx.lineTo(-96, -34);
+      ctx.lineTo(-82, -56);
+      ctx.lineTo(-64, -72);
+      ctx.lineTo(-42, -84);
+      ctx.lineTo(-26, -78);
+      ctx.lineTo(-8, -98);
+      ctx.lineTo(12, -82);
+      ctx.lineTo(28, -62);
+      ctx.lineTo(40, -44);
+      ctx.lineTo(48, -56);
+      ctx.lineTo(54, -52);
+      ctx.lineTo(60, -24);
+      ctx.lineTo(74, -14);
+      ctx.lineTo(82, -4);
+      ctx.closePath();
+      ctx.fill();
+
+      /* Layered ridge highlight facet on main peak */
+      ctx.save();
+      ctx.globalAlpha *= 0.26;
+      ctx.fillStyle = cutColor;
+      ctx.beginPath();
+      ctx.moveTo(-42, -84); ctx.lineTo(-28, -56); ctx.lineTo(-46, -24); ctx.lineTo(-64, -72); ctx.closePath(); ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(-8, -98); ctx.lineTo(6, -54); ctx.lineTo(-10, -24); ctx.lineTo(-22, -62); ctx.closePath(); ctx.fill();
+      ctx.restore();
+
+      /* Small harbour dock & shelter cutout at the base + moonlight shimmer */
+      ctx.save();
+      ctx.fillStyle = cutColor;
+      ctx.fillRect(-44, -18, 18, 12);
+      ctx.fillRect(-48, -9, 32, 3);
+      ctx.fillRect(-38, -24, 6, 6);
+      ctx.restore();
+
+      /* Iconic right-hand sea stack spire (Chotdaebawi) */
+      ctx.beginPath();
+      ctx.moveTo(106, -4);
+      ctx.lineTo(110, -26);
+      ctx.lineTo(115, -34);
+      ctx.lineTo(119, -22);
+      ctx.lineTo(123, -4);
+      ctx.closePath();
+      ctx.fill();
+
+      /* Iconic right-hand sea-arch rock (Elephant / Independence Gate Rock) */
+      ctx.beginPath();
+      ctx.moveTo(126, -4);
+      ctx.lineTo(132, -22);
+      ctx.lineTo(142, -38);
+      ctx.lineTo(154, -44);
+      ctx.lineTo(166, -34);
+      ctx.lineTo(176, -18);
+      ctx.lineTo(188, -4);
+      ctx.closePath();
+      ctx.fill();
+      /* Sea arch cutout */
+      ctx.save();
+      ctx.fillStyle = cutColor;
+      ctx.beginPath();
+      ctx.arc(151, -10, 9, Math.PI, 0, false);
+      ctx.lineTo(160, -4);
+      ctx.lineTo(142, -4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      /* Moonlight water reflection & waves */
+      ctx.save();
+      ctx.globalAlpha *= 0.45;
+      ctx.fillStyle = cutColor;
+      ctx.fillRect(-42, -3, 14, 2);
+      ctx.fillRect(-40, 1, 10, 2);
       ctx.restore();
       _silWater(ctx, -4, cutColor);
     } else if (key === 'adelaide') {
@@ -5275,6 +5379,7 @@
     isToulouseDestination: isToulouseDestination,
     isSeattleDestination: isSeattleDestination,
     isSintMaartenDestination: isSintMaartenDestination,
+    isDokdoDestination: isDokdoDestination,
     renderCollectorPassportCanvas: renderCollectorPassportCanvas,
     DEFAULT_VARIANTS: DEFAULT_VARIANTS,
     THEMES: THEMES,

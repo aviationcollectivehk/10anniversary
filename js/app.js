@@ -2022,11 +2022,11 @@
     { id: 'adelaide', code: 'FTA', en: 'Adelaide · FTA Cadet Log', zh: '阿德萊德 · FTA 飛行日誌', clueEn: 'Where cadet pilots earn their wings', clueZh: '見習機師振翅高飛之地', accent: '#123E6C' },
     { id: 'uk', code: 'UK', en: 'UK · Immigration Officer', zh: '英國 · 入境官印章', clueEn: 'Double-border stamp & six months endorsement', clueZh: '雙框印章與六個月逗留批註', accent: '#181C22' },
     { id: 'us', code: 'US', en: 'US · Admitted', zh: '美國 · 入境橢圓章', clueEn: 'Royal-blue oval with bold red date', clueZh: '藍色橢圓邊框與紅色入境日期', accent: '#2254A6' },
-    { id: 'au', code: 'AU', en: 'Australia · Arrival Stamp', zh: '澳洲 · 經典入境印章', clueEn: 'Curved-barrel immigration arrival stamp', clueZh: '弧形邊框經典澳洲入境印章', accent: '#27272A' },
+    { id: 'au', code: 'AU', en: 'Australia · Arrival Stamp', zh: '澳洲 · 經典入境印章', clueEn: 'A classic arrival stamp from down under', clueZh: '來自南半球的經典弧形入境印章', accent: '#27272A' },
     { id: 'hk_kaitak', code: '1998', en: 'Hong Kong · Kai Tak', zh: '香港 · 啟德', clueEn: 'Checkerboard Hill & Runway 13, 1998', clueZh: '1998 年 · 格仔山與十三跑道', accent: '#B43B32' },
     { id: 'hk_goodbye', code: '2016', en: 'Hong Kong · Goodbye', zh: '香港 · 再見', clueEn: 'Queen of the Skies over Victoria Harbour, 2016', clueZh: '2016 年 · 空中女皇低飛維港', accent: '#0B6A88' },
     { id: 'hk_movebeyond', code: '1946+', en: 'Hong Kong · Move Beyond', zh: '香港 · 志在飛躍', clueEn: 'Betsy (VR-HDB) every 5 years since 1946', clueZh: '自 1946 年起每五年一遇的 Betsy', accent: '#006564' },
-    { id: 'sg', code: 'SIN', en: 'Singapore · Changi Stamp', zh: '新加坡 · 樟宜印章', clueEn: 'Changi arrival stamp in sea-teal ink', clueZh: '樟宜機場藍綠色入境印章', accent: '#105666' },
+    { id: 'dokdo', code: 'DOK', en: 'Dokdo · Eastern Korea', zh: '獨島 · 韓國東岸', clueEn: 'A beautiful island of Korea', clueZh: '韓國的一座美麗島嶼', accent: '#1B4D7A' },
     { id: 'toulouse', code: 'TLS', en: 'Toulouse · Airbus Delivery', zh: '圖盧茲 · 空中巴士交付', clueEn: 'Widebody climbing from Blagnac hangar', clueZh: '廣體客機從布拉尼亞克廠房起飛', accent: '#1D4ED8' },
     { id: 'seattle', code: 'SEA', en: 'Seattle · Boeing Delivery', zh: '西雅圖 · 波音交付', clueEn: 'Widebody climbing past Mount Rainier', clueZh: '廣體客機掠過雷尼爾山與太空針塔', accent: '#0F4C81' },
     { id: 'sintmaarten', code: 'SXM', en: 'Sint Maarten · Maho Beach', zh: '聖馬丁 · 馬霍海灘', clueEn: 'Widebody skimming low over the beach fence', clueZh: '廣體客機貼近海灘圍欄低空掠過', accent: '#0E7490' }
@@ -2078,7 +2078,7 @@
     if (cardMod.isUkDestination && cardMod.isUkDestination(dot)) unlock('uk');
     if (cardMod.isUsDestination && cardMod.isUsDestination(dot)) unlock('us');
     if (cardMod.isAuDestination && cardMod.isAuDestination(dot)) unlock('au');
-    if (cardMod.isSgDestination && cardMod.isSgDestination(dot)) unlock('sg');
+    if (cardMod.isDokdoDestination && cardMod.isDokdoDestination(dot)) unlock('dokdo');
     if (cardMod.isToulouseDestination && cardMod.isToulouseDestination(dot)) unlock('toulouse');
     if (cardMod.isSeattleDestination && cardMod.isSeattleDestination(dot)) unlock('seattle');
     if (cardMod.isSintMaartenDestination && cardMod.isSintMaartenDestination(dot)) unlock('sintmaarten');
@@ -2125,7 +2125,7 @@
     if (editionId === 'hk_kaitak') return Boolean(cardMod.getHkHeritageEdition && cardMod.getHkHeritageEdition(dot) === 'kaitak');
     if (editionId === 'hk_goodbye') return Boolean(cardMod.getHkHeritageEdition && cardMod.getHkHeritageEdition(dot) === 'goodbye');
     if (editionId === 'hk_movebeyond') return Boolean(cardMod.getHkHeritageEdition && cardMod.getHkHeritageEdition(dot) === 'movebeyond');
-    if (editionId === 'sg') return Boolean(cardMod.isSgDestination && cardMod.isSgDestination(dot));
+    if (editionId === 'dokdo') return Boolean(cardMod.isDokdoDestination && cardMod.isDokdoDestination(dot));
     if (editionId === 'toulouse') return Boolean(cardMod.isToulouseDestination && cardMod.isToulouseDestination(dot));
     if (editionId === 'seattle') return Boolean(cardMod.isSeattleDestination && cardMod.isSeattleDestination(dot));
     if (editionId === 'sintmaarten') return Boolean(cardMod.isSintMaartenDestination && cardMod.isSintMaartenDestination(dot));
