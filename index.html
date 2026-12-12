@@ -588,6 +588,50 @@
     </div>
   </div>
 
+
+  <!-- Fullscreen Story Reader Modal -->
+  <div id="storyReaderModal" class="story-reader-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="readerDestTitle">
+    <div class="story-reader-shell">
+      <div class="story-reader-topbar">
+        <span class="story-reader-counter" id="readerCounter">1 / 1</span>
+        <div class="story-reader-nav">
+          <button type="button" id="readerPrevBtn" class="reader-nav-btn" data-i18n="prevStory">Previous</button>
+          <button type="button" id="readerNextBtn" class="reader-nav-btn" data-i18n="nextStory">Next</button>
+          <button type="button" id="readerCloseBtn" class="reader-close-btn" data-i18n="closePanel">Close</button>
+        </div>
+      </div>
+      <article class="story-reader-sheet" id="readerSheet">
+        <div class="reader-sheet-head">
+          <div class="reader-place-wrap">
+            <h2 id="readerDestTitle" class="reader-dest"></h2>
+            <div class="reader-badges">
+              <span id="readerReasonPill" class="dot-reason-pill"></span>
+              <span id="readerFeaturedBadge" class="featured-badge is-hidden" data-i18n="featuredBadge">Featured</span>
+            </div>
+          </div>
+          <span id="readerStamp" class="reader-stamp"></span>
+        </div>
+        <div class="reader-body">
+          <p id="readerStoryText" class="reader-story"></p>
+          <div id="readerFeelingBox" class="reader-feeling-box is-hidden">
+            <span class="dot-feeling-lbl" data-i18n="feelsNowLabel">How it feels now</span>
+            <p id="readerFeelingText" class="reader-feeling-text"></p>
+          </div>
+          <div id="readerPairedWrap"></div>
+        </div>
+        <div class="reader-sheet-foot">
+          <span id="readerAuthor" class="dot-author"></span>
+          <div class="dot-footer-actions">
+            <button type="button" id="readerQuoteBtn" class="dot-action-pill" data-i18n="cardQuoteBtn">Quote</button>
+            <button type="button" id="readerInviteBtn" class="dot-action-pill" data-i18n="cardInviteShort">Invite companion</button>
+            <button type="button" id="readerShareBtn" class="dot-action-pill dot-action-share" data-i18n="shareBtn">Share</button>
+          </div>
+        </div>
+        <div id="readerInlineStatus" class="dot-inline-status" aria-live="polite"></div>
+      </article>
+    </div>
+  </div>
+
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script src="js/config.js"></script>
   <script src="js/i18n.js"></script>

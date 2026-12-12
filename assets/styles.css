@@ -5636,3 +5636,248 @@ summary:focus-visible {
   color: #1A1E24;
   border-color: rgba(26, 30, 36, 0.22);
 }
+
+/* =====================================================================
+   v36: Warm Paper Map Filter, Cover-Behind-Pass Hero, Fullscreen Reader
+   ===================================================================== */
+
+/* Warm archival paper finish for keyless Esri World Shaded Relief tiles */
+.leaflet-tile-pane {
+  filter: grayscale(100%) brightness(1.07) contrast(0.84) sepia(10%);
+}
+
+/* Keep the hero ticket FRONT face crisp readable archival cream paper on all 4 covers;
+   only the top header band, outer rim, and flipped BACK cover adopt the chosen cover stock */
+.hero-pass-card.is-theme-dusk .hero-pass-front,
+.hero-pass-card.is-theme-golden .hero-pass-front,
+.hero-pass-card.is-theme-obsidian .hero-pass-front {
+  background: linear-gradient(180deg, #FAF6EE 0%, #F3ECE0 100%);
+  color: #1A1E24;
+  border-color: rgba(26, 30, 36, 0.14);
+}
+.hero-pass-card.is-theme-dusk .hero-pass-front .hero-featured-dest,
+.hero-pass-card.is-theme-golden .hero-pass-front .hero-featured-dest,
+.hero-pass-card.is-theme-obsidian .hero-pass-front .hero-featured-dest {
+  color: #14191F;
+}
+.hero-pass-card.is-theme-dusk .hero-pass-front .hero-featured-quote,
+.hero-pass-card.is-theme-golden .hero-pass-front .hero-featured-quote,
+.hero-pass-card.is-theme-obsidian .hero-pass-front .hero-featured-quote {
+  color: #252B33;
+}
+.hero-pass-card.is-theme-dusk .hero-pass-front .hero-featured-meta,
+.hero-pass-card.is-theme-golden .hero-pass-front .hero-featured-meta,
+.hero-pass-card.is-theme-obsidian .hero-pass-front .hero-featured-meta,
+.hero-pass-card.is-theme-dusk .hero-pass-front .hero-drag-cue,
+.hero-pass-card.is-theme-golden .hero-pass-front .hero-drag-cue,
+.hero-pass-card.is-theme-obsidian .hero-pass-front .hero-drag-cue {
+  color: #646D78;
+}
+.hero-pass-card.is-theme-dusk .hero-pass-front .specimen-tag,
+.hero-pass-card.is-theme-golden .hero-pass-front .specimen-tag,
+.hero-pass-card.is-theme-obsidian .hero-pass-front .specimen-tag,
+.hero-pass-card.is-theme-dusk .hero-pass-front .hero-featured-route,
+.hero-pass-card.is-theme-golden .hero-pass-front .hero-featured-route,
+.hero-pass-card.is-theme-obsidian .hero-pass-front .hero-featured-route {
+  color: #145E80;
+}
+.hero-pass-card.is-theme-dusk .hero-pass-front .hero-pass-perf,
+.hero-pass-card.is-theme-golden .hero-pass-front .hero-pass-perf,
+.hero-pass-card.is-theme-obsidian .hero-pass-front .hero-pass-perf {
+  border-top-color: rgba(20, 94, 128, 0.24);
+}
+.hero-pass-card.is-theme-dusk .hero-pass-front .hero-pass-top {
+  background: linear-gradient(135deg, #16435E 0%, #0D2B3E 100%);
+  color: #FAF6EE;
+}
+.hero-pass-card.is-theme-golden .hero-pass-front .hero-pass-top {
+  background: linear-gradient(135deg, #6E5130 0%, #4E371E 100%);
+  color: #FAF6EE;
+}
+.hero-pass-card.is-theme-obsidian .hero-pass-front .hero-pass-top {
+  background: linear-gradient(135deg, #24282E 0%, #15181C 100%);
+  color: #FAF6EE;
+}
+
+/* Clickable story cards hint */
+.dot-entry {
+  cursor: pointer;
+}
+.dot-entry:hover {
+  border-color: rgba(20, 94, 128, 0.34);
+  box-shadow: 0 8px 22px rgba(20, 35, 50, 0.07);
+}
+
+/* Fullscreen Story Reader Modal */
+body.is-reader-open {
+  overflow: hidden;
+}
+.story-reader-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(24, 28, 34, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 18px;
+  overflow-y: auto;
+}
+.story-reader-backdrop.is-hidden {
+  display: none;
+}
+.story-reader-shell {
+  width: 100%;
+  max-width: 780px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: auto;
+}
+.story-reader-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: #FAF6EE;
+}
+.story-reader-counter {
+  font-size: 0.88rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  opacity: 0.88;
+}
+.story-reader-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.reader-nav-btn,
+.reader-close-btn {
+  appearance: none;
+  border: 1px solid rgba(250, 246, 238, 0.28);
+  background: rgba(250, 246, 238, 0.12);
+  color: #FAF6EE;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 7px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+.reader-nav-btn:hover:not(:disabled),
+.reader-close-btn:hover {
+  background: rgba(250, 246, 238, 0.24);
+  border-color: rgba(250, 246, 238, 0.5);
+}
+.reader-nav-btn:disabled {
+  opacity: 0.36;
+  cursor: default;
+}
+.reader-close-btn {
+  background: #FAF6EE;
+  color: #171C22;
+  border-color: #FAF6EE;
+}
+.reader-close-btn:hover {
+  background: #EFE7D8;
+  color: #171C22;
+}
+.story-reader-sheet {
+  background: linear-gradient(180deg, #FAF6EE 0%, #F3ECE0 100%);
+  border: 1px solid rgba(26, 30, 36, 0.12);
+  border-top: 6px solid #145E80;
+  border-radius: 20px;
+  padding: 36px 40px 30px;
+  box-shadow: 0 24px 64px rgba(10, 14, 20, 0.36);
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.reader-sheet-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 18px;
+  border-bottom: 1px dashed rgba(20, 94, 128, 0.24);
+}
+.reader-place-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.reader-dest {
+  margin: 0;
+  font-size: clamp(1.7rem, 3.2vw, 2.35rem);
+  line-height: 1.15;
+  color: #14191F;
+  letter-spacing: -0.02em;
+}
+.reader-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.reader-stamp {
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #145E80;
+  background: rgba(20, 94, 128, 0.09);
+  padding: 6px 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.reader-body {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.reader-story {
+  margin: 0;
+  font-size: clamp(1.15rem, 2vw, 1.42rem);
+  line-height: 1.65;
+  color: #1F252D;
+  white-space: pre-wrap;
+}
+.reader-feeling-box {
+  background: #EFE8DC;
+  border-left: 4px solid #145E80;
+  border-radius: 0 12px 12px 0;
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.reader-feeling-box.is-hidden {
+  display: none;
+}
+.reader-feeling-text {
+  margin: 0;
+  font-size: 1.02rem;
+  line-height: 1.6;
+  color: #3A424D;
+  white-space: pre-wrap;
+}
+.reader-sheet-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(26, 30, 36, 0.10);
+}
+@media (max-width: 640px) {
+  .story-reader-sheet {
+    padding: 24px 20px 22px;
+    border-radius: 16px;
+  }
+  .story-reader-topbar {
+    flex-wrap: wrap;
+  }
+}

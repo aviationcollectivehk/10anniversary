@@ -589,6 +589,7 @@
         '<div class="dot-footer dot-footer-main">' +
           authorLabel +
           '<div class="dot-footer-actions">' +
+            '<button type="button" class="dot-action-pill dot-fullscreen-btn" data-read-id="' + escapeHtml(dot.submissionId) + '">' + escapeHtml(t('readFullscreen')) + '</button>' +
             '<button type="button" class="dot-action-pill dot-quote-btn" data-quote-id="' + escapeHtml(dot.submissionId) + '">' + escapeHtml(t('cardQuoteBtn')) + '</button>' +
             '<button type="button" class="dot-action-pill dot-invite-friend" data-invite-id="' + escapeHtml(dot.submissionId) + '">' + escapeHtml(t('cardInviteShort')) + '</button>' +
             '<button type="button" class="dot-action-pill dot-action-share share-dot-btn" data-share-id="' + escapeHtml(dot.submissionId) + '">' + escapeHtml(t('shareBtn')) + '</button>' +
@@ -1670,6 +1671,179 @@
     });
     cardMod.renderCardCanvas(dot, state.lang, '9:16', mth, function (canvas) {
       img.src = canvas.toDataURL('image/png');
+    });
+  }
+
+
+  /* Fullscreen Story Reader */
+  var readerState = { list: [], index: -1, dot: null };
+
+  function renderStoryReader() {
+    var modal = document.getElementById('storyReaderModal');
+    var dot = readerState.dot;
+    if (!modal || !dot) return;
+    var cityObj = citiesMod.findCity(dot.destinationCode || dot.destination);
+    var dest = cityObj
+      ? (state.lang === 'zh-Hant' ? cityObj.zhCity : cityObj.city)
+      : String(dot.destination || '').split(',')[0].trim();
+    var code = (cityObj && cityObj.code) || (dot.destinationCode ? String(dot.destinationCode).toUpperCase() : '');
+    var reason = i18n.getReasonLabel(dot.reason, state.lang);
+
+    document.getElementById('readerDestTitle').textContent = dest;
+    document.getElementById('readerReasonPill').textContent = reason;
+    document.getElementById('readerFeaturedBadge').classList.toggle('is-hidden', !dot.featured);
+    document.getElementById('readerStamp').textContent = (code ? code + ' · ' : '') + (dot.year || '');
+    document.getElementById('readerStoryText').textContent = dot.whatHappened || '';
+
+    var feelBox = document.getElementById('readerFeelingBox');
+    var feelTxt = document.getElementById('readerFeelingText');
+    if (dot.howItFeelsNow) {
+      feelBox.classList.remove('is-hidden');
+      feelTxt.textContent = dot.howItFeelsNow;
+    } else {
+      feelBox.classList.add('is-hidden');
+      feelTxt.textContent = '';
+    }
+
+    var pairedWrap = document.getElementById('readerPairedWrap');
+    pairedWrap.innerHTML = '';
+    var companion = findPairedCompanion(dot);
+    if (companion) {
+      var cObj = citiesMod.findCity(companion.destinationCode || companion.destination);
+      var compDest = cObj
+        ? (state.lang === 'zh-Hant' ? cObj.zhCity : cObj.city)
+        : String(companion.destination || '').split(',')[0].trim();
+      var compSnippet = (cardMod && cardMod.truncateStory)
+        ? cardMod.truncateStory(companion.whatHappened || '', 120)
+        : String(companion.whatHappened || '').slice(0, 120);
+      var isSameTrip = companion.year === dot.year &&
+        (companion.destinationCode || companion.destination) === (dot.destinationCode || dot.destination);
+      var badgeText = isSameTrip ? t('pairedBadge') : t('quotedBadge');
+      var jumpText = isSameTrip ? t('pairedJumpLink') : t('quotedJumpLink');
+      var compMeta = compDest + (companion.year ? ' · ' + companion.year : '') + (companion.displayName ? ' · ' + companion.displayName : '');
+      pairedWrap.innerHTML =
+        '<div class="dot-quoted-card">' +
+          '<div class="dot-quoted-head">' +
+            '<span class="dot-paired-label">' + escapeHtml(badgeText) + '</span>' +
+            '<span class="dot-quoted-meta">' + escapeHtml(compMeta) + '</span>' +
+          '</div>' +
+          (compSnippet ? '<p class="dot-quoted-excerpt">“' + escapeHtml(compSnippet) + '”</p>' : '') +
+          '<button type="button" class="btn-link reader-paired-jump" data-jump-id="' + escapeHtml(companion.submissionId) + '">' + escapeHtml(jumpText) + '</button>' +
+        '</div>';
+      var jumpBtn = pairedWrap.querySelector('.reader-paired-jump');
+      if (jumpBtn) {
+        jumpBtn.addEventListener('click', function () {
+          openStoryReader(companion.submissionId);
+        });
+      }
+    }
+
+    var authorEl = document.getElementById('readerAuthor');
+    authorEl.textContent = dot.displayName
+      ? dot.displayName
+      : (state.lang === 'zh-Hant' ? '匿名旅客' : 'Anonymous');
+    authorEl.classList.toggle('is-anon', !dot.displayName);
+
+    var total = readerState.list.length || 1;
+    var idx = readerState.index >= 0 ? readerState.index : 0;
+    document.getElementById('readerCounter').textContent = (idx + 1) + ' / ' + total;
+    document.getElementById('readerPrevBtn').disabled = total <= 1;
+    document.getElementById('readerNextBtn').disabled = total <= 1;
+    document.getElementById('readerInlineStatus').textContent = '';
+  }
+
+  function openStoryReader(dotId) {
+    var list = state.dots && state.dots.length ? state.dots : [];
+    var idx = -1;
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].submissionId === dotId) { idx = i; break; }
+    }
+    if (idx === -1) return;
+    readerState.list = list;
+    readerState.index = idx;
+    readerState.dot = list[idx];
+    renderStoryReader();
+    var modal = document.getElementById('storyReaderModal');
+    if (modal) {
+      modal.classList.remove('is-hidden');
+      document.body.classList.add('is-reader-open');
+    }
+  }
+
+  function closeStoryReader() {
+    var modal = document.getElementById('storyReaderModal');
+    if (modal) modal.classList.add('is-hidden');
+    document.body.classList.remove('is-reader-open');
+  }
+
+  function stepStoryReader(delta) {
+    if (!readerState.list.length) return;
+    var n = readerState.list.length;
+    readerState.index = (readerState.index + delta + n) % n;
+    readerState.dot = readerState.list[readerState.index];
+    renderStoryReader();
+  }
+
+  function initStoryReader() {
+    var modal = document.getElementById('storyReaderModal');
+    if (!modal) return;
+    var closeBtn = document.getElementById('readerCloseBtn');
+    var prevBtn = document.getElementById('readerPrevBtn');
+    var nextBtn = document.getElementById('readerNextBtn');
+    var shareBtn = document.getElementById('readerShareBtn');
+    var quoteBtn = document.getElementById('readerQuoteBtn');
+    var inviteBtn = document.getElementById('readerInviteBtn');
+
+    if (closeBtn) closeBtn.addEventListener('click', closeStoryReader);
+    modal.addEventListener('click', function (e) {
+      if (e.target === modal) closeStoryReader();
+    });
+    if (prevBtn) prevBtn.addEventListener('click', function () { stepStoryReader(-1); });
+    if (nextBtn) nextBtn.addEventListener('click', function () { stepStoryReader(1); });
+
+    if (shareBtn) {
+      shareBtn.addEventListener('click', function () {
+        if (!readerState.dot) return;
+        var target = readerState.dot;
+        closeStoryReader();
+        openShareModal(target);
+      });
+    }
+    if (quoteBtn) {
+      quoteBtn.addEventListener('click', function () {
+        if (!readerState.dot) return;
+        var id = readerState.dot.submissionId;
+        closeStoryReader();
+        startQuoteReplyForDot(id);
+      });
+    }
+    if (inviteBtn) {
+      inviteBtn.addEventListener('click', function () {
+        if (!readerState.dot) return;
+        inviteFriendForDot(readerState.dot, document.getElementById('readerInlineStatus'));
+      });
+    }
+
+    document.addEventListener('keydown', function (e) {
+      if (modal.classList.contains('is-hidden')) return;
+      if (e.key === 'Escape') closeStoryReader();
+      else if (e.key === 'ArrowLeft') stepStoryReader(-1);
+      else if (e.key === 'ArrowRight') stepStoryReader(1);
+    });
+
+    /* Delegate clicks on story cards & Fullscreen button */
+    document.addEventListener('click', function (e) {
+      var readBtn = e.target.closest('.dot-fullscreen-btn');
+      if (readBtn) {
+        e.preventDefault();
+        openStoryReader(readBtn.getAttribute('data-read-id'));
+        return;
+      }
+      var card = e.target.closest('.dot-entry');
+      if (card && !e.target.closest('button, a, input, select, textarea')) {
+        var dotId = card.getAttribute('data-dot-id');
+        if (dotId) openStoryReader(dotId);
+      }
     });
   }
 
@@ -2995,6 +3169,7 @@
     initScrollProgress();
     initHeroPassThemes();
     initRotatableHeroTicket();
+    initStoryReader();
     attachTicketTilt(document.getElementById('postSubmitCanvas'), 5.5);
     attachTicketTilt(document.getElementById('shareModalPreview'), 5.5);
     initFooterAccordions();
