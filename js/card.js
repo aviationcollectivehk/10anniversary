@@ -640,7 +640,21 @@
 
     var cfg = global.ACHK_PORTAL_CONFIG || {};
     var logoCfg = cfg.CARD_LOGO || {};
-    var pending = 4;
+    var hasFontsApi = Boolean(global.document && global.document.fonts && typeof global.document.fonts.load === 'function');
+    var pending = hasFontsApi ? 5 : 4;
+    if (hasFontsApi) {
+      var fontDone = false;
+      function finishFonts() {
+        if (fontDone) return;
+        fontDone = true;
+        doneOne();
+      }
+      Promise.all([
+        global.document.fonts.load('400 24px "Garet"').catch(function () {}),
+        global.document.fonts.load('700 48px "Garet"').catch(function () {})
+      ]).then(finishFonts, finishFonts);
+      setTimeout(finishFonts, 900);
+    }
     function doneOne() {
       pending -= 1;
       if (pending <= 0) {
@@ -3567,9 +3581,14 @@
       var fontSans = lang === 'zh-Hant'
         ? '"Noto Sans TC", "PingFang HK", "Inter", sans-serif'
         : '"Inter", "Noto Sans TC", sans-serif';
+      var useGaretDisplay = (opts.layout === 'boarding' || opts.layout === 'postcard');
       var fontDisplay = lang === 'zh-Hant'
-        ? '"Noto Sans TC", "PingFang HK", "Plus Jakarta Sans", sans-serif'
-        : '"Plus Jakarta Sans", "Inter", sans-serif';
+        ? (useGaretDisplay
+            ? '"Garet", "Noto Sans TC", "PingFang HK", "Plus Jakarta Sans", sans-serif'
+            : '"Noto Sans TC", "PingFang HK", "Plus Jakarta Sans", sans-serif')
+        : (useGaretDisplay
+            ? '"Garet", "Plus Jakarta Sans", "Inter", sans-serif'
+            : '"Plus Jakarta Sans", "Inter", sans-serif');
 
       drawCoverBackdrop(ctx, W, H, renderTheme, lang, isStory);
 

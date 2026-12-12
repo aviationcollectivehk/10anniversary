@@ -12,7 +12,7 @@
 @font-face {
   font-family: 'Garet';
   src: url('fonts/Garet-Bold.woff2') format('woff2');
-  font-weight: 700;
+  font-weight: 700 900;
   font-style: normal;
   font-display: swap;
 }
@@ -7812,4 +7812,211 @@ body.is-reader-open {
   justify-content: flex-end !important;
   flex-wrap: nowrap !important;
   gap: 6px !important;
+}
+
+/* ==========================================================================
+   v51.1 Share Studio UI Polish (Baseline Alignment, Full-Width Action Grid,
+   Balanced 2-Column Rhythm, Specimen Preview Mat)
+   ========================================================================== */
+.modal-panel-share-studio {
+  max-width: 900px !important;
+  padding: 22px 26px 24px !important;
+  border-radius: 16px !important;
+}
+.modal-panel-share-studio .modal-header {
+  padding-bottom: 14px !important;
+  margin-bottom: 18px !important;
+  border-bottom: 1px solid rgba(25, 31, 40, 0.08) !important;
+  align-items: center !important;
+}
+.modal-panel-share-studio .share-studio-grid {
+  grid-template-columns: minmax(260px, 348px) minmax(0, 1fr) !important;
+  gap: 26px !important;
+  align-items: stretch !important;
+  margin-top: 0 !important;
+}
+.modal-panel-share-studio .share-studio-preview {
+  background: #F4F2EC !important;
+  border: 1px solid rgba(25, 31, 40, 0.06) !important;
+  border-radius: 14px !important;
+  padding: 18px !important;
+  min-height: 400px !important;
+}
+.modal-panel-share-studio .share-studio-preview .modal-preview-img {
+  border-radius: 10px !important;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14) !important;
+}
+.modal-panel-share-studio .share-studio-controls {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  gap: 16px !important;
+}
+.modal-panel-share-studio .card-customiser-modal {
+  padding: 18px 20px !important;
+  border-radius: 14px !important;
+  border: 1px solid rgba(25, 31, 40, 0.09) !important;
+  background: #FFFFFF !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 16px !important;
+}
+.modal-panel-share-studio .customiser-group {
+  gap: 7px !important;
+}
+.modal-panel-share-studio .customiser-group-label {
+  font-size: 0.7rem !important;
+  letter-spacing: 0.09em !important;
+  color: #6B7684 !important;
+  font-weight: 600 !important;
+}
+.modal-panel-share-studio .card-layout-tabs {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  width: 100% !important;
+  padding: 3px !important;
+  border-radius: 9px !important;
+  background: #F4F3EF !important;
+  gap: 3px !important;
+}
+.modal-panel-share-studio .layout-tab-btn {
+  min-height: 38px !important;
+  padding: 6px 6px !important;
+  font-size: 0.8rem !important;
+  line-height: 1.2 !important;
+  border-radius: 7px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+}
+.modal-panel-share-studio .card-variant-row {
+  background: #F4F3EF !important;
+  border-radius: 9px !important;
+  padding: 3px !important;
+  gap: 3px !important;
+}
+.modal-panel-share-studio .variant-seg-btn {
+  min-height: 34px !important;
+  padding: 6px 14px !important;
+  border-radius: 7px !important;
+  font-size: 0.8125rem !important;
+}
+.modal-panel-share-studio .card-customiser-top {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: flex-end !important;
+  justify-content: flex-start !important;
+  gap: 16px 22px !important;
+  width: 100% !important;
+}
+.modal-panel-share-studio .card-format-tabs {
+  height: 40px !important;
+  background: #F4F3EF !important;
+  border: 1px solid rgba(25, 31, 40, 0.06) !important;
+  border-radius: 9px !important;
+  padding: 3px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 3px !important;
+}
+.modal-panel-share-studio .card-format-btn {
+  height: 32px !important;
+  padding: 0 13px !important;
+  border-radius: 7px !important;
+  font-size: 0.8125rem !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  white-space: nowrap !important;
+}
+.modal-panel-share-studio .card-color-dots {
+  height: 40px !important;
+  background: #F4F3EF !important;
+  border: 1px solid rgba(25, 31, 40, 0.06) !important;
+  border-radius: 9px !important;
+  padding: 0 10px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+
+/* Razor-sharp full-width aligned action buttons */
+.modal-panel-share-studio .modal-actions {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+  width: 100% !important;
+  margin-top: auto !important;
+}
+.modal-panel-share-studio .card-actions.card-actions-pair {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+  width: 100% !important;
+  margin: 0 !important;
+}
+.modal-panel-share-studio .card-actions.card-actions-pair .btn-primary {
+  width: 100% !important;
+  min-height: 46px !important;
+  padding: 10px 14px !important;
+  border-radius: 10px !important;
+  font-size: 0.85rem !important;
+  line-height: 1.25 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+}
+.modal-panel-share-studio .modal-download-row {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  width: 100% !important;
+  margin: 0 !important;
+}
+.modal-panel-share-studio .modal-download-row .btn-secondary {
+  width: 100% !important;
+  min-height: 40px !important;
+  padding: 8px 10px !important;
+  border-radius: 9px !important;
+  font-size: 0.8125rem !important;
+  white-space: nowrap !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+@media (max-width: 780px) {
+  .modal-panel-share-studio .share-studio-grid {
+    grid-template-columns: 1fr !important;
+    gap: 14px !important;
+  }
+  .modal-panel-share-studio .share-studio-preview {
+    min-height: 240px !important;
+    padding: 12px !important;
+  }
+  .modal-panel-share-studio .card-actions.card-actions-pair {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* Subtle visibility bump for hero back repeating ACHK loop watermark */
+.hero-back-pattern {
+  opacity: 0.13 !important;
+}
+.hero-pass-card.is-theme-dusk .hero-back-pattern {
+  opacity: 0.135 !important;
+}
+.hero-pass-card.is-theme-golden .hero-back-pattern {
+  opacity: 0.14 !important;
+}
+.hero-pass-card.is-theme-obsidian .hero-back-pattern {
+  opacity: 0.12 !important;
+}
+
+/* Intentional clause line break on manifesto quote (EN & ZH) */
+.manifesto-quote {
+  white-space: pre-line !important;
+  text-wrap: balance;
 }
