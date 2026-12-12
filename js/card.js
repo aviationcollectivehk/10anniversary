@@ -20,7 +20,7 @@
   var LAYOUTS = ['boarding', 'passport', 'postcard', 'luggage'];
   var LAYOUT_VARIANTS = {
     boarding: ['wallet', 'archival'],
-    passport: ['stamp', 'sticker', 'schengen', 'schengen_exit', 'maldives', 'adelaide'],
+    passport: ['stamp', 'sticker', 'schengen', 'schengen_exit', 'maldives', 'adelaide', 'uk', 'us', 'au'],
     postcard: ['vintage', 'minimal'],
     luggage: ['minimal', 'airport']
   };
@@ -339,6 +339,65 @@
     if (cityObj && String(cityObj.code || '').toUpperCase() === 'ADL') return true;
     var destRaw = String(dot.destination || '').toLowerCase();
     return destRaw.indexOf('adelaide') !== -1 || destRaw.indexOf('parafield') !== -1 || destRaw.indexOf('阿德萊德') !== -1;
+  }
+
+  var UK_IATA_CODES = {
+    LHR: true, LGW: true, STN: true, LTN: true, LCY: true, LON: true,
+    MAN: true, EDI: true, BHX: true, BRS: true, GLA: true, BFS: true, NCL: true, LPL: true, ABZ: true, CWL: true
+  };
+  function isUkDestination(dot) {
+    if (!dot) return false;
+    var code = String(dot.destinationCode || '').trim().toUpperCase();
+    if (code && UK_IATA_CODES[code]) return true;
+    var citiesMod = global.ACHK_CITIES;
+    var cityObj = citiesMod && citiesMod.findCity ? citiesMod.findCity(dot.destinationCode || dot.destination) : null;
+    if (cityObj) {
+      if (cityObj.code && UK_IATA_CODES[String(cityObj.code).toUpperCase()]) return true;
+      var reg = String(cityObj.region || '').toLowerCase();
+      if (reg.indexOf('united kingdom') !== -1) return true;
+    }
+    var destRaw = String(dot.destination || '').toLowerCase();
+    return destRaw.indexOf('united kingdom') !== -1 || destRaw.indexOf('london') !== -1 || destRaw.indexOf('heathrow') !== -1 || destRaw.indexOf('英國') !== -1;
+  }
+
+  var US_IATA_CODES = {
+    JFK: true, EWR: true, LGA: true, NYC: true, BOS: true, LAX: true, SFO: true, SEA: true, ORD: true, MDW: true,
+    DFW: true, DAL: true, IAD: true, DCA: true, ATL: true, MIA: true, HNL: true, BWI: true, PHL: true, CLT: true,
+    MCO: true, FLL: true, TPA: true, IAH: true, HOU: true, DEN: true, PHX: true, LAS: true, SAN: true, PDX: true,
+    MSP: true, DTW: true, SLC: true, AUS: true, BNA: true, RDU: true, MSY: true, STL: true, MCI: true, SJC: true,
+    OAK: true, SNA: true, SMF: true, IND: true, CMH: true, CVG: true, PIT: true, CLE: true, SAT: true, ANC: true, OGG: true
+  };
+  function isUsDestination(dot) {
+    if (!dot) return false;
+    var code = String(dot.destinationCode || '').trim().toUpperCase();
+    if (code && US_IATA_CODES[code]) return true;
+    var citiesMod = global.ACHK_CITIES;
+    var cityObj = citiesMod && citiesMod.findCity ? citiesMod.findCity(dot.destinationCode || dot.destination) : null;
+    if (cityObj) {
+      if (cityObj.code && US_IATA_CODES[String(cityObj.code).toUpperCase()]) return true;
+      var reg = String(cityObj.region || '').toLowerCase();
+      if (reg.indexOf('united states') !== -1) return true;
+    }
+    var destRaw = String(dot.destination || '').toLowerCase();
+    return destRaw.indexOf('united states') !== -1 || destRaw.indexOf('usa') !== -1 || destRaw.indexOf('美國') !== -1;
+  }
+
+  var AU_IATA_CODES = {
+    SYD: true, MEL: true, BNE: true, PER: true, ADL: true, CBR: true, OOL: true, CNS: true, HBA: true, DRW: true, AVV: true, TSV: true
+  };
+  function isAuDestination(dot) {
+    if (!dot) return false;
+    var code = String(dot.destinationCode || '').trim().toUpperCase();
+    if (code && AU_IATA_CODES[code]) return true;
+    var citiesMod = global.ACHK_CITIES;
+    var cityObj = citiesMod && citiesMod.findCity ? citiesMod.findCity(dot.destinationCode || dot.destination) : null;
+    if (cityObj) {
+      if (cityObj.code && AU_IATA_CODES[String(cityObj.code).toUpperCase()]) return true;
+      var reg = String(cityObj.region || '').toLowerCase();
+      if (reg.indexOf('australia') !== -1) return true;
+    }
+    var destRaw = String(dot.destination || '').toLowerCase();
+    return destRaw.indexOf('australia') !== -1 || destRaw.indexOf('澳洲') !== -1;
   }
 
 
@@ -965,7 +1024,7 @@
       HNL: 'honolulu', LAS: 'lasvegas',
       YYZ: 'toronto', YVR: 'vancouver', YYC: 'calgary', YUL: 'montreal',
       GIG: 'rio', LIM: 'lima', MEX: 'mexicocity', CUN: 'cancun',
-      EZE: 'buenosaires', AEP: 'buenosaires'
+      EZE: 'buenosaires', AEP: 'buenosaires', SXM: 'sintmaarten'
     };
     return map[c] || 'window';
   }
@@ -1078,7 +1137,7 @@
     ctx.restore();
   }
 
-  function drawCitySilhouette(ctx, x, y, w, h, code, color, cutColor) {
+  function drawCitySilhouette(ctx, x, y, w, h, code, color, cutColor, yearStr) {
     var key = getCitySilhouetteKey(code);
     ctx.save();
     ctx.beginPath();
@@ -1164,6 +1223,48 @@
 
       /* Harbourfront mid-rise */
       ctx.fillRect(54, -68, 22, 68);
+
+      /* Easter egg: Betsy (VR-HDB, Douglas DC-3) over Hong Kong on every 5-year milestone since 1946 (1946, 1951 ... 2016, 2021, 2026) */
+      var hkYr = parseInt(yearStr, 10);
+      if (hkYr >= 1946 && (hkYr - 1946) % 5 === 0) {
+        ctx.save();
+        ctx.translate(128, -138);
+        ctx.rotate(0.05);
+        ctx.scale(0.92, 0.92);
+        /* Classic Douglas DC-3 fuselage & broad rounded vertical tail fin (facing left, matching iconic photo) */
+        ctx.beginPath();
+        ctx.moveTo(-64, 3);
+        ctx.quadraticCurveTo(-65, -4, -55, -7);
+        ctx.lineTo(-47, -14);
+        ctx.quadraticCurveTo(-24, -17, 26, -13);
+        ctx.lineTo(44, -12);
+        ctx.quadraticCurveTo(52, -32, 60, -34);
+        ctx.quadraticCurveTo(68, -34, 67, -10);
+        ctx.lineTo(74, -4);
+        ctx.lineTo(66, 2);
+        ctx.quadraticCurveTo(26, 7, -20, 8);
+        ctx.quadraticCurveTo(-52, 8, -64, 3);
+        ctx.closePath();
+        ctx.fill();
+        /* Radial piston engine cowling + tucked main wheel + swept wing + tailwheel */
+        ctx.fillRect(-44, 4, 16, 9);
+        ctx.beginPath(); ctx.arc(-32, 14, 3.8, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(-28, 7); ctx.lineTo(14, 13); ctx.lineTo(22, 9); ctx.lineTo(-10, 4); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.arc(54, 7, 2.2, 0, Math.PI * 2); ctx.fill();
+        /* Spinning propeller disc blur */
+        ctx.save(); ctx.globalAlpha = 0.55; ctx.fillRect(-47, -7, 2.2, 26); ctx.restore();
+        /* Cockpit windshield + square DC-3 cabin windows + subtle VR-HDB registration cutout */
+        ctx.fillStyle = cutColor || 'rgba(255,255,255,0.65)';
+        ctx.beginPath(); ctx.moveTo(-53, -6); ctx.lineTo(-46, -12); ctx.lineTo(-42, -12); ctx.lineTo(-42, -6); ctx.closePath(); ctx.fill();
+        for (var dw = 0; dw < 7; dw++) {
+          ctx.fillRect(-30 + dw * 7.5, -7, 4.4, 4.2);
+        }
+        ctx.font = '700 6.5px "Inter", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('VR-HDB', 40, 0);
+        ctx.fillStyle = color;
+        ctx.restore();
+      }
 
       /* Hong Kong Observation Wheel (waterfront Ferris wheel) */
       ctx.save();
@@ -2197,6 +2298,15 @@
       ctx.beginPath(); ctx.moveTo(-42, -6); ctx.quadraticCurveTo(-18, -72, -26, -124); ctx.lineTo(-10, -124); ctx.quadraticCurveTo(-18, -72, 6, -6); ctx.closePath(); ctx.fill();
       ctx.beginPath(); ctx.ellipse(-18, -130, 44, 10, 0, 0, Math.PI * 2); ctx.fill();
       ctx.fillRect(-20, -172, 4, 42);
+      /* Subtle Boeing widebody delivery-flight silhouette climbing past Mt Rainier */
+      ctx.save();
+      ctx.translate(116, -144);
+      ctx.rotate(-0.24);
+      ctx.beginPath();
+      ctx.moveTo(46, 0); ctx.quadraticCurveTo(28, -6, -34, -5); ctx.lineTo(-46, -20); ctx.lineTo(-52, -20); ctx.lineTo(-44, -3);
+      ctx.lineTo(-48, 4); ctx.quadraticCurveTo(-12, 6, 46, 4); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(10, 2); ctx.lineTo(-16, 15); ctx.lineTo(-22, 13); ctx.lineTo(-4, 2); ctx.closePath(); ctx.fill();
+      ctx.restore();
       _silWater(ctx, -4, cutColor);
     } else if (key === 'chicago') {
       /* Chicago: Willis (Sears) Tower twin antennas + John Hancock X-bracing + Lake Michigan */
@@ -2314,6 +2424,66 @@
       ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(92, -22); ctx.lineTo(148, -126); ctx.stroke();
       ctx.lineWidth = 1.4;
       [34, 54, 74].forEach(function (bx) { ctx.beginPath(); ctx.moveTo(144, -120); ctx.lineTo(bx, -22); ctx.stroke(); });
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'toulouse') {
+      /* Toulouse (Airbus Blagnac): Widebody jet climbing over Blagnac final-assembly hangar & Garonne Pont Neuf arches */
+      ctx.fillRect(-232, -34, 464, 28);
+      ctx.fillStyle = cutColor;
+      [-172, -104, -36, 32, 100, 168].forEach(function (ax) {
+        ctx.beginPath(); ctx.arc(ax, -6, 22, Math.PI, 0); ctx.fill();
+      });
+      ctx.fillStyle = color;
+      /* Wide arched Airbus assembly hangar silhouette on left */
+      ctx.save(); ctx.globalAlpha = 0.56;
+      ctx.beginPath(); ctx.moveTo(-214, -34); ctx.lineTo(-214, -68); ctx.quadraticCurveTo(-136, -90, -58, -68); ctx.lineTo(-58, -34); ctx.closePath(); ctx.fill();
+      ctx.restore();
+      /* Sleek Airbus widebody jet climbing cleanly toward upper-right */
+      ctx.save();
+      ctx.translate(34, -116);
+      ctx.rotate(-0.20);
+      ctx.beginPath();
+      ctx.moveTo(88, 0); ctx.quadraticCurveTo(56, -12, -56, -10);
+      ctx.lineTo(-78, -42); ctx.lineTo(-92, -42); ctx.lineTo(-76, -6);
+      ctx.lineTo(-84, 6); ctx.quadraticCurveTo(-16, 12, 88, 7); ctx.closePath(); ctx.fill();
+      /* Swept wing + sharklet + underwing engine nacelle */
+      ctx.beginPath(); ctx.moveTo(22, 6); ctx.lineTo(-28, 30); ctx.lineTo(-40, 27); ctx.lineTo(-8, 6); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(4, 16, 12, 5.5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'sintmaarten') {
+      /* Sint Maarten (SXM Maho Beach): Widebody jet skimming low over the perimeter fence, beach palms & Caribbean waves */
+      /* Airport perimeter fence posts & rail */
+      ctx.fillRect(-220, -34, 440, 3);
+      ctx.fillRect(-220, -20, 440, 2);
+      for (var fx = -206; fx <= 206; fx += 28) {
+        ctx.fillRect(fx, -38, 3, 32);
+      }
+      _silPalm(ctx, -184, -6, 72, -16);
+      _silPalm(ctx, 182, -6, 68, 16);
+      /* Iconic low-pass widebody jet on final approach right above the fence */
+      ctx.save();
+      ctx.translate(4, -92);
+      ctx.rotate(0.05);
+      /* Front-3/4 widebody fuselage, huge swept wings, twin engines & tail */
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 20, 18, 0, 0, Math.PI * 2);
+      ctx.fill();
+      /* Vertical tail fin */
+      ctx.beginPath();
+      ctx.moveTo(-4, -16); ctx.lineTo(-10, -56); ctx.lineTo(4, -56); ctx.lineTo(8, -16); ctx.closePath(); ctx.fill();
+      /* Horizontal tailplane */
+      ctx.beginPath();
+      ctx.moveTo(-48, -10); ctx.lineTo(48, -10); ctx.lineTo(36, -4); ctx.lineTo(-36, -4); ctx.closePath(); ctx.fill();
+      /* Swept main wings with upturned winglets */
+      ctx.beginPath();
+      ctx.moveTo(-16, 2); ctx.lineTo(-142, -10); ctx.lineTo(-152, -24); ctx.lineTo(-145, -25); ctx.lineTo(-136, -5); ctx.lineTo(-14, 11);
+      ctx.lineTo(14, 11); ctx.lineTo(136, -5); ctx.lineTo(145, -25); ctx.lineTo(152, -24); ctx.lineTo(142, -10); ctx.lineTo(16, 2);
+      ctx.closePath(); ctx.fill();
+      /* Twin underwing engines + deployed landing gear */
+      ctx.beginPath(); ctx.ellipse(-52, 12, 12, 10, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(52, 12, 12, 10, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillRect(-2, 16, 4, 16); ctx.fillRect(-24, 10, 3, 20); ctx.fillRect(21, 10, 3, 20);
+      ctx.restore();
       _silWater(ctx, -4, cutColor);
     } else if (key === 'adelaide') {
       /* Adelaide (FTA / Parafield): Cadet training aircraft climbing over Adelaide Hills & Parafield runway/tower */
@@ -2677,7 +2847,7 @@
     ctx.fillStyle = skyGrad;
     ctx.fillRect(cardX + 1, skyTopY, cardW - 2, skyH);
 
-    drawCitySilhouette(ctx, cardX + 1, skyTopY, cardW - 2, skyH, info.destCode, theme.silhouette, theme.silhouetteCut);
+    drawCitySilhouette(ctx, cardX + 1, skyTopY, cardW - 2, skyH, info.destCode, theme.silhouette, theme.silhouetteCut, info.yearStr);
 
     ctx.strokeStyle = theme.divider;
     ctx.lineWidth = 1.2;
@@ -2834,7 +3004,7 @@
     skyGrad.addColorStop(1, theme.skyBot);
     ctx.fillStyle = skyGrad;
     ctx.fillRect(cardX, routeBandY, cardW, routeBandH);
-    drawCitySilhouette(ctx, cardX, routeBandY, cardW, routeBandH, info.destCode, theme.silhouette, theme.silhouetteCut);
+    drawCitySilhouette(ctx, cardX, routeBandY, cardW, routeBandH, info.destCode, theme.silhouette, theme.silhouetteCut, info.yearStr);
     ctx.restore();
 
     var codeY = routeBandY + (isStory ? 120 : 94);
@@ -3179,7 +3349,7 @@
     ctx.fillStyle = artGrad;
     ctx.fillRect(artX, artY, artW, artH);
 
-    drawCitySilhouette(ctx, artX, artY, artW, artH, info.destCode, theme.silhouette, theme.silhouetteCut);
+    drawCitySilhouette(ctx, artX, artY, artW, artH, info.destCode, theme.silhouette, theme.silhouetteCut, info.yearStr);
 
     var useLightLogo = theme.isDarkCard;
     var logoImg = useLightLogo ? (assets.logoWhite || assets.logoColoured) : assets.logoColoured;
@@ -3353,7 +3523,7 @@
     ctx.strokeRect(cardX + innerPad, iataBoxY, contentW, iataBoxH);
     ctx.beginPath(); ctx.rect(cardX + innerPad, iataBoxY, contentW, iataBoxH); ctx.clip();
 
-    drawCitySilhouette(ctx, cardX + innerPad, iataBoxY + 20, contentW, iataBoxH - 20, info.destCode, theme.silhouette, theme.passBg);
+    drawCitySilhouette(ctx, cardX + innerPad, iataBoxY + 20, contentW, iataBoxH - 20, info.destCode, theme.silhouette, theme.passBg, info.yearStr);
 
     ctx.textAlign = 'left';
     ctx.fillStyle = theme.mutedInk;
@@ -3497,7 +3667,7 @@
     var heroTop = curY + (isStory ? 84 : 68);
     var heroH = isStory ? 270 : 210;
 
-    drawCitySilhouette(ctx, cardX + 22, heroTop, cardW - 44, heroH, info.destCode, theme.silhouette, theme.silhouetteCut);
+    drawCitySilhouette(ctx, cardX + 22, heroTop, cardW - 44, heroH, info.destCode, theme.silhouette, theme.silhouetteCut, info.yearStr);
 
     if ((stampVariant === 'schengen' && info.schengenCode) || (stampVariant === 'schengen_exit' && info.schengenOriginCode)) {
       /* Authentic Two-Tone Schengen Area Entry (sharp corners, -> in) or Exit (rounded corners, <- out) Stamp */
@@ -3874,6 +4044,203 @@
       ctx.font = '700 9px ' + fontSans;
       ctx.fillText('CADET FLIGHT LOG', 0, 38);
       ctx.restore();
+    } else if (stampVariant === 'uk' && info.isUk) {
+      /* Authentic UK Immigration Officer Double-Border Stamp + No Recourse to Public Funds Endorsement */
+      ctx.save();
+      var ukx = cardX + cardW - innerPad - 108;
+      var uky = heroTop + (isStory ? 96 : 78);
+      ctx.translate(ukx, uky);
+      ctx.rotate(-0.07);
+
+      var ukInk = theme.isDarkCard ? 'rgba(232, 240, 248, 0.90)' : 'rgba(24, 28, 34, 0.88)';
+      var sw = 204, sh = 114, hx = sw / 2, hy = sh / 2;
+
+      // Outer solid rounded rectangle + inner dashed rounded rectangle
+      ctx.strokeStyle = ukInk;
+      ctx.lineWidth = 3.2;
+      drawRoundedRectPath(ctx, -hx, -hy, sw, sh, 16);
+      ctx.stroke();
+
+      ctx.lineWidth = 2.0;
+      ctx.setLineDash([6, 4]);
+      drawRoundedRectPath(ctx, -hx + 8, -hy + 8, sw - 16, sh - 16, 11);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // IMMIGRATION OFFICER + stars + officer number (1016) + date + port
+      ctx.fillStyle = ukInk;
+      ctx.textAlign = 'center';
+      ctx.font = '800 13px ' + fontSans;
+      ctx.fillText('IMMIGRATION OFFICER', 0, -hy + 31);
+
+      ctx.font = '700 13.5px ' + fontSans;
+      ctx.fillText('★  (1016)  ★', 0, -hy + 50);
+
+      var ukMonths = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+      var ukM = info.monthStr ? (parseInt(info.monthStr, 10) - 1) : -1;
+      var ukDate = (ukM >= 0 && ukM < 12)
+        ? ('10 ' + ukMonths[ukM] + ' ' + String(info.yearStr || '2026'))
+        : ('10 · ' + String(info.yearStr || '2026'));
+      ctx.font = '800 18px ' + fontSans;
+      ctx.fillText(ukDate, 0, -hy + 74);
+
+      var ukPortMap = { LHR: 'HEATHROW (3)', LGW: 'GATWICK', STN: 'STANSTED', LTN: 'LUTON', LCY: 'LONDON CITY' };
+      var ukPort = ukPortMap[info.destCode] || String((info.destCity || info.destCode || 'HEATHROW').toUpperCase()).slice(0, 14);
+      ctx.font = '800 12.5px ' + fontSans;
+      ctx.fillText(ukPort, 0, -hy + 96);
+
+      // Iconic UK Endorsement right underneath: Leave to Enter / No Recourse to Public Funds
+      var endY = hy + 12;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(-hx + 2, endY);
+      ctx.lineTo(hx - 2, endY);
+      ctx.stroke();
+      ctx.font = '700 8.5px ' + fontSans;
+      ctx.fillText('LEAVE TO ENTER FOR SIX MONTHS:', 0, endY + 12);
+      ctx.fillText('EMPLOYMENT AND RECOURSE TO', 0, endY + 23);
+      ctx.fillText('PUBLIC FUNDS PROHIBITED', 0, endY + 34);
+      ctx.restore();
+    } else if (stampVariant === 'us' && info.isUs) {
+      /* Authentic US CBP Royal-Blue Oval Admission Stamp + Bold Red Date */
+      ctx.save();
+      var usx = cardX + cardW - innerPad - 108;
+      var usy = heroTop + (isStory ? 104 : 86);
+      ctx.translate(usx, usy);
+      ctx.rotate(-0.08);
+
+      var usBlue = theme.isDarkCard ? 'rgba(148, 194, 255, 0.92)' : 'rgba(34, 84, 166, 0.88)';
+      var usRed = theme.isDarkCard ? 'rgba(244, 122, 112, 0.94)' : 'rgba(196, 52, 44, 0.90)';
+      var rx = 104, ry = 70;
+
+      // Open-bottom oval arc flanked by two 5-point stars
+      ctx.strokeStyle = usBlue;
+      ctx.lineWidth = 3.0;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rx, ry, 0, 0.72 * Math.PI, 2.28 * Math.PI);
+      ctx.stroke();
+
+      // Flanking bottom stars
+      ctx.fillStyle = usBlue;
+      ctx.font = '700 13px ' + fontSans;
+      ctx.textAlign = 'center';
+      ctx.fillText('★', -rx * 0.66, ry * 0.78);
+      ctx.fillText('★', rx * 0.66, ry * 0.78);
+
+      // Top curved arc header: U.S. CUSTOMS AND BORDER PROTECTION
+      var usArcStr = 'DEPT. OF HOMELAND SECURITY • U.S. CUSTOMS & BORDER';
+      ctx.save();
+      ctx.fillStyle = usBlue;
+      ctx.font = '700 8.2px ' + fontSans;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      var arcSpan = 2.55;
+      for (var ui = 0; ui < usArcStr.length; ui++) {
+        var frac = ui / Math.max(1, usArcStr.length - 1);
+        var theta = -Math.PI / 2 - arcSpan / 2 + frac * arcSpan;
+        var px = Math.cos(theta) * (rx - 10);
+        var py = Math.sin(theta) * (ry - 10);
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.rotate(theta + Math.PI / 2);
+        ctx.fillText(usArcStr[ui], 0, 0);
+        ctx.restore();
+      }
+      ctx.restore();
+
+      // ADMITTED + Port code
+      ctx.fillStyle = usBlue;
+      ctx.textAlign = 'center';
+      ctx.font = '800 17px ' + fontSans;
+      ctx.fillText('ADMITTED', 0, -24);
+      ctx.font = '800 12.5px ' + fontSans;
+      ctx.fillText(info.destCode || 'USA', 0, -9);
+
+      // Side vertical officer codes
+      ctx.save();
+      ctx.font = '700 10px ' + fontSans;
+      ctx.save(); ctx.translate(-74, 4); ctx.rotate(-Math.PI / 2); ctx.fillText('10', 0, 0); ctx.restore();
+      ctx.save(); ctx.translate(74, 4); ctx.rotate(-Math.PI / 2); ctx.fillText('1016', 0, 0); ctx.restore();
+      ctx.restore();
+
+      // Bold Red-ink Date
+      var usMonths = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+      var usM = info.monthStr ? (parseInt(info.monthStr, 10) - 1) : -1;
+      var usDate = (usM >= 0 && usM < 12)
+        ? (usMonths[usM] + ' 10 ' + String(info.yearStr || '2026'))
+        : ('10 · ' + String(info.yearStr || '2026'));
+      ctx.fillStyle = usRed;
+      ctx.font = '800 20px ' + fontSans;
+      ctx.fillText(usDate, 0, 15);
+
+      // Bottom Class / Until lines
+      ctx.fillStyle = usBlue;
+      ctx.strokeStyle = usBlue;
+      ctx.lineWidth = 1.6;
+      ctx.textAlign = 'left';
+      ctx.font = '700 10.5px ' + fontSans;
+      ctx.fillText('Class', -56, 36);
+      ctx.fillText('Until', -56, 49);
+      ctx.beginPath();
+      ctx.moveTo(-24, 38); ctx.lineTo(54, 38);
+      ctx.moveTo(14, 24); ctx.lineTo(14, 50);
+      ctx.stroke();
+      ctx.restore();
+    } else if (stampVariant === 'au' && info.isAu) {
+      /* Authentic Australian Immigration Curved-Barrel Arrival Stamp */
+      ctx.save();
+      var aux = cardX + cardW - innerPad - 106;
+      var auy = heroTop + (isStory ? 104 : 86);
+      ctx.translate(aux, auy);
+      ctx.rotate(-0.09);
+
+      var auInk = theme.isDarkCard ? 'rgba(232, 240, 248, 0.90)' : 'rgba(26, 30, 36, 0.88)';
+
+      function traceBarrel(hw, hh, bow) {
+        ctx.beginPath();
+        ctx.moveTo(-hw, -hh);
+        ctx.quadraticCurveTo(0, -hh - bow, hw, -hh);
+        ctx.lineTo(hw, hh);
+        ctx.quadraticCurveTo(0, hh + bow, -hw, hh);
+        ctx.closePath();
+      }
+
+      // Outer barrel + inner barrel frame
+      ctx.strokeStyle = auInk;
+      ctx.lineWidth = 3.2;
+      traceBarrel(92, 48, 22);
+      ctx.stroke();
+
+      ctx.lineWidth = 1.6;
+      traceBarrel(66, 30, 14);
+      ctx.stroke();
+
+      // Top arched IMMIGRATION + Bottom arched AUSTRALIA
+      ctx.fillStyle = auInk;
+      ctx.textAlign = 'center';
+      ctx.font = '800 12.5px ' + fontSans;
+      ctx.fillText('IMMIGRATION', 0, -40);
+      ctx.font = '800 13px ' + fontSans;
+      ctx.fillText('AUSTRALIA', 0, 49);
+
+      // Inside: ARRIVED + Date + {CITY} AIRPORT + officer code
+      ctx.font = '700 11px ' + fontSans;
+      ctx.fillText('ARRIVED', 0, -18);
+
+      var auMonths = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+      var auM = info.monthStr ? (parseInt(info.monthStr, 10) - 1) : -1;
+      var auDate = (auM >= 0 && auM < 12)
+        ? ('10 ' + auMonths[auM] + ' ' + String(info.yearStr || '2026'))
+        : ('10 · ' + String(info.yearStr || '2026'));
+      ctx.font = '800 17px ' + fontSans;
+      ctx.fillText(auDate, 0, 2);
+
+      var auCity = String((info.destCity || info.destCode || 'SYDNEY').toUpperCase()).slice(0, 11);
+      ctx.font = '700 9.5px ' + fontSans;
+      ctx.fillText(auCity + ' AIRPORT', 0, 17);
+      ctx.font = '700 9px ' + fontSans;
+      ctx.fillText('1016A', 0, 28);
+      ctx.restore();
     } else {
     /* Tilted Ink Entry Stamp on top-right with varied authentic passport stamp shapes (seeded per story) */
     ctx.save();
@@ -4024,7 +4391,7 @@
     ctx.fillStyle = skyGrad;
     ctx.fillRect(cardX, topY, cardW, artH);
 
-    drawCitySilhouette(ctx, cardX + 24, topY + 60, cardW - 48, artH - 60, info.destCode, theme.silhouette, theme.silhouetteCut);
+    drawCitySilhouette(ctx, cardX + 24, topY + 60, cardW - 48, artH - 60, info.destCode, theme.silhouette, theme.silhouetteCut, info.yearStr);
 
     ctx.textAlign = 'left';
     ctx.fillStyle = theme.skyCityInk;
@@ -4304,6 +4671,9 @@
         schengenOriginCode: getSchengenOriginCode(dot),
         isMaldives: isMaldivesDestination(dot),
         isAdelaide: isAdelaideDestination(dot),
+        isUk: isUkDestination(dot),
+        isUs: isUsDestination(dot),
+        isAu: isAuDestination(dot),
         monthStr: dot.month ? String(dot.month).padStart(2, '0') : '',
         originCode: originCode,
         originCity: originCity,
@@ -4337,6 +4707,12 @@
           renderPassportPageStamp(ctx, W, H, info, renderTheme, assets, lang, isStory, fontSans, fontDisplay, 'maldives');
         } else if (opts.variant === 'adelaide' && info.isAdelaide) {
           renderPassportPageStamp(ctx, W, H, info, renderTheme, assets, lang, isStory, fontSans, fontDisplay, 'adelaide');
+        } else if (opts.variant === 'uk' && info.isUk) {
+          renderPassportPageStamp(ctx, W, H, info, renderTheme, assets, lang, isStory, fontSans, fontDisplay, 'uk');
+        } else if (opts.variant === 'us' && info.isUs) {
+          renderPassportPageStamp(ctx, W, H, info, renderTheme, assets, lang, isStory, fontSans, fontDisplay, 'us');
+        } else if (opts.variant === 'au' && info.isAu) {
+          renderPassportPageStamp(ctx, W, H, info, renderTheme, assets, lang, isStory, fontSans, fontDisplay, 'au');
         } else {
           renderPassportPageStamp(ctx, W, H, info, renderTheme, assets, lang, isStory, fontSans, fontDisplay, 'stamp');
         }
@@ -4533,6 +4909,9 @@
     getSchengenOriginCode: getSchengenOriginCode,
     isMaldivesDestination: isMaldivesDestination,
     isAdelaideDestination: isAdelaideDestination,
+    isUkDestination: isUkDestination,
+    isUsDestination: isUsDestination,
+    isAuDestination: isAuDestination,
     DEFAULT_VARIANTS: DEFAULT_VARIANTS,
     THEMES: THEMES,
     truncateStory: truncateStory,

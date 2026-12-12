@@ -1877,7 +1877,7 @@
 
   var VARIANT_LABELS = {
     boarding: { archival: 'variantBoardingArchival', wallet: 'variantBoardingWallet' },
-    passport: { stamp: 'variantPassportStamp', sticker: 'variantPassportSticker', schengen: 'variantPassportSchengen', schengen_exit: 'variantPassportSchengenExit', maldives: 'variantPassportMaldives', adelaide: 'variantPassportAdelaide' },
+    passport: { stamp: 'variantPassportStamp', sticker: 'variantPassportSticker', schengen: 'variantPassportSchengen', schengen_exit: 'variantPassportSchengenExit', maldives: 'variantPassportMaldives', adelaide: 'variantPassportAdelaide', uk: 'variantPassportUk', us: 'variantPassportUs', au: 'variantPassportAu' },
     postcard: { vintage: 'variantPostcardVintage', minimal: 'variantPostcardMinimal' },
     luggage: { minimal: 'variantLuggageMinimal', airport: 'variantLuggageAirport' }
   };
@@ -1887,6 +1887,9 @@
       if (cardMod.isSchengenDestination && cardMod.isSchengenDestination(dot)) return 'schengen';
       if (cardMod.isMaldivesDestination && cardMod.isMaldivesDestination(dot)) return 'maldives';
       if (cardMod.isAdelaideDestination && cardMod.isAdelaideDestination(dot)) return 'adelaide';
+      if (cardMod.isUkDestination && cardMod.isUkDestination(dot)) return 'uk';
+      if (cardMod.isUsDestination && cardMod.isUsDestination(dot)) return 'us';
+      if (cardMod.isAuDestination && cardMod.isAuDestination(dot)) return 'au';
       if (cardMod.isSchengenOrigin && cardMod.isSchengenOrigin(dot)) return 'schengen_exit';
     }
     var defs = (cardMod && cardMod.DEFAULT_VARIANTS) || { boarding: 'wallet', passport: 'stamp', postcard: 'vintage', luggage: 'minimal' };
@@ -1905,6 +1908,9 @@
     var isSchengenExit = Boolean(cardMod && cardMod.isSchengenOrigin && activeDot && cardMod.isSchengenOrigin(activeDot));
     var isMaldives = Boolean(cardMod && cardMod.isMaldivesDestination && activeDot && cardMod.isMaldivesDestination(activeDot));
     var isAdelaide = Boolean(cardMod && cardMod.isAdelaideDestination && activeDot && cardMod.isAdelaideDestination(activeDot));
+    var isUk = Boolean(cardMod && cardMod.isUkDestination && activeDot && cardMod.isUkDestination(activeDot));
+    var isUs = Boolean(cardMod && cardMod.isUsDestination && activeDot && cardMod.isUsDestination(activeDot));
+    var isAu = Boolean(cardMod && cardMod.isAuDestination && activeDot && cardMod.isAuDestination(activeDot));
     var rawVariants = (cardMod && cardMod.LAYOUT_VARIANTS && cardMod.LAYOUT_VARIANTS[lay]) || [getDefaultVariant(lay, activeDot)];
     var variants = rawVariants.filter(function (v) {
       if (lay === 'passport' && v === 'sticker') return isJapan;
@@ -1912,10 +1918,19 @@
       if (lay === 'passport' && v === 'schengen_exit') return isSchengenExit;
       if (lay === 'passport' && v === 'maldives') return isMaldives;
       if (lay === 'passport' && v === 'adelaide') return isAdelaide;
+      if (lay === 'passport' && v === 'uk') return isUk;
+      if (lay === 'passport' && v === 'us') return isUs;
+      if (lay === 'passport' && v === 'au') return isAu;
       return true;
     });
     if (lay === 'passport') {
-      var pref = isSchengen ? 'schengen' : (isMaldives ? 'maldives' : (isAdelaide ? 'adelaide' : (isSchengenExit ? 'schengen_exit' : '')));
+      var pref = isSchengen ? 'schengen'
+        : (isMaldives ? 'maldives'
+        : (isAdelaide ? 'adelaide'
+        : (isUk ? 'uk'
+        : (isUs ? 'us'
+        : (isAu ? 'au'
+        : (isSchengenExit ? 'schengen_exit' : ''))))));
       if (pref && variants.indexOf(pref) > 0) {
         variants = [pref].concat(variants.filter(function (v) { return v !== pref; }));
       }
@@ -1932,6 +1947,9 @@
     var schengenTag = t('schengenExclusiveTag') || (state.lang === 'zh-Hant' ? '神根限定' : 'SCHENGEN EXCLUSIVE');
     var maldivesTag = t('maldivesExclusiveTag') || (state.lang === 'zh-Hant' ? '馬爾代夫限定' : 'MALDIVES EXCLUSIVE');
     var adelaideTag = t('adelaideExclusiveTag') || (state.lang === 'zh-Hant' ? '阿德萊德限定' : 'ADL EXCLUSIVE');
+    var ukTag = t('ukExclusiveTag') || (state.lang === 'zh-Hant' ? '英國限定' : 'UK EXCLUSIVE');
+    var usTag = t('usExclusiveTag') || (state.lang === 'zh-Hant' ? '美國限定' : 'US EXCLUSIVE');
+    var auTag = t('auExclusiveTag') || (state.lang === 'zh-Hant' ? '澳洲限定' : 'AU EXCLUSIVE');
     row.innerHTML = variants.map(function (v) {
       var lbl = labelMap[v] ? t(labelMap[v]) : v;
       var badge = '';
@@ -1943,6 +1961,12 @@
         badge = ' <span class="variant-excl-badge">' + escapeHtml(maldivesTag) + '</span>';
       } else if (lay === 'passport' && v === 'adelaide') {
         badge = ' <span class="variant-excl-badge">' + escapeHtml(adelaideTag) + '</span>';
+      } else if (lay === 'passport' && v === 'uk') {
+        badge = ' <span class="variant-excl-badge">' + escapeHtml(ukTag) + '</span>';
+      } else if (lay === 'passport' && v === 'us') {
+        badge = ' <span class="variant-excl-badge">' + escapeHtml(usTag) + '</span>';
+      } else if (lay === 'passport' && v === 'au') {
+        badge = ' <span class="variant-excl-badge">' + escapeHtml(auTag) + '</span>';
       }
       return '<button type="button" class="variant-seg-btn' + (cur === v ? ' is-active' : '') + '" ' + attr + '="' + escapeHtml(v) + '"><span class="variant-seg-lbl">' + escapeHtml(lbl) + '</span>' + badge + '</button>';
     }).join('');
