@@ -60,45 +60,91 @@
       </div>
 
       <aside class="hero-mark-wrap" aria-label="Aviation Collective HK 10th Anniversary">
-        <div class="hero-pass-card is-theme-paper" id="heroPassCard">
-          <div class="hero-pass-sheen" aria-hidden="true"></div>
-          <div class="hero-pass-top">
-            <svg class="hero-pass-watermark" viewBox="0 0 360 120" fill="none" aria-hidden="true">
-              <path d="M-20 110 Q 150 -10 380 78" stroke="currentColor" stroke-width="1" stroke-dasharray="4 5" opacity="0.26"/>
-              <path d="M40 125 Q 200 24 390 102" stroke="currentColor" stroke-width="0.8" opacity="0.16"/>
-              <circle cx="298" cy="54" r="46" stroke="currentColor" stroke-width="0.7" stroke-dasharray="2 4" opacity="0.22"/>
-              <circle cx="298" cy="54" r="34" stroke="currentColor" stroke-width="0.8" opacity="0.24"/>
-              <circle cx="298" cy="54" r="22" stroke="currentColor" stroke-width="0.7" stroke-dasharray="3 3" opacity="0.28"/>
-            </svg>
-            <div class="hero-pass-brand">
-              <img src="assets/10-anni-white-cropped.png" alt="10" class="hero-pass-ten">
-              <div class="hero-pass-titles">
-                <p class="hero-pass-badge" data-i18n="heroAnniBadge">10TH ANNIVERSARY · EST. 2016</p>
-                <p class="hero-pass-caption" data-i18n="heroAnniCaption">Aviation Collective HK</p>
+        <div class="hero-ticket-scene" id="heroTicketScene">
+          <div class="hero-pass-card is-theme-paper" id="heroPassCard">
+            <!-- Front Face: Today's Paper -->
+            <div class="hero-pass-face hero-pass-front">
+              <div class="hero-pass-sheen" aria-hidden="true"></div>
+              <div class="hero-pass-top">
+                <svg class="hero-pass-watermark" viewBox="0 0 360 120" fill="none" aria-hidden="true">
+                  <path d="M-20 110 Q 150 -10 380 78" stroke="currentColor" stroke-width="1" stroke-dasharray="4 5" opacity="0.24"/>
+                  <path d="M40 125 Q 200 24 390 102" stroke="currentColor" stroke-width="0.8" opacity="0.14"/>
+                  <circle cx="298" cy="54" r="44" stroke="currentColor" stroke-width="0.7" stroke-dasharray="2 4" opacity="0.20"/>
+                  <circle cx="298" cy="54" r="30" stroke="currentColor" stroke-width="0.8" opacity="0.22"/>
+                </svg>
+                <div class="hero-pass-brand">
+                  <img src="assets/10-anni-white-cropped.png" alt="10" class="hero-pass-ten">
+                  <div class="hero-pass-titles">
+                    <p class="hero-pass-badge" data-i18n="heroAnniBadge">10TH ANNIVERSARY · EST. 2016</p>
+                    <p class="hero-pass-caption" data-i18n="heroAnniCaption">Aviation Collective HK</p>
+                  </div>
+                </div>
+              </div>
+              <div class="hero-pass-perf" aria-hidden="true"></div>
+              <div class="hero-featured-excerpt" id="heroSpecimenCard">
+                <div class="hero-featured-head">
+                  <span class="specimen-tag" id="specimenTag" data-i18n="specimenTodayBadge">TODAY'S PAPER</span>
+                  <span class="hero-featured-meta" id="specimenMeta" data-i18n="specimenMeta">2019 · First solo trip</span>
+                </div>
+                <p class="hero-featured-dest" id="specimenDest" data-i18n="specimenDest">Tokyo</p>
+                <p class="hero-featured-quote" id="specimenQuote" data-i18n="specimenQuote">"Window seat 42A, landing in rain after three years away."</p>
+                <div class="hero-featured-foot">
+                  <span class="hero-featured-route" id="specimenRouteCode">NRT · 2019</span>
+                  <span class="hero-drag-cue" data-i18n="heroDragCue">Drag to rotate</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Back Face: 10th Anniversary Archival Ticket Reverse -->
+            <div class="hero-pass-face hero-pass-back" aria-hidden="true">
+              <div class="hero-pass-sheen" aria-hidden="true"></div>
+              <div class="hero-back-inner">
+                <div class="hero-back-head">
+                  <span class="hero-back-eyebrow" data-i18n="heroBackEyebrow">COMMEMORATIVE ARCHIVE PASS</span>
+                  <span class="hero-back-serial">2016 · 2026</span>
+                </div>
+                <div class="hero-back-seal">
+                  <svg class="hero-back-rings" viewBox="0 0 180 180" fill="none" aria-hidden="true">
+                    <circle cx="90" cy="90" r="82" stroke="currentColor" stroke-width="1" stroke-dasharray="3 4" opacity="0.34"/>
+                    <circle cx="90" cy="90" r="68" stroke="currentColor" stroke-width="0.9" opacity="0.28"/>
+                    <circle cx="90" cy="90" r="54" stroke="currentColor" stroke-width="0.8" stroke-dasharray="2 3" opacity="0.24"/>
+                  </svg>
+                  <img src="assets/10-anni-aviation-blue-cropped.png" alt="10" class="hero-back-ten hero-back-ten-dark">
+                  <img src="assets/10-anni-white-cropped.png" alt="10" class="hero-back-ten hero-back-ten-light">
+                </div>
+                <p class="hero-back-title" data-i18n="heroTitle">Some Paper Still Travels</p>
+                <p class="hero-back-sub" data-i18n="heroAnniCaption">Aviation Collective HK</p>
+                <div class="hero-back-grid">
+                  <div>
+                    <span class="hero-back-lbl" data-i18n="heroBackIssuedLbl">EDITION</span>
+                    <span class="hero-back-val" data-i18n="heroBackIssuedVal">10th Year</span>
+                  </div>
+                  <div>
+                    <span class="hero-back-lbl" data-i18n="heroBackDateLbl">LAUNCH</span>
+                    <span class="hero-back-val">17 Dec 2026</span>
+                  </div>
+                  <div>
+                    <span class="hero-back-lbl" data-i18n="heroBackCapsuleLbl">CAPSULE</span>
+                    <span class="hero-back-val">Dec 2031</span>
+                  </div>
+                </div>
+                <div class="hero-back-barcode" aria-hidden="true"></div>
               </div>
             </div>
           </div>
-          <div class="hero-pass-perf" aria-hidden="true"></div>
-          <div class="hero-featured-excerpt" id="heroSpecimenCard">
-            <div class="hero-featured-head">
-              <span class="specimen-tag" id="specimenTag" data-i18n="specimenTodayBadge">TODAY'S PAPER</span>
-              <span class="hero-featured-meta" id="specimenMeta" data-i18n="specimenMeta">2019 · First solo trip</span>
-            </div>
-            <p class="hero-featured-dest" id="specimenDest" data-i18n="specimenDest">Tokyo</p>
-            <p class="hero-featured-quote" id="specimenQuote" data-i18n="specimenQuote">"Window seat 42A, landing in rain after three years away."</p>
-            <div class="hero-featured-foot">
-              <span class="hero-featured-route" id="specimenRouteCode">NRT · 2019</span>
-            </div>
-          </div>
         </div>
+
         <div class="hero-pass-controls">
-          <div class="hero-pass-themes" id="heroPassThemes" role="group" aria-label="Preview card finish">
-            <button type="button" class="hero-theme-dot dot-paper is-active" data-hero-theme="paper" aria-label="Cotton Paper" title="Cotton Paper"></button>
-            <button type="button" class="hero-theme-dot dot-dusk" data-hero-theme="dusk" aria-label="Aviation Azure" title="Aviation Azure"></button>
-            <button type="button" class="hero-theme-dot dot-golden" data-hero-theme="golden" aria-label="10th Year Foil" title="10th Year Foil"></button>
-            <button type="button" class="hero-theme-dot dot-obsidian" data-hero-theme="obsidian" aria-label="Obsidian" title="Obsidian"></button>
+          <div class="hero-pass-themes" id="heroPassThemes" role="group" aria-label="Paper stock">
+            <button type="button" class="hero-theme-dot dot-paper is-active" data-hero-theme="paper" aria-label="Archival Cream" title="Archival Cream"></button>
+            <button type="button" class="hero-theme-dot dot-dusk" data-hero-theme="dusk" aria-label="Airmail Blue" title="Airmail Blue"></button>
+            <button type="button" class="hero-theme-dot dot-golden" data-hero-theme="golden" aria-label="Kraft Paper" title="Kraft Paper"></button>
+            <button type="button" class="hero-theme-dot dot-obsidian" data-hero-theme="obsidian" aria-label="Charcoal Press" title="Charcoal Press"></button>
           </div>
-          <button type="button" id="specimenNextBtn" class="specimen-next-btn is-hidden" data-i18n="specimenNextBtn">Next memory</button>
+          <div class="hero-pass-action-group">
+            <button type="button" id="heroFlipBtn" class="hero-ctrl-btn" data-i18n="heroFlipBtn">Flip</button>
+            <button type="button" id="specimenNextBtn" class="hero-ctrl-btn specimen-next-btn is-hidden" data-i18n="specimenNextBtn">Next memory</button>
+          </div>
         </div>
       </aside>
     </section>
@@ -128,16 +174,10 @@
       </div>
     </section>
 
-    <!-- Editorial Manifesto Pull-Quote & Bespoke SVG Flight Divider -->
+    <!-- Quiet Archival Paper Statement -->
     <section class="manifesto-band" aria-label="Campaign statement">
-      <p class="manifesto-quote" data-i18n="manifestoQuote">Ten years of departures, homecomings, and the seats we still remember.</p>
-      <div class="flight-divider" aria-hidden="true">
-        <span class="flight-divider-node"></span>
-        <span class="flight-divider-line"></span>
-        <span class="flight-divider-diamond"></span>
-        <span class="flight-divider-line"></span>
-        <span class="flight-divider-node"></span>
-      </div>
+      <p class="manifesto-quote" data-i18n="manifestoQuote">Some journeys end at arrivals. Others stay folded in a drawer for years.</p>
+      <div class="paper-tear-rule" aria-hidden="true"></div>
     </section>
 
     <!-- Flexible Multimedia Slot -->
@@ -157,13 +197,11 @@
       </div>
 
       <div id="mapVisualWrap">
-      <div class="map-controls">
-        <div class="continent-scroll-wrap">
-          <div class="continent-group" id="continentButtons" role="group" aria-label="Regions"></div>
+      <div class="map-controls map-controls-compact">
+        <div class="region-select-wrap">
+          <select id="continentSelect" class="region-select-pill" aria-label="Region"></select>
         </div>
-        <div class="zoom-group" role="group" aria-label="Map view">
-          <button type="button" class="map-ctrl-btn" id="zoomResetBtn" data-i18n="zoomReset">Reset</button>
-        </div>
+        <button type="button" class="map-reset-pill" id="zoomResetBtn" data-i18n="zoomReset">Reset</button>
       </div>
 
       <div id="mapStage" class="map-stage"></div>
@@ -419,10 +457,10 @@
             <button type="button" id="postFmtFeedBtn" class="card-format-btn" data-i18n="cardFormatFeed">Feed (4:5)</button>
           </div>
           <div class="card-theme-row" id="postThemeRow" role="group" aria-label="Card finish">
-            <button type="button" class="theme-swatch-btn is-active" data-card-theme="paper"><span class="swatch-dot swatch-paper"></span><span data-i18n="themePaper">Cotton Paper</span></button>
-            <button type="button" class="theme-swatch-btn" data-card-theme="dusk"><span class="swatch-dot swatch-dusk"></span><span data-i18n="themeDusk">Aviation Azure</span></button>
-            <button type="button" class="theme-swatch-btn" data-card-theme="golden"><span class="swatch-dot swatch-golden"></span><span data-i18n="themeGolden">10th Year Foil</span></button>
-            <button type="button" class="theme-swatch-btn" data-card-theme="obsidian"><span class="swatch-dot swatch-obsidian"></span><span data-i18n="themeObsidian">Obsidian</span></button>
+            <button type="button" class="theme-swatch-btn is-active" data-card-theme="paper"><span class="swatch-dot swatch-paper"></span><span data-i18n="themePaper">Archival Cream</span></button>
+            <button type="button" class="theme-swatch-btn" data-card-theme="dusk"><span class="swatch-dot swatch-dusk"></span><span data-i18n="themeDusk">Airmail Blue</span></button>
+            <button type="button" class="theme-swatch-btn" data-card-theme="golden"><span class="swatch-dot swatch-golden"></span><span data-i18n="themeGolden">Kraft Paper</span></button>
+            <button type="button" class="theme-swatch-btn" data-card-theme="obsidian"><span class="swatch-dot swatch-obsidian"></span><span data-i18n="themeObsidian">Charcoal Press</span></button>
           </div>
           <canvas id="postSubmitCanvas" class="card-preview-canvas" width="1080" height="1920"></canvas>
           <div class="card-actions card-actions-pair">
@@ -531,10 +569,10 @@
         <button type="button" id="shareModalClose" class="btn-secondary" data-i18n="closePanel">Close</button>
       </div>
       <div class="card-theme-row" id="modalThemeRow" role="group" aria-label="Card finish">
-        <button type="button" class="theme-swatch-btn is-active" data-modal-theme="paper"><span class="swatch-dot swatch-paper"></span><span data-i18n="themePaper">Cotton Paper</span></button>
-        <button type="button" class="theme-swatch-btn" data-modal-theme="dusk"><span class="swatch-dot swatch-dusk"></span><span data-i18n="themeDusk">Aviation Azure</span></button>
-        <button type="button" class="theme-swatch-btn" data-modal-theme="golden"><span class="swatch-dot swatch-golden"></span><span data-i18n="themeGolden">10th Year Foil</span></button>
-        <button type="button" class="theme-swatch-btn" data-modal-theme="obsidian"><span class="swatch-dot swatch-obsidian"></span><span data-i18n="themeObsidian">Obsidian</span></button>
+        <button type="button" class="theme-swatch-btn is-active" data-modal-theme="paper"><span class="swatch-dot swatch-paper"></span><span data-i18n="themePaper">Archival Cream</span></button>
+        <button type="button" class="theme-swatch-btn" data-modal-theme="dusk"><span class="swatch-dot swatch-dusk"></span><span data-i18n="themeDusk">Airmail Blue</span></button>
+        <button type="button" class="theme-swatch-btn" data-modal-theme="golden"><span class="swatch-dot swatch-golden"></span><span data-i18n="themeGolden">Kraft Paper</span></button>
+        <button type="button" class="theme-swatch-btn" data-modal-theme="obsidian"><span class="swatch-dot swatch-obsidian"></span><span data-i18n="themeObsidian">Charcoal Press</span></button>
       </div>
       <img id="shareModalPreview" class="modal-preview-img" alt="Shareable travel card preview">
       <div class="modal-actions">

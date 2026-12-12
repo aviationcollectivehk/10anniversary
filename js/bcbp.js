@@ -484,7 +484,8 @@
       if (stopped || !res || res.status === 'no_barcode') return;
       if (res.status === 'ok') {
         stop();
-        if (cb.onSuccess) cb.onSuccess(res.data);
+        if (cb.onParsed) cb.onParsed(res);
+        else if (cb.onSuccess) cb.onSuccess(res.data);
       } else if (res.status === 'baggage_tag') {
         armNoDetectTimer();
         if (cb.onStatus) cb.onStatus('baggage_tag');

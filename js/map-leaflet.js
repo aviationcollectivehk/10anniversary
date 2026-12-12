@@ -131,12 +131,13 @@
 
         map.attributionControl.setPrefix('');
 
-        var tileLayer = global.L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+        var tileLayer = global.L.tileLayer('https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png', {
+          subdomains: 'abcd',
           minZoom: 1,
           maxZoom: 5,
           noWrap: true,
           bounds: [[-85, -180], [85, 180]],
-          attribution: 'Tiles &copy; Esri'
+          attribution: '&copy; OpenStreetMap &copy; CARTO'
         });
 
         tileLayer.on('tileerror', function () {

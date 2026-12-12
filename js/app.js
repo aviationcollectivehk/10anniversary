@@ -477,9 +477,19 @@
   }
 
   function renderContinentButtons() {
-    var wrap = document.getElementById('continentButtons');
+    var sel = document.getElementById('continentSelect');
     var labels = t('continents');
     var order = ['World', 'Asia', 'Europe', 'North America', 'Oceania', 'South America', 'Africa'];
+    if (sel) {
+      sel.innerHTML = order.map(function (key) {
+        var selected = state.activeContinent === key ? ' selected' : '';
+        return '<option value="' + escapeHtml(key) + '"' + selected + '>' + escapeHtml(labels[key] || key) + '</option>';
+      }).join('');
+      sel.value = state.activeContinent || 'World';
+      return;
+    }
+    var wrap = document.getElementById('continentButtons');
+    if (!wrap) return;
     wrap.innerHTML = order.map(function (key) {
       var active = state.activeContinent === key ? ' is-active' : '';
       return '<button type="button" class="region-pill' + active + '" data-continent="' + escapeHtml(key) + '">' + escapeHtml(labels[key] || key) + '</button>';
@@ -558,34 +568,32 @@
           '<button type="button" class="btn-link dot-paired-jump" data-jump-id="' + escapeHtml(companion.submissionId) + '">' + escapeHtml(jumpText) + '</button>' +
         '</div>';
     }
-    var cityInviteHtml = dot.destinationCode
-      ? (
-          '<div class="dot-city-invite-bar">' +
-            '<span class="dot-city-invite-prompt">' + escapeHtml(t('cardCityPromptLabel')(dest)) + '</span>' +
-            '<button type="button" class="btn-link dot-invite-city" data-prefill-city="' + escapeHtml(dot.destinationCode) + '">' + escapeHtml(t('cardAddCityLink')(dest)) + '</button>' +
-          '</div>'
-        )
-      : '';
+    var authorLabel = dot.displayName
+      ? '<span class="dot-author">' + escapeHtml(dot.displayName) + '</span>'
+      : '<span class="dot-author is-anon">' + escapeHtml(state.lang === 'zh-Hant' ? '匿名旅客' : 'Anonymous') + '</span>';
     return (
       '<article class="dot-entry' + (dot.featured ? ' is-featured-entry' : '') + '" id="dot-' + escapeHtml(dot.submissionId) + '" data-dot-id="' + escapeHtml(dot.submissionId) + '">' +
-        '<div class="dot-meta">' +
+        '<div class="dot-card-head">' +
+          '<div class="dot-card-place">' +
+            '<span class="dot-dest">' + escapeHtml(dest) + '</span>' +
+            '<span class="dot-reason-pill">' + escapeHtml(reason) + '</span>' +
+            featuredHtml +
+          '</div>' +
           '<span class="dot-stamp">' + escapeHtml(stampText) + '</span>' +
-          '<span class="dot-dest">' + escapeHtml(dest) + '</span>' +
-          '<span>' + escapeHtml(reason) + '</span>' +
-          featuredHtml +
         '</div>' +
         '<p class="dot-story">' + escapeHtml(story) + '</p>' +
-        (dot.howItFeelsNow ? '<p class="dot-feeling"><strong>' + escapeHtml(t('feelsNowLabel')) + '</strong> ' + escapeHtml(dot.howItFeelsNow) + '</p>' : '') +
+        (dot.howItFeelsNow
+          ? '<div class="dot-feeling-box"><span class="dot-feeling-lbl">' + escapeHtml(t('feelsNowLabel')) + '</span><p class="dot-feeling-text">' + escapeHtml(dot.howItFeelsNow) + '</p></div>'
+          : '') +
         pairedHtml +
         '<div class="dot-footer dot-footer-main">' +
-          nameHtml +
+          authorLabel +
           '<div class="dot-footer-actions">' +
-            '<button type="button" class="btn-link dot-quote-btn" data-quote-id="' + escapeHtml(dot.submissionId) + '">' + escapeHtml(t('cardQuoteBtn')) + '</button>' +
-            '<button type="button" class="btn-link dot-invite-friend" data-invite-id="' + escapeHtml(dot.submissionId) + '">' + escapeHtml(t('cardInviteShort')) + '</button>' +
-            '<button type="button" class="btn-link share-dot-btn" data-share-id="' + escapeHtml(dot.submissionId) + '">' + escapeHtml(t('shareBtn')) + '</button>' +
+            '<button type="button" class="dot-action-pill dot-quote-btn" data-quote-id="' + escapeHtml(dot.submissionId) + '">' + escapeHtml(t('cardQuoteBtn')) + '</button>' +
+            '<button type="button" class="dot-action-pill dot-invite-friend" data-invite-id="' + escapeHtml(dot.submissionId) + '">' + escapeHtml(t('cardInviteShort')) + '</button>' +
+            '<button type="button" class="dot-action-pill dot-action-share share-dot-btn" data-share-id="' + escapeHtml(dot.submissionId) + '">' + escapeHtml(t('shareBtn')) + '</button>' +
           '</div>' +
         '</div>' +
-        cityInviteHtml +
         '<div class="dot-inline-status" data-invite-status="' + escapeHtml(dot.submissionId) + '" aria-live="polite"></div>' +
       '</article>'
     );
@@ -1344,38 +1352,143 @@
 
   /* Validation helpers */
   var BLOCKED_EN_PATTERNS = [
-    /\b(?:fuck(?:ing|ed|er|ers|s)?|motherfuck(?:er|ers|ing)?|cunt(?:s)?|bitch(?:es|ing)?|cocksuck(?:er|ers|ing)?|blowjob(?:s)?|handjob(?:s)?|porn(?:ography)?|hentai|nigg(?:er|ers|a|as)|chink(?:s)?|faggot(?:s)?|retard(?:ed)?|rape(?:d|ist)?|kill\s+yourself|kys)\b/i,
-    /\b(?:liberate\s+hong\s*kong|revolution\s+of\s+our\s+times|five\s+demands|hong\s*kong\s+independence|free\s+hong\s*kong|stand\s+with\s+hong\s*kong|taiwan\s+independence|free\s+tibet|free\s+uyghur|tiananmen\s+(?:square\s+)?massacre|tank\s+man|xi\s+jinping|winnie\s+the\s+pooh|falun\s+gong|umbrella\s+(?:movement|revolution)|occupy\s+central|ccp)\b/i
+    /\b(?:f+u+c+k+(?:i+n+g+|e+d+|e+r+s?|s+)?|m+o+t+h+e+r+f+u+c+k+(?:e+r+s?|i+n+g+)?|c+u+n+t+s?|b+i+t+c+h+(?:e+s+|i+n+g+)?|s+h+i+t+(?:t+y+|t+i+n+g+|s+)?|c+o+c+k+s+u+c+k+(?:e+r+s?|i+n+g+)?|b+l+o+w+j+o+b+s?|h+a+n+d+j+o+b+s?|p+o+r+n+(?:o+g+r+a+p+h+y+)?|h+e+n+t+a+i+|n+i+g+g+(?:e+r+s?|a+s?)|c+h+i+n+k+s?|f+a+g+g+o+t+s?|r+e+t+a+r+d+(?:e+d+)?|r+a+p+e+(?:d+|i+s+t+)?|a+s+s+h+o+l+e+s?|k+i+l+l+\s+y+o+u+r+s+e+l+f+|kys|nmsl|dllm|diu\s*lei(?:\s*lo\s*mo)?|pok\s*gai|ham\s*ga\s*chan)\b/i,
+    /\b(?:liberate|free|stand\s*with|save|fight\s*for|reclaim)\s+(?:hong\s*kong|hkg|hk|tibet|uyghur|xinjiang)\b/i,
+    /\b(?:revolution\s*of\s*our\s*times|rev\s*of\s*our\s*times|glory\s*to\s*(?:hong\s*kong|hk)|gfhksdgm|gfhk)\b/i,
+    /\b(?:(?:five|5|v)\s*demands?|5d1l|fdnsnl|not\s*one\s*less)\b/i,
+    /\b(?:hong\s*kong|hk|taiwan|tw|tibet|xinjiang|uyghur|canton)\s+independence\b/i,
+    /\b(?:tiananmen\s*(?:square\s*)?(?:massacre|incident|protest|crackdown|1989|89|64)|june\s*(?:4th|4|fourth)\s*(?:1989|massacre|incident|tiananmen)|tank\s*man|8964|19890604|89\s*[\/\-.]\s*64)\b/i,
+    /\b(?:xi\s*jin\s*ping|xijinping|winnie\s*the\s*pooh|falun\s*gong|falun\s*dafa|umbrella\s*(?:movement|revolution)|occupy\s*central|white\s*paper\s*(?:movement|revolution|protest)|national\s*security\s*law|article\s*23|anti\s*extradition|ccp)\b/i
+  ];
+
+  var BLOCKED_COMPACT_EN = [
+    'fivedemands', '5demands', '5d1l', 'fdnsnl', 'notoneless',
+    'liberatehongkong', 'liberatehk', 'revolutionofourtimes', 'gfhksdgm',
+    'glorytohongkong', 'glorytohk', 'standwithhongkong', 'standwithhk',
+    'hongkongindependence', 'hkindependence', 'taiwanindependence', 'twindependence',
+    'freetibet', 'freeuyghur', 'freexinjiang', 'freehongkong',
+    'tiananmenmassacre', 'tiananmensquaremassacre', 'tankman', '8964', '19890604',
+    'xijinping', 'winniethepooh', 'falungong', 'falundafa',
+    'umbrellamovement', 'umbrellarevolution', 'occupycentral',
+    'nationalsecuritylaw', 'article23', 'antiextradition',
+    'motherfucker', 'cocksucker', 'killyourself', 'diuleilomo'
+  ];
+
+  var BLOCKED_CENSORED_PATTERNS = [
+    /\bf[\s*_.\-@#!?0-9]{1,3}c?k(?:ing|ed|er|ers|s)?\b/i,
+    /\bsh[\s*_.\-@#!1]{1,2}t(?:ty|ting|s)?\b/i,
+    /\bb[\s*_.\-@#!1]{1,2}tch(?:es|ing)?\b/i,
+    /\bc[\s*_.\-@#!?*]{1,2}nt(?:s)?\b/i,
+    /\bn[\s*_.\-@#!1]{1,2}gg(?:er|ers|a|as)\b/i,
+    /\bf[\s*_.\-@#!1]{1,2}ve\s*d[\s*_.\-@#3e]{1,2}m[\s*_.\-@#4a]{1,2}nds?\b/i
   ];
 
   var BLOCKED_CJK_TERMS = [
-    '屌', '撚', '柒', '鳩', '屄', '雞掰', '靠北', '操你', '草泥馬', '草泥马', '肏',
+    '屌', '撚', '柒', '鳩', '屄', '雞掰', '鸡掰', '靠北', '操你', '草泥馬', '草泥马', '肏',
     '幹你娘', '干你娘', '他媽的', '他妈的', '媽的逼', '妈的逼', '傻逼', '煞筆', '煞笔',
-    '死全家', '仆街', '咸家鏟', '冚家鏟', '含撚', '食屎', '色情', '約炮', '约炮', '裸聊', '支那',
-    '光復香港', '光复香港', '時代革命', '时代革命', '五大訴求', '五大诉求', '缺一不可',
+    '死全家', '全家死', '仆街', '咸家鏟', '冚家鏟', '含撚', '食屎', '色情', '約炮', '约炮', '裸聊', '支那',
+    '屌你', '叼你', '吊你', '頂你個肺', '顶你个肺', '收皮', '弱智', '腦殘', '脑残', '廢青', '废青', '廢老', '废老',
+    '光復香港', '光复香港', '光複香港', '時代革命', '时代革命', '光時', '光时',
+    '五大訴求', '五大诉求', '5大訴求', '5大诉求', '五訴求', '5訴求', '缺一不可', '缺1不可',
     '香港獨立', '香港独立', '港獨', '港独', '台灣獨立', '台湾独立', '台獨', '台独',
-    '藏獨', '藏独', '疆獨', '疆独', '反送中', '黑暴', '願榮光歸香港', '愿荣光归香港',
-    '八九六四', '六四事件', '天安門事件', '天安门事件', '天安門大屠殺', '天安门大屠杀',
-    '習近平', '习近平', '小熊維尼', '小熊维尼', '共產黨', '共产党', '中共',
-    '國安法', '国安法', '基本法23條', '基本法23条', '法輪功', '法轮功',
-    '白紙革命', '白纸革命', '雨傘運動', '雨伞运动', '雨傘革命', '雨伞革命',
-    '佔中', '占中', '黎智英', '黃之鋒', '黄之锋', '周庭', '林鄭', '林郑', '李家超'
+    '藏獨', '藏独', '疆獨', '疆独', '粵獨', '粤独', '滬獨', '沪独',
+    '反送中', '反修例', '黑暴', '黑警', '藍絲', '蓝丝', '黃絲', '黄丝',
+    '願榮光歸香港', '愿荣光归香港', '榮光歸香港', '荣光归香港',
+    '八九六四', '八九64', '89六四', '六四事件', '六四屠殺', '六四屠杀', '六四學運', '六四学运',
+    '毋忘六四', '平反六四', '天安門事件', '天安门事件', '天安門大屠殺', '天安门大屠杀',
+    '天安門屠殺', '天安门屠杀', '天安門母親', '天安门母亲', '坦克人',
+    '習近平', '习近平', '習大大', '习大大', '習維尼', '习维尼', '習包子', '习包子',
+    '小熊維尼', '小熊维尼', '慶豐帝', '庆丰帝', '共產黨', '共产党', '中共', '支共', '共匪',
+    '毛澤東', '毛泽东', '鄧小平', '邓小平', '江澤民', '江泽民', '胡錦濤', '胡锦涛',
+    '國安法', '国安法', '港區國安法', '港区国安法', '基本法23條', '基本法23条',
+    '基本法二十三條', '基本法二十三条', '廿三條', '廿三条', '23條立法', '23条立法',
+    '法輪功', '法轮功', '法輪大法', '法轮大法',
+    '白紙革命', '白纸革命', '白紙運動', '白纸运动', '雨傘運動', '雨伞运动', '雨傘革命', '雨伞革命',
+    '佔中', '占中', '佔領中環', '占领中环', '元朗721', '721元朗', '太子831', '831太子',
+    '反對逃犯條例', '反对逃犯条例',
+    '黎智英', '黃之鋒', '黄之锋', '周庭', '羅冠聰', '罗冠聪', '梁天琦', '戴耀廷',
+    '林鄭', '林郑', '李家超', '鄧炳強', '邓炳强', '蔡英文', '賴清德', '赖清德'
   ];
 
-  function containsBlockedContent(text) {
+  function normalizeModerationBase(text) {
     var s = String(text || '');
-    if (!s) return false;
-    if (/https?:\/\/|www\./i.test(s)) return true;
-    if (/\b(?:PNR|BOOKING\s*REF|RECORD\s*LOCATOR|E-?TICKET|PASSPORT)\b\s*[:#-]?\s*[A-Z0-9]{5,}/i.test(s)) return true;
-    if (/^M1[A-Z]+\/[A-Z]+/i.test(s.trim())) return true;
-    for (var i = 0; i < BLOCKED_EN_PATTERNS.length; i++) {
-      if (BLOCKED_EN_PATTERNS[i].test(s)) return true;
+    if (typeof s.normalize === 'function') {
+      try { s = s.normalize('NFKD'); } catch (e) {}
     }
-    var compact = s.replace(/[\s\-_.,·•|/\\*]+/g, '');
+    s = s.replace(/[\u0300-\u036f]/g, '');
+    s = s.replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF\u00AD]/g, '');
+    var out = '';
+    for (var i = 0; i < s.length; i++) {
+      var code = s.charCodeAt(i);
+      if (code >= 0xFF01 && code <= 0xFF5E) {
+        out += String.fromCharCode(code - 0xFEE0);
+      } else if (code === 0x3000) {
+        out += ' ';
+      } else {
+        out += s.charAt(i);
+      }
+    }
+    return out;
+  }
+
+  function decodeLeetText(s) {
+    return String(s || '')
+      .toLowerCase()
+      .replace(/[@4]/g, 'a')
+      .replace(/[8]/g, 'b')
+      .replace(/[3\u20ac]/g, 'e')
+      .replace(/[69]/g, 'g')
+      .replace(/[1!|]/g, 'i')
+      .replace(/[0]/g, 'o')
+      .replace(/[5$]/g, 's')
+      .replace(/[7+]/g, 't')
+      .replace(/(.)\1{2,}/g, '$1$1');
+  }
+
+  function testBlockedText(text) {
+    var raw = String(text || '');
+    if (!raw) return false;
+    var base = normalizeModerationBase(raw);
+    if (/https?:\/\/|www\./i.test(base)) return true;
+    if (/\b(?:PNR|BOOKING\s*REF|RECORD\s*LOCATOR|E-?TICKET|PASSPORT)\b\s*[:#-]?\s*[A-Z0-9]{5,}/i.test(base)) return true;
+    if (/^M1[A-Z]+\/[A-Z]+/i.test(base.trim())) return true;
+
+    for (var c = 0; c < BLOCKED_CENSORED_PATTERNS.length; c++) {
+      if (BLOCKED_CENSORED_PATTERNS[c].test(base)) return true;
+    }
+
+    var safeBase = base
+      .replace(/\b(?:duty|tax|hassle|stress|wifi|hands|smoke|gluten|sugar|dairy|nut)\s*[- ]?\s*free\b/gi, ' ');
+    var cleanSpaced = safeBase.replace(/[._\-*\u2022\u00b7|~`'^"]+/g, ' ').replace(/\s+/g, ' ');
+    var joinedAcronyms = cleanSpaced.replace(/\b(?:[a-z0-9]\s+){2,}[a-z0-9]\b/gi, function (m) {
+      return m.replace(/\s+/g, '');
+    });
+    var leetSpaced = decodeLeetText(joinedAcronyms);
+    var leetSquashed = leetSpaced.replace(/(.)\1+/g, '$1');
+
+    var enCandidates = [safeBase, cleanSpaced, joinedAcronyms, leetSpaced, leetSquashed];
+    for (var k = 0; k < enCandidates.length; k++) {
+      for (var i = 0; i < BLOCKED_EN_PATTERNS.length; i++) {
+        if (BLOCKED_EN_PATTERNS[i].test(enCandidates[k])) return true;
+      }
+    }
+
+    var compactAlphaNum = safeBase.toLowerCase().replace(/[^a-z0-9]/g, '');
+    var compactLeet = decodeLeetText(safeBase).replace(/[^a-z]/g, '');
+    for (var m = 0; m < BLOCKED_COMPACT_EN.length; m++) {
+      var token = BLOCKED_COMPACT_EN[m];
+      if (compactAlphaNum.indexOf(token) !== -1 || compactLeet.indexOf(token) !== -1) return true;
+    }
+
+    var compactCjk = base.replace(/[\s\-_.,\u00b7\u2022|/\\*!@#$%^&+=~`'"()\[\]{}<>?\uff0c\u3002\u3001\uff1b\uff1a\uff01\uff1f\u300c\u300d\u300e\u300f\uff08\uff09\u3010\u3011\u300a\u300b\u2014\u2013\u2026]+/g, '');
     for (var j = 0; j < BLOCKED_CJK_TERMS.length; j++) {
-      if (compact.indexOf(BLOCKED_CJK_TERMS[j]) !== -1) return true;
+      if (compactCjk.indexOf(BLOCKED_CJK_TERMS[j]) !== -1) return true;
     }
     return false;
+  }
+
+  function containsBlockedContent(text) {
+    return testBlockedText(text);
   }
 
   function isValidEmail(email) {
@@ -2153,15 +2266,28 @@
       if (mapCtrl) mapCtrl.reset();
     });
 
-    document.getElementById('continentButtons').addEventListener('click', function (e) {
-      var btn = e.target.closest('[data-continent]');
-      if (!btn || !mapCtrl) return;
-      var cont = btn.getAttribute('data-continent');
-      state.activeContinent = cont;
-      renderContinentButtons();
-      recordStampRegion(cont);
-      mapCtrl.zoomToContinent(cont);
-    });
+    var contSel = document.getElementById('continentSelect');
+    if (contSel) {
+      contSel.addEventListener('change', function () {
+        if (!mapCtrl) return;
+        var cont = contSel.value || 'World';
+        state.activeContinent = cont;
+        recordStampRegion(cont);
+        mapCtrl.zoomToContinent(cont);
+      });
+    }
+    var contBtns = document.getElementById('continentButtons');
+    if (contBtns) {
+      contBtns.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-continent]');
+        if (!btn || !mapCtrl) return;
+        var cont = btn.getAttribute('data-continent');
+        state.activeContinent = cont;
+        renderContinentButtons();
+        recordStampRegion(cont);
+        mapCtrl.zoomToContinent(cont);
+      });
+    }
 
     var specNext = document.getElementById('specimenNextBtn');
     if (specNext) {
@@ -2666,6 +2792,113 @@
   }
 
 
+
+  function initRotatableHeroTicket() {
+    var card = document.getElementById('heroPassCard');
+    var flipBtn = document.getElementById('heroFlipBtn');
+    if (!card || card._achkRotateBound) return;
+    card._achkRotateBound = true;
+
+    var baseRotY = 0;
+    var curRotY = 0;
+    var curRotX = 0;
+    var dragging = false;
+    var moved = false;
+    var startX = 0;
+    var startY = 0;
+    var startRotY = 0;
+
+    function applyTransform(rx, ry, instant) {
+      card.style.transition = instant ? 'none' : 'transform 0.55s cubic-bezier(0.22, 1, 0.36, 1)';
+      card.style.transform = 'rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg)';
+      var normY = ((ry % 360) + 360) % 360;
+      var sheenPct = 50 + Math.sin(normY * Math.PI / 180) * 35;
+      card.style.setProperty('--sheen-x', sheenPct.toFixed(1) + '%');
+      card.style.setProperty('--sheen-y', (50 - rx * 2).toFixed(1) + '%');
+    }
+
+    function snapToNearestFace() {
+      baseRotY = Math.round(curRotY / 180) * 180;
+      curRotY = baseRotY;
+      curRotX = 0;
+      card.classList.remove('is-tilting');
+      applyTransform(0, baseRotY, false);
+    }
+
+    if (flipBtn) {
+      flipBtn.addEventListener('click', function () {
+        baseRotY += 180;
+        curRotY = baseRotY;
+        curRotX = 0;
+        applyTransform(0, baseRotY, false);
+      });
+    }
+
+    card.addEventListener('pointerdown', function (e) {
+      if (e.button && e.button !== 0) return;
+      dragging = true;
+      moved = false;
+      startX = e.clientX;
+      startY = e.clientY;
+      startRotY = curRotY;
+      card.classList.add('is-tilting');
+      if (card.setPointerCapture) {
+        try { card.setPointerCapture(e.pointerId); } catch (err) {}
+      }
+    });
+
+    card.addEventListener('pointermove', function (e) {
+      if (dragging) {
+        var dx = e.clientX - startX;
+        var dy = e.clientY - startY;
+        if (Math.abs(dx) > 5 || Math.abs(dy) > 5) moved = true;
+        curRotY = startRotY + dx * 0.65;
+        curRotX = Math.max(-14, Math.min(14, -dy * 0.14));
+        applyTransform(curRotX, curRotY, true);
+        return;
+      }
+      if (e.pointerType === 'mouse') {
+        var rect = card.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        var px = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        var py = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+        var hoverX = (0.5 - py) * 9;
+        var hoverY = baseRotY + (px - 0.5) * 11;
+        card.style.setProperty('--sheen-x', (px * 100).toFixed(1) + '%');
+        card.style.setProperty('--sheen-y', (py * 100).toFixed(1) + '%');
+        card.classList.add('is-tilting');
+        applyTransform(hoverX, hoverY, true);
+      }
+    });
+
+    function endDrag(e) {
+      if (!dragging) return;
+      dragging = false;
+      if (card.releasePointerCapture && e && e.pointerId != null) {
+        try { card.releasePointerCapture(e.pointerId); } catch (err) {}
+      }
+      if (moved) {
+        snapToNearestFace();
+      } else {
+        // Quick tap flips the ticket smoothly
+        baseRotY += 180;
+        curRotY = baseRotY;
+        curRotX = 0;
+        card.classList.remove('is-tilting');
+        applyTransform(0, baseRotY, false);
+      }
+    }
+
+    card.addEventListener('pointerup', endDrag);
+    card.addEventListener('pointercancel', endDrag);
+    card.addEventListener('pointerleave', function () {
+      if (!dragging) {
+        card.classList.remove('is-tilting');
+        applyTransform(0, baseRotY, false);
+      }
+    });
+  }
+
   function attachTicketTilt(el, maxDeg) {
     if (!el || el._achkTiltBound) return;
     if (global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -2761,7 +2994,7 @@
     bindEvents();
     initScrollProgress();
     initHeroPassThemes();
-    attachTicketTilt(document.getElementById('heroPassCard'), 6.5);
+    initRotatableHeroTicket();
     attachTicketTilt(document.getElementById('postSubmitCanvas'), 5.5);
     attachTicketTilt(document.getElementById('shareModalPreview'), 5.5);
     initFooterAccordions();

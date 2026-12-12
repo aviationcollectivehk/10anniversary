@@ -5053,3 +5053,586 @@ summary:focus-visible {
   flex-wrap: wrap;
   justify-content: center;
 }
+
+
+/* ==========================================================================
+   v33 Paper-First Tactile Palette, 3D Rotatable Hero Ticket, Clean Controls & Editorial Stories Grid
+   ========================================================================== */
+
+/* 1. True 3D Rotatable & Flippable Hero Ticket */
+.hero-ticket-scene {
+  perspective: 1300px;
+  width: 100%;
+}
+
+.hero-pass-card {
+  position: relative;
+  display: grid;
+  transform-style: preserve-3d;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.hero-pass-card:active {
+  cursor: grabbing;
+}
+
+.hero-pass-card::before,
+.hero-pass-card::after {
+  display: none;
+}
+
+.hero-pass-face {
+  grid-area: 1 / 1;
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border: 1px solid rgba(26, 30, 36, 0.12);
+  box-shadow: 0 14px 32px rgba(28, 25, 23, 0.09), 0 2px 6px rgba(28, 25, 23, 0.04);
+  background: linear-gradient(155deg, #FAF6EE 0%, #F3ECE0 100%);
+}
+
+.hero-pass-back {
+  transform: rotateY(180deg);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.hero-pass-face::before,
+.hero-pass-face::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  width: 22px;
+  height: 11px;
+  transform: translateX(-50%);
+  background: var(--ui-bg, #F9F8F6);
+  z-index: 4;
+  pointer-events: none;
+}
+
+.hero-pass-face::before {
+  top: -1px;
+  border-radius: 0 0 11px 11px;
+  border-bottom: 1px solid rgba(26, 30, 36, 0.09);
+}
+
+.hero-pass-face::after {
+  bottom: -1px;
+  border-radius: 11px 11px 0 0;
+  border-top: 1px solid rgba(26, 30, 36, 0.09);
+}
+
+.hero-drag-cue {
+  font-size: 0.72rem;
+  letter-spacing: 0.03em;
+  opacity: 0.58;
+}
+
+/* Back face archival layout */
+.hero-back-inner {
+  padding: 24px 24px 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  height: 100%;
+  justify-content: space-between;
+}
+
+.hero-back-head {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  color: var(--brand-azure);
+}
+
+.hero-back-seal {
+  position: relative;
+  width: 108px;
+  height: 108px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--brand-azure);
+  margin: 2px 0;
+}
+
+.hero-back-rings {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.hero-back-ten {
+  height: 44px;
+  width: auto;
+  object-fit: contain;
+  position: relative;
+  z-index: 1;
+}
+
+.hero-back-ten-light { display: none; }
+.hero-back-ten-dark { display: block; }
+
+.hero-back-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  font-weight: 600;
+  color: #1A1E24;
+}
+
+.hero-back-sub {
+  margin: -6px 0 2px;
+  font-size: 0.78rem;
+  color: #6B727D;
+}
+
+.hero-back-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(26, 30, 36, 0.16);
+  text-align: left;
+}
+
+.hero-back-lbl {
+  display: block;
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #6B727D;
+}
+
+.hero-back-val {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #1A1E24;
+  margin-top: 2px;
+}
+
+.hero-back-barcode {
+  width: 100%;
+  height: 18px;
+  margin-top: 2px;
+  opacity: 0.26;
+  background: repeating-linear-gradient(
+    90deg,
+    currentColor 0px, currentColor 2px,
+    transparent 2px, transparent 5px,
+    currentColor 5px, currentColor 8px,
+    transparent 8px, transparent 10px,
+    currentColor 10px, currentColor 11px,
+    transparent 11px, transparent 15px
+  );
+  color: #1A1E24;
+}
+
+/* Paper-first theme overrides for front & back faces */
+.hero-pass-card.is-theme-dusk .hero-pass-face {
+  background: linear-gradient(155deg, #17445E 0%, #103145 100%);
+  border-color: rgba(250, 246, 238, 0.18);
+}
+.hero-pass-card.is-theme-dusk .hero-pass-top {
+  background: linear-gradient(135deg, #1C5170 0%, #11354A 100%);
+}
+.hero-pass-card.is-theme-dusk .hero-back-ten-dark { display: none; }
+.hero-pass-card.is-theme-dusk .hero-back-ten-light { display: block; }
+.hero-pass-card.is-theme-dusk .hero-back-head,
+.hero-pass-card.is-theme-dusk .hero-back-seal,
+.hero-pass-card.is-theme-dusk .specimen-tag { color: #D8C7A8; }
+.hero-pass-card.is-theme-dusk .hero-back-title,
+.hero-pass-card.is-theme-dusk .hero-back-val,
+.hero-pass-card.is-theme-dusk .hero-featured-dest { color: #FAF6EE; }
+.hero-pass-card.is-theme-dusk .hero-back-sub,
+.hero-pass-card.is-theme-dusk .hero-back-lbl,
+.hero-pass-card.is-theme-dusk .hero-featured-meta,
+.hero-pass-card.is-theme-dusk .hero-featured-route { color: #9EB7C7; }
+.hero-pass-card.is-theme-dusk .hero-back-grid { border-top-color: rgba(250, 246, 238, 0.18); }
+.hero-pass-card.is-theme-dusk .hero-back-barcode { color: #FAF6EE; }
+
+.hero-pass-card.is-theme-golden .hero-pass-face {
+  background: linear-gradient(155deg, #E1CEB2 0%, #CBB18B 100%);
+  border-color: rgba(91, 67, 38, 0.28);
+}
+.hero-pass-card.is-theme-golden .hero-pass-top {
+  background: linear-gradient(135deg, #2D261F 0%, #1E1914 100%);
+}
+.hero-pass-card.is-theme-golden .hero-back-head,
+.hero-pass-card.is-theme-golden .hero-back-seal,
+.hero-pass-card.is-theme-golden .specimen-tag { color: #5B4326; }
+.hero-pass-card.is-theme-golden .hero-back-title,
+.hero-pass-card.is-theme-golden .hero-back-val,
+.hero-pass-card.is-theme-golden .hero-featured-dest { color: #1E1A16; }
+.hero-pass-card.is-theme-golden .hero-back-sub,
+.hero-pass-card.is-theme-golden .hero-back-lbl,
+.hero-pass-card.is-theme-golden .hero-featured-meta,
+.hero-pass-card.is-theme-golden .hero-featured-route { color: #665847; }
+.hero-pass-card.is-theme-golden .hero-back-barcode { color: #1E1A16; }
+
+.hero-pass-card.is-theme-obsidian .hero-pass-face {
+  background: linear-gradient(155deg, #222427 0%, #1A1C1F 100%);
+  border-color: rgba(247, 244, 238, 0.14);
+}
+.hero-pass-card.is-theme-obsidian .hero-pass-top {
+  background: linear-gradient(135deg, #191B1E 0%, #121315 100%);
+}
+.hero-pass-card.is-theme-obsidian .hero-back-ten-dark { display: none; }
+.hero-pass-card.is-theme-obsidian .hero-back-ten-light { display: block; }
+.hero-pass-card.is-theme-obsidian .hero-back-head,
+.hero-pass-card.is-theme-obsidian .hero-back-seal,
+.hero-pass-card.is-theme-obsidian .hero-pass-badge,
+.hero-pass-card.is-theme-obsidian .specimen-tag { color: #8BBCD4; }
+.hero-pass-card.is-theme-obsidian .hero-back-title,
+.hero-pass-card.is-theme-obsidian .hero-back-val,
+.hero-pass-card.is-theme-obsidian .hero-featured-dest { color: #F7F4EE; }
+.hero-pass-card.is-theme-obsidian .hero-back-sub,
+.hero-pass-card.is-theme-obsidian .hero-back-lbl,
+.hero-pass-card.is-theme-obsidian .hero-featured-meta,
+.hero-pass-card.is-theme-obsidian .hero-featured-route { color: #93918B; }
+.hero-pass-card.is-theme-obsidian .hero-back-grid { border-top-color: rgba(247, 244, 238, 0.15); }
+.hero-pass-card.is-theme-obsidian .hero-back-barcode { color: #F7F4EE; }
+
+/* 2. Balanced, Full-Width Hero Control Bar + Warm Matte Paper Swatches */
+.hero-pass-controls {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 2px 0;
+}
+
+.hero-pass-controls .hero-pass-themes {
+  gap: 10px;
+}
+
+.hero-pass-controls .hero-theme-dot {
+  width: 22px;
+  height: 22px;
+  border: 1px solid rgba(26, 30, 36, 0.18);
+  outline: none;
+}
+
+.hero-pass-controls .hero-theme-dot:focus-visible {
+  outline: 2px solid var(--brand-aviation);
+  outline-offset: 3px;
+}
+
+.hero-pass-controls .hero-theme-dot.dot-paper,
+.swatch-dot.swatch-paper {
+  background: linear-gradient(145deg, #FAF6EE 0%, #E7DFD1 100%);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.7);
+}
+
+.hero-pass-controls .hero-theme-dot.dot-dusk,
+.swatch-dot.swatch-dusk {
+  background: linear-gradient(145deg, #1B4E6B 0%, #103145 100%);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.22);
+}
+
+.hero-pass-controls .hero-theme-dot.dot-golden,
+.swatch-dot.swatch-golden {
+  background: linear-gradient(145deg, #E3D1B6 0%, #C2A67E 100%);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35);
+}
+
+.hero-pass-controls .hero-theme-dot.dot-obsidian,
+.swatch-dot.swatch-obsidian {
+  background: linear-gradient(145deg, #32353A 0%, #1A1C1F 100%);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.16);
+}
+
+.hero-pass-controls .hero-theme-dot.is-active {
+  box-shadow: 0 0 0 2px #F9F8F6, 0 0 0 3.5px #1A1E24 !important;
+}
+
+.hero-pass-action-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hero-ctrl-btn,
+.hero-pass-controls .specimen-next-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  padding: 0 13px;
+  border-radius: 9999px;
+  border: 1px solid rgba(26, 30, 36, 0.14);
+  background: #FFFFFF;
+  color: #334155;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.hero-ctrl-btn:hover,
+.hero-pass-controls .specimen-next-btn:hover {
+  background: #F4F1EA;
+  border-color: rgba(20, 94, 128, 0.32);
+  color: #145E80;
+}
+
+.hero-ctrl-btn:focus-visible,
+.hero-pass-controls .specimen-next-btn:focus-visible {
+  outline: 2px solid var(--brand-aviation);
+  outline-offset: 2px;
+}
+
+/* 3. Editorial 2-Column Postcard Stories Grid */
+#latestDotsList.dots-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+#latestDotsList.dots-list .empty-invite-box {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 760px) {
+  #latestDotsList.dots-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+.dot-entry {
+  display: flex;
+  flex-direction: column;
+  padding: 20px 22px 16px;
+  background: #FCFBF8;
+  border: 1px solid rgba(26, 30, 36, 0.10);
+  border-radius: 14px;
+  box-shadow: 0 1px 3px rgba(28, 25, 23, 0.03);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.dot-entry:hover {
+  border-color: rgba(20, 94, 128, 0.26);
+  box-shadow: 0 6px 18px rgba(28, 25, 23, 0.06);
+}
+
+.dot-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.dot-card-place {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+
+.dot-card-head .dot-dest {
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: #1A1E24;
+  line-height: 1.25;
+}
+
+.dot-reason-pill {
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: #5C6470;
+  background: #F2EEE6;
+  padding: 2px 9px;
+  border-radius: 9999px;
+}
+
+.dot-card-head .dot-stamp {
+  flex-shrink: 0;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #145E80;
+  background: #EBF4F8;
+  padding: 3px 9px;
+  border-radius: 6px;
+}
+
+.dot-entry .dot-story {
+  margin: 0 0 12px;
+  font-size: 0.96rem;
+  line-height: 1.62;
+  color: #1E242B;
+}
+
+.dot-feeling-box {
+  margin: 0 0 14px;
+  padding: 8px 12px;
+  background: #F6F2EA;
+  border-left: 2.5px solid rgba(20, 94, 128, 0.42);
+  border-radius: 0 8px 8px 0;
+}
+
+.dot-feeling-lbl {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #145E80;
+  margin-bottom: 2px;
+}
+
+.dot-feeling-text {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: #424952;
+}
+
+.dot-footer.dot-footer-main {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid rgba(26, 30, 36, 0.08);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 10px;
+}
+
+.dot-author {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: #5C6470;
+}
+
+.dot-author.is-anon {
+  color: #8A919C;
+}
+
+.dot-footer-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.dot-action-pill {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #5C6470;
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 9999px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.dot-action-pill:hover {
+  background: #F2EEE6;
+  color: #1A1E24;
+}
+
+.dot-action-pill.dot-action-share {
+  color: #145E80;
+  background: #EBF4F8;
+}
+
+.dot-action-pill.dot-action-share:hover {
+  background: #DCECF4;
+  color: #0F4B66;
+}
+
+.paper-tear-rule {
+  width: 120px;
+  height: 0;
+  margin: 16px auto 0;
+  border-top: 1.5px dashed rgba(26, 30, 36, 0.18);
+}
+
+/* Compact World-by-default region selector pill above map */
+.map-controls.map-controls-compact {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 0;
+  border-bottom: none;
+}
+
+.region-select-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.region-select-pill {
+  appearance: none;
+  -webkit-appearance: none;
+  height: 34px;
+  padding: 0 32px 0 14px;
+  border-radius: 9999px;
+  border: 1px solid rgba(26, 30, 36, 0.14);
+  background: #FCFBF8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235C6470' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 12px center;
+  color: #1A1E24;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.region-select-pill:hover {
+  border-color: rgba(20, 94, 128, 0.35);
+  background-color: #FFFFFF;
+}
+
+.region-select-pill:focus-visible {
+  outline: 2px solid var(--brand-aviation);
+  outline-offset: 2px;
+}
+
+.map-reset-pill {
+  height: 34px;
+  padding: 0 13px;
+  border-radius: 9999px;
+  border: 1px solid rgba(26, 30, 36, 0.12);
+  background: transparent;
+  color: #5C6470;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.map-reset-pill:hover {
+  background: #F2EEE6;
+  color: #1A1E24;
+  border-color: rgba(26, 30, 36, 0.22);
+}
