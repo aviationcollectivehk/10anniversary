@@ -1066,13 +1066,13 @@
       CAI: 'cairo', CPT: 'capetown', RAK: 'marrakech',
       /* Oceania & Pacific (9) */
       SYD: 'sydney', MEL: 'melbourne', BNE: 'brisbane',
-      OOL: 'goldcoast', PER: 'perth', ADL: 'adelaide',
+      OOL: 'goldcoast', PER: 'perth', ADL: 'adelaide', YPPF: 'adelaide',
       AKL: 'auckland', ZQN: 'queenstown', CHC: 'christchurch',
       NAN: 'nadi', PPT: 'papeete',
       /* UK & Europe (25) */
       LHR: 'london', LGW: 'london', STN: 'london', LCY: 'london', LON: 'london',
       EDI: 'edinburgh', MAN: 'manchester', DUB: 'dublin',
-      CDG: 'paris', ORY: 'paris', PAR: 'paris', NCE: 'nice',
+      CDG: 'paris', ORY: 'paris', TLS: 'toulouse', PAR: 'paris', NCE: 'nice',
       FCO: 'rome', CIA: 'rome', ROM: 'rome',
       VCE: 'venice', MXP: 'milan', LIN: 'milan',
       AMS: 'amsterdam', BRU: 'brussels',
@@ -1086,7 +1086,7 @@
       SVO: 'moscow', DME: 'moscow', LED: 'stpetersburg',
       /* Americas (15) */
       JFK: 'newyork', EWR: 'newyork', LGA: 'newyork', NYC: 'newyork',
-      SFO: 'sanfrancisco', LAX: 'la', SEA: 'seattle',
+      SFO: 'sanfrancisco', LAX: 'la', SEA: 'seattle', PAE: 'seattle',
       ORD: 'chicago', MDW: 'chicago',
       IAD: 'washington', DCA: 'washington', BOS: 'boston',
       HNL: 'honolulu', LAS: 'lasvegas',

@@ -2002,7 +2002,9 @@
         : (edition === 'dokdo'
           ? (t('dokdoSpecialLabel') || (state.lang === 'zh-Hant' ? '獨島' : 'Dokdo'))
           : (t('hkMoveBeyondLabel') || (state.lang === 'zh-Hant' ? '志在飛躍' : 'Move Beyond'))));
-    var normLabel = t('hkNormalLabel') || (state.lang === 'zh-Hant' ? '標準版' : 'Normal');
+    var normLabel = edition === 'dokdo'
+      ? (t('dokdoSkylineLabel') || (state.lang === 'zh-Hant' ? '城市剪影' : 'City skyline'))
+      : (t('hkNormalLabel') || (state.lang === 'zh-Hant' ? '標準版' : 'Normal'));
     var attr = isModal ? 'data-modal-hk-edition' : 'data-post-hk-edition';
     var isSpecialActive = cur !== 'normal';
     bar.innerHTML =
