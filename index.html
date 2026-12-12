@@ -104,31 +104,13 @@
               </div>
             </div>
 
-            <!-- Back Face: Populated Archival Pass Back -->
+            <!-- Back Face: Original Centred 10 Anniversary Emblem + Subtle ACHK Watermark Pattern -->
             <div class="hero-pass-face hero-pass-back" aria-hidden="true">
               <div class="hero-back-pattern" aria-hidden="true"></div>
               <div class="hero-pass-sheen" aria-hidden="true"></div>
-              <div class="hero-back-content">
-                <div class="hero-back-head">
-                  <span class="hero-back-eyebrow" data-i18n="heroBackEyebrow">COMMEMORATIVE ARCHIVE PASS</span>
-                  <img src="assets/10-anni-aviation-blue-cropped.png" alt="10" class="hero-back-emblem hero-back-ten-dark" draggable="false">
-                  <img src="assets/10-anni-white-cropped.png" alt="10" class="hero-back-emblem hero-back-ten-light" draggable="false">
-                </div>
-                <p class="hero-back-note" data-i18n="heroBackNote">Leave a boarding pass from any past journey, keep a custom travel card, and seal a private note for five years from now (December 2031).</p>
-                <div class="hero-back-meta-grid">
-                  <div class="hero-back-meta-item">
-                    <span class="hero-back-lbl" data-i18n="heroBackIssuedLbl">EDITION</span>
-                    <span class="hero-back-val" data-i18n="heroBackIssuedVal">10th Year</span>
-                  </div>
-                  <div class="hero-back-meta-item">
-                    <span class="hero-back-lbl" data-i18n="heroBackDateLbl">LAUNCH</span>
-                    <span class="hero-back-val" data-i18n="heroBackDateVal">Dec 2026</span>
-                  </div>
-                  <div class="hero-back-meta-item">
-                    <span class="hero-back-lbl" data-i18n="heroBackCapsuleLbl">CAPSULE</span>
-                    <span class="hero-back-val" data-i18n="heroBackCapsuleVal">Dec 2031</span>
-                  </div>
-                </div>
+              <div class="hero-back-center" aria-hidden="true">
+                <span class="hero-back-emblem-bg hero-back-ten-dark" role="img" aria-label="10th Anniversary"></span>
+                <span class="hero-back-emblem-bg hero-back-ten-light" role="img" aria-label="10th Anniversary"></span>
               </div>
             </div>
           </div>
@@ -144,10 +126,7 @@
               <button type="button" class="hero-theme-dot dot-obsidian" data-hero-theme="obsidian" aria-pressed="false"><span class="hero-dot-swatch"></span><span class="hero-dot-name" data-i18n="themeObsidian">Charcoal</span></button>
             </div>
           </div>
-          <div class="hero-pass-action-group">
-            <button type="button" id="heroFlipBtn" class="hero-ctrl-btn" data-i18n="heroFlipBtn">Flip</button>
-            <button type="button" id="specimenNextBtn" class="hero-ctrl-btn specimen-next-btn is-hidden" data-i18n="specimenNextBtn">Next memory</button>
-          </div>
+          <div class="hero-memory-dots is-hidden" id="heroMemoryDots" role="tablist" aria-label="Switch memory"></div>
         </div>
       </aside>
     </section>
@@ -744,7 +723,6 @@
         <p data-i18n="aboutPara2">Aviation is our lens, not our subject. Through travel, culture, and mobility, our purpose is to inspire how people move through the world, and our vision is to elevate how travel is understood and experienced.</p>
         <p data-i18n="aboutPara3">Some Paper Still Travels gathers reader travel stories and keepsakes into a collective archive, paired with a private letter held until December 2031.</p>
         <p class="about-modal-tagline" data-i18n="aboutTagline">Navigate the Moment</p>
-        <p class="about-modal-contact"><span data-i18n="aboutContactLabel">Enquiries</span>: <a href="mailto:enquiries.aviationcollective@gmail.com">enquiries.aviationcollective@gmail.com</a></p>
       </div>
     </div>
   </div>

@@ -466,8 +466,24 @@
 
     if (capEl) capEl.classList.add('is-hidden');
     if (nextBtn) {
-      nextBtn.textContent = t('specimenNextBtn');
-      nextBtn.classList.toggle('is-hidden', state.dots.length < 2);
+      nextBtn.classList.add('is-hidden');
+    }
+    var dotsBar = document.getElementById('heroMemoryDots');
+    if (dotsBar) {
+      var totalDots = Math.min(state.dots.length, 7);
+      if (totalDots < 2) {
+        dotsBar.classList.add('is-hidden');
+        dotsBar.innerHTML = '';
+      } else {
+        dotsBar.classList.remove('is-hidden');
+        var activePos = idx % totalDots;
+        var dHtml = '';
+        for (var di = 0; di < totalDots; di++) {
+          var isAct = di === activePos;
+          dHtml += '<button type="button" class="hero-mem-dot' + (isAct ? ' is-active' : '') + '" data-mem-idx="' + di + '" role="tab" aria-selected="' + (isAct ? 'true' : 'false') + '" aria-label="Memory ' + (di + 1) + '"></button>';
+        }
+        dotsBar.innerHTML = dHtml;
+      }
     }
     if (stampEl) stampEl.classList.remove('is-hidden');
   }
@@ -642,12 +658,16 @@
       '<article class="dot-entry' + (dot.featured ? ' is-featured-entry' : '') + '" id="dot-' + escapeHtml(dot.submissionId) + '" data-dot-id="' + escapeHtml(dot.submissionId) + '">' +
         '<div class="dot-card-head">' +
           '<div class="dot-card-place">' +
-            '<span class="dot-dest">' + escapeHtml(dest) + '</span>' +
-            '<span class="dot-reason-pill">' + escapeHtml(reason) + '</span>' +
-            featuredHtml +
+            '<div class="dot-title-row">' +
+              '<span class="dot-dest">' + escapeHtml(dest) + '</span>' +
+              featuredHtml +
+            '</div>' +
+            '<div class="dot-meta-line">' +
+              '<span class="dot-stamp">' + escapeHtml(stampText) + '</span>' +
+              (reason ? '<span class="dot-meta-sep" aria-hidden="true">·</span><span class="dot-reason-pill">' + escapeHtml(reason) + '</span>' : '') +
+            '</div>' +
           '</div>' +
           '<div class="dot-stamp-wrap">' +
-            '<span class="dot-stamp">' + escapeHtml(stampText) + '</span>' +
             '<button type="button" class="dot-expand-cue" data-expand-id="' + escapeHtml(dot.submissionId) + '" aria-label="' + escapeHtml(t('readFullscreen')) + '"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2h4v4"/><path d="M6 14H2v-4"/><path d="M14 2L9.5 6.5"/><path d="M2 14l4.5-4.5"/></svg></button>' +
           '</div>' +
         '</div>' +
@@ -2740,6 +2760,18 @@
         if (state.dots.length < 2) return;
         state.specimenIndex = (state.specimenIndex + 1) % state.dots.length;
         renderHeroSpecimen();
+      });
+    }
+    var memDotsBar = document.getElementById('heroMemoryDots');
+    if (memDotsBar) {
+      memDotsBar.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-mem-idx]');
+        if (!btn || !state.dots.length) return;
+        var nextIdx = parseInt(btn.getAttribute('data-mem-idx'), 10);
+        if (!isNaN(nextIdx)) {
+          state.specimenIndex = nextIdx % state.dots.length;
+          renderHeroSpecimen();
+        }
       });
     }
 

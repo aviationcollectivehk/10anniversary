@@ -1062,31 +1062,36 @@
       /* Victoria Harbour promenade waterline */
       ctx.fillRect(-144, -4, 288, 4);
     } else if (key === 'paris') {
-      /* Paris: Montmartre/Sacre-Coeur hill depth, Haussmann mansard rooftops, full Eiffel Tower, Seine bridge */
-      _silHills(ctx, [[-250, -34], [-170, -68], [-95, -52], [20, -40], [160, -56], [250, -30]], 0.25);
-      /* Sacre-Coeur tiny domes on distant left hill */
-      _silDome(ctx, -165, -66, 12, 8); _silDome(ctx, -177, -64, 6, 4); _silDome(ctx, -153, -64, 6, 4);
-      /* Haussmann mansard rooftops left & right */
-      _silSkyline(ctx, [[-230, 34, 46], [-192, 30, 52], [-158, 36, 44], [-118, 28, 48], [86, 32, 48], [122, 36, 52], [162, 30, 44], [196, 36, 42]], 0.72);
-      /* Full Eiffel Tower (uncropped, centred, graceful curved legs + 3 observation decks + antenna) */
+      /* Paris: slender concave Eiffel Tower, Montmartre Sacre-Coeur, Haussmann rooftops, Seine bridge */
+      _silHills(ctx, [[-250, -32], [-170, -64], [-95, -48], [20, -36], [160, -52], [250, -28]], 0.24);
+      _silDome(ctx, -165, -62, 11, 8); _silDome(ctx, -176, -60, 5, 4); _silDome(ctx, -154, -60, 5, 4);
+      _silSkyline(ctx, [[-232, 34, 44], [-194, 30, 50], [-160, 36, 42], [-120, 28, 46], [88, 32, 46], [124, 36, 50], [164, 30, 42], [198, 36, 40]], 0.68);
+      /* Graceful slender Eiffel Tower (true concave inward taper, crisp decks, tall needle spire) */
       ctx.beginPath();
-      ctx.moveTo(-48, -8); ctx.quadraticCurveTo(-18, -58, -7, -152);
-      ctx.lineTo(7, -152); ctx.quadraticCurveTo(18, -58, 48, -8);
-      ctx.lineTo(28, -8); ctx.quadraticCurveTo(0, -46, -28, -8);
+      ctx.moveTo(-36, -8);
+      ctx.bezierCurveTo(-24, -36, -12, -74, -5.5, -154);
+      ctx.lineTo(5.5, -154);
+      ctx.bezierCurveTo(12, -74, 24, -36, 36, -8);
+      ctx.lineTo(22, -8);
+      ctx.quadraticCurveTo(0, -34, -22, -8);
       ctx.closePath(); ctx.fill();
-      ctx.fillRect(-2, -176, 4, 26); /* Spire antenna */
-      ctx.fillRect(-30, -52, 60, 7); /* 1st deck */
-      ctx.fillRect(-19, -96, 38, 6); /* 2nd deck */
-      ctx.fillRect(-10, -148, 20, 5); /* Top deck */
-      /* Lattice cutout inside upper shaft */
+      ctx.beginPath(); ctx.arc(0, -154, 4.5, Math.PI, 0); ctx.fill();
+      ctx.fillRect(-1.2, -184, 2.4, 30);
+      ctx.fillRect(-23, -44, 46, 4.5);
+      ctx.fillRect(-13.5, -82, 27, 4);
+      ctx.fillRect(-7.5, -152, 15, 3.5);
       ctx.fillStyle = cutColor;
-      ctx.beginPath(); ctx.moveTo(-14, -56); ctx.lineTo(14, -56); ctx.lineTo(8, -92); ctx.lineTo(-8, -92); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(-7, -100); ctx.lineTo(7, -100); ctx.lineTo(3, -144); ctx.lineTo(-3, -144); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-12, -47); ctx.lineTo(12, -47); ctx.lineTo(7, -79); ctx.lineTo(-7, -79); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-5.5, -85); ctx.lineTo(5.5, -85); ctx.lineTo(2.4, -148); ctx.lineTo(-2.4, -148); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = color; ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(-10, -47); ctx.lineTo(7, -79);
+      ctx.moveTo(10, -47); ctx.lineTo(-7, -79);
+      ctx.stroke();
       ctx.fillStyle = color;
-      /* Seine arched bridge & waterline */
-      ctx.fillRect(-245, -14, 490, 6);
+      ctx.fillRect(-245, -14, 490, 5);
       ctx.fillStyle = cutColor;
-      [-150, -75, 75, 150].forEach(function (ax) { ctx.beginPath(); ctx.arc(ax, -4, 24, Math.PI, 0); ctx.fill(); });
+      [-150, -78, 78, 150].forEach(function (ax) { ctx.beginPath(); ctx.arc(ax, -4, 22, Math.PI, 0); ctx.fill(); });
       ctx.fillStyle = color;
       _silWater(ctx, -4, cutColor);
     } else if (key === 'milan') {
@@ -1674,16 +1679,57 @@
       _silDome(ctx, 0, -158, 12, 14);
       _silPalm(ctx, -172, 0, 74, -12); _silPalm(ctx, 168, 0, 70, 14);
     } else if (key === 'sydney') {
-      /* Sydney: Opera House sails + Sydney Harbour Bridge arch + CBD skyline + harbour */
-      _silSkyline(ctx, [[-236, 24, 72], [-206, 22, 94], [-178, 24, 82]], 0.42);
-      /* Sydney Harbour Bridge on left-centre */
-      ctx.beginPath(); ctx.arc(-44, -6, 108, Math.PI, 0); ctx.lineWidth = 6; ctx.stroke();
-      ctx.fillRect(-162, -40, 236, 6);
-      ctx.fillRect(-158, -82, 16, 76); ctx.fillRect(56, -82, 16, 76);
-      /* Opera House sails on right */
-      [[64, 52, 84], [102, 48, 72], [142, 44, 58], [176, 36, 44]].forEach(function (s) {
-        ctx.beginPath(); ctx.moveTo(s[0], -8); ctx.quadraticCurveTo(s[0] + s[1] * 0.25, -s[2], s[0] + s[1], -8); ctx.closePath(); ctx.fill();
-      });
+      /* Sydney: unmistakable Opera House sharp billowing sails + Harbour Bridge steel truss arch & granite pylons + Sydney Tower Eye */
+      _silSkyline(ctx, [[-244, 20, 62], [-220, 18, 86], [-198, 20, 74], [-118, 18, 68], [-94, 20, 82]], 0.34);
+      ctx.save(); ctx.globalAlpha = 0.50;
+      ctx.fillRect(-162, -138, 4, 132);
+      ctx.beginPath(); ctx.moveTo(-172, -124); ctx.lineTo(-168, -138); ctx.lineTo(-152, -138); ctx.lineTo(-148, -124); ctx.closePath(); ctx.fill();
+      ctx.fillRect(-161, -162, 2, 24);
+      ctx.restore();
+      /* Sydney Harbour Bridge (left-centre): double-chord arch + truss webbing + twin granite pylons */
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 4.5;
+      ctx.beginPath(); ctx.moveTo(-186, -34); ctx.quadraticCurveTo(-92, -148, 2, -34); ctx.stroke();
+      ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.moveTo(-184, -34); ctx.quadraticCurveTo(-92, -122, 0, -34); ctx.stroke();
+      ctx.fillRect(-204, -36, 224, 5);
+      ctx.lineWidth = 1.6;
+      for (var hx = -170; hx <= -14; hx += 14) {
+        var tNorm = (hx + 92) / 94;
+        var yUpper = -34 - (1 - tNorm * tNorm) * 57;
+        var yLower = -34 - (1 - tNorm * tNorm) * 44;
+        ctx.beginPath(); ctx.moveTo(hx, yUpper); ctx.lineTo(hx, -34); ctx.stroke();
+        if (hx + 14 <= -14) {
+          var tNext = (hx + 14 + 92) / 94;
+          var yNextLow = -34 - (1 - tNext * tNext) * 44;
+          ctx.beginPath(); ctx.moveTo(hx, yUpper); ctx.lineTo(hx + 14, yNextLow); ctx.stroke();
+        }
+      }
+      ctx.fillRect(-198, -84, 18, 78); ctx.fillRect(-4, -84, 18, 78);
+      ctx.fillStyle = cutColor;
+      ctx.fillRect(-192, -72, 6, 18); ctx.fillRect(2, -72, 6, 18);
+      ctx.fillStyle = color;
+      /* Sydney Opera House (right-centre): crisp stepped podium + sharp pointed interlocking billowing sails */
+      ctx.fillRect(14, -18, 218, 12);
+      ctx.fillRect(26, -24, 194, 6);
+      function drawOperaSail(baseX, peakX, peakY, endX, ctrlX, ctrlY) {
+        ctx.beginPath();
+        ctx.moveTo(baseX, -22);
+        ctx.quadraticCurveTo(ctrlX, ctrlY, peakX, peakY);
+        ctx.lineTo(endX, -22);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = cutColor; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.moveTo(baseX, -22); ctx.quadraticCurveTo(ctrlX, ctrlY, peakX, peakY); ctx.lineTo(endX, -22); ctx.stroke();
+      }
+      drawOperaSail(32, 18, -56, 56, 20, -40);
+      drawOperaSail(42, 86, -118, 92, 46, -86);
+      drawOperaSail(64, 114, -98, 116, 70, -76);
+      drawOperaSail(86, 134, -74, 136, 94, -58);
+      drawOperaSail(122, 168, -96, 172, 128, -72);
+      drawOperaSail(146, 194, -76, 196, 152, -58);
+      drawOperaSail(172, 214, -56, 218, 180, -44);
+      ctx.fillStyle = color;
       _silWater(ctx, -4, cutColor);
     } else if (key === 'melbourne') {
       /* Melbourne: Flinders Street Station dome + Eureka Tower + Yarra River */
@@ -2527,15 +2573,11 @@
     }
 
     var pillText = lang === 'zh-Hant' ? '登機證' : 'BOARDING PASS';
-    ctx.font = '700 20px ' + fontSans;
-    var pillW = Math.ceil(ctx.measureText(pillText).width) + 36;
-    var pillH = 44, pillX = cardX + cardW - innerPad - pillW, pillY = topY + Math.round((headerH - pillH) / 2);
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
-    drawRoundedRectPath(ctx, pillX, pillY, pillW, pillH, 22);
-    ctx.fill();
+    ctx.font = '600 20px ' + fontSans;
     ctx.fillStyle = theme.walletHeaderInk;
-    ctx.textAlign = 'center';
-    ctx.fillText(pillText, pillX + pillW / 2, pillY + 29);
+    ctx.textAlign = 'right';
+    ctx.fillText(pillText, cardX + cardW - innerPad, topY + Math.round(headerH / 2) + 7);
+    ctx.textAlign = 'left';
 
     /* Route Strip with dynamic destination silhouette */
     var routeBandY = topY + headerH;
@@ -3145,17 +3187,20 @@
       ctx.fillText('AVIATION COLLECTIVE HK', cardX + innerPad, logoY + 34);
     }
 
-    /* Single Corner 10 medallion */
+    /* Single Corner 10 medallion (clean unclipped quarter-circle arc inside header band) */
     ctx.save();
-    drawRoundedRectPath(ctx, cardX, topY, cardW, headerH, 26); ctx.clip();
-    var medR = isStory ? 114 : 98;
-    ctx.beginPath(); ctx.arc(cardX + cardW - 14, topY + 24, medR, 0, Math.PI * 2);
+    drawRoundedRectPath(ctx, cardX, topY, cardW, mainH, 26); ctx.clip();
+    ctx.beginPath(); ctx.rect(cardX, topY, cardW, headerH); ctx.clip();
+    var medCx = cardX + cardW;
+    var medCy = topY;
+    var medR = isStory ? 136 : 116;
+    ctx.beginPath(); ctx.arc(medCx, medCy, medR, 0, Math.PI * 2);
     ctx.fillStyle = theme.medallionBg || theme.accent; ctx.fill();
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.20)'; ctx.lineWidth = 1.6;
-    ctx.beginPath(); ctx.arc(cardX + cardW - 14, topY + 24, medR - 9, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(medCx, medCy, medR - 10, 0, Math.PI * 2); ctx.stroke();
     if (assets.anniWhite) {
-      var mh = isStory ? 60 : 50, mw = Math.round(assets.anniWhite.width * (mh / assets.anniWhite.height));
-      ctx.drawImage(assets.anniWhite, cardX + cardW - mw - 26, topY + 34, mw, mh);
+      var mh = isStory ? 54 : 46, mw = Math.round(assets.anniWhite.width * (mh / assets.anniWhite.height));
+      ctx.drawImage(assets.anniWhite, cardX + cardW - mw - 24, topY + Math.round((headerH - mh) / 2) - 4, mw, mh);
     }
     ctx.restore();
 
