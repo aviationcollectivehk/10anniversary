@@ -122,7 +122,7 @@
           maxBounds: [[-65, -180], [82, 180]],
           maxBoundsViscosity: 1.0,
           zoomControl: false,
-          scrollWheelZoom: true,
+          scrollWheelZoom: false,
           wheelDebounceTime: 60,
           wheelPxPerZoomLevel: 90,
           doubleClickZoom: true,

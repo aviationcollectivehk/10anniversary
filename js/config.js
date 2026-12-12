@@ -7,6 +7,10 @@
     /* Deployed Google Apps Script Web App URL: */
     WEB_APP_URL: 'https://script.google.com/macros/s/AKfycbyl6_Dsd9PAgg2oV2mOUE1kOB1VD2cLBfzGSo5G-CN3oAjkBrnQ1qbxZk8tDQ3XBiVU/exec',
 
+    /* Canonical site base URL (single source of truth for QR links, share, invite, and copy link).
+       Update this single constant when switching Vercel domains. */
+    BASE_URL: 'https://achk10.vercel.app',
+
     /* Optional custom domain shown on generated travel cards.
        Leave empty '' to automatically use the live site's current domain (window.location.host). */
     SITE_DISPLAY_DOMAIN: '',

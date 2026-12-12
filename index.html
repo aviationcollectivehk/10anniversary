@@ -4,16 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#F6F5F1">
-  <title>Some Paper Still Travels | Aviation Collective HK</title>
-  <meta name="description" content="To a stranger, it is just a faded piece of paper. To you, it is a story. Pin where it took you, keep a custom travel card, and seal a quiet note for December 2031.">
+  <title>10 Anniversary - Some Paper Still Travels | Aviation Collective HK</title>
+  <link rel="canonical" href="https://achk10.vercel.app/">
+  <meta name="description" content="To a stranger, it is just a faded piece of paper. To you, it is a story. Pin where it took you, keep a custom travel card, and seal a quiet note for five years from now (December 2031).">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Some Paper Still Travels | Aviation Collective HK">
-  <meta property="og:description" content="To a stranger, it is just a faded piece of paper. To you, it is a story. Pin where it took you, keep a custom travel card, and seal a quiet note for December 2031.">
-  <meta property="og:image" content="https://10anniversary.vercel.app/assets/og-thumbnail.png">
+  <meta property="og:url" content="https://achk10.vercel.app/">
+  <meta property="og:title" content="10 Anniversary - Some Paper Still Travels | Aviation Collective HK">
+  <meta property="og:description" content="To a stranger, it is just a faded piece of paper. To you, it is a story. Pin where it took you, keep a custom travel card, and seal a quiet note for five years from now (December 2031).">
+  <meta property="og:image" content="https://achk10.vercel.app/assets/og-thumbnail.png">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Some Paper Still Travels | Aviation Collective HK">
-  <meta name="twitter:description" content="To a stranger, it is just a faded piece of paper. To you, it is a story. Pin where it took you, keep a custom travel card, and seal a quiet note for December 2031.">
-  <meta name="twitter:image" content="https://10anniversary.vercel.app/assets/og-thumbnail.png">
+  <meta name="twitter:title" content="10 Anniversary - Some Paper Still Travels | Aviation Collective HK">
+  <meta name="twitter:description" content="To a stranger, it is just a faded piece of paper. To you, it is a story. Pin where it took you, keep a custom travel card, and seal a quiet note for five years from now (December 2031).">
+  <meta name="twitter:image" content="https://achk10.vercel.app/assets/og-thumbnail.png">
   <link rel="icon" type="image/png" href="assets/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -34,6 +36,7 @@
       <div class="header-right">
         <nav class="header-nav" aria-label="Primary">
           <a href="#map-section" class="header-nav-link" data-i18n="navMap">Stories</a>
+          <a href="#about" class="header-nav-link" data-open-about data-i18n="navAbout">About</a>
           <a href="#add-dot-section" id="navAddLink" class="nav-cta-btn" data-i18n="navAdd">Add your story</a>
         </nav>
         <div class="lang-switcher achk-lang-toggle" role="group" aria-label="Language">
@@ -49,10 +52,10 @@
     <!-- Editorial 2-column Hero -->
     <section class="hero-grid" aria-labelledby="heroHeading">
       <div class="hero-copy">
-        <p class="hero-eyebrow reveal-stagger-1" data-i18n="heroEyebrow">A Decade of Aviation Collective HK</p>
-        <h1 id="heroHeading" class="hero-title reveal-stagger-2" data-i18n="heroTitle">Some Paper Still Travels</h1>
+        <p class="hero-eyebrow reveal-stagger-1" data-i18n="heroEyebrow">A DECADE OF AVIATION COLLECTIVE HK</p>
+        <h1 id="heroHeading" class="hero-title reveal-stagger-2" data-i18n="heroTitle">some paper still travels</h1>
         <p class="hero-line reveal-stagger-3" data-i18n="heroLine">The ink fades. The story stays.</p>
-        <p class="hero-desc reveal-stagger-4" data-i18n="heroDesc">To a stranger, it is just a faded piece of paper. To you, it is a story. Pin where it took you, keep a custom travel card, and seal a quiet note for December 2031.</p>
+        <p class="hero-desc reveal-stagger-4" data-i18n="heroDesc">To a stranger, it is just a faded piece of paper. To you, it is a story. Pin where it took you, keep a custom travel card, and seal a quiet note for five years from now (December 2031).</p>
         <div class="hero-actions reveal-stagger-4">
           <a href="#add-dot-section" id="heroCtaBtn" class="btn-primary" data-i18n="heroCta">Leave a boarding pass</a>
           <a href="#map-section" class="btn-secondary" data-i18n="heroSecondaryCta">Enter the archive</a>
@@ -61,8 +64,8 @@
 
       <aside class="hero-mark-wrap" aria-label="Aviation Collective HK 10th Anniversary">
         <div class="hero-ticket-scene" id="heroTicketScene">
-          <div class="hero-pass-card is-theme-paper" id="heroPassCard">
-            <!-- Front Face: Today's Paper -->
+          <div class="hero-pass-card hero-pass-landscape is-theme-paper" id="heroPassCard">
+            <!-- Front Face: Horizontal Boarding Pass -->
             <div class="hero-pass-face hero-pass-front">
               <div class="hero-pass-sheen" aria-hidden="true"></div>
               <div class="hero-pass-top">
@@ -73,46 +76,73 @@
                   <circle cx="298" cy="54" r="30" stroke="currentColor" stroke-width="0.8" opacity="0.22"/>
                 </svg>
                 <div class="hero-pass-brand">
-                  <img src="assets/10-anni-white-cropped.png" alt="10" class="hero-pass-ten">
+                  <img src="assets/10-anni-white-cropped.png" alt="10" class="hero-pass-ten" draggable="false">
                   <div class="hero-pass-titles">
                     <p class="hero-pass-badge" data-i18n="heroAnniBadge">10TH ANNIVERSARY · EST. 2016</p>
                     <p class="hero-pass-caption" data-i18n="heroAnniCaption">Aviation Collective HK</p>
                   </div>
                 </div>
               </div>
-              <div class="hero-pass-perf" aria-hidden="true"></div>
-              <div class="hero-featured-excerpt" id="heroSpecimenCard">
-                <div class="hero-featured-head">
-                  <span class="specimen-tag" id="specimenTag" data-i18n="specimenTodayBadge">TODAY'S PAPER</span>
-                  <span class="hero-featured-meta" id="specimenMeta" data-i18n="specimenMeta">2019 · First solo trip</span>
+              <div class="hero-pass-body-split">
+                <div class="hero-featured-excerpt" id="heroSpecimenCard">
+                  <div class="hero-featured-head">
+                    <span class="specimen-tag" id="specimenTag" data-i18n="specimenTodayBadge">TODAY'S PAPER</span>
+                    <span class="hero-featured-meta" id="specimenMeta" data-i18n="specimenMeta">2019 · First solo trip</span>
+                  </div>
+                  <p class="hero-featured-dest" id="specimenDest" data-i18n="specimenDest">Tokyo</p>
+                  <p class="hero-featured-quote" id="specimenQuote" data-i18n="specimenQuote">"Window seat 42A, landing in rain after three years away."</p>
+                  <div class="hero-featured-foot">
+                    <span class="hero-featured-route" id="specimenRouteCode">NRT · 2019</span>
+                    <span class="hero-drag-cue" data-i18n="heroDragCue">Drag to rotate</span>
+                  </div>
                 </div>
-                <p class="hero-featured-dest" id="specimenDest" data-i18n="specimenDest">Tokyo</p>
-                <p class="hero-featured-quote" id="specimenQuote" data-i18n="specimenQuote">"Window seat 42A, landing in rain after three years away."</p>
-                <div class="hero-featured-foot">
-                  <span class="hero-featured-route" id="specimenRouteCode">NRT · 2019</span>
-                  <span class="hero-drag-cue" data-i18n="heroDragCue">Drag to rotate</span>
+                <div class="hero-pass-stub" aria-hidden="true">
+                  <span class="hero-stub-code" id="specimenStubCode">NRT</span>
+                  <span class="hero-stub-year" id="specimenStubYear">2019</span>
+                  <span class="hero-stub-bars"></span>
                 </div>
               </div>
             </div>
 
-            <!-- Back Face: Minimalist Monogram + Centred 10 Emblem -->
+            <!-- Back Face: Populated Archival Pass Back -->
             <div class="hero-pass-face hero-pass-back" aria-hidden="true">
               <div class="hero-back-pattern" aria-hidden="true"></div>
               <div class="hero-pass-sheen" aria-hidden="true"></div>
-              <div class="hero-back-center">
-                <img src="assets/10-anni-aviation-blue-cropped.png" alt="10" class="hero-back-emblem hero-back-ten-dark">
-                <img src="assets/10-anni-white-cropped.png" alt="10" class="hero-back-emblem hero-back-ten-light">
+              <div class="hero-back-content">
+                <div class="hero-back-head">
+                  <span class="hero-back-eyebrow" data-i18n="heroBackEyebrow">COMMEMORATIVE ARCHIVE PASS</span>
+                  <img src="assets/10-anni-aviation-blue-cropped.png" alt="10" class="hero-back-emblem hero-back-ten-dark" draggable="false">
+                  <img src="assets/10-anni-white-cropped.png" alt="10" class="hero-back-emblem hero-back-ten-light" draggable="false">
+                </div>
+                <p class="hero-back-note" data-i18n="heroBackNote">Leave a boarding pass from any past journey, keep a custom travel card, and seal a private note for five years from now (December 2031).</p>
+                <div class="hero-back-meta-grid">
+                  <div class="hero-back-meta-item">
+                    <span class="hero-back-lbl" data-i18n="heroBackIssuedLbl">EDITION</span>
+                    <span class="hero-back-val" data-i18n="heroBackIssuedVal">10th Year</span>
+                  </div>
+                  <div class="hero-back-meta-item">
+                    <span class="hero-back-lbl" data-i18n="heroBackDateLbl">LAUNCH</span>
+                    <span class="hero-back-val" data-i18n="heroBackDateVal">Dec 2026</span>
+                  </div>
+                  <div class="hero-back-meta-item">
+                    <span class="hero-back-lbl" data-i18n="heroBackCapsuleLbl">CAPSULE</span>
+                    <span class="hero-back-val" data-i18n="heroBackCapsuleVal">Dec 2031</span>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
         </div>
 
         <div class="hero-pass-controls">
-          <div class="hero-pass-themes" id="heroPassThemes" role="group" aria-label="Paper stock">
-            <button type="button" class="hero-theme-dot dot-paper is-active" data-hero-theme="paper" aria-label="Archival Cream" title="Archival Cream"></button>
-            <button type="button" class="hero-theme-dot dot-dusk" data-hero-theme="dusk" aria-label="Airmail Blue" title="Airmail Blue"></button>
-            <button type="button" class="hero-theme-dot dot-golden" data-hero-theme="golden" aria-label="Kraft Paper" title="Kraft Paper"></button>
-            <button type="button" class="hero-theme-dot dot-obsidian" data-hero-theme="obsidian" aria-label="Charcoal Press" title="Charcoal Press"></button>
+          <div class="hero-pass-themes-wrap">
+            <span class="hero-stock-label" data-i18n="heroStockLabel">Paper stock</span>
+            <div class="hero-pass-themes" id="heroPassThemes" role="group" aria-label="Paper stock">
+              <button type="button" class="hero-theme-dot dot-paper is-active" data-hero-theme="paper" aria-pressed="true"><span class="hero-dot-swatch"></span><span class="hero-dot-name" data-i18n="themePaper">Cream</span></button>
+              <button type="button" class="hero-theme-dot dot-dusk" data-hero-theme="dusk" aria-pressed="false"><span class="hero-dot-swatch"></span><span class="hero-dot-name" data-i18n="themeDusk">Aviation Blue</span></button>
+              <button type="button" class="hero-theme-dot dot-golden" data-hero-theme="golden" aria-pressed="false"><span class="hero-dot-swatch"></span><span class="hero-dot-name" data-i18n="themeGolden">Kraft</span></button>
+              <button type="button" class="hero-theme-dot dot-obsidian" data-hero-theme="obsidian" aria-pressed="false"><span class="hero-dot-swatch"></span><span class="hero-dot-name" data-i18n="themeObsidian">Charcoal</span></button>
+            </div>
           </div>
           <div class="hero-pass-action-group">
             <button type="button" id="heroFlipBtn" class="hero-ctrl-btn" data-i18n="heroFlipBtn">Flip</button>
@@ -172,9 +202,14 @@
       <div id="mapVisualWrap">
       <div class="map-controls map-controls-compact">
         <div class="region-select-wrap">
-          <select id="continentSelect" class="region-select-pill" aria-label="Region"></select>
+          <label for="continentSelect" class="map-view-label" data-i18n="mapViewLabel">Map view</label>
+          <select id="continentSelect" class="region-select-pill" aria-label="Map view"></select>
         </div>
-        <button type="button" class="map-reset-pill" id="zoomResetBtn" data-i18n="zoomReset">Reset</button>
+        <div class="map-zoom-controls" role="group" aria-label="Map zoom">
+          <button type="button" class="map-zoom-btn" id="zoomInBtn" aria-label="Zoom in" title="Zoom in">+</button>
+          <button type="button" class="map-zoom-btn" id="zoomOutBtn" aria-label="Zoom out" title="Zoom out">&minus;</button>
+          <button type="button" class="map-reset-pill" id="zoomResetBtn" data-i18n="zoomReset">Reset</button>
+        </div>
       </div>
 
       <div id="mapStage" class="map-stage"></div>
@@ -193,16 +228,15 @@
       </div>
       </div>
 
-      <!-- Threshold-gated Archive Highlights (appears once STORY_COUNTER_MIN_THRESHOLD is reached) -->
-      <div id="archiveInsightsBlock" class="archive-insights-block is-hidden">
-        <h3 class="sub-heading" data-i18n="insightsTitle">From the archive so far</h3>
-        <div id="archiveInsightsGrid" class="archive-insights-grid"></div>
-      </div>
+
 
       <!-- Latest Stories List + Chapter Filter Chips -->
       <div class="latest-dots-block">
         <div class="sub-heading-row">
-          <h3 class="sub-heading" data-i18n="latestStoriesTitle">Latest stories</h3>
+          <div class="sub-heading-cluster">
+            <h3 id="latestStoriesHeading" class="sub-heading" data-i18n="latestStoriesTitle">Latest stories</h3>
+            <span id="archiveResultsCount" class="archive-results-count"></span>
+          </div>
           <button type="button" id="randomStoryBtn" class="btn-link is-hidden" data-i18n="randomStoryBtn">Read a random story</button>
         </div>
         <div class="archive-toolbar" id="archiveToolbar">
@@ -244,6 +278,7 @@
         <div id="loadMoreWrap" class="load-more-wrap is-hidden">
           <button type="button" id="loadMoreBtn" class="btn-secondary" data-i18n="loadMore">Load more</button>
         </div>
+        <p id="archiveEndNote" class="archive-end-note is-hidden" data-i18n="endOfArchive">End of the archive</p>
       </div>
 
     </section>
@@ -458,35 +493,48 @@
         <div class="card-preview-wrap">
           <h3 class="sub-heading" data-i18n="cardTitle">Your boarding-pass card</h3>
           <div class="card-customiser">
+            <div class="customiser-group">
+              <span class="customiser-group-label" data-i18n="customiserStyleLabel">Style</span>
+              <div class="card-layout-tabs" id="postLayoutRow" role="group" aria-label="Style">
+                <button type="button" class="layout-tab-btn is-active" data-card-layout="boarding"><span data-i18n="layoutBoarding">Boarding Pass</span></button>
+                <button type="button" class="layout-tab-btn" data-card-layout="passport"><span data-i18n="layoutPassport">Passport</span></button>
+                <button type="button" class="layout-tab-btn" data-card-layout="postcard"><span data-i18n="layoutPostcard">Postcard</span></button>
+                <button type="button" class="layout-tab-btn" data-card-layout="luggage"><span data-i18n="layoutLuggage">Luggage Tag</span></button>
+              </div>
+            </div>
+            <div class="customiser-group">
+              <span class="customiser-group-label" data-i18n="customiserVariantLabel">Variant</span>
+              <div class="card-variant-row" id="postVariantRow" role="group" aria-label="Variant"></div>
+            </div>
             <div class="card-customiser-top">
-              <div class="card-format-tabs" role="group" aria-label="Card format">
-                <button type="button" id="postFmtStoryBtn" class="card-format-btn is-active" data-i18n="cardFormatStory">Story (9:16)</button>
-                <button type="button" id="postFmtFeedBtn" class="card-format-btn" data-i18n="cardFormatFeed">Feed (4:5)</button>
+              <div class="customiser-group customiser-group-inline">
+                <span class="customiser-group-label" data-i18n="customiserFormatLabel">Format</span>
+                <div class="card-format-tabs" role="group" aria-label="Format">
+                  <button type="button" id="postFmtStoryBtn" class="card-format-btn is-active" data-i18n="cardFormatStory">Story (9:16)</button>
+                  <button type="button" id="postFmtFeedBtn" class="card-format-btn" data-i18n="cardFormatFeed">Feed (4:5)</button>
+                </div>
               </div>
-              <div class="card-color-dots" id="postThemeRow" role="group" aria-label="Card colour">
-                <button type="button" class="color-dot-btn is-active" data-card-theme="paper" title="Cream" aria-label="Cream"><span class="swatch-dot swatch-paper"></span></button>
-                <button type="button" class="color-dot-btn" data-card-theme="dusk" title="Aviation Blue" aria-label="Aviation Blue"><span class="swatch-dot swatch-dusk"></span></button>
-                <button type="button" class="color-dot-btn" data-card-theme="golden" title="Kraft" aria-label="Kraft"><span class="swatch-dot swatch-golden"></span></button>
-                <button type="button" class="color-dot-btn" data-card-theme="obsidian" title="Charcoal" aria-label="Charcoal"><span class="swatch-dot swatch-obsidian"></span></button>
+              <div class="customiser-group customiser-group-inline">
+                <span class="customiser-group-label" data-i18n="customiserColourLabel">Colour</span>
+                <div class="card-color-dots" id="postThemeRow" role="group" aria-label="Colour">
+                  <button type="button" class="color-dot-btn is-active" data-card-theme="paper" title="Cream" aria-label="Cream"><span class="swatch-dot swatch-paper"></span></button>
+                  <button type="button" class="color-dot-btn" data-card-theme="dusk" title="Aviation Blue" aria-label="Aviation Blue"><span class="swatch-dot swatch-dusk"></span></button>
+                  <button type="button" class="color-dot-btn" data-card-theme="golden" title="Kraft" aria-label="Kraft"><span class="swatch-dot swatch-golden"></span></button>
+                  <button type="button" class="color-dot-btn" data-card-theme="obsidian" title="Charcoal" aria-label="Charcoal"><span class="swatch-dot swatch-obsidian"></span></button>
+                </div>
               </div>
             </div>
-            <div class="card-layout-tabs" id="postLayoutRow" role="group" aria-label="Card style">
-              <button type="button" class="layout-tab-btn is-active" data-card-layout="boarding"><span data-i18n="layoutBoarding">Boarding Pass</span></button>
-              <button type="button" class="layout-tab-btn" data-card-layout="passport"><span data-i18n="layoutPassport">Passport</span></button>
-              <button type="button" class="layout-tab-btn" data-card-layout="postcard"><span data-i18n="layoutPostcard">Postcard</span></button>
-              <button type="button" class="layout-tab-btn" data-card-layout="luggage"><span data-i18n="layoutLuggage">Luggage Tag</span></button>
-            </div>
-            <div class="card-variant-row" id="postVariantRow" role="group" aria-label="Style variant"></div>
           </div>
           <canvas id="postSubmitCanvas" class="card-preview-canvas" width="1080" height="1920"></canvas>
+          <div id="postCardStatus" class="inline-status" role="status" aria-live="polite"></div>
           <div class="card-actions card-actions-pair">
             <button type="button" id="postShareStoryBtn" class="btn-primary" data-i18n="shareCardBtn">Share your card</button>
             <button type="button" id="postInviteFriendBtn" class="btn-primary btn-companion" data-i18n="inviteFriendBtn">Send to someone from this trip</button>
           </div>
           <div class="card-actions-secondary">
-            <button type="button" id="postDownloadBtn" class="btn-link" data-i18n="cardDownload">Download card</button>
+            <button type="button" id="postCopyImageBtn" class="btn-secondary" data-i18n="cardCopyImage">Copy image</button>
+            <button type="button" id="postDownloadBtn" class="btn-secondary" data-i18n="cardDownload">Download card</button>
           </div>
-          <div id="postCardStatus" class="inline-status"></div>
           <div class="thank-you-footer-links">
             <button type="button" id="viewOnMapBtn" class="btn-link" data-i18n="viewOnMapBtn">View your story on the map &rarr;</button>
             <button type="button" id="addAnotherBtn" class="btn-link" data-i18n="addAnotherBtn">Add another story</button>
@@ -541,11 +589,14 @@
         <a href="#top" class="kr-footer-logo-link" aria-label="Aviation Collective HK 10th Anniversary">
           <img src="assets/achk-logo-white-cropped.png" alt="Aviation Collective HK" class="kr-footer-logo-img" onerror="this.style.display='none';this.nextElementSibling.classList.remove('is-hidden');">
           <span class="brand-wordmark-fallback is-hidden" style="color:#FFFFFF;" data-i18n="brandName">Aviation Collective HK</span>
+          <span class="kr-footer-lockup-sep" aria-hidden="true"></span>
+          <img src="assets/10-anni-white-cropped.png" alt="10th Anniversary" class="kr-footer-lockup-ten">
         </a>
         <div class="kr-footer-vsep" aria-hidden="true"></div>
         <nav class="kr-footer-links" aria-label="Footer">
           <a href="#map-section" class="kr-footer-link" data-i18n="navMap">Stories</a>
           <a href="#add-dot-section" class="kr-footer-link" data-i18n="navAdd">Add your story</a>
+          <a href="#about" class="kr-footer-link" data-open-about data-i18n="navAbout">About</a>
           <a href="#privacy" class="kr-footer-link" data-open-privacy data-i18n="navPrivacy">Privacy</a>
           <a href="https://achk-resourcehub.vercel.app/" id="footerHubLink" target="_blank" rel="noopener noreferrer" class="kr-footer-link" data-i18n="footerResourceHub">Resource Hub</a>
           <a href="mailto:enquiries.aviationcollective@gmail.com" class="kr-footer-link" data-i18n="footerContact">Contact</a>
@@ -585,33 +636,51 @@
         <button type="button" id="shareModalClose" class="btn-secondary" data-i18n="closePanel">Close</button>
       </div>
       <div class="card-customiser card-customiser-modal">
-        <div class="card-layout-tabs" id="modalLayoutRow" role="group" aria-label="Card style">
-          <button type="button" class="layout-tab-btn is-active" data-modal-layout="boarding"><span data-i18n="layoutBoarding">Boarding Pass</span></button>
-          <button type="button" class="layout-tab-btn" data-modal-layout="passport"><span data-i18n="layoutPassport">Passport</span></button>
-          <button type="button" class="layout-tab-btn" data-modal-layout="postcard"><span data-i18n="layoutPostcard">Postcard</span></button>
-          <button type="button" class="layout-tab-btn" data-modal-layout="luggage"><span data-i18n="layoutLuggage">Luggage Tag</span></button>
+        <div class="customiser-group">
+          <span class="customiser-group-label" data-i18n="customiserStyleLabel">Style</span>
+          <div class="card-layout-tabs" id="modalLayoutRow" role="group" aria-label="Style">
+            <button type="button" class="layout-tab-btn is-active" data-modal-layout="boarding"><span data-i18n="layoutBoarding">Boarding Pass</span></button>
+            <button type="button" class="layout-tab-btn" data-modal-layout="passport"><span data-i18n="layoutPassport">Passport</span></button>
+            <button type="button" class="layout-tab-btn" data-modal-layout="postcard"><span data-i18n="layoutPostcard">Postcard</span></button>
+            <button type="button" class="layout-tab-btn" data-modal-layout="luggage"><span data-i18n="layoutLuggage">Luggage Tag</span></button>
+          </div>
         </div>
-        <div class="card-customiser-sub">
-          <div class="card-variant-row" id="modalVariantRow" role="group" aria-label="Style variant"></div>
-          <div class="card-color-dots" id="modalThemeRow" role="group" aria-label="Card colour">
-            <button type="button" class="color-dot-btn is-active" data-modal-theme="paper" title="Cream" aria-label="Cream"><span class="swatch-dot swatch-paper"></span></button>
-            <button type="button" class="color-dot-btn" data-modal-theme="dusk" title="Aviation Blue" aria-label="Aviation Blue"><span class="swatch-dot swatch-dusk"></span></button>
-            <button type="button" class="color-dot-btn" data-modal-theme="golden" title="Kraft" aria-label="Kraft"><span class="swatch-dot swatch-golden"></span></button>
-            <button type="button" class="color-dot-btn" data-modal-theme="obsidian" title="Charcoal" aria-label="Charcoal"><span class="swatch-dot swatch-obsidian"></span></button>
+        <div class="customiser-group">
+          <span class="customiser-group-label" data-i18n="customiserVariantLabel">Variant</span>
+          <div class="card-variant-row" id="modalVariantRow" role="group" aria-label="Variant"></div>
+        </div>
+        <div class="card-customiser-top">
+          <div class="customiser-group customiser-group-inline">
+            <span class="customiser-group-label" data-i18n="customiserFormatLabel">Format</span>
+            <div class="card-format-tabs" role="group" aria-label="Format">
+              <button type="button" id="modalFmtStoryBtn" class="card-format-btn is-active" data-i18n="cardFormatStory">Story (9:16)</button>
+              <button type="button" id="modalFmtFeedBtn" class="card-format-btn" data-i18n="cardFormatFeed">Feed (4:5)</button>
+            </div>
+          </div>
+          <div class="customiser-group customiser-group-inline">
+            <span class="customiser-group-label" data-i18n="customiserColourLabel">Colour</span>
+            <div class="card-color-dots" id="modalThemeRow" role="group" aria-label="Colour">
+              <button type="button" class="color-dot-btn is-active" data-modal-theme="paper" title="Cream" aria-label="Cream"><span class="swatch-dot swatch-paper"></span></button>
+              <button type="button" class="color-dot-btn" data-modal-theme="dusk" title="Aviation Blue" aria-label="Aviation Blue"><span class="swatch-dot swatch-dusk"></span></button>
+              <button type="button" class="color-dot-btn" data-modal-theme="golden" title="Kraft" aria-label="Kraft"><span class="swatch-dot swatch-golden"></span></button>
+              <button type="button" class="color-dot-btn" data-modal-theme="obsidian" title="Charcoal" aria-label="Charcoal"><span class="swatch-dot swatch-obsidian"></span></button>
+            </div>
           </div>
         </div>
       </div>
       <img id="shareModalPreview" class="modal-preview-img" alt="Shareable travel card preview">
+      <div id="shareModalStatus" class="inline-status" role="status" aria-live="polite"></div>
       <div class="modal-actions">
-        <button type="button" id="modalShareStoryBtn" class="btn-primary" data-i18n="shareStoryBtn">Share</button>
-        <div class="modal-download-row">
-          <button type="button" id="modalDownloadStoryBtn" class="btn-secondary" data-i18n="shareDownloadStory">Instagram Story (9:16)</button>
-          <button type="button" id="modalDownloadFeedBtn" class="btn-secondary" data-i18n="shareDownloadFeed">Feed post (4:5)</button>
+        <div class="card-actions card-actions-pair">
+          <button type="button" id="modalShareStoryBtn" class="btn-primary" data-i18n="shareCardBtn">Share your card</button>
+          <button type="button" id="modalInviteFriendBtn" class="btn-primary btn-companion" data-i18n="inviteFriendBtn">Send to someone from this trip</button>
         </div>
-        <button type="button" id="modalInviteFriendBtn" class="btn-secondary" data-i18n="inviteFriendBtn">Send to someone from this trip</button>
-        <button type="button" id="modalCopyLinkBtn" class="btn-secondary" data-i18n="shareCopyLinkBtn">Copy link</button>
+        <div class="modal-download-row">
+          <button type="button" id="modalCopyImageBtn" class="btn-secondary" data-i18n="cardCopyImage">Copy image</button>
+          <button type="button" id="modalDownloadBtn" class="btn-secondary" data-i18n="cardDownload">Download card</button>
+          <button type="button" id="modalCopyLinkBtn" class="btn-secondary" data-i18n="shareCopyLinkBtn">Copy link</button>
+        </div>
       </div>
-      <div id="shareModalStatus" class="inline-status" aria-live="polite"></div>
     </div>
   </div>
 
@@ -622,9 +691,9 @@
       <div class="story-reader-topbar">
         <span class="story-reader-counter" id="readerCounter">1 / 1</span>
         <div class="story-reader-nav">
-          <button type="button" id="readerPrevBtn" class="reader-nav-btn" data-i18n="prevStory">Previous</button>
-          <button type="button" id="readerNextBtn" class="reader-nav-btn" data-i18n="nextStory">Next</button>
-          <button type="button" id="readerCloseBtn" class="reader-close-btn" data-i18n="closePanel">Close</button>
+          <button type="button" id="readerPrevBtn" class="reader-icon-btn" aria-label="Previous" title="Previous"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg></button>
+          <button type="button" id="readerNextBtn" class="reader-icon-btn" aria-label="Next" title="Next"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></button>
+          <button type="button" id="readerCloseBtn" class="reader-icon-btn reader-icon-close" aria-label="Close" title="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
         </div>
       </div>
       <article class="story-reader-sheet" id="readerSheet">
@@ -656,6 +725,67 @@
         </div>
         <div id="readerInlineStatus" class="dot-inline-status" aria-live="polite"></div>
       </article>
+    </div>
+  </div>
+
+
+  <!-- Standalone About Modal -->
+  <div id="aboutModal" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="aboutModalTitle">
+    <div class="modal-panel modal-panel-editorial">
+      <div class="modal-header">
+        <div>
+          <p class="about-modal-eyebrow" data-i18n="aboutEyebrow">10TH ANNIVERSARY</p>
+          <h3 id="aboutModalTitle" class="city-panel-title" data-i18n="aboutTitle">About Aviation Collective HK</h3>
+        </div>
+        <button type="button" id="aboutModalClose" class="reader-icon-btn reader-icon-close" aria-label="Close" title="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>
+      <div class="about-modal-body">
+        <p data-i18n="aboutPara1">Aviation Collective HK began on 17 December 2016. Marking ten years in December 2026, we are a social-native, aviation-centric travel lifestyle media brand for a Hong Kong audience.</p>
+        <p data-i18n="aboutPara2">Aviation is our lens, not our subject. Through travel, culture, and mobility, our purpose is to inspire how people move through the world, and our vision is to elevate how travel is understood and experienced.</p>
+        <p data-i18n="aboutPara3">Some Paper Still Travels gathers reader travel stories and keepsakes into a collective archive, paired with a private letter held until December 2031.</p>
+        <p class="about-modal-tagline" data-i18n="aboutTagline">Navigate the Moment</p>
+        <p class="about-modal-contact"><span data-i18n="aboutContactLabel">Enquiries</span>: <a href="mailto:enquiries.aviationcollective@gmail.com">enquiries.aviationcollective@gmail.com</a></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Standalone Privacy Modal -->
+  <div id="privacyModal" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="privacyModalTitle">
+    <div class="modal-panel modal-panel-editorial">
+      <div class="modal-header">
+        <div>
+          <p class="about-modal-eyebrow" data-i18n="privacyEffective">Aviation Collective HK · 10th Anniversary Archive</p>
+          <h3 id="privacyModalTitle" class="city-panel-title" data-i18n="privacyTitle">Submission Terms &amp; Privacy Notice</h3>
+        </div>
+        <button type="button" id="privacyModalClose" class="reader-icon-btn reader-icon-close" aria-label="Close" title="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>
+      <div class="privacy-modal-body">
+        <div class="privacy-clause">
+          <h4 data-i18n="privacyPublicLabel">1. Public Archive Fields &amp; Anonymity</h4>
+          <p data-i18n="privacyPublicText"></p>
+        </div>
+        <div class="privacy-clause">
+          <h4 data-i18n="privacyPrivateLabel">2. Private &amp; Non-Published Information</h4>
+          <p data-i18n="privacyPrivateText"></p>
+        </div>
+        <div class="privacy-clause">
+          <h4 data-i18n="privacyConsentLabel">3. Five-Year Time Capsule, Optional Marketing &amp; Separate Consents</h4>
+          <p data-i18n="privacyConsentText"></p>
+          <p data-i18n="privacyCapsuleLine"></p>
+        </div>
+        <div class="privacy-clause">
+          <h4 data-i18n="privacyModerationLabel">4. Editorial Curation &amp; Content Standards</h4>
+          <p data-i18n="privacyModerationText"></p>
+        </div>
+        <div class="privacy-clause">
+          <h4 data-i18n="privacyStorageLabel">5. Data Handling &amp; Retention</h4>
+          <p data-i18n="privacyStorageText"></p>
+        </div>
+        <div class="privacy-clause">
+          <h4 data-i18n="privacyDeletionLabel">6. Access, Correction &amp; Deletion Requests</h4>
+          <p data-i18n="privacyDeletionText"></p>
+        </div>
+      </div>
     </div>
   </div>
 

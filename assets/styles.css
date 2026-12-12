@@ -6703,3 +6703,708 @@ body.is-reader-open {
     min-height: 44px;
   }
 }
+
+/* ==========================================================================
+   v50 Calm Editorial UI Cleanup, Landscape Hero Pass, Unified Customiser,
+   Standalone About/Privacy Modals & True 390px Mobile Polish
+   ========================================================================== */
+
+/* 1. Reduce pill-shaped text boxes: crisp editorial rectangles & text tabs */
+.btn-primary,
+.btn-secondary,
+.nav-cta-btn,
+.hero-ctrl-btn,
+.archive-filter-btn,
+.region-select-pill,
+.map-reset-pill,
+.map-zoom-btn,
+.dot-action-pill {
+  border-radius: 6px !important;
+}
+
+.nav-cta-btn {
+  padding: 8px 14px;
+}
+
+/* Map / Archive: plain text tabs with active underline */
+.view-mode-switch {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  gap: 18px;
+}
+.view-mode-btn {
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 2px solid transparent !important;
+  border-radius: 0 !important;
+  padding: 6px 2px !important;
+  box-shadow: none !important;
+  color: #5C6672;
+  font-weight: 500;
+}
+.view-mode-btn.is-active {
+  color: #191F28 !important;
+  border-bottom-color: #1D6C8F !important;
+  font-weight: 600;
+}
+
+/* Language EN / 繁: plain text with active underline */
+.lang-switcher,
+.achk-lang-toggle {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  gap: 10px;
+}
+.lang-btn,
+.achk-lang-btn {
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 2px solid transparent !important;
+  border-radius: 0 !important;
+  padding: 4px 2px !important;
+  min-width: auto !important;
+  box-shadow: none !important;
+  color: #5C6672;
+}
+.lang-btn.is-active,
+.achk-lang-btn.is-active {
+  color: #1D6C8F !important;
+  border-bottom-color: #1D6C8F !important;
+  font-weight: 600;
+}
+
+/* Story card reason & code/year: plain muted text, not beige/blue pills */
+.dot-reason-pill,
+.dot-meta-pill,
+.dot-code-pill,
+.dot-year-pill,
+.dot-chip {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  color: #5C6672 !important;
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+/* Year & Moment filters: plain text filter list, not pill clouds */
+.year-filter-bar,
+.chapter-filter-bar {
+  gap: 6px 14px;
+}
+.year-pill,
+.chapter-pill {
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 1.5px solid transparent !important;
+  border-radius: 0 !important;
+  padding: 4px 2px !important;
+  color: #5C6672 !important;
+  font-size: 0.875rem;
+  box-shadow: none !important;
+}
+.year-pill:hover,
+.chapter-pill:hover {
+  color: #191F28 !important;
+}
+.year-pill.is-active,
+.chapter-pill.is-active {
+  color: #1D6C8F !important;
+  border-bottom-color: #1D6C8F !important;
+  font-weight: 600;
+}
+
+/* Form prompt chips: calm plain text prompts */
+.spark-chip {
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 1px dashed rgba(29, 108, 143, 0.35) !important;
+  border-radius: 0 !important;
+  padding: 3px 2px !important;
+  color: #1D6C8F !important;
+  font-size: 0.85rem;
+  text-align: left;
+}
+.spark-chip:hover {
+  color: #165571 !important;
+  border-bottom-color: #165571 !important;
+}
+
+/* City selector airport code: plain text, not a pill */
+.city-opt-code,
+.city-dropdown-code {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  color: #5C6672 !important;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.8125rem;
+  letter-spacing: 0.04em;
+}
+
+/* Fullscreen reader icon buttons (arrows & close x, not pills) */
+.reader-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+  border: 1px solid rgba(25, 31, 40, 0.14);
+  background: #FFFFFF;
+  color: #191F28;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.reader-icon-btn:hover {
+  background: #F2F4F6;
+  border-color: rgba(25, 31, 40, 0.28);
+}
+
+/* 2. Hero Eyebrow (uppercase EN) & H1 (exact lowercase EN) */
+.hero-eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+/* 3. Hero Today's Paper: Horizontal Landscape Boarding Pass + Perforated Stub */
+.hero-pass-card.hero-pass-landscape {
+  width: 100%;
+  max-width: 520px;
+  aspect-ratio: 1.56 / 1;
+  min-height: 290px;
+  height: auto !important;
+}
+.hero-pass-landscape .hero-pass-face {
+  display: flex;
+  flex-direction: column;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.hero-pass-landscape .hero-pass-top {
+  padding: 14px 18px;
+  min-height: 62px;
+}
+.hero-pass-body-split {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+.hero-pass-body-split .hero-featured-excerpt {
+  flex: 1;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+}
+.hero-pass-stub {
+  width: 84px;
+  flex-shrink: 0;
+  border-left: 1.5px dashed rgba(25, 31, 40, 0.22);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px 8px;
+  position: relative;
+}
+.hero-stub-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.hero-stub-year {
+  font-size: 0.75rem;
+  opacity: 0.72;
+  letter-spacing: 0.06em;
+}
+.hero-stub-bars {
+  width: 44px;
+  height: 26px;
+  margin-top: 6px;
+  opacity: 0.32;
+  background: repeating-linear-gradient(
+    90deg,
+    currentColor 0 2px,
+    transparent 2px 4px,
+    currentColor 4px 5px,
+    transparent 5px 8px
+  );
+}
+
+/* Paper stock visibly changes ENTIRE paper surface (front body + stub + back) */
+.hero-pass-card.is-theme-paper .hero-pass-front,
+.hero-pass-card.is-theme-paper .hero-pass-back {
+  background: #FBF8F1 !important;
+  color: #191F28 !important;
+}
+.hero-pass-card.is-theme-dusk .hero-pass-front,
+.hero-pass-card.is-theme-dusk .hero-pass-back {
+  background: #143D56 !important;
+  color: #F4F9FC !important;
+}
+.hero-pass-card.is-theme-dusk .hero-featured-excerpt,
+.hero-pass-card.is-theme-dusk .hero-featured-dest,
+.hero-pass-card.is-theme-dusk .hero-featured-quote,
+.hero-pass-card.is-theme-dusk .hero-featured-meta,
+.hero-pass-card.is-theme-dusk .hero-featured-route,
+.hero-pass-card.is-theme-dusk .hero-drag-cue,
+.hero-pass-card.is-theme-dusk .specimen-tag {
+  color: #F4F9FC !important;
+}
+.hero-pass-card.is-theme-dusk .hero-pass-stub {
+  border-left-color: rgba(244, 249, 252, 0.28);
+}
+.hero-pass-card.is-theme-golden .hero-pass-front,
+.hero-pass-card.is-theme-golden .hero-pass-back {
+  background: #E6D3B3 !important;
+  color: #2B2015 !important;
+}
+.hero-pass-card.is-theme-golden .hero-featured-excerpt,
+.hero-pass-card.is-theme-golden .hero-featured-dest,
+.hero-pass-card.is-theme-golden .hero-featured-quote,
+.hero-pass-card.is-theme-golden .hero-featured-meta,
+.hero-pass-card.is-theme-golden .hero-featured-route,
+.hero-pass-card.is-theme-golden .hero-drag-cue {
+  color: #2B2015 !important;
+}
+.hero-pass-card.is-theme-golden .hero-pass-top {
+  background: #6D5236 !important;
+}
+.hero-pass-card.is-theme-obsidian .hero-pass-front,
+.hero-pass-card.is-theme-obsidian .hero-pass-back {
+  background: #1E242B !important;
+  color: #F2F4F7 !important;
+}
+.hero-pass-card.is-theme-obsidian .hero-featured-excerpt,
+.hero-pass-card.is-theme-obsidian .hero-featured-dest,
+.hero-pass-card.is-theme-obsidian .hero-featured-quote,
+.hero-pass-card.is-theme-obsidian .hero-featured-meta,
+.hero-pass-card.is-theme-obsidian .hero-featured-route,
+.hero-pass-card.is-theme-obsidian .hero-drag-cue,
+.hero-pass-card.is-theme-obsidian .specimen-tag {
+  color: #F2F4F7 !important;
+}
+.hero-pass-card.is-theme-obsidian .hero-pass-top {
+  background: #11161C !important;
+}
+.hero-pass-card.is-theme-obsidian .hero-pass-stub {
+  border-left-color: rgba(242, 244, 247, 0.24);
+}
+
+/* Populated Back Face */
+.hero-back-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  padding: 20px 22px;
+}
+.hero-back-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.hero-back-eyebrow {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  opacity: 0.78;
+}
+.hero-back-emblem {
+  height: 28px;
+  width: auto;
+  pointer-events: none;
+  user-select: none;
+}
+.hero-pass-card.is-theme-paper .hero-back-ten-light,
+.hero-pass-card.is-theme-golden .hero-back-ten-light { display: none; }
+.hero-pass-card.is-theme-dusk .hero-back-ten-dark,
+.hero-pass-card.is-theme-obsidian .hero-back-ten-dark { display: none; }
+.hero-back-note {
+  font-size: 0.875rem;
+  line-height: 1.55;
+  opacity: 0.9;
+  margin: 12px 0;
+}
+.hero-back-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px dashed currentColor;
+  border-top-color: rgba(127, 138, 150, 0.35);
+}
+.hero-back-meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.hero-back-lbl {
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  opacity: 0.65;
+}
+.hero-back-val {
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+/* Labelled Paper Stock Controls */
+.hero-pass-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  margin-top: 14px;
+}
+.hero-pass-themes-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.hero-stock-label {
+  font-size: 0.75rem;
+  color: #5C6672;
+  font-weight: 500;
+}
+.hero-pass-themes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.hero-theme-dot {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 5px;
+  width: auto !important;
+  height: auto !important;
+  padding: 4px 8px !important;
+  border-radius: 6px !important;
+  border: 1px solid rgba(25, 31, 40, 0.14) !important;
+  background: #FFFFFF !important;
+  color: #36414D;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+.hero-theme-dot.is-active {
+  border-color: #1D6C8F !important;
+  color: #1D6C8F;
+  font-weight: 600;
+}
+.hero-dot-swatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.18);
+  flex-shrink: 0;
+}
+.hero-theme-dot.dot-paper .hero-dot-swatch { background: #FBF8F1; }
+.hero-theme-dot.dot-dusk .hero-dot-swatch { background: #143D56; }
+.hero-theme-dot.dot-golden .hero-dot-swatch { background: #D7BA8E; }
+.hero-theme-dot.dot-obsidian .hero-dot-swatch { background: #1E242B; }
+
+/* 4. Map Controls: Map view label + clear +/- zoom buttons */
+.map-view-label {
+  font-size: 0.8125rem;
+  color: #5C6672;
+  font-weight: 500;
+  margin-right: 6px;
+}
+.region-select-wrap {
+  display: inline-flex;
+  align-items: center;
+}
+.map-zoom-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.map-zoom-btn {
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(25, 31, 40, 0.16);
+  background: #FFFFFF;
+  color: #191F28;
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.map-zoom-btn:hover {
+  background: #F2F4F6;
+}
+
+/* 5. Archive Loading, Results Count, Quiet End Line, Non-Equal-Height Cards */
+.sub-heading-cluster {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.archive-results-count {
+  font-size: 0.85rem;
+  color: #5C6672;
+  font-weight: 400;
+}
+.archive-loading-box {
+  padding: 28px 16px;
+  text-align: center;
+  color: #5C6672;
+  font-size: 0.92rem;
+}
+.archive-end-note {
+  text-align: center;
+  color: #7A8591;
+  font-size: 0.8125rem;
+  margin: 18px 0 4px;
+  letter-spacing: 0.03em;
+}
+.dots-list {
+  align-items: start !important;
+}
+.dot-entry {
+  height: auto !important;
+}
+.story-reader-sheet {
+  padding: 24px 28px !important;
+}
+.reader-body {
+  min-height: auto !important;
+}
+
+/* 6. Unified Card Customiser: Group Labels, Full Style Names (ZERO ellipsis), Status Above Actions */
+.customiser-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.customiser-group-inline {
+  margin-bottom: 0;
+}
+.customiser-group-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #5C6672;
+}
+.card-layout-tabs {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.layout-tab-btn {
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  line-height: 1.25;
+  padding: 8px 6px !important;
+  font-size: 0.8rem !important;
+  border-radius: 6px !important;
+  text-align: center;
+}
+.variant-seg-btn {
+  border-radius: 6px !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+}
+.card-format-btn {
+  border-radius: 6px !important;
+}
+.card-preview-canvas {
+  max-height: 360px !important;
+  width: auto !important;
+  max-width: 100%;
+  margin: 10px auto;
+  display: block;
+}
+.modal-preview-img {
+  max-height: 290px !important;
+  width: auto !important;
+  max-width: 100%;
+  margin: 8px auto;
+  display: block;
+}
+.inline-status:not(:empty) {
+  margin: 8px 0 10px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: rgba(29, 108, 143, 0.09);
+  color: #165571;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-align: center;
+}
+.card-actions-secondary,
+.modal-download-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 8px;
+}
+
+/* 7. Validation Summary List */
+.form-error-title {
+  font-weight: 600;
+  margin: 0 0 6px;
+}
+.form-error-list {
+  margin: 0;
+  padding-left: 18px;
+}
+.form-error-list li {
+  margin: 2px 0;
+}
+
+/* 8. Footer Lockup (white ACHK logo + divider + white 10 mark) */
+.kr-footer-logo-link {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 10px;
+}
+.kr-footer-lockup-sep {
+  display: inline-block;
+  width: 1px;
+  height: 20px;
+  background: rgba(255, 255, 255, 0.35);
+}
+.kr-footer-lockup-ten {
+  height: 22px;
+  width: auto;
+  display: block;
+}
+
+/* 9. Standalone About & Privacy Modals */
+.modal-panel-editorial {
+  max-width: 560px;
+  max-height: 86vh;
+  overflow-y: auto;
+}
+.about-modal-eyebrow {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: #1D6C8F;
+  margin: 0 0 4px;
+}
+.about-modal-body p {
+  font-size: 0.95rem;
+  line-height: 1.65;
+  color: #2B3440;
+  margin: 0 0 14px;
+}
+.about-modal-tagline {
+  font-weight: 600;
+  color: #1D6C8F !important;
+  letter-spacing: 0.02em;
+  margin-top: 6px !important;
+}
+.about-modal-contact {
+  font-size: 0.875rem !important;
+  color: #5C6672 !important;
+  padding-top: 10px;
+  border-top: 1px solid rgba(25, 31, 40, 0.1);
+}
+.about-modal-contact a {
+  color: #1D6C8F;
+  text-decoration: underline;
+}
+.privacy-modal-body .privacy-clause {
+  margin-bottom: 14px;
+}
+.privacy-modal-body h4 {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #191F28;
+  margin: 0 0 4px;
+}
+.privacy-modal-body p {
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: #3E4854;
+  margin: 0 0 6px;
+}
+
+/* 10. True 390px Mobile Responsive Layout */
+@media (max-width: 520px) {
+  .header-inner {
+    gap: 8px;
+    padding: 10px 14px;
+  }
+  .header-lockup-logo {
+    height: 20px;
+  }
+  .header-lockup-ten {
+    height: 20px;
+  }
+  .header-nav {
+    gap: 10px;
+  }
+  .header-nav-link {
+    font-size: 0.8125rem;
+  }
+  .nav-cta-btn {
+    padding: 6px 10px;
+    font-size: 0.8125rem;
+  }
+  .hero-pass-card.hero-pass-landscape {
+    aspect-ratio: 1.42 / 1;
+    min-height: 235px;
+  }
+  .hero-pass-stub {
+    width: 64px;
+    padding: 10px 6px;
+  }
+  .hero-stub-code {
+    font-size: 0.9rem;
+  }
+  .hero-pass-body-split .hero-featured-excerpt {
+    padding: 12px 14px;
+  }
+  .hero-featured-dest {
+    font-size: 1.15rem;
+  }
+  .hero-featured-quote {
+    font-size: 0.84rem;
+  }
+  .card-layout-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .card-actions-pair {
+    grid-template-columns: 1fr !important;
+  }
+  .modal-panel {
+    width: calc(100vw - 20px);
+    max-height: 92vh;
+    overflow-y: auto;
+    padding: 16px;
+  }
+  .modal-preview-img {
+    max-height: 220px !important;
+  }
+  .map-controls-compact {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}

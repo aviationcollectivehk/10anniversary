@@ -401,6 +401,9 @@
     if (cfg.SITE_DISPLAY_DOMAIN && String(cfg.SITE_DISPLAY_DOMAIN).trim()) {
       return String(cfg.SITE_DISPLAY_DOMAIN).trim().replace(/^https?:\/\//i, '').replace(/\/+$/, '');
     }
+    if (cfg.BASE_URL && String(cfg.BASE_URL).trim()) {
+      return String(cfg.BASE_URL).trim().replace(/^https?:\/\//i, '').replace(/\/+$/, '');
+    }
     if (global.location && global.location.host && global.location.host.indexOf('localhost') === -1 && global.location.host.indexOf('127.0.0.1') === -1) {
       return global.location.host;
     }
@@ -413,10 +416,10 @@
     if (cfg.SITE_DISPLAY_DOMAIN && String(cfg.SITE_DISPLAY_DOMAIN).trim()) {
       var dom = String(cfg.SITE_DISPLAY_DOMAIN).trim().replace(/\/+$/, '');
       base = /^https?:\/\//i.test(dom) ? dom : ('https://' + dom);
+    } else if (cfg.BASE_URL && String(cfg.BASE_URL).trim()) {
+      base = String(cfg.BASE_URL).trim().replace(/\/+$/, '');
     } else if (global.location && global.location.origin && /^https?:/i.test(global.location.origin)) {
-      base = global.location.origin;
-    } else {
-      base = 'https://10anniversary.vercel.app';
+      base = global.location.origin.replace(/\/+$/, '');
     }
     if (dot && dot.submissionId) {
       return base + '/?story=' + encodeURIComponent(String(dot.submissionId));
@@ -769,76 +772,181 @@
   }
 
   function getCitySilhouetteKey(code) {
-    var c = String(code || '').toUpperCase();
+    var c = String(code || '').toUpperCase().trim();
     var map = {
-      /* Japan (11 landmarks) */
+      /* Hong Kong & Macao (2) */
+      HKG: 'hongkong', MFM: 'macao',
+      /* Japan (12 specific cities - Tokyo Mt Fuji unchanged) */
       NRT: 'tokyo', HND: 'tokyo', TYO: 'tokyo',
       KIX: 'osaka', ITM: 'osaka', OSA: 'osaka',
-      CTS: 'sapporo', SPK: 'sapporo',
-      FUK: 'fukuoka', OKA: 'okinawa',
+      CTS: 'sapporo', FUK: 'fukuoka', OKA: 'okinawa',
       HIJ: 'hiroshima', NGO: 'nagoya', KOJ: 'kagoshima',
-      SDJ: 'japan_pagoda', TAK: 'japan_pagoda', OKJ: 'japan_pagoda', KMQ: 'japan_pagoda',
-      /* Korea (3 landmarks) */
+      SDJ: 'sendai', TAK: 'takamatsu', KMQ: 'kanazawa', OKJ: 'okayama',
+      /* Korea (3) */
       ICN: 'seoul', GMP: 'seoul', SEL: 'seoul',
       PUS: 'busan', CJU: 'jeju',
-      /* Taiwan & Macao (4 landmarks) */
+      /* Taiwan region (3) */
       TPE: 'taipei', TSA: 'taipei', KHH: 'kaohsiung', RMQ: 'taichung',
-      MFM: 'macao',
-      /* Hong Kong & Chinese Mainland (10 landmarks) */
-      HKG: 'hongkong',
+      /* Chinese Mainland (11) */
       PVG: 'shanghai', SHA: 'shanghai',
       PEK: 'beijing', PKX: 'beijing',
       CAN: 'guangzhou', SZX: 'shenzhen',
       CTU: 'chengdu', TFU: 'chengdu',
       CKG: 'chongqing', HGH: 'hangzhou',
-      XIY: 'xian', HRB: 'harbin', XMN: 'xiamen',
-      /* Southeast Asia (13 landmarks) */
+      XIY: 'xian', HRB: 'harbin', XMN: 'xiamen', NKG: 'nanjing',
+      /* Southeast Asia (15) */
       SIN: 'singapore', BKK: 'bangkok', DMK: 'bangkok',
-      HKT: 'phuket', USM: 'phuket', KBV: 'phuket',
-      CNX: 'chiangmai',
-      KUL: 'kl', PEN: 'penang', BKI: 'kinabalu', LGK: 'phuket',
+      HKT: 'phuket', CNX: 'chiangmai', USM: 'kohsamui',
+      KUL: 'kl', PEN: 'penang', BKI: 'kinabalu',
       SGN: 'saigon', HAN: 'hanoi', DAD: 'danang',
       MNL: 'manila', CEB: 'cebu',
       DPS: 'bali', CGK: 'jakarta',
-      PNH: 'cambodia', REP: 'cambodia',
-      /* South Asia, Middle East & Africa (10 landmarks) */
-      DEL: 'india', BOM: 'india', JAI: 'india',
+      PNH: 'phnompenh', REP: 'siemreap',
+      /* South Asia, Middle East & Africa (12) */
+      DEL: 'delhi', BOM: 'mumbai', JAI: 'jaipur',
       MLE: 'maldives', KTM: 'kathmandu',
       DXB: 'dubai', AUH: 'abudhabi', DOH: 'doha',
       IST: 'istanbul', SAW: 'istanbul',
-      CAI: 'cairo', CPT: 'capetown', RAK: 'morocco', CMN: 'morocco',
-      /* Oceania (7 landmarks) */
-      SYD: 'sydney', MEL: 'melbourne',
-      BNE: 'brisbane', OOL: 'brisbane', PER: 'perth',
-      AKL: 'auckland', ZQN: 'queenstown', CHC: 'queenstown', WLG: 'queenstown',
-      NAN: 'southpacific', PPT: 'southpacific', GUM: 'southpacific',
-      /* UK & Europe (20 landmarks) */
+      CAI: 'cairo', CPT: 'capetown', RAK: 'marrakech',
+      /* Oceania & Pacific (9) */
+      SYD: 'sydney', MEL: 'melbourne', BNE: 'brisbane',
+      OOL: 'goldcoast', PER: 'perth',
+      AKL: 'auckland', ZQN: 'queenstown', CHC: 'christchurch',
+      NAN: 'nadi', PPT: 'papeete',
+      /* UK & Europe (25) */
       LHR: 'london', LGW: 'london', STN: 'london', LCY: 'london', LON: 'london',
       EDI: 'edinburgh', MAN: 'manchester', DUB: 'dublin',
-      CDG: 'paris', ORY: 'paris', PAR: 'paris', NCE: 'paris',
+      CDG: 'paris', ORY: 'paris', PAR: 'paris', NCE: 'nice',
       FCO: 'rome', CIA: 'rome', ROM: 'rome',
       VCE: 'venice', MXP: 'milan', LIN: 'milan',
       AMS: 'amsterdam', BRU: 'brussels',
-      ZRH: 'swiss', GVA: 'swiss',
+      ZRH: 'zurich', GVA: 'geneva',
       FRA: 'frankfurt', BER: 'berlin', MUC: 'munich',
       BCN: 'barcelona', MAD: 'madrid',
-      LIS: 'lisbon', OPO: 'lisbon',
+      LIS: 'lisbon', OPO: 'porto',
       VIE: 'vienna', PRG: 'prague', BUD: 'budapest',
-      ATH: 'athens', HER: 'athens', JTR: 'athens',
-      KEF: 'iceland',
-      HEL: 'nordic', ARN: 'nordic', CPH: 'nordic', OSL: 'nordic', BGO: 'nordic',
-      SVO: 'moscow', DME: 'moscow', LED: 'moscow',
-      /* Americas (14 landmarks) */
+      ATH: 'athens', KEF: 'reykjavik',
+      HEL: 'helsinki', ARN: 'stockholm', CPH: 'copenhagen', OSL: 'oslo',
+      SVO: 'moscow', DME: 'moscow', LED: 'stpetersburg',
+      /* Americas (15) */
       JFK: 'newyork', EWR: 'newyork', LGA: 'newyork', NYC: 'newyork',
-      SFO: 'sanfrancisco', LAX: 'la',
-      SEA: 'seattle', ORD: 'chicago', MDW: 'chicago',
+      SFO: 'sanfrancisco', LAX: 'la', SEA: 'seattle',
+      ORD: 'chicago', MDW: 'chicago',
       IAD: 'washington', DCA: 'washington', BOS: 'boston',
-      HNL: 'hawaii', OGG: 'hawaii', LAS: 'vegas',
-      YYZ: 'toronto', YVR: 'vancouver', YYC: 'rockies', YUL: 'montreal',
-      GIG: 'rio', LIM: 'peru', MEX: 'mexico', CUN: 'mexico',
+      HNL: 'honolulu', LAS: 'lasvegas',
+      YYZ: 'toronto', YVR: 'vancouver', YYC: 'calgary', YUL: 'montreal',
+      GIG: 'rio', LIM: 'lima', MEX: 'mexicocity', CUN: 'cancun',
       EZE: 'buenosaires', AEP: 'buenosaires'
     };
     return map[c] || 'window';
+  }
+
+  /* Shared architectural silhouette helpers for layered HK-benchmark city art */
+  function _silHills(ctx, pts, alpha) {
+    ctx.save();
+    ctx.globalAlpha *= (alpha || 0.32);
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], 0);
+    for (var i = 0; i < pts.length; i++) {
+      if (i === 0) ctx.lineTo(pts[i][0], pts[i][1]);
+      else {
+        var px = (pts[i - 1][0] + pts[i][0]) * 0.5;
+        var py = (pts[i - 1][1] + pts[i][1]) * 0.5;
+        ctx.quadraticCurveTo(pts[i - 1][0], pts[i - 1][1], px, py);
+      }
+    }
+    var last = pts[pts.length - 1];
+    ctx.lineTo(last[0], last[1]);
+    ctx.lineTo(last[0], 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+  function _silWater(ctx, yBase, cutColor) {
+    ctx.save();
+    ctx.fillRect(-260, yBase, 520, 4);
+    ctx.strokeStyle = cutColor;
+    ctx.lineWidth = 1.6;
+    ctx.globalAlpha *= 0.65;
+    [[-180, -110], [-70, 20], [55, 130], [160, 220]].forEach(function (seg) {
+      ctx.beginPath(); ctx.moveTo(seg[0], yBase + 2); ctx.lineTo(seg[1], yBase + 2); ctx.stroke();
+    });
+    ctx.restore();
+  }
+  function _silSkyline(ctx, blocks, alpha) {
+    ctx.save();
+    if (alpha) ctx.globalAlpha *= alpha;
+    for (var i = 0; i < blocks.length; i++) {
+      var b = blocks[i];
+      ctx.fillRect(b[0], -b[2], b[1], b[2]);
+      if (b[3]) {
+        ctx.beginPath();
+        ctx.moveTo(b[0] + b[1] * 0.5, -b[2] - b[3]);
+        ctx.lineTo(b[0] + b[1] * 0.5, -b[2]);
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+  function _silDome(ctx, x, y, r, spireH) {
+    ctx.beginPath();
+    ctx.arc(x, y, r, Math.PI, 0);
+    ctx.closePath();
+    ctx.fill();
+    if (spireH) {
+      ctx.fillRect(x - 1.5, y - r - spireH, 3, spireH);
+    }
+  }
+  function _silBridge(ctx, x1, x2, deckY, towers, sagY) {
+    ctx.fillRect(x1, deckY, x2 - x1, 6);
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(x1, deckY);
+    for (var i = 0; i < towers.length; i++) {
+      var t = towers[i];
+      ctx.fillRect(t.x - 4, t.top, 8, -t.top);
+      var prevX = i === 0 ? x1 : towers[i - 1].x;
+      var midX = (prevX + t.x) * 0.5;
+      ctx.quadraticCurveTo(midX, sagY, t.x, t.top + 6);
+    }
+    var lastT = towers[towers.length - 1];
+    ctx.quadraticCurveTo((lastT.x + x2) * 0.5, sagY, x2, deckY);
+    ctx.stroke();
+    /* Suspender lines */
+    ctx.lineWidth = 1.1;
+    for (var sx = x1 + 14; sx < x2 - 10; sx += 14) {
+      ctx.beginPath(); ctx.moveTo(sx, deckY); ctx.lineTo(sx, deckY - 18); ctx.stroke();
+    }
+  }
+  function _silPagoda(ctx, cx, baseY, tiers, baseW, tierH) {
+    var cy = baseY;
+    for (var i = 0; i < tiers; i++) {
+      var tw = baseW - i * (baseW * 0.14);
+      ctx.fillRect(cx - tw * 0.34, cy - tierH, tw * 0.68, tierH);
+      ctx.beginPath();
+      ctx.moveTo(cx - tw * 0.56, cy - tierH + 2);
+      ctx.quadraticCurveTo(cx - tw * 0.38, cy - tierH - 5, cx, cy - tierH - 8);
+      ctx.quadraticCurveTo(cx + tw * 0.38, cy - tierH - 5, cx + tw * 0.56, cy - tierH + 2);
+      ctx.closePath();
+      ctx.fill();
+      cy -= tierH + 3;
+    }
+    ctx.fillRect(cx - 1.5, cy - 22, 3, 22);
+  }
+  function _silPalm(ctx, x, y, h, lean) {
+    ctx.save();
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.quadraticCurveTo(x + lean * 0.4, y - h * 0.55, x + lean, y - h);
+    ctx.stroke();
+    var tx = x + lean, ty = y - h;
+    ctx.lineWidth = 2.0;
+    [[-26, -8], [-20, 6], [-10, -16], [12, -16], [24, -6], [20, 8]].forEach(function (fr) {
+      ctx.beginPath(); ctx.moveTo(tx, ty); ctx.quadraticCurveTo(tx + fr[0] * 0.5, ty + fr[1] - 8, tx + fr[0], ty + fr[1]); ctx.stroke();
+    });
+    ctx.restore();
   }
 
   function drawCitySilhouette(ctx, x, y, w, h, code, color, cutColor) {
@@ -865,68 +973,6 @@
       ctx.moveTo(-38, -118); ctx.lineTo(38, -118); ctx.lineTo(56, -86);
       ctx.lineTo(24, -95); ctx.lineTo(0, -82); ctx.lineTo(-24, -95); ctx.lineTo(-56, -86);
       ctx.closePath(); ctx.fill();
-    } else if (key === 'osaka') {
-      ctx.beginPath(); ctx.moveTo(-98, 0); ctx.lineTo(-76, -46); ctx.lineTo(76, -46); ctx.lineTo(98, 0); ctx.closePath(); ctx.fill();
-      [[68, 46, 24], [52, 70, 22], [36, 92, 20], [22, 112, 18]].forEach(function (t) {
-        var tw = t[0], ty = -t[1], th = t[2];
-        ctx.fillRect(-tw * 0.72, ty - th, tw * 1.44, th);
-        ctx.beginPath(); ctx.moveTo(-tw - 14, ty - th + 4); ctx.quadraticCurveTo(0, ty - th - 11, tw + 14, ty - th + 4);
-        ctx.lineTo(tw - 4, ty - th + 8); ctx.lineTo(-tw + 4, ty - th + 8); ctx.closePath(); ctx.fill();
-      });
-    } else if (key === 'sapporo') {
-      ctx.beginPath(); ctx.moveTo(-220, 0); ctx.lineTo(-108, -82); ctx.lineTo(-24, -28); ctx.lineTo(82, -92); ctx.lineTo(220, 0); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(-26, 0); ctx.lineTo(-6, -132); ctx.lineTo(6, -132); ctx.lineTo(26, 0); ctx.closePath(); ctx.fill();
-      ctx.fillRect(-18, -96, 36, 14); ctx.fillRect(-2, -154, 4, 24);
-    } else if (key === 'fukuoka') {
-      ctx.beginPath(); ctx.moveTo(-34, 0); ctx.lineTo(-14, -126); ctx.lineTo(0, -154); ctx.lineTo(14, -126); ctx.lineTo(34, 0); ctx.closePath(); ctx.fill();
-      ctx.fillRect(-160, -14, 320, 14);
-    } else if (key === 'okinawa') {
-      ctx.fillRect(-58, -80, 12, 80); ctx.fillRect(46, -80, 12, 80); ctx.fillRect(-74, -90, 148, 14);
-      ctx.beginPath(); ctx.moveTo(-90, -90); ctx.quadraticCurveTo(0, -118, 90, -90); ctx.closePath(); ctx.fill();
-    } else if (key === 'seoul') {
-      ctx.beginPath(); ctx.moveTo(-220, 0); ctx.quadraticCurveTo(0, -68, 220, 0); ctx.closePath(); ctx.fill();
-      ctx.fillRect(-6, -122, 12, 86); ctx.fillRect(-26, -110, 52, 18); ctx.fillRect(-16, -118, 32, 8); ctx.fillRect(-2, -156, 4, 38);
-    } else if (key === 'taipei') {
-      ctx.fillRect(-24, -34, 48, 34);
-      for (var t = 0; t < 5; t++) {
-        var ty2 = -34 - t * 18;
-        ctx.beginPath(); ctx.moveTo(-16, ty2); ctx.lineTo(-22, ty2 - 16); ctx.lineTo(22, ty2 - 16); ctx.lineTo(16, ty2); ctx.closePath(); ctx.fill();
-      }
-      ctx.fillRect(-10, -134, 20, 12); ctx.fillRect(-2, -156, 4, 24);
-    } else if (key === 'kaohsiung') {
-      ctx.fillRect(-48, -78, 28, 78); ctx.fillRect(20, -78, 28, 78);
-      ctx.fillRect(-26, -126, 52, 56); ctx.fillRect(-16, -140, 32, 16); ctx.fillRect(-2, -158, 4, 20);
-    } else if (key === 'singapore') {
-      ctx.fillRect(-74, -96, 26, 96); ctx.fillRect(-13, -96, 26, 96); ctx.fillRect(48, -96, 26, 96);
-      ctx.beginPath(); ctx.moveTo(-108, -108); ctx.quadraticCurveTo(0, -124, 116, -106); ctx.lineTo(98, -92); ctx.lineTo(-94, -92); ctx.closePath(); ctx.fill();
-    } else if (key === 'bangkok') {
-      ctx.beginPath(); ctx.moveTo(-46, 0); ctx.lineTo(-18, -86); ctx.lineTo(0, -144); ctx.lineTo(18, -86); ctx.lineTo(46, 0); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(-92, 0); ctx.lineTo(-68, -84); ctx.lineTo(-46, 0); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(46, 0); ctx.lineTo(68, -84); ctx.lineTo(92, 0); ctx.closePath(); ctx.fill();
-    } else if (key === 'kl') {
-      [-40, 40].forEach(function (dx) {
-        ctx.fillRect(dx - 16, -86, 32, 86); ctx.fillRect(dx - 11, -118, 22, 32);
-        ctx.fillRect(dx - 6, -136, 12, 18); ctx.fillRect(dx - 2, -156, 4, 22);
-      });
-      ctx.fillRect(-24, -74, 48, 7);
-    } else if (key === 'manila') {
-      ctx.fillRect(-18, -30, 36, 30);
-      ctx.beginPath(); ctx.moveTo(-10, -30); ctx.lineTo(-4, -138); ctx.lineTo(0, -150); ctx.lineTo(4, -138); ctx.lineTo(10, -30); ctx.closePath(); ctx.fill();
-      ctx.fillRect(-120, -14, 240, 14);
-    } else if (key === 'saigon') {
-      ctx.beginPath(); ctx.moveTo(-26, 0); ctx.quadraticCurveTo(-28, -78, -14, -148); ctx.lineTo(14, -148); ctx.quadraticCurveTo(28, -78, 26, 0); ctx.closePath(); ctx.fill();
-      ctx.fillRect(14, -108, 36, 8);
-    } else if (key === 'shanghai') {
-      ctx.fillRect(-50, -136, 8, 136);
-      ctx.beginPath(); ctx.arc(-46, -48, 22, 0, Math.PI * 2); ctx.arc(-46, -104, 15, 0, Math.PI * 2); ctx.fill();
-      ctx.fillRect(-48, -156, 4, 24);
-      ctx.beginPath(); ctx.moveTo(14, 0); ctx.quadraticCurveTo(22, -78, 32, -148); ctx.lineTo(54, -140); ctx.quadraticCurveTo(58, -68, 54, 0); ctx.closePath(); ctx.fill();
-    } else if (key === 'beijing') {
-      ctx.fillRect(-66, -22, 132, 22); ctx.fillRect(-44, -56, 88, 34);
-      [[74, 56], [58, 82], [42, 108]].forEach(function (r) {
-        ctx.beginPath(); ctx.moveTo(-r[0], -r[1]); ctx.quadraticCurveTo(0, -r[1] - 28, r[0], -r[1]); ctx.closePath(); ctx.fill();
-      });
-      ctx.fillRect(-3, -146, 6, 20);
     } else if (key === 'hongkong') {
       /* Victoria Peak ridge backdrop */
       ctx.save();
@@ -1015,476 +1061,1092 @@
 
       /* Victoria Harbour promenade waterline */
       ctx.fillRect(-144, -4, 288, 4);
-    } else if (key === 'sydney') {
-      var ox = -126;
-      [[0, 72, 28, 80], [44, 120, 74, 114], [100, 160, 128, 86], [152, 214, 184, 96], [200, 252, 224, 62]].forEach(function (sh) {
-        ctx.beginPath(); ctx.moveTo(ox + sh[0], 0);
-        ctx.quadraticCurveTo(ox + sh[2] - 10, -sh[3], ox + sh[1], -sh[3] * 0.84);
-        ctx.quadraticCurveTo(ox + sh[1] - 10, -sh[3] * 0.28, ox + sh[1] - 6, 0);
-        ctx.closePath(); ctx.fill();
-      });
-      ctx.fillRect(ox - 20, -12, 292, 12);
-    } else if (key === 'melbourne') {
-      ctx.beginPath(); ctx.moveTo(-54, 0); ctx.lineTo(-24, -64); ctx.lineTo(6, 0); ctx.closePath(); ctx.fill();
-      ctx.fillRect(-26, -148, 4, 88);
-      ctx.beginPath(); ctx.arc(58, -40, 34, Math.PI, 0); ctx.lineTo(92, 0); ctx.lineTo(24, 0); ctx.closePath(); ctx.fill();
-    } else if (key === 'auckland') {
-      ctx.fillRect(-7, -124, 14, 124); ctx.fillRect(-22, -112, 44, 18); ctx.fillRect(-14, -122, 28, 10); ctx.fillRect(-2, -156, 4, 34);
-    } else if (key === 'london') {
-      ctx.fillRect(-68, -100, 28, 100);
-      ctx.beginPath(); ctx.moveTo(-71, -100); ctx.lineTo(-54, -148); ctx.lineTo(-37, -100); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = cutColor; ctx.beginPath(); ctx.arc(-54, -80, 8, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = color; ctx.lineWidth = 4;
-      ctx.beginPath(); ctx.arc(44, -54, 48, 0, Math.PI * 2); ctx.stroke();
-      ctx.lineWidth = 2;
-      for (var sp = 0; sp < 8; sp++) {
-        var ang = (sp * Math.PI) / 4;
-        ctx.beginPath(); ctx.moveTo(44, -54); ctx.lineTo(44 + Math.cos(ang) * 48, -54 + Math.sin(ang) * 48); ctx.stroke();
-      }
-      ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(26, 0); ctx.lineTo(44, -54); ctx.lineTo(62, 0); ctx.closePath(); ctx.fill();
     } else if (key === 'paris') {
+      /* Paris: Montmartre/Sacre-Coeur hill depth, Haussmann mansard rooftops, full Eiffel Tower, Seine bridge */
+      _silHills(ctx, [[-250, -34], [-170, -68], [-95, -52], [20, -40], [160, -56], [250, -30]], 0.25);
+      /* Sacre-Coeur tiny domes on distant left hill */
+      _silDome(ctx, -165, -66, 12, 8); _silDome(ctx, -177, -64, 6, 4); _silDome(ctx, -153, -64, 6, 4);
+      /* Haussmann mansard rooftops left & right */
+      _silSkyline(ctx, [[-230, 34, 46], [-192, 30, 52], [-158, 36, 44], [-118, 28, 48], [86, 32, 48], [122, 36, 52], [162, 30, 44], [196, 36, 42]], 0.72);
+      /* Full Eiffel Tower (uncropped, centred, graceful curved legs + 3 observation decks + antenna) */
       ctx.beginPath();
-      ctx.moveTo(-58, 0); ctx.quadraticCurveTo(-18, -60, -7, -138); ctx.lineTo(-2, -156); ctx.lineTo(2, -156);
-      ctx.lineTo(7, -138); ctx.quadraticCurveTo(18, -60, 58, 0); ctx.lineTo(30, 0);
-      ctx.arc(0, 0, 30, 0, Math.PI, true); ctx.closePath(); ctx.fill();
-      ctx.fillRect(-36, -48, 72, 7); ctx.fillRect(-21, -86, 42, 6);
-    } else if (key === 'rome') {
-      ctx.beginPath(); ctx.moveTo(-110, 0); ctx.lineTo(-110, -84); ctx.lineTo(18, -84); ctx.lineTo(46, -58); ctx.lineTo(110, -58); ctx.lineTo(110, 0); ctx.closePath(); ctx.fill();
+      ctx.moveTo(-48, -8); ctx.quadraticCurveTo(-18, -58, -7, -152);
+      ctx.lineTo(7, -152); ctx.quadraticCurveTo(18, -58, 48, -8);
+      ctx.lineTo(28, -8); ctx.quadraticCurveTo(0, -46, -28, -8);
+      ctx.closePath(); ctx.fill();
+      ctx.fillRect(-2, -176, 4, 26); /* Spire antenna */
+      ctx.fillRect(-30, -52, 60, 7); /* 1st deck */
+      ctx.fillRect(-19, -96, 38, 6); /* 2nd deck */
+      ctx.fillRect(-10, -148, 20, 5); /* Top deck */
+      /* Lattice cutout inside upper shaft */
       ctx.fillStyle = cutColor;
-      for (var ra = -88; ra <= 76; ra += 26) {
-        ctx.beginPath(); ctx.arc(ra + 8, -24, 7, Math.PI, 0); ctx.lineTo(ra + 15, -10); ctx.lineTo(ra + 1, -10); ctx.closePath(); ctx.fill();
-      }
-    } else if (key === 'amsterdam') {
-      var hx = [-92, -46, 0, 46], hh = [86, 108, 94, 100];
-      for (var hi = 0; hi < hx.length; hi++) {
-        ctx.fillRect(hx[hi], -hh[hi], 42, hh[hi]);
-        ctx.beginPath(); ctx.moveTo(hx[hi], -hh[hi]); ctx.lineTo(hx[hi] + 21, -hh[hi] - 24); ctx.lineTo(hx[hi] + 42, -hh[hi]); ctx.closePath(); ctx.fill();
-      }
-    } else if (key === 'swiss') {
-      ctx.beginPath(); ctx.moveTo(-210, 0); ctx.lineTo(-82, -122); ctx.lineTo(-14, -58); ctx.lineTo(66, -138); ctx.lineTo(210, 0); ctx.closePath(); ctx.fill();
-    } else if (key === 'frankfurt') {
-      ctx.fillRect(-76, -80, 28, 80);
-      ctx.beginPath(); ctx.moveTo(-34, 0); ctx.lineTo(-34, -120); ctx.lineTo(-12, -148); ctx.lineTo(10, -120); ctx.lineTo(10, 0); ctx.closePath(); ctx.fill();
-      ctx.fillRect(24, -110, 30, 110); ctx.fillRect(64, -70, 26, 70);
-    } else if (key === 'dubai') {
-      ctx.fillRect(-38, -34, 76, 34); ctx.fillRect(-26, -64, 52, 30); ctx.fillRect(-16, -94, 32, 30);
-      ctx.fillRect(-9, -122, 18, 28); ctx.fillRect(-4, -142, 8, 20); ctx.fillRect(-1.5, -160, 3, 20);
-    } else if (key === 'newyork') {
-      ctx.fillRect(-34, -46, 68, 46); ctx.fillRect(-22, -94, 44, 48); ctx.fillRect(-12, -120, 24, 26); ctx.fillRect(-2, -154, 4, 36);
-      ctx.fillRect(-84, -60, 28, 60); ctx.fillRect(54, -74, 30, 74);
-    } else if (key === 'sanfrancisco') {
-      ctx.fillRect(-102, -110, 12, 110); ctx.fillRect(90, -110, 12, 110); ctx.fillRect(-210, -38, 420, 8);
-      ctx.lineWidth = 4;
-      ctx.beginPath(); ctx.moveTo(-210, -42); ctx.quadraticCurveTo(-148, -42, -96, -106); ctx.quadraticCurveTo(0, -34, 96, -106); ctx.quadraticCurveTo(148, -42, 210, -42); ctx.stroke();
-    } else if (key === 'toronto') {
-      ctx.beginPath(); ctx.moveTo(-14, 0); ctx.lineTo(-6, -120); ctx.lineTo(6, -120); ctx.lineTo(14, 0); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); ctx.ellipse(0, -106, 25, 10, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillRect(-2, -156, 4, 40);
-    } else if (key === 'vancouver') {
-      for (var vs = -2; vs <= 2; vs++) {
-        var sx = vs * 38;
-        ctx.beginPath(); ctx.moveTo(sx - 17, -14); ctx.lineTo(sx, -82); ctx.lineTo(sx + 17, -14); ctx.closePath(); ctx.fill();
-      }
-      ctx.fillRect(-114, -14, 228, 14);
-    } else if (key === 'la') {
-      ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(-92, 0); ctx.quadraticCurveTo(0, -130, 92, 0); ctx.stroke();
-      ctx.beginPath(); ctx.ellipse(0, -60, 38, 12, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillRect(-8, -60, 16, 60);
-    } else if (key === 'hiroshima') {
-      /* Miyajima Floating Torii Gate */
-      ctx.fillRect(-52, -104, 14, 104); ctx.fillRect(38, -104, 14, 104);
-      ctx.fillRect(-74, -84, 148, 12);
-      ctx.beginPath(); ctx.moveTo(-98, -112); ctx.quadraticCurveTo(0, -96, 98, -112);
-      ctx.lineTo(90, -100); ctx.quadraticCurveTo(0, -86, -90, -100); ctx.closePath(); ctx.fill();
-      ctx.fillRect(-6, -100, 12, 20);
-      ctx.fillRect(-130, -6, 260, 6);
-    } else if (key === 'nagoya') {
-      /* Nagoya Castle with twin shachihoko roof finials */
-      ctx.beginPath(); ctx.moveTo(-94, 0); ctx.lineTo(-74, -44); ctx.lineTo(74, -44); ctx.lineTo(94, 0); ctx.closePath(); ctx.fill();
-      [[64, 44, 24], [48, 68, 22], [32, 90, 20]].forEach(function (t) {
-        ctx.fillRect(-t[0] * 0.72, -t[1] - t[2], t[0] * 1.44, t[2]);
-        ctx.beginPath(); ctx.moveTo(-t[0] - 14, -t[1] - t[2] + 4); ctx.quadraticCurveTo(0, -t[1] - t[2] - 10, t[0] + 14, -t[1] - t[2] + 4); ctx.lineTo(t[0] - 4, -t[1] - t[2] + 8); ctx.lineTo(-t[0] + 4, -t[1] - t[2] + 8); ctx.closePath(); ctx.fill();
-      });
-      ctx.beginPath(); ctx.arc(-20, -124, 7, 0, Math.PI * 2); ctx.arc(20, -124, 7, 0, Math.PI * 2); ctx.fill();
-    } else if (key === 'kagoshima') {
-      /* Sakurajima Volcano + gentle ash plume */
-      ctx.beginPath(); ctx.moveTo(-220, 0); ctx.lineTo(-64, -98); ctx.lineTo(-14, -90); ctx.lineTo(42, -106); ctx.lineTo(220, 0); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); ctx.arc(44, -124, 14, 0, Math.PI * 2); ctx.arc(64, -134, 18, 0, Math.PI * 2); ctx.arc(88, -140, 14, 0, Math.PI * 2); ctx.fill();
-    } else if (key === 'japan_pagoda') {
-      /* Five-tier Japanese Pagoda */
-      for (var jp = 0; jp < 5; jp++) {
-        var jw = 54 - jp * 7, jy = -24 - jp * 22;
-        ctx.fillRect(-jw * 0.55, jy, jw * 1.1, 18);
-        ctx.beginPath(); ctx.moveTo(-jw - 12, jy + 2); ctx.quadraticCurveTo(0, jy - 10, jw + 12, jy + 2); ctx.lineTo(jw, jy + 7); ctx.lineTo(-jw, jy + 7); ctx.closePath(); ctx.fill();
-      }
-      ctx.fillRect(-2.5, -156, 5, 32);
-    } else if (key === 'busan') {
-      /* Gwangan Suspension Bridge */
-      ctx.fillRect(-86, -122, 12, 122); ctx.fillRect(74, -122, 12, 122);
-      ctx.fillRect(-86, -96, 12, 6); ctx.fillRect(74, -96, 12, 6);
-      ctx.lineWidth = 4;
-      ctx.beginPath(); ctx.moveTo(-210, -28); ctx.quadraticCurveTo(-148, -36, -80, -118); ctx.quadraticCurveTo(0, -34, 80, -118); ctx.quadraticCurveTo(148, -36, 210, -28); ctx.stroke();
-      ctx.fillRect(-220, -32, 440, 10);
-    } else if (key === 'jeju') {
-      /* Hallasan shield volcano + Dol Hareubang silhouette */
-      ctx.beginPath(); ctx.moveTo(-230, 0); ctx.quadraticCurveTo(-80, -86, 0, -96); ctx.quadraticCurveTo(80, -86, 230, 0); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); ctx.arc(118, -88, 16, 0, Math.PI * 2); ctx.fill();
-      ctx.fillRect(102, -74, 32, 74); ctx.fillRect(98, -96, 40, 8);
-    } else if (key === 'macao') {
-      /* Ruins of St. Paul's baroque facade */
-      ctx.fillRect(-74, -96, 148, 96); ctx.fillRect(-52, -124, 104, 30);
-      ctx.beginPath(); ctx.moveTo(-58, -124); ctx.lineTo(0, -156); ctx.lineTo(58, -124); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = cutColor;
-      ctx.beginPath(); ctx.arc(0, -32, 16, Math.PI, 0); ctx.lineTo(16, 0); ctx.lineTo(-16, 0); ctx.closePath(); ctx.fill();
-      [-46, 46].forEach(function (mx) { ctx.fillRect(mx - 9, -76, 18, 26); });
-    } else if (key === 'taichung') {
-      /* Luce Memorial Chapel sweeping curves */
-      ctx.beginPath(); ctx.moveTo(-88, 0); ctx.quadraticCurveTo(-30, -40, -6, -142); ctx.lineTo(6, -142); ctx.quadraticCurveTo(30, -40, 88, 0); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = cutColor; ctx.fillRect(-4, -138, 8, 138);
-    } else if (key === 'guangzhou') {
-      /* Canton Tower hourglass silhouette */
-      ctx.beginPath(); ctx.moveTo(-40, 0); ctx.quadraticCurveTo(-14, -76, -24, -124); ctx.lineTo(24, -124); ctx.quadraticCurveTo(14, -76, 40, 0); ctx.closePath(); ctx.fill();
-      ctx.fillRect(-3, -162, 6, 42);
-      ctx.fillRect(-130, -44, 26, 44); ctx.fillRect(96, -56, 30, 56);
-    } else if (key === 'shenzhen') {
-      /* Ping An Finance Centre + bay towers */
-      ctx.beginPath(); ctx.moveTo(-26, 0); ctx.lineTo(-18, -130); ctx.lineTo(0, -158); ctx.lineTo(18, -130); ctx.lineTo(26, 0); ctx.closePath(); ctx.fill();
-      ctx.fillRect(-94, -84, 32, 84); ctx.fillRect(58, -96, 34, 96); ctx.fillRect(-146, -50, 34, 50);
-    } else if (key === 'chengdu') {
-      /* Bamboo grove + traditional pavilion */
-      [-110, -86, 86, 110].forEach(function (bx) {
-        ctx.fillRect(bx - 3, -134, 6, 134);
-        ctx.beginPath(); ctx.ellipse(bx + 12, -98, 16, 4, -0.4, 0, Math.PI * 2); ctx.ellipse(bx - 12, -74, 16, 4, 0.4, 0, Math.PI * 2); ctx.fill();
-      });
-      ctx.fillRect(-44, -60, 88, 60);
-      ctx.beginPath(); ctx.moveTo(-66, -60); ctx.quadraticCurveTo(0, -98, 66, -60); ctx.closePath(); ctx.fill();
-    } else if (key === 'chongqing') {
-      /* Raffles City curved sails */
-      [-76, -38, 0, 38, 76].forEach(function (cx2, ci) {
-        var ch = 110 + (ci === 2 ? 26 : (ci === 1 || ci === 3 ? 14 : 0));
-        ctx.beginPath(); ctx.moveTo(cx2 - 12, 0); ctx.quadraticCurveTo(cx2 - 18, -ch * 0.5, cx2 - 8, -ch); ctx.lineTo(cx2 + 8, -ch); ctx.quadraticCurveTo(cx2 + 16, -ch * 0.5, cx2 + 12, 0); ctx.closePath(); ctx.fill();
-      });
-      ctx.fillRect(-84, -108, 168, 14);
-    } else if (key === 'hangzhou') {
-      /* West Lake arched stone bridge + Leifeng Pagoda */
-      ctx.beginPath(); ctx.moveTo(-180, 0); ctx.quadraticCurveTo(-50, -56, 80, 0); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = cutColor; ctx.beginPath(); ctx.arc(-50, 0, 34, Math.PI, 0); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-14, -56); ctx.lineTo(14, -56); ctx.lineTo(8, -92); ctx.lineTo(-8, -92); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-7, -100); ctx.lineTo(7, -100); ctx.lineTo(3, -144); ctx.lineTo(-3, -144); ctx.closePath(); ctx.fill();
       ctx.fillStyle = color;
-      for (var hp = 0; hp < 4; hp++) {
-        var hw = 34 - hp * 5, hy = -28 - hp * 24;
-        ctx.fillRect(108 - hw * 0.6, hy, hw * 1.2, 20);
-        ctx.beginPath(); ctx.moveTo(108 - hw - 8, hy + 2); ctx.lineTo(108, hy - 8); ctx.lineTo(108 + hw + 8, hy + 2); ctx.closePath(); ctx.fill();
-      }
-    } else if (key === 'xian') {
-      /* Giant Wild Goose Pagoda (7 stepped brick tiers) */
-      for (var xt = 0; xt < 7; xt++) {
-        var xw = 62 - xt * 6, xy = -18 - xt * 18;
-        ctx.fillRect(-xw / 2, xy, xw, 16);
-        ctx.fillRect(-xw / 2 - 5, xy, xw + 10, 4);
-      }
-      ctx.beginPath(); ctx.moveTo(-16, -142); ctx.lineTo(0, -158); ctx.lineTo(16, -142); ctx.closePath(); ctx.fill();
-    } else if (key === 'harbin') {
-      /* Saint Sophia Cathedral onion domes */
-      ctx.fillRect(-66, -78, 132, 78);
-      ctx.beginPath(); ctx.moveTo(-36, -78); ctx.quadraticCurveTo(-40, -124, 0, -148); ctx.quadraticCurveTo(40, -124, 36, -78); ctx.closePath(); ctx.fill();
-      [-52, 52].forEach(function (hx) {
-        ctx.beginPath(); ctx.moveTo(hx - 18, -78); ctx.quadraticCurveTo(hx - 20, -104, hx, -118); ctx.quadraticCurveTo(hx + 20, -104, hx + 18, -78); ctx.closePath(); ctx.fill();
-      });
-    } else if (key === 'xiamen') {
-      /* Gulangyu coastal hill + twin towers */
-      ctx.beginPath(); ctx.moveTo(-210, 0); ctx.quadraticCurveTo(-60, -82, 80, 0); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(64, 0); ctx.quadraticCurveTo(72, -138, 86, -138); ctx.lineTo(94, 0); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(100, 0); ctx.quadraticCurveTo(108, -138, 122, -138); ctx.lineTo(130, 0); ctx.closePath(); ctx.fill();
-    } else if (key === 'bali') {
-      /* Candi Bentar split temple gate + palm silhouettes */
-      ctx.beginPath(); ctx.moveTo(-84, 0); ctx.lineTo(-84, -36); ctx.lineTo(-68, -68); ctx.lineTo(-48, -104); ctx.lineTo(-28, -136); ctx.lineTo(-22, -136); ctx.lineTo(-22, 0); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(84, 0); ctx.lineTo(84, -36); ctx.lineTo(68, -68); ctx.lineTo(48, -104); ctx.lineTo(28, -136); ctx.lineTo(22, -136); ctx.lineTo(22, 0); ctx.closePath(); ctx.fill();
-      ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(-144, 0); ctx.quadraticCurveTo(-132, -62, -152, -108); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(144, 0); ctx.quadraticCurveTo(132, -62, 152, -108); ctx.stroke();
-    } else if (key === 'phuket') {
-      /* Andaman limestone karst islands + longtail boat */
-      ctx.beginPath(); ctx.moveTo(-190, 0); ctx.lineTo(-150, -96); ctx.lineTo(-110, -118); ctx.lineTo(-76, -84); ctx.lineTo(-48, 0); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(28, 0); ctx.lineTo(54, -126); ctx.lineTo(74, -134); ctx.lineTo(94, -110); ctx.lineTo(116, 0); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(-40, -8); ctx.lineTo(18, -8); ctx.lineTo(36, -34); ctx.lineTo(26, -34); ctx.lineTo(10, -16); ctx.lineTo(-32, -16); ctx.closePath(); ctx.fill();
-    } else if (key === 'chiangmai') {
-      /* Wat Phra That Doi Suthep golden chedi */
-      ctx.fillRect(-62, -26, 124, 26); ctx.fillRect(-44, -52, 88, 26);
-      ctx.beginPath(); ctx.moveTo(-34, -52); ctx.quadraticCurveTo(-28, -94, 0, -152); ctx.quadraticCurveTo(28, -94, 34, -52); ctx.closePath(); ctx.fill();
-    } else if (key === 'hanoi') {
-      /* Ha Long Bay karst peaks + One Pillar Pagoda */
-      ctx.beginPath(); ctx.moveTo(-210, 0); ctx.lineTo(-144, -84); ctx.lineTo(-86, -42); ctx.lineTo(-22, -108); ctx.lineTo(44, -46); ctx.lineTo(116, -92); ctx.lineTo(210, 0); ctx.closePath(); ctx.fill();
-    } else if (key === 'danang') {
-      /* Golden Bridge curved deck & giant stone hands */
-      ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(-210, -68); ctx.quadraticCurveTo(0, -108, 210, -68); ctx.stroke();
-      ctx.fillRect(-72, -78, 26, 78); ctx.fillRect(46, -78, 26, 78);
-      ctx.beginPath(); ctx.arc(-59, -82, 22, 0, Math.PI * 2); ctx.arc(59, -82, 22, 0, Math.PI * 2); ctx.fill();
-    } else if (key === 'penang') {
-      /* Penang Bridge cable-stayed twin towers */
-      [-58, 58].forEach(function (px) {
-        ctx.beginPath(); ctx.moveTo(px - 10, 0); ctx.lineTo(px - 4, -138); ctx.lineTo(px + 4, -138); ctx.lineTo(px + 10, 0); ctx.closePath(); ctx.fill();
-        ctx.lineWidth = 2;
-        [-48, -28, 28, 48].forEach(function (dx) { ctx.beginPath(); ctx.moveTo(px, -124); ctx.lineTo(px + dx, -30); ctx.stroke(); });
-      });
-      ctx.fillRect(-200, -32, 400, 10);
-    } else if (key === 'kinabalu') {
-      /* Mount Kinabalu jagged granite summit */
-      ctx.beginPath(); ctx.moveTo(-230, 0); ctx.lineTo(-124, -76); ctx.lineTo(-82, -112); ctx.lineTo(-42, -102); ctx.lineTo(-8, -142); ctx.lineTo(28, -118); ctx.lineTo(66, -128); ctx.lineTo(114, -84); ctx.lineTo(230, 0); ctx.closePath(); ctx.fill();
-    } else if (key === 'cebu') {
-      /* Tropical islands + Magellan's Cross pavilion */
-      ctx.fillRect(-48, -46, 96, 46);
-      ctx.beginPath(); ctx.moveTo(-64, -46); ctx.lineTo(0, -108); ctx.lineTo(64, -46); ctx.closePath(); ctx.fill();
-      ctx.fillRect(-3, -136, 6, 30); ctx.fillRect(-12, -126, 24, 5);
-    } else if (key === 'jakarta') {
-      /* Monas National Monument obelisk */
-      ctx.fillRect(-54, -26, 108, 26); ctx.fillRect(-10, -132, 20, 108);
-      ctx.beginPath(); ctx.moveTo(-20, -130); ctx.lineTo(20, -130); ctx.lineTo(12, -120); ctx.lineTo(-12, -120); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(-8, -130); ctx.quadraticCurveTo(0, -158, 8, -130); ctx.closePath(); ctx.fill();
-    } else if (key === 'cambodia') {
-      /* Angkor Wat five lotus towers */
-      ctx.fillRect(-130, -36, 260, 36);
-      [[-92, 74], [-46, 102], [0, 140], [46, 102], [92, 74]].forEach(function (t) {
-        ctx.beginPath(); ctx.moveTo(t[0] - 18, -36); ctx.quadraticCurveTo(t[0] - 16, -t[1] * 0.72, t[0], -t[1]); ctx.quadraticCurveTo(t[0] + 16, -t[1] * 0.72, t[0] + 18, -36); ctx.closePath(); ctx.fill();
-      });
-    } else if (key === 'india') {
-      /* Taj Mahal grand dome + four minarets */
-      ctx.fillRect(-84, -64, 168, 64);
-      ctx.beginPath(); ctx.moveTo(-42, -64); ctx.quadraticCurveTo(-48, -118, 0, -142); ctx.quadraticCurveTo(48, -118, 42, -64); ctx.closePath(); ctx.fill();
-      [-124, -96, 96, 124].forEach(function (mx) { ctx.fillRect(mx - 4, -108, 8, 108); });
-      ctx.fillStyle = cutColor; ctx.beginPath(); ctx.arc(0, -24, 18, Math.PI, 0); ctx.lineTo(18, 0); ctx.lineTo(-18, 0); ctx.closePath(); ctx.fill();
-    } else if (key === 'maldives') {
-      /* Overwater bungalow on stilts + curving coconut palms */
-      ctx.fillRect(-46, -24, 8, 24); ctx.fillRect(38, -24, 8, 24); ctx.fillRect(-56, -30, 112, 8);
-      ctx.fillRect(-40, -68, 80, 38);
-      ctx.beginPath(); ctx.moveTo(-64, -64); ctx.lineTo(0, -110); ctx.lineTo(64, -64); ctx.closePath(); ctx.fill();
-      ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(-124, 0); ctx.quadraticCurveTo(-110, -66, -138, -112); ctx.stroke();
-      ctx.beginPath(); ctx.ellipse(-154, -108, 22, 5, -0.4, 0, Math.PI * 2); ctx.ellipse(-122, -112, 22, 5, 0.3, 0, Math.PI * 2); ctx.fill();
-    } else if (key === 'kathmandu') {
-      /* Himalayan peaks + Boudhanath Stupa */
-      ctx.beginPath(); ctx.moveTo(-240, 0); ctx.lineTo(-136, -108); ctx.lineTo(-68, -62); ctx.lineTo(0, -144); ctx.lineTo(74, -66); ctx.lineTo(148, -114); ctx.lineTo(240, 0); ctx.closePath(); ctx.fill();
-    } else if (key === 'abudhabi') {
-      /* Sheikh Zayed Grand Mosque domes & minarets */
-      ctx.fillRect(-110, -48, 220, 48);
-      [[-64, 30], [0, 46], [64, 30]].forEach(function (d) { ctx.beginPath(); ctx.arc(d[0], -48, d[1], Math.PI, 0); ctx.fill(); });
-      [-132, 132].forEach(function (mx) { ctx.fillRect(mx - 5, -132, 10, 132); ctx.beginPath(); ctx.moveTo(mx - 6, -132); ctx.lineTo(mx, -152); ctx.lineTo(mx + 6, -132); ctx.closePath(); ctx.fill(); });
-    } else if (key === 'doha') {
-      /* Museum of Islamic Art stepped geometric pyramid */
-      ctx.fillRect(-92, -38, 184, 38); ctx.fillRect(-66, -74, 132, 36); ctx.fillRect(-44, -112, 88, 38); ctx.fillRect(-26, -138, 52, 26);
-    } else if (key === 'istanbul') {
-      /* Blue Mosque / Hagia Sophia dome + 6 slender minarets */
-      ctx.fillRect(-86, -54, 172, 54);
-      ctx.beginPath(); ctx.arc(0, -54, 58, Math.PI, 0); ctx.fill();
-      [-138, -104, -74, 74, 104, 138].forEach(function (mx, mi) {
-        var mh = (mi === 1 || mi === 4) ? 144 : 126;
-        ctx.fillRect(mx - 4, -mh, 8, mh);
-        ctx.beginPath(); ctx.moveTo(mx - 5, -mh); ctx.lineTo(mx, -mh - 16); ctx.lineTo(mx + 5, -mh); ctx.closePath(); ctx.fill();
-      });
-    } else if (key === 'cairo') {
-      /* Great Pyramids of Giza */
-      ctx.beginPath(); ctx.moveTo(-210, 0); ctx.lineTo(-104, -126); ctx.lineTo(2, 0); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(-46, 0); ctx.lineTo(44, -104); ctx.lineTo(134, 0); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(96, 0); ctx.lineTo(154, -66); ctx.lineTo(212, 0); ctx.closePath(); ctx.fill();
-    } else if (key === 'capetown') {
-      /* Table Mountain flat mesa + Lion's Head */
-      ctx.beginPath(); ctx.moveTo(-230, 0); ctx.lineTo(-150, -68); ctx.lineTo(-116, -52); ctx.lineTo(-84, -114); ctx.lineTo(96, -114); ctx.lineTo(148, -64); ctx.lineTo(230, 0); ctx.closePath(); ctx.fill();
-    } else if (key === 'morocco') {
-      /* Koutoubia Minaret + horseshoe arch */
-      ctx.fillRect(-26, -132, 52, 132); ctx.fillRect(-16, -148, 32, 16);
-      ctx.beginPath(); ctx.arc(0, -154, 6, 0, Math.PI * 2); ctx.fill();
-      ctx.fillRect(-110, -56, 84, 56); ctx.fillRect(26, -56, 84, 56);
-    } else if (key === 'brisbane') {
-      /* Story Bridge steel cantilever arch */
-      ctx.lineWidth = 6;
-      ctx.beginPath(); ctx.moveTo(-200, -24); ctx.lineTo(-110, -96); ctx.lineTo(-34, -54); ctx.lineTo(34, -54); ctx.lineTo(110, -96); ctx.lineTo(200, -24); ctx.stroke();
-      ctx.fillRect(-210, -28, 420, 10);
-      ctx.fillRect(-116, -96, 12, 96); ctx.fillRect(104, -96, 12, 96);
-    } else if (key === 'perth') {
-      /* Swan Bell Tower glass spire */
-      ctx.beginPath(); ctx.moveTo(-22, 0); ctx.lineTo(-12, -118); ctx.lineTo(0, -158); ctx.lineTo(12, -118); ctx.lineTo(22, 0); ctx.closePath(); ctx.fill();
-      ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-58, 0); ctx.quadraticCurveTo(-48, -86, -12, -116); ctx.moveTo(58, 0); ctx.quadraticCurveTo(48, -86, 12, -116); ctx.stroke();
-    } else if (key === 'queenstown') {
-      /* The Remarkables jagged alpine range over Lake Wakatipu */
-      ctx.beginPath(); ctx.moveTo(-240, 0); ctx.lineTo(-162, -92); ctx.lineTo(-118, -68); ctx.lineTo(-64, -134); ctx.lineTo(-16, -86); ctx.lineTo(42, -144); ctx.lineTo(106, -78); ctx.lineTo(164, -110); ctx.lineTo(240, 0); ctx.closePath(); ctx.fill();
-    } else if (key === 'southpacific') {
-      /* Bora Bora Mount Otemanu volcanic peak + palms */
-      ctx.beginPath(); ctx.moveTo(-210, 0); ctx.lineTo(-96, -58); ctx.lineTo(-34, -138); ctx.lineTo(12, -114); ctx.lineTo(54, -124); ctx.lineTo(126, -46); ctx.lineTo(210, 0); ctx.closePath(); ctx.fill();
-    } else if (key === 'edinburgh') {
-      /* Edinburgh Castle atop Castle Rock crag */
-      ctx.beginPath(); ctx.moveTo(-190, 0); ctx.lineTo(-124, -74); ctx.lineTo(124, -74); ctx.lineTo(190, 0); ctx.closePath(); ctx.fill();
-      ctx.fillRect(-76, -118, 44, 46); ctx.fillRect(-24, -134, 48, 62); ctx.fillRect(32, -114, 44, 42);
-      ctx.beginPath(); ctx.moveTo(-28, -134); ctx.lineTo(0, -156); ctx.lineTo(28, -134); ctx.closePath(); ctx.fill();
-    } else if (key === 'manchester') {
-      /* Beetham Tower stepped cantilever + Town Hall spire */
-      ctx.fillRect(-68, -144, 34, 144); ctx.fillRect(-68, -144, 48, 66);
-      ctx.fillRect(16, -96, 56, 96); ctx.beginPath(); ctx.moveTo(32, -96); ctx.lineTo(44, -152); ctx.lineTo(56, -96); ctx.closePath(); ctx.fill();
-    } else if (key === 'dublin') {
-      /* Ha'penny Bridge iron arch + Spire of Dublin */
-      ctx.beginPath(); ctx.moveTo(-164, 0); ctx.quadraticCurveTo(0, -84, 164, 0); ctx.lineTo(164, -14); ctx.quadraticCurveTo(0, -98, -164, -14); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(-4, 0); ctx.lineTo(0, -162); ctx.lineTo(4, 0); ctx.closePath(); ctx.fill();
-    } else if (key === 'barcelona') {
-      /* Sagrada Familia iconic tall tapered spires */
-      [[-58, 124], [-22, 148], [22, 148], [58, 124]].forEach(function (s) {
-        ctx.beginPath(); ctx.moveTo(s[0] - 14, 0); ctx.quadraticCurveTo(s[0] - 11, -s[1] * 0.65, s[0], -s[1]); ctx.quadraticCurveTo(s[0] + 11, -s[1] * 0.65, s[0] + 14, 0); ctx.closePath(); ctx.fill();
-      });
-      ctx.fillRect(-76, -54, 152, 54);
-    } else if (key === 'madrid') {
-      /* Puerta de Alcala triple triumphal arch */
-      ctx.fillRect(-104, -92, 208, 92);
-      ctx.beginPath(); ctx.moveTo(-48, -92); ctx.lineTo(0, -124); ctx.lineTo(48, -92); ctx.closePath(); ctx.fill();
+      /* Seine arched bridge & waterline */
+      ctx.fillRect(-245, -14, 490, 6);
       ctx.fillStyle = cutColor;
-      [-58, 0, 58].forEach(function (ax) { ctx.beginPath(); ctx.arc(ax, -32, 18, Math.PI, 0); ctx.lineTo(ax + 18, 0); ctx.lineTo(ax - 18, 0); ctx.closePath(); ctx.fill(); });
-    } else if (key === 'venice') {
-      /* St. Mark's Campanile + Basilica domes */
-      ctx.fillRect(-76, -120, 26, 120);
-      ctx.beginPath(); ctx.moveTo(-80, -120); ctx.lineTo(-63, -158); ctx.lineTo(-46, -120); ctx.closePath(); ctx.fill();
-      ctx.fillRect(-20, -62, 134, 62);
-      [8, 48, 88].forEach(function (dx, di) { ctx.beginPath(); ctx.arc(dx, -62, di === 1 ? 26 : 19, Math.PI, 0); ctx.fill(); });
+      [-150, -75, 75, 150].forEach(function (ax) { ctx.beginPath(); ctx.arc(ax, -4, 24, Math.PI, 0); ctx.fill(); });
+      ctx.fillStyle = color;
+      _silWater(ctx, -4, cutColor);
     } else if (key === 'milan') {
-      /* Duomo di Milano gothic spires */
-      ctx.beginPath(); ctx.moveTo(-110, 0); ctx.lineTo(-110, -64); ctx.lineTo(0, -118); ctx.lineTo(110, -64); ctx.lineTo(110, 0); ctx.closePath(); ctx.fill();
-      for (var ms = -96; ms <= 96; ms += 24) {
-        var mh2 = 136 - Math.abs(ms) * 0.55;
-        ctx.beginPath(); ctx.moveTo(ms - 4, -50); ctx.lineTo(ms, -mh2); ctx.lineTo(ms + 4, -50); ctx.closePath(); ctx.fill();
-      }
-    } else if (key === 'berlin') {
-      /* Brandenburg Gate + Fernsehturm TV Tower */
-      ctx.fillRect(-114, -76, 132, 14); ctx.fillRect(-94, -92, 92, 16);
-      [-104, -80, -56, -32, -8, 12].forEach(function (bx) { ctx.fillRect(bx - 4, -64, 8, 64); });
-      ctx.fillRect(84, -158, 6, 158); ctx.beginPath(); ctx.arc(87, -112, 18, 0, Math.PI * 2); ctx.fill();
-    } else if (key === 'munich') {
-      /* Frauenkirche twin onion-domed towers */
-      [-46, 46].forEach(function (mx) {
-        ctx.fillRect(mx - 18, -124, 36, 124);
-        ctx.beginPath(); ctx.arc(mx, -124, 18, Math.PI, 0); ctx.fill();
-        ctx.fillRect(mx - 2, -150, 4, 14);
+      /* Milan: Duomo di Milano full Gothic facade with spires + arches, Galleria glass dome on left, Piazza skyline */
+      _silSkyline(ctx, [[-235, 36, 56], [-195, 32, 62], [140, 34, 60], [178, 36, 54], [218, 26, 46]], 0.55);
+      /* Galleria Vittorio Emanuele II glass octagon dome + arch on left */
+      ctx.fillRect(-158, -62, 66, 62);
+      _silDome(ctx, -125, -62, 24, 10);
+      ctx.fillStyle = cutColor;
+      ctx.beginPath(); ctx.arc(-125, -24, 14, Math.PI, 0); ctx.fill();
+      ctx.fillRect(-139, -24, 28, 24);
+      ctx.fillStyle = color;
+      /* Duomo di Milano full stepped Gothic cathedral */
+      ctx.beginPath();
+      ctx.moveTo(-78, 0); ctx.lineTo(-78, -68); ctx.lineTo(-42, -96); ctx.lineTo(0, -122);
+      ctx.lineTo(42, -96); ctx.lineTo(78, -68); ctx.lineTo(78, 0); ctx.closePath(); ctx.fill();
+      /* Central Madonnina spire + 11 Gothic pinnacles */
+      [[-72, 68, 24], [-56, 82, 26], [-40, 96, 28], [-24, 108, 30], [-10, 116, 30], [0, 122, 46],
+       [10, 116, 30], [24, 108, 30], [40, 96, 28], [56, 82, 26], [72, 68, 24]].forEach(function (sp) {
+        ctx.beginPath(); ctx.moveTo(sp[0] - 3.5, -sp[1]); ctx.lineTo(sp[0], -sp[1] - sp[2]); ctx.lineTo(sp[0] + 3.5, -sp[1]); ctx.closePath(); ctx.fill();
       });
-      ctx.fillRect(-46, -68, 92, 68);
-    } else if (key === 'vienna') {
-      /* St. Stephen's gothic spire + Giant Ferris Wheel */
-      ctx.beginPath(); ctx.moveTo(-64, 0); ctx.lineTo(-50, -148); ctx.lineTo(-36, 0); ctx.closePath(); ctx.fill();
-      ctx.lineWidth = 4.5; ctx.beginPath(); ctx.arc(62, -68, 48, 0, Math.PI * 2); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(42, 0); ctx.lineTo(62, -68); ctx.lineTo(82, 0); ctx.stroke();
-    } else if (key === 'prague') {
-      /* Charles Bridge gothic towers & arched spans */
-      ctx.fillRect(-160, -28, 320, 28);
-      ctx.fillRect(-84, -104, 32, 104); ctx.beginPath(); ctx.moveTo(-90, -104); ctx.lineTo(-68, -148); ctx.lineTo(-46, -104); ctx.closePath(); ctx.fill();
-      ctx.fillRect(52, -96, 30, 96); ctx.beginPath(); ctx.moveTo(46, -96); ctx.lineTo(67, -138); ctx.lineTo(88, -96); ctx.closePath(); ctx.fill();
-    } else if (key === 'budapest') {
-      /* Hungarian Parliament grand dome + gothic spires */
-      ctx.fillRect(-146, -54, 292, 54);
-      ctx.beginPath(); ctx.moveTo(-28, -54); ctx.quadraticCurveTo(-24, -118, 0, -148); ctx.quadraticCurveTo(24, -118, 28, -54); ctx.closePath(); ctx.fill();
-      [-92, -46, 46, 92].forEach(function (px) { ctx.beginPath(); ctx.moveTo(px - 6, -54); ctx.lineTo(px, -112); ctx.lineTo(px + 6, -54); ctx.closePath(); ctx.fill(); });
-    } else if (key === 'lisbon') {
-      /* Belem Tower + 25 de Abril suspension bridge */
-      ctx.fillRect(-114, -106, 48, 106); ctx.fillRect(-124, -44, 68, 44);
-      ctx.fillRect(36, -124, 10, 124); ctx.fillRect(136, -124, 10, 124);
-      ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(-30, -34); ctx.quadraticCurveTo(41, -120, 41, -120); ctx.quadraticCurveTo(91, -40, 141, -120); ctx.stroke();
-      ctx.fillRect(-30, -34, 210, 8);
-    } else if (key === 'athens') {
-      /* Parthenon Acropolis columns & pediment */
-      ctx.fillRect(-122, -16, 244, 16); ctx.fillRect(-112, -94, 224, 14);
-      ctx.beginPath(); ctx.moveTo(-124, -94); ctx.lineTo(0, -134); ctx.lineTo(124, -94); ctx.closePath(); ctx.fill();
-      for (var ac = -94; ac <= 94; ac += 27) { ctx.fillRect(ac - 5, -82, 10, 66); }
-    } else if (key === 'iceland') {
-      /* Hallgrimskirkja stepped basalt-column church */
-      for (var ic = -6; ic <= 6; ic++) {
-        var ih = 152 - Math.abs(ic) * 18;
-        ctx.fillRect(ic * 16 - 7, -ih, 13, ih);
-      }
-    } else if (key === 'nordic') {
-      /* Helsinki Cathedral / Nordic waterfront domes */
-      ctx.fillRect(-86, -58, 172, 58);
-      ctx.beginPath(); ctx.arc(0, -82, 34, Math.PI, 0); ctx.fill();
-      ctx.fillRect(-34, -82, 68, 28);
-      [-58, 58].forEach(function (nx) { ctx.fillRect(nx - 12, -88, 24, 34); ctx.beginPath(); ctx.arc(nx, -88, 12, Math.PI, 0); ctx.fill(); });
-    } else if (key === 'brussels') {
-      /* Atomium spheres & diagonal tubes */
-      var pts = [[0, -142], [-56, -104], [56, -104], [0, -78], [-56, -46], [56, -46], [0, -18]];
-      ctx.lineWidth = 4;
-      [[0,1],[0,2],[0,3],[1,4],[2,5],[3,4],[3,5],[4,6],[5,6],[1,3],[2,3]].forEach(function (e) {
-        ctx.beginPath(); ctx.moveTo(pts[e[0]][0], pts[e[0]][1]); ctx.lineTo(pts[e[1]][0], pts[e[1]][1]); ctx.stroke();
+      /* 5 Gothic arched portals + rose windows cut out */
+      ctx.fillStyle = cutColor;
+      [-48, -24, 0, 24, 48].forEach(function (px, idx) {
+        var ph = idx === 2 ? 32 : 24, pw = idx === 2 ? 12 : 8;
+        ctx.beginPath(); ctx.arc(px, -ph, pw * 0.5, Math.PI, 0); ctx.fill();
+        ctx.fillRect(px - pw * 0.5, -ph, pw, ph);
+        ctx.beginPath(); ctx.arc(px, -ph - 22, idx === 2 ? 6.5 : 4.5, 0, Math.PI * 2); ctx.fill();
       });
-      pts.forEach(function (pt) { ctx.beginPath(); ctx.arc(pt[0], pt[1], 14, 0, Math.PI * 2); ctx.fill(); });
-    } else if (key === 'moscow') {
-      /* St. Basil's Cathedral ornate onion domes */
-      ctx.fillRect(-74, -64, 148, 64);
-      [[-56, 106, 16], [-24, 126, 18], [0, 152, 22], [24, 126, 18], [56, 106, 16]].forEach(function (d) {
-        ctx.fillRect(d[0] - d[2] * 0.6, -d[1] + 24, d[2] * 1.2, d[1] - 64);
-        ctx.beginPath(); ctx.moveTo(d[0] - d[2], -d[1] + 24); ctx.quadraticCurveTo(d[0] - d[2], -d[1] + 4, d[0], -d[1] - 12); ctx.quadraticCurveTo(d[0] + d[2], -d[1] + 4, d[0] + d[2], -d[1] + 24); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = color;
+    } else if (key === 'newyork') {
+      /* New York: Midtown & Lower Manhattan depth, Empire State + Chrysler + One WTC + Brooklyn Bridge + harbour */
+      _silSkyline(ctx, [[-238, 20, 68], [-212, 18, 92], [-186, 22, 78], [-110, 20, 88], [-44, 20, 96], [66, 22, 84], [148, 20, 74], [174, 24, 88], [204, 20, 62]], 0.48);
+      /* One WTC (tapered spire left) */
+      ctx.beginPath(); ctx.moveTo(-162, -6); ctx.lineTo(-154, -142); ctx.lineTo(-140, -142); ctx.lineTo(-132, -6); ctx.closePath(); ctx.fill();
+      ctx.fillRect(-148, -172, 3, 32);
+      /* Empire State Building (centre-left, stepped Art Deco setbacks + tall mast) */
+      ctx.fillRect(-94, -56, 46, 50);
+      ctx.fillRect(-88, -116, 34, 62);
+      ctx.fillRect(-81, -138, 20, 24);
+      ctx.fillRect(-75, -152, 8, 16);
+      ctx.fillRect(-72.5, -180, 3, 30);
+      /* Chrysler Building (centre-right, terraced sunburst crown + needle) */
+      ctx.fillRect(-14, -108, 30, 102);
+      ctx.beginPath(); ctx.moveTo(-12, -108); ctx.quadraticCurveTo(1, -142, 14, -108); ctx.closePath(); ctx.fill();
+      ctx.fillRect(-0.5, -166, 3, 36);
+      ctx.fillStyle = cutColor;
+      ctx.beginPath(); ctx.arc(1, -118, 4, Math.PI, 0); ctx.fill();
+      ctx.fillStyle = color;
+      /* Brooklyn Bridge on right with twin Gothic stone towers + diagonal stays */
+      _silBridge(ctx, 26, 236, -26, [{ x: 82, top: -82 }, { x: 178, top: -82 }], -28);
+      ctx.fillStyle = cutColor;
+      [82, 178].forEach(function (tx) {
+        ctx.fillRect(tx - 2.5, -68, 2, 18); ctx.fillRect(tx + 0.5, -68, 2, 18);
       });
-    } else if (key === 'seattle') {
-      /* Space Needle saucer & tripod legs */
-      ctx.beginPath(); ctx.moveTo(-36, 0); ctx.quadraticCurveTo(-8, -54, -10, -110); ctx.lineTo(10, -110); ctx.quadraticCurveTo(8, -54, 36, 0); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); ctx.ellipse(0, -114, 48, 12, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillRect(-2, -158, 4, 40);
-    } else if (key === 'chicago') {
-      /* Willis Tower stepped skyscraper + twin antennas */
-      ctx.fillRect(-38, -76, 76, 76); ctx.fillRect(-28, -108, 56, 34); ctx.fillRect(-18, -132, 36, 26);
-      ctx.fillRect(-12, -160, 3, 30); ctx.fillRect(9, -160, 3, 30);
-    } else if (key === 'washington') {
-      /* US Capitol Dome + Washington Monument obelisk */
-      ctx.fillRect(-130, -48, 176, 48);
-      ctx.beginPath(); ctx.arc(-42, -56, 38, Math.PI, 0); ctx.fill();
-      ctx.fillRect(-46, -108, 8, 18);
-      ctx.beginPath(); ctx.moveTo(82, 0); ctx.lineTo(86, -138); ctx.lineTo(92, -154); ctx.lineTo(98, -138); ctx.lineTo(102, 0); ctx.closePath(); ctx.fill();
-    } else if (key === 'boston') {
-      /* Zakim Cable-Stayed Bridge twin inverted-Y towers */
-      [-58, 58].forEach(function (bx) {
-        ctx.beginPath(); ctx.moveTo(bx - 16, 0); ctx.lineTo(bx - 4, -136); ctx.lineTo(bx + 4, -136); ctx.lineTo(bx + 16, 0); ctx.closePath(); ctx.fill();
-        ctx.lineWidth = 2;
-        [-44, -24, 24, 44].forEach(function (dx) { ctx.beginPath(); ctx.moveTo(bx, -124); ctx.lineTo(bx + dx, -26); ctx.stroke(); });
-      });
-      ctx.fillRect(-180, -28, 360, 8);
-    } else if (key === 'hawaii') {
-      /* Diamond Head crater + swaying palm trees */
-      ctx.beginPath(); ctx.moveTo(-220, 0); ctx.lineTo(-110, -86); ctx.lineTo(-42, -74); ctx.lineTo(54, -98); ctx.lineTo(136, -54); ctx.lineTo(220, 0); ctx.closePath(); ctx.fill();
-      ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(-142, 0); ctx.quadraticCurveTo(-132, -62, -152, -108); ctx.stroke();
-      ctx.beginPath(); ctx.ellipse(-168, -106, 20, 5, -0.35, 0, Math.PI * 2); ctx.ellipse(-136, -108, 20, 5, 0.35, 0, Math.PI * 2); ctx.fill();
-    } else if (key === 'vegas') {
-      /* Stratosphere Tower + desert skyline */
-      ctx.beginPath(); ctx.moveTo(-14, 0); ctx.lineTo(-6, -118); ctx.lineTo(6, -118); ctx.lineTo(14, 0); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); ctx.ellipse(0, -120, 22, 9, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillRect(-2, -156, 4, 34);
-      ctx.beginPath(); ctx.moveTo(52, 0); ctx.lineTo(96, -72); ctx.lineTo(140, 0); ctx.closePath(); ctx.fill();
-    } else if (key === 'rockies') {
-      /* Canadian Rockies / Banff jagged alpine peaks */
-      ctx.beginPath(); ctx.moveTo(-240, 0); ctx.lineTo(-152, -104); ctx.lineTo(-96, -56); ctx.lineTo(-32, -142); ctx.lineTo(28, -74); ctx.lineTo(92, -132); ctx.lineTo(156, -68); ctx.lineTo(240, 0); ctx.closePath(); ctx.fill();
-    } else if (key === 'montreal') {
-      /* Biosphere geodesic dome + skyline */
-      ctx.beginPath(); ctx.arc(0, -56, 56, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = cutColor; ctx.lineWidth = 2;
-      for (var ma = -40; ma <= 40; ma += 20) {
-        ctx.beginPath(); ctx.moveTo(ma, -112); ctx.lineTo(ma, 0); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(-56, -56 + ma); ctx.lineTo(56, -56 + ma); ctx.stroke();
+      ctx.fillStyle = color;
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'london') {
+      /* London: Parliament + Big Ben, London Eye, The Shard, Tower Bridge, Thames */
+      _silSkyline(ctx, [[-236, 36, 44], [-116, 26, 54], [62, 24, 64], [198, 32, 48]], 0.45);
+      /* Big Ben & Westminster */
+      ctx.fillRect(-188, -56, 62, 50);
+      ctx.fillRect(-146, -138, 22, 132);
+      ctx.beginPath(); ctx.moveTo(-149, -138); ctx.lineTo(-135, -168); ctx.lineTo(-121, -138); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = cutColor; ctx.beginPath(); ctx.arc(-135, -118, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = color;
+      /* London Eye */
+      ctx.lineWidth = 3.2; ctx.beginPath(); ctx.arc(-58, -76, 44, 0, Math.PI * 2); ctx.stroke();
+      ctx.lineWidth = 1.4;
+      for (var a = 0; a < 12; a++) {
+        var rad = (a * Math.PI) / 6;
+        ctx.beginPath(); ctx.moveTo(-58, -76); ctx.lineTo(-58 + Math.cos(rad) * 44, -76 + Math.sin(rad) * 44); ctx.stroke();
       }
-    } else if (key === 'rio') {
-      /* Sugarloaf Mountain + Christ the Redeemer on Corcovado */
-      ctx.beginPath(); ctx.moveTo(-200, 0); ctx.quadraticCurveTo(-110, -104, -36, 0); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(16, 0); ctx.lineTo(74, -92); ctx.lineTo(132, 0); ctx.closePath(); ctx.fill();
-      ctx.fillRect(70, -138, 8, 48); ctx.fillRect(50, -128, 48, 7);
-    } else if (key === 'peru') {
-      /* Machu Picchu Huayna Picchu peak + Inca terraces */
-      ctx.beginPath(); ctx.moveTo(-220, 0); ctx.lineTo(-112, -62); ctx.lineTo(-28, -142); ctx.lineTo(36, -68); ctx.lineTo(116, -98); ctx.lineTo(220, 0); ctx.closePath(); ctx.fill();
-    } else if (key === 'mexico') {
-      /* Chichen Itza stepped Mayan pyramid */
-      for (var mp = 0; mp < 6; mp++) {
-        var mw = 190 - mp * 26, my = -18 - mp * 18;
-        ctx.fillRect(-mw / 2, my, mw, 16);
-      }
-      ctx.fillRect(-20, -142, 40, 22);
-    } else if (key === 'buenosaires') {
-      /* Obelisco de Buenos Aires */
-      ctx.beginPath(); ctx.moveTo(-14, 0); ctx.lineTo(-8, -138); ctx.lineTo(0, -158); ctx.lineTo(8, -138); ctx.lineTo(14, 0); ctx.closePath(); ctx.fill();
-      ctx.fillRect(-130, -46, 38, 46); ctx.fillRect(92, -54, 42, 54);
-    } else {
-      var winW = 104, winH = 136, wx = -winW / 2, wy = -winH - 12;
-      ctx.lineWidth = 3.5; drawRoundedRectPath(ctx, wx, wy, winW, winH, 50); ctx.stroke();
-      ctx.lineWidth = 1.6; drawRoundedRectPath(ctx, wx + 8, wy + 8, winW - 16, winH - 16, 42); ctx.stroke();
-      ctx.save(); drawRoundedRectPath(ctx, wx + 8, wy + 8, winW - 16, winH - 16, 42); ctx.clip();
-      ctx.beginPath(); ctx.moveTo(wx + 8, wy + winH - 28); ctx.lineTo(wx + winW - 14, wy + winH - 44); ctx.lineTo(wx + winW - 8, wy + winH - 36); ctx.lineTo(wx + 8, wy + winH - 14); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); ctx.arc(-18, wy + 52, 16, 0, Math.PI * 2); ctx.arc(2, wy + 46, 20, 0, Math.PI * 2); ctx.arc(22, wy + 54, 14, 0, Math.PI * 2); ctx.fill();
+      ctx.lineWidth = 3.2; ctx.beginPath(); ctx.moveTo(-58, -76); ctx.lineTo(-76, -6); ctx.moveTo(-58, -76); ctx.lineTo(-40, -6); ctx.stroke();
+      /* The Shard */
+      ctx.beginPath(); ctx.moveTo(10, -6); ctx.lineTo(26, -166); ctx.lineTo(38, -6); ctx.closePath(); ctx.fill();
+      /* Tower Bridge */
+      ctx.fillRect(88, -88, 18, 82); ctx.fillRect(156, -88, 18, 82);
+      ctx.beginPath(); ctx.moveTo(86, -88); ctx.lineTo(97, -110); ctx.lineTo(108, -88); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(154, -88); ctx.lineTo(165, -110); ctx.lineTo(176, -88); ctx.closePath(); ctx.fill();
+      ctx.fillRect(104, -78, 54, 5); ctx.fillRect(68, -32, 126, 6);
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'osaka') {
+      /* Osaka Castle stone ramparts + multi-tier keep + Umeda skyline + moat */
+      _silSkyline(ctx, [[-230, 26, 72], [-196, 22, 92], [148, 26, 86], [180, 28, 68], [212, 22, 54]], 0.42);
+      ctx.beginPath(); ctx.moveTo(-104, -6); ctx.lineTo(-80, -50); ctx.lineTo(80, -50); ctx.lineTo(104, -6); ctx.closePath(); ctx.fill();
+      _silPagoda(ctx, 0, -48, 4, 134, 20);
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'sapporo') {
+      /* Sapporo TV Tower + Mount Moiwa snowy ridge + Clock Tower */
+      _silHills(ctx, [[-250, -28], [-150, -84], [-60, -58], [70, -74], [175, -92], [250, -34]], 0.34);
+      _silSkyline(ctx, [[-210, 32, 52], [-172, 28, 64], [96, 30, 62], [134, 34, 54], [176, 26, 44]], 0.55);
+      /* Sapporo TV Tower */
+      ctx.beginPath(); ctx.moveTo(-34, 0); ctx.lineTo(-10, -148); ctx.lineTo(10, -148); ctx.lineTo(34, 0); ctx.closePath(); ctx.fill();
+      ctx.fillRect(-20, -104, 40, 16); ctx.fillRect(-2, -172, 4, 26);
+      ctx.fillStyle = cutColor; ctx.beginPath(); ctx.moveTo(-14, 0); ctx.lineTo(0, -48); ctx.lineTo(14, 0); ctx.closePath(); ctx.fill();
+      ctx.fillRect(-10, -100, 20, 8); ctx.fillStyle = color;
+    } else if (key === 'fukuoka') {
+      /* Fukuoka Tower triangular waterfront + Hakata Bay + skyline */
+      _silHills(ctx, [[-250, -24], [-140, -54], [40, -42], [180, -64], [250, -24]], 0.28);
+      _silSkyline(ctx, [[-215, 28, 56], [-180, 24, 72], [-148, 28, 60], [88, 26, 68], [120, 32, 54], [160, 24, 48]], 0.52);
+      ctx.beginPath(); ctx.moveTo(-26, -6); ctx.lineTo(-4, -158); ctx.lineTo(4, -158); ctx.lineTo(26, -6); ctx.closePath(); ctx.fill();
+      ctx.fillRect(-1.5, -176, 3, 20);
+      ctx.fillStyle = cutColor; ctx.fillRect(-1.5, -144, 3, 128); ctx.fillStyle = color;
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'okinawa') {
+      /* Shuri Castle gate + Ryukyu limestone wall + coral bay + palms */
+      _silHills(ctx, [[-250, -20], [-140, -48], [140, -44], [250, -22]], 0.28);
+      ctx.beginPath(); ctx.moveTo(-130, -8); ctx.lineTo(-116, -38); ctx.lineTo(116, -38); ctx.lineTo(130, -8); ctx.closePath(); ctx.fill();
+      _silPagoda(ctx, 0, -36, 2, 136, 28);
+      _silPalm(ctx, -178, -8, 68, -14); _silPalm(ctx, 174, -8, 62, 16);
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'hiroshima') {
+      /* Miyajima Floating Torii Gate + Seto Inland Sea hills + calm water */
+      _silHills(ctx, [[-250, -30], [-160, -86], [-50, -54], [90, -78], [190, -64], [250, -26]], 0.30);
+      ctx.fillRect(-66, -124, 14, 118); ctx.fillRect(52, -124, 14, 118);
+      ctx.fillRect(-86, -110, 172, 10);
+      ctx.beginPath();
+      ctx.moveTo(-118, -138); ctx.quadraticCurveTo(0, -118, 118, -138);
+      ctx.lineTo(108, -122); ctx.quadraticCurveTo(0, -108, -108, -122);
+      ctx.closePath(); ctx.fill();
+      ctx.fillRect(-10, -124, 20, 16);
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'nagoya') {
+      /* Nagoya Castle + golden shachihoko roof + JR Central Twin Towers */
+      _silSkyline(ctx, [[-220, 26, 116], [-188, 26, 116], [-156, 22, 68], [134, 28, 76], [168, 24, 58]], 0.45);
+      ctx.beginPath(); ctx.moveTo(-94, 0); ctx.lineTo(-72, -46); ctx.lineTo(72, -46); ctx.lineTo(94, 0); ctx.closePath(); ctx.fill();
+      _silPagoda(ctx, 0, -44, 4, 126, 21);
+    } else if (key === 'kagoshima') {
+      /* Sakurajima active volcano plume across Kinko Bay + waterfront */
+      _silHills(ctx, [[-250, -18], [-150, -36], [160, -42], [250, -18]], 0.25);
+      ctx.beginPath();
+      ctx.moveTo(-210, -6); ctx.quadraticCurveTo(-90, -38, -28, -112);
+      ctx.lineTo(0, -98); ctx.lineTo(28, -126); ctx.quadraticCurveTo(96, -42, 210, -6);
+      ctx.closePath(); ctx.fill();
+      /* Subtle volcanic plume */
+      ctx.save(); ctx.globalAlpha *= 0.35;
+      ctx.beginPath(); ctx.arc(38, -142, 16, 0, Math.PI * 2); ctx.arc(58, -152, 22, 0, Math.PI * 2); ctx.arc(84, -156, 18, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'sendai') {
+      /* Sendai: Matsushima pine-clad bay islets + Zuihoden cedar temple + hills */
+      _silHills(ctx, [[-250, -28], [-130, -76], [10, -52], [150, -82], [250, -28]], 0.30);
+      _silPagoda(ctx, -20, -12, 2, 110, 26);
+      /* Pine islets on right bay */
+      ctx.beginPath(); ctx.ellipse(128, -10, 48, 16, 0, Math.PI, 0); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(-150, -10, 40, 14, 0, Math.PI, 0); ctx.fill();
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'takamatsu') {
+      /* Takamatsu: Ritsurin Garden curved Engetsukyo bridge + Yashima flat-top mesa + Seto Sea */
+      _silHills(ctx, [[-250, -20], [-140, -66], [-40, -68], [20, -42], [130, -74], [210, -74], [250, -24]], 0.34);
+      /* Curved garden bridge */
+      ctx.beginPath(); ctx.arc(0, 18, 92, Math.PI * 1.15, Math.PI * 1.85); ctx.lineWidth = 10; ctx.stroke();
+      ctx.fillStyle = cutColor; ctx.beginPath(); ctx.arc(0, 22, 82, Math.PI * 1.15, Math.PI * 1.85); ctx.fill(); ctx.fillStyle = color;
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'kanazawa') {
+      /* Kanazawa: Kenrokuen Kotoji two-legged stone lantern + castle gate + pond */
+      _silHills(ctx, [[-250, -22], [-120, -58], [110, -62], [250, -22]], 0.28);
+      _silPagoda(ctx, -110, -10, 2, 92, 22);
+      /* Kotoji lantern */
+      ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(28, -8); ctx.lineTo(44, -64); ctx.moveTo(64, -8); ctx.lineTo(52, -64); ctx.stroke();
+      ctx.fillRect(30, -88, 36, 22);
+      ctx.beginPath(); ctx.moveTo(16, -86); ctx.lineTo(48, -114); ctx.lineTo(80, -86); ctx.closePath(); ctx.fill();
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'okayama') {
+      /* Okayama: Black Crow Castle keep + Korakuen bridge + Asahi River */
+      _silHills(ctx, [[-250, -24], [-140, -56], [130, -60], [250, -22]], 0.28);
+      ctx.beginPath(); ctx.moveTo(-78, -6); ctx.lineTo(-60, -44); ctx.lineTo(60, -44); ctx.lineTo(78, -6); ctx.closePath(); ctx.fill();
+      _silPagoda(ctx, 0, -42, 3, 114, 24);
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'seoul') {
+      /* Seoul: Namsan Hill + N Seoul Tower + Lotte World Tower + Bukhansan ridge + Han River */
+      _silHills(ctx, [[-250, -28], [-150, -76], [-20, -64], [110, -48], [250, -32]], 0.36);
+      _silSkyline(ctx, [[-220, 26, 56], [-186, 24, 68], [40, 26, 66], [74, 24, 58], [190, 28, 62]], 0.55);
+      /* N Seoul Tower on Namsan */
+      ctx.fillRect(-58, -138, 10, 84);
+      ctx.fillRect(-72, -136, 38, 14);
+      ctx.fillRect(-54.5, -170, 3, 34);
+      /* Lotte World Tower tapered flute on right */
+      ctx.beginPath(); ctx.moveTo(118, -6); ctx.lineTo(132, -168); ctx.lineTo(142, -168); ctx.lineTo(156, -6); ctx.closePath(); ctx.fill();
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'busan') {
+      /* Busan: Gwangan Diamond Bridge + Marine City towers + Haeundae sea */
+      _silHills(ctx, [[-250, -26], [-160, -66], [160, -64], [250, -24]], 0.28);
+      _silSkyline(ctx, [[-224, 20, 96], [-198, 22, 118], [-170, 20, 88], [156, 22, 102], [184, 24, 82]], 0.60);
+      _silBridge(ctx, -148, 148, -28, [{ x: -64, top: -98 }, { x: 64, top: -98 }], -32);
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'jeju') {
+      /* Jeju: Hallasan broad shield volcano + Seongsan Ilchulbong crater + coastline */
+      _silHills(ctx, [[-250, -16], [-120, -44], [0, -108], [120, -44], [250, -18]], 0.55);
+      /* Seongsan Sunrise Peak on right */
+      ctx.beginPath(); ctx.moveTo(94, -6); ctx.lineTo(114, -76); ctx.lineTo(138, -68); ctx.lineTo(164, -78); ctx.lineTo(186, -6); ctx.closePath(); ctx.fill();
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'taipei') {
+      /* Taipei: Taipei 101 8-tier bamboo pagoda + Elephant Mountain ridge + Xinyi skyline */
+      _silHills(ctx, [[-250, -24], [-150, -68], [-40, -44], [110, -76], [250, -28]], 0.30);
+      _silSkyline(ctx, [[-216, 26, 62], [-184, 28, 76], [-148, 24, 54], [74, 28, 72], [108, 26, 86], [142, 30, 60], [180, 26, 48]], 0.54);
+      ctx.fillRect(-26, -34, 52, 34);
+      for (var t101 = 0; t101 < 8; t101++) {
+        var by101 = -34 - t101 * 14;
+        ctx.beginPath(); ctx.moveTo(-20, by101); ctx.lineTo(-24, by101 - 12); ctx.lineTo(24, by101 - 12); ctx.lineTo(20, by101); ctx.closePath(); ctx.fill();
+      }
+      ctx.fillRect(-10, -158, 20, 14); ctx.fillRect(-2, -182, 4, 26);
+    } else if (key === 'kaohsiung') {
+      /* Kaohsiung: 85 Sky Tower + Dragon & Tiger Pagodas + harbour */
+      _silSkyline(ctx, [[-215, 28, 56], [-180, 24, 68], [94, 26, 66], [128, 28, 52]], 0.48);
+      /* 85 Sky Tower twin-leg silhouette */
+      ctx.fillRect(-44, -104, 26, 98); ctx.fillRect(18, -104, 26, 98);
+      ctx.fillRect(-44, -138, 88, 36); ctx.fillRect(-20, -162, 40, 26); ctx.fillRect(-2, -180, 4, 20);
+      _silPagoda(ctx, 166, -8, 3, 48, 16);
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'taichung') {
+      /* Taichung: Luce Memorial Chapel hyperbolic sails + National Theater curves + hills */
+      _silHills(ctx, [[-250, -24], [-130, -64], [120, -58], [250, -24]], 0.30);
+      _silSkyline(ctx, [[-215, 28, 56], [-180, 24, 68], [136, 26, 72], [170, 28, 54]], 0.45);
+      /* Luce Chapel curved tent */
+      ctx.beginPath(); ctx.moveTo(-64, 0); ctx.quadraticCurveTo(-24, -46, -4, -142); ctx.lineTo(4, -142); ctx.quadraticCurveTo(24, -46, 64, 0); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = cutColor; ctx.fillRect(-2, -132, 4, 132); ctx.fillStyle = color;
+    } else if (key === 'macao') {
+      /* Macao: Ruins of St. Paul's baroque facade + Macao Tower + Sai Van Bridge + harbour */
+      _silSkyline(ctx, [[-225, 28, 58], [-190, 24, 72], [166, 26, 64], [198, 24, 52]], 0.45);
+      /* Ruins of St. Paul's */
+      ctx.fillRect(-108, -72, 76, 66); ctx.fillRect(-94, -100, 48, 30);
+      ctx.beginPath(); ctx.moveTo(-94, -100); ctx.lineTo(-70, -124); ctx.lineTo(-46, -100); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = cutColor;
+      [-92, -70, -48].forEach(function (rx) { ctx.fillRect(rx - 5, -34, 10, 24); ctx.fillRect(rx - 4, -62, 8, 16); });
+      ctx.fillStyle = color;
+      /* Macao Tower on right */
+      ctx.fillRect(88, -148, 10, 142); ctx.fillRect(72, -132, 42, 16); ctx.fillRect(91.5, -178, 3, 32);
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'shanghai') {
+      /* Shanghai: Pudong Lujiazui - Oriental Pearl + Jin Mao + SWFC bottle-opener + Shanghai Tower + Huangpu River */
+      _silSkyline(ctx, [[-230, 26, 66], [-198, 24, 82], [-168, 28, 72], [164, 24, 74], [194, 28, 58]], 0.45);
+      /* Oriental Pearl Tower */
+      ctx.fillRect(-114, -138, 10, 132);
+      ctx.beginPath(); ctx.arc(-109, -46, 20, 0, Math.PI * 2); ctx.arc(-109, -112, 14, 0, Math.PI * 2); ctx.fill();
+      ctx.fillRect(-110.5, -170, 3, 34);
+      /* Jin Mao Tower */
+      ctx.fillRect(-46, -132, 28, 126); ctx.fillRect(-39, -152, 14, 22); ctx.fillRect(-33.5, -166, 3, 16);
+      /* SWFC bottle-opener */
+      ctx.beginPath(); ctx.moveTo(2, -6); ctx.lineTo(12, -160); ctx.lineTo(42, -160); ctx.lineTo(48, -6); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = cutColor; ctx.fillRect(18, -148, 18, 14); ctx.fillStyle = color;
+      /* Shanghai Tower spiral curve */
+      ctx.beginPath(); ctx.moveTo(78, -6); ctx.quadraticCurveTo(84, -96, 98, -178); ctx.lineTo(116, -170); ctx.quadraticCurveTo(126, -90, 122, -6); ctx.closePath(); ctx.fill();
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'beijing') {
+      /* Beijing: Temple of Heaven triple-eave circular hall + CCTV Headquarters + Forbidden City wall */
+      _silSkyline(ctx, [[-224, 34, 48], [-184, 28, 58], [164, 28, 62]], 0.42);
+      /* Temple of Heaven */
+      ctx.fillRect(-108, -28, 144, 28);
+      _silPagoda(ctx, -36, -28, 3, 116, 24);
+      /* CCTV Tower loop on right */
+      ctx.beginPath(); ctx.moveTo(84, 0); ctx.lineTo(100, -118); ctx.lineTo(152, -118); ctx.lineTo(140, 0); ctx.lineTo(120, 0); ctx.lineTo(128, -94); ctx.lineTo(112, -94); ctx.lineTo(102, 0); ctx.closePath(); ctx.fill();
+    } else if (key === 'guangzhou') {
+      /* Guangzhou: Canton Tower hyperboloid waist + IFC + Pearl River */
+      _silSkyline(ctx, [[-220, 26, 78], [-188, 28, 96], [-152, 24, 68], [76, 26, 112], [110, 28, 92], [148, 24, 72], [180, 26, 56]], 0.50);
+      ctx.beginPath(); ctx.moveTo(-32, -6); ctx.quadraticCurveTo(-8, -78, -18, -142); ctx.lineTo(18, -142); ctx.quadraticCurveTo(8, -78, 32, -6); ctx.closePath(); ctx.fill();
+      ctx.fillRect(-2, -180, 4, 40);
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'shenzhen') {
+      /* Shenzhen: Ping An Finance Centre + Kingkey 100 + Bay skyline */
+      _silSkyline(ctx, [[-225, 24, 72], [-194, 28, 94], [-158, 24, 82], [-126, 26, 114], [44, 28, 128], [80, 24, 98], [114, 26, 84], [150, 28, 72], [186, 24, 58]], 0.58);
+      /* Ping An Finance Centre tapered obelisk */
+      ctx.beginPath(); ctx.moveTo(-48, -6); ctx.lineTo(-34, -166); ctx.lineTo(-10, -166); ctx.lineTo(4, -6); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-34, -166); ctx.lineTo(-22, -182); ctx.lineTo(-10, -166); ctx.closePath(); ctx.fill();
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'chengdu') {
+      /* Chengdu: Anshun Veranda Bridge + Jinjiang River + bamboo hills + skyline */
+      _silHills(ctx, [[-250, -24], [-140, -64], [140, -60], [250, -22]], 0.28);
+      _silSkyline(ctx, [[-220, 26, 74], [-188, 24, 88], [156, 26, 86], [188, 24, 68]], 0.46);
+      ctx.fillRect(-130, -34, 260, 14);
+      _silPagoda(ctx, 0, -32, 2, 146, 22);
+      ctx.fillStyle = cutColor;
+      [-90, -30, 30, 90].forEach(function (ax) { ctx.beginPath(); ctx.arc(ax, -6, 20, Math.PI, 0); ctx.fill(); });
+      ctx.fillStyle = color;
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'chongqing') {
+      /* Chongqing: Raffles City horizontal skybridge crystal + mountain city tiers + Yangtze */
+      _silHills(ctx, [[-250, -38], [-150, -88], [0, -72], [150, -92], [250, -36]], 0.34);
+      /* Raffles City 6 curved sails + horizontal crystal bridge */
+      [-108, -68, -28, 12, 52, 92].forEach(function (rx, idx) {
+        var rh = (idx === 2 || idx === 3) ? 148 : 118;
+        ctx.beginPath(); ctx.moveTo(rx, -6); ctx.quadraticCurveTo(rx + 6, -rh * 0.6, rx + 14, -rh); ctx.lineTo(rx + 28, -rh + 8); ctx.lineTo(rx + 22, -6); ctx.closePath(); ctx.fill();
+      });
+      ctx.fillRect(-104, -124, 212, 14);
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'hangzhou') {
+      /* Hangzhou: Leifeng Pagoda on Sunset Hill + West Lake arched bridge + misty hills */
+      _silHills(ctx, [[-250, -26], [-130, -76], [-20, -48], [110, -84], [250, -28]], 0.34);
+      _silPagoda(ctx, 64, -22, 5, 86, 17);
+      /* West Lake Broken Bridge */
+      ctx.beginPath(); ctx.moveTo(-210, -6); ctx.quadraticCurveTo(-90, -46, 10, -6); ctx.lineWidth = 8; ctx.stroke();
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'xian') {
+      /* Xi'an: Giant Wild Goose Pagoda 7-tier square brick + Ming City Wall */
+      _silHills(ctx, [[-250, -22], [-140, -52], [150, -56], [250, -20]], 0.25);
+      ctx.fillRect(-220, -34, 440, 34);
+      for (var bt = -212; bt <= 204; bt += 22) ctx.fillRect(bt, -42, 12, 8);
+      for (var t = 0; t < 7; t++) {
+        var tw = 88 - t * 9, ty = -34 - t * 18;
+        ctx.fillRect(-tw * 0.5, ty - 16, tw, 16);
+        ctx.fillRect(-tw * 0.56, ty - 18, tw * 1.12, 4);
+      }
+      ctx.beginPath(); ctx.moveTo(-18, -162); ctx.lineTo(0, -176); ctx.lineTo(18, -162); ctx.closePath(); ctx.fill();
+    } else if (key === 'harbin') {
+      /* Harbin: Saint Sophia Cathedral onion domes + Ice spires */
+      _silSkyline(ctx, [[-220, 32, 54], [-182, 28, 66], [148, 30, 62], [184, 28, 50]], 0.45);
+      ctx.fillRect(-72, -68, 144, 68);
+      ctx.fillRect(-26, -108, 52, 42);
+      _silDome(ctx, 0, -108, 28, 22);
+      _silDome(ctx, -50, -70, 14, 14); _silDome(ctx, 50, -70, 14, 14);
+      ctx.fillStyle = cutColor;
+      [-40, 0, 40].forEach(function (ax) { ctx.beginPath(); ctx.arc(ax, -24, 10, Math.PI, 0); ctx.fill(); ctx.fillRect(ax - 10, -24, 20, 24); });
+      ctx.fillStyle = color;
+    } else if (key === 'xiamen') {
+      /* Xiamen: Gulangyu Sunlight Rock + Twin Shimao Sails + seafront */
+      _silHills(ctx, [[-250, -24], [-150, -74], [-70, -48], [160, -54], [250, -22]], 0.32);
+      /* Shimao Straits Twin Sail Towers */
+      ctx.beginPath(); ctx.moveTo(-46, -6); ctx.quadraticCurveTo(-48, -96, -24, -166); ctx.lineTo(-10, -158); ctx.lineTo(-10, -6); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(46, -6); ctx.quadraticCurveTo(48, -96, 24, -166); ctx.lineTo(10, -158); ctx.lineTo(10, -6); ctx.closePath(); ctx.fill();
+      ctx.fillRect(-66, -34, 132, 28);
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'nanjing') {
+      /* Nanjing: Zifeng Tower + Purple Mountain + Ming City Wall + Qinhuai River */
+      _silHills(ctx, [[-250, -28], [-120, -82], [20, -56], [160, -72], [250, -26]], 0.34);
+      _silSkyline(ctx, [[-200, 26, 66], [-166, 24, 78], [76, 26, 82], [110, 28, 64]], 0.50);
+      ctx.beginPath(); ctx.moveTo(-24, -6); ctx.lineTo(-14, -152); ctx.lineTo(14, -152); ctx.lineTo(24, -6); ctx.closePath(); ctx.fill();
+      ctx.fillRect(-1.5, -178, 3, 28);
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'singapore') {
+      /* Singapore: Marina Bay Sands 3 towers + SkyPark boat + ArtScience Lotus + Singapore Flyer + Bay */
+      _silSkyline(ctx, [[-236, 22, 74], [-208, 24, 96], [-178, 20, 82], [-152, 24, 68]], 0.50);
+      /* Marina Bay Sands 3 sloping towers + SkyPark */
+      [-72, -16, 40].forEach(function (mx) {
+        ctx.beginPath(); ctx.moveTo(mx, -6); ctx.lineTo(mx + 8, -124); ctx.lineTo(mx + 34, -124); ctx.lineTo(mx + 40, -6); ctx.closePath(); ctx.fill();
+      });
+      ctx.beginPath(); ctx.moveTo(-98, -124); ctx.quadraticCurveTo(8, -138, 108, -128); ctx.lineTo(102, -118); ctx.lineTo(-92, -118); ctx.closePath(); ctx.fill();
+      /* ArtScience Museum lotus petals on left */
+      ctx.beginPath(); ctx.moveTo(-130, -6); ctx.lineTo(-144, -42); ctx.lineTo(-124, -34); ctx.lineTo(-112, -48); ctx.lineTo(-102, -34); ctx.lineTo(-86, -42); ctx.lineTo(-98, -6); ctx.closePath(); ctx.fill();
+      /* Singapore Flyer on right */
+      ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(166, -72, 42, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(166, -72); ctx.lineTo(150, -6); ctx.moveTo(166, -72); ctx.lineTo(182, -6); ctx.stroke();
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'bangkok') {
+      /* Bangkok: Wat Arun central prang + 4 flanking prangs + Chao Phraya River + skyline */
+      _silSkyline(ctx, [[-228, 24, 64], [-196, 26, 82], [156, 26, 78], [188, 24, 60]], 0.42);
+      ctx.beginPath(); ctx.moveTo(-112, -6); ctx.lineTo(-90, -34); ctx.lineTo(90, -34); ctx.lineTo(112, -6); ctx.closePath(); ctx.fill();
+      /* Central Wat Arun prang */
+      ctx.beginPath(); ctx.moveTo(-30, -34); ctx.quadraticCurveTo(-18, -112, 0, -168); ctx.quadraticCurveTo(18, -112, 30, -34); ctx.closePath(); ctx.fill();
+      /* Flanking prangs */
+      [-68, 68].forEach(function (px) {
+        ctx.beginPath(); ctx.moveTo(px - 16, -34); ctx.quadraticCurveTo(px - 8, -76, px, -106); ctx.quadraticCurveTo(px + 8, -76, px + 16, -34); ctx.closePath(); ctx.fill();
+      });
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'phuket') {
+      /* Phuket: Phang Nga limestone karsts + longtail boat + Andaman sea + palms */
+      _silHills(ctx, [[-250, -18], [-170, -64], [-110, -24], [140, -58], [250, -20]], 0.34);
+      /* Iconic James Bond Island vertical karst */
+      ctx.beginPath(); ctx.moveTo(-18, -6); ctx.lineTo(-10, -48); ctx.lineTo(-28, -124); ctx.lineTo(18, -138); ctx.lineTo(26, -64); ctx.lineTo(12, -6); ctx.closePath(); ctx.fill();
+      /* Longtail boat on left */
+      ctx.beginPath(); ctx.moveTo(-126, -8); ctx.quadraticCurveTo(-96, -2, -66, -16); ctx.lineTo(-56, -32); ctx.lineTo(-64, -10); ctx.closePath(); ctx.fill();
+      _silPalm(ctx, 168, -8, 76, -14);
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'chiangmai') {
+      /* Chiang Mai: Wat Phra That Doi Suthep golden chedi + Lanna tiered temple + Doi Suthep mountain */
+      _silHills(ctx, [[-250, -26], [-130, -88], [0, -76], [130, -86], [250, -26]], 0.34);
+      ctx.fillRect(-66, -38, 132, 38);
+      /* Lanna tiered roof left */
+      _silPagoda(ctx, -84, -12, 3, 74, 18);
+      /* Central bell-shaped chedi */
+      ctx.beginPath(); ctx.moveTo(-34, -38); ctx.quadraticCurveTo(-24, -84, 0, -158); ctx.quadraticCurveTo(24, -84, 34, -38); ctx.closePath(); ctx.fill();
+      _silPagoda(ctx, 90, -12, 2, 68, 18);
+    } else if (key === 'kohsamui') {
+      /* Koh Samui: Gulf palms + Big Buddha hilltop + curved bay */
+      _silHills(ctx, [[-250, -18], [-140, -68], [0, -48], [150, -74], [250, -18]], 0.34);
+      _silPalm(ctx, -110, -8, 86, 18); _silPalm(ctx, -74, -8, 66, -16);
+      _silPalm(ctx, 118, -8, 84, -18); _silPalm(ctx, 154, -8, 62, 14);
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'kl') {
+      /* Kuala Lumpur: Petronas Twin Towers + skybridge + KL Tower + skyline */
+      _silSkyline(ctx, [[-228, 24, 62], [-196, 26, 78], [-162, 22, 68], [152, 26, 72], [186, 24, 58]], 0.48);
+      [-48, 22].forEach(function (tx) {
+        ctx.fillRect(tx, -114, 26, 114);
+        ctx.fillRect(tx + 4, -138, 18, 26);
+        ctx.fillRect(tx + 8, -154, 10, 18);
+        ctx.fillRect(tx + 11.5, -180, 3, 28);
+      });
+      ctx.fillRect(-24, -76, 48, 8);
+      /* KL Tower on right */
+      ctx.fillRect(102, -134, 8, 134); ctx.fillRect(90, -124, 32, 16); ctx.fillRect(104.5, -160, 3, 28);
+    } else if (key === 'penang') {
+      /* Penang: Penang Bridge cable-stayed + KOMTAR + George Town shophouses + Penang Hill */
+      _silHills(ctx, [[-250, -28], [-150, -84], [-40, -54], [140, -48], [250, -22]], 0.32);
+      ctx.fillRect(-146, -124, 32, 118); /* KOMTAR */
+      _silBridge(ctx, -84, 228, -24, [{ x: 34, top: -98 }, { x: 132, top: -98 }], -28);
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'kinabalu') {
+      /* Kota Kinabalu: Mount Kinabalu jagged granite peaks + floating mosque dome + bay */
+      ctx.beginPath();
+      ctx.moveTo(-240, -6); ctx.lineTo(-140, -78); ctx.lineTo(-76, -134); ctx.lineTo(-42, -122);
+      ctx.lineTo(-8, -158); ctx.lineTo(36, -132); ctx.lineTo(84, -142); ctx.lineTo(156, -74); ctx.lineTo(240, -6);
+      ctx.closePath(); ctx.fill();
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'saigon') {
+      /* Ho Chi Minh City: Landmark 81 bundled spire + Bitexco helipad + Saigon River */
+      _silSkyline(ctx, [[-224, 26, 62], [-192, 24, 78], [-160, 26, 68], [134, 26, 72], [166, 28, 56]], 0.48);
+      /* Bitexco Financial Tower + helipad */
+      ctx.beginPath(); ctx.moveTo(-88, -6); ctx.quadraticCurveTo(-86, -86, -74, -134); ctx.lineTo(-56, -134); ctx.lineTo(-50, -6); ctx.closePath(); ctx.fill();
+      ctx.fillRect(-58, -104, 24, 5);
+      /* Landmark 81 stepped bundle */
+      ctx.fillRect(10, -86, 48, 80); ctx.fillRect(18, -128, 32, 44); ctx.fillRect(26, -160, 16, 34); ctx.fillRect(32.5, -180, 3, 22);
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'hanoi') {
+      /* Hanoi: Turtle Tower on Hoan Kiem Lake + One Pillar Pagoda + Old Quarter */
+      _silSkyline(ctx, [[-224, 30, 48], [-188, 26, 56], [148, 30, 54], [184, 26, 46]], 0.42);
+      /* Turtle Tower island */
+      ctx.beginPath(); ctx.ellipse(0, -6, 86, 18, 0, Math.PI, 0); ctx.fill();
+      _silPagoda(ctx, 0, -22, 3, 74, 22);
+      /* One Pillar Pagoda silhouette on left */
+      ctx.fillRect(-124, -44, 10, 38); _silPagoda(ctx, -119, -44, 1, 44, 18);
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'danang') {
+      /* Da Nang: Dragon Bridge sinuous arches + Marble Mountains + Han River */
+      _silHills(ctx, [[-250, -24], [-170, -78], [-90, -34], [140, -72], [250, -22]], 0.34);
+      ctx.fillRect(-210, -24, 420, 6);
+      ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.moveTo(-170, -24); ctx.quadraticCurveTo(-110, -88, -50, -24); ctx.quadraticCurveTo(10, -96, 70, -24); ctx.quadraticCurveTo(120, -72, 170, -24); ctx.stroke();
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'manila') {
+      /* Manila: Rizal Monument obelisk + Makati skyline + Manila Bay palms */
+      _silSkyline(ctx, [[-224, 24, 78], [-192, 26, 98], [-160, 22, 72], [118, 26, 86], [150, 28, 72], [184, 24, 58]], 0.50);
+      ctx.fillRect(-34, -30, 68, 24);
+      ctx.beginPath(); ctx.moveTo(-14, -30); ctx.lineTo(-6, -152); ctx.lineTo(0, -166); ctx.lineTo(6, -152); ctx.lineTo(14, -30); ctx.closePath(); ctx.fill();
+      _silPalm(ctx, -104, -6, 62, -12); _silPalm(ctx, 84, -6, 58, 12);
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'cebu') {
+      /* Cebu: Magellan's Cross octagonal pavilion + CCLEX bridge + tropical hills */
+      _silHills(ctx, [[-250, -24], [-140, -68], [140, -64], [250, -22]], 0.30);
+      ctx.fillRect(-48, -54, 96, 48);
+      ctx.beginPath(); ctx.moveTo(-58, -54); ctx.lineTo(0, -112); ctx.lineTo(58, -54); ctx.closePath(); ctx.fill();
+      ctx.fillRect(-2, -138, 4, 28); ctx.fillRect(-10, -128, 20, 4);
+      _silPalm(ctx, -138, -6, 72, -14); _silPalm(ctx, 138, -6, 68, 14);
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'bali') {
+      /* Bali: Pura Ulun Danu Bratan lake meru pagoda + split Candi Bentar gate + Mount Agung */
+      _silHills(ctx, [[-250, -22], [-120, -64], [30, -118], [160, -56], [250, -22]], 0.34);
+      /* Split Balinese gate left */
+      ctx.beginPath(); ctx.moveTo(-146, -6); ctx.lineTo(-146, -86); ctx.lineTo(-124, -104); ctx.lineTo(-124, -6); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-104, -6); ctx.lineTo(-104, -104); ctx.lineTo(-82, -86); ctx.lineTo(-82, -6); ctx.closePath(); ctx.fill();
+      /* Lake meru 7-tier pagoda */
+      _silPagoda(ctx, 56, -8, 6, 76, 16);
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'jakarta') {
+      /* Jakarta: Monas National Monument flame obelisk + Sudirman skyline */
+      _silSkyline(ctx, [[-226, 26, 78], [-194, 24, 98], [-164, 26, 84], [108, 28, 96], [144, 26, 82], [178, 24, 66]], 0.50);
+      ctx.beginPath(); ctx.moveTo(-58, 0); ctx.lineTo(-42, -32); ctx.lineTo(42, -32); ctx.lineTo(58, 0); ctx.closePath(); ctx.fill();
+      ctx.fillRect(-10, -148, 20, 118);
+      ctx.beginPath(); ctx.moveTo(0, -176); ctx.quadraticCurveTo(10, -158, 6, -146); ctx.lineTo(-6, -146); ctx.quadraticCurveTo(-10, -158, 0, -176); ctx.closePath(); ctx.fill();
+    } else if (key === 'siemreap') {
+      /* Siem Reap: Angkor Wat 5 lotus-bud towers + reflecting pool */
+      ctx.fillRect(-156, -42, 312, 36);
+      [[-108, 72], [-56, 108], [0, 152], [56, 108], [108, 72]].forEach(function (tw) {
+        ctx.beginPath(); ctx.moveTo(tw[0] - 20, -42); ctx.quadraticCurveTo(tw[0] - 12, -tw[1] * 0.78, tw[0], -tw[1]); ctx.quadraticCurveTo(tw[0] + 12, -tw[1] * 0.78, tw[0] + 20, -42); ctx.closePath(); ctx.fill();
+      });
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'phnompenh') {
+      /* Phnom Penh: Royal Palace Khmer spires + Mekong waterfront */
+      _silSkyline(ctx, [[-220, 28, 52], [-186, 24, 62], [156, 28, 58]], 0.42);
+      ctx.fillRect(-116, -42, 232, 36);
+      _silPagoda(ctx, 0, -40, 3, 128, 18);
+      ctx.fillRect(-2, -156, 4, 52);
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'delhi') {
+      /* Delhi: India Gate triumphal arch + Qutb Minar fluted tower + Humayun dome */
+      ctx.fillRect(-68, -112, 136, 112);
+      ctx.fillRect(-74, -124, 148, 14);
+      ctx.fillRect(-52, -134, 104, 12);
+      ctx.fillStyle = cutColor;
+      ctx.beginPath(); ctx.arc(0, -56, 28, Math.PI, 0); ctx.fill();
+      ctx.fillRect(-28, -56, 56, 56);
+      ctx.fillStyle = color;
+      /* Qutb Minar on right */
+      ctx.beginPath(); ctx.moveTo(132, 0); ctx.lineTo(140, -158); ctx.lineTo(154, -158); ctx.lineTo(162, 0); ctx.closePath(); ctx.fill();
+      /* Dome on left */
+      ctx.fillRect(-186, -54, 72, 54); _silDome(ctx, -150, -54, 28, 14);
+    } else if (key === 'mumbai') {
+      /* Mumbai: Gateway of India + Taj Mahal Palace dome + Arabian Sea */
+      ctx.fillRect(-138, -96, 116, 90);
+      ctx.fillRect(-144, -108, 128, 14);
+      ctx.fillStyle = cutColor;
+      ctx.beginPath(); ctx.arc(-80, -48, 22, Math.PI, 0); ctx.fill(); ctx.fillRect(-102, -48, 44, 42);
+      ctx.fillStyle = color;
+      /* Taj Mahal Palace Hotel dome on right */
+      ctx.fillRect(14, -76, 152, 70);
+      _silDome(ctx, 90, -76, 36, 24);
+      _silDome(ctx, 32, -76, 14, 10); _silDome(ctx, 148, -76, 14, 10);
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'jaipur') {
+      /* Jaipur: Hawa Mahal 5-storey honeycomb palace + Nahargarh ridge */
+      _silHills(ctx, [[-250, -28], [-150, -82], [150, -76], [250, -26]], 0.30);
+      ctx.beginPath(); ctx.moveTo(-118, 0); ctx.lineTo(-118, -76); ctx.lineTo(-78, -112); ctx.lineTo(0, -148); ctx.lineTo(78, -112); ctx.lineTo(118, -76); ctx.lineTo(118, 0); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = cutColor;
+      for (var jr = 0; jr < 3; jr++) {
+        for (var jc = -3 + jr; jc <= 3 - jr; jc++) {
+          ctx.beginPath(); ctx.arc(jc * 26, -24 - jr * 30, 6, Math.PI, 0); ctx.fill();
+        }
+      }
+      ctx.fillStyle = color;
+    } else if (key === 'maldives') {
+      /* Maldives: Overwater villas on stilts + thatched roofs + palm islet + calm lagoon */
+      ctx.fillRect(-190, -24, 380, 5);
+      [-124, -44, 36].forEach(function (vx) {
+        ctx.fillRect(vx - 20, -48, 40, 24);
+        ctx.beginPath(); ctx.moveTo(vx - 28, -46); ctx.lineTo(vx, -74); ctx.lineTo(vx + 28, -46); ctx.closePath(); ctx.fill();
+        ctx.fillRect(vx - 14, -24, 3, 20); ctx.fillRect(vx + 11, -24, 3, 20);
+      });
+      ctx.beginPath(); ctx.ellipse(158, -6, 62, 16, 0, Math.PI, 0); ctx.fill();
+      _silPalm(ctx, 148, -16, 76, -16); _silPalm(ctx, 174, -16, 58, 16);
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'kathmandu') {
+      /* Kathmandu: Boudhanath Stupa dome + spire + Himalayan peaks behind */
+      _silHills(ctx, [[-250, -34], [-170, -108], [-90, -74], [0, -134], [90, -82], [170, -116], [250, -38]], 0.32);
+      ctx.fillRect(-108, -26, 216, 26);
+      _silDome(ctx, 0, -26, 68, 0);
+      ctx.fillRect(-16, -112, 32, 20);
+      ctx.beginPath(); ctx.moveTo(-12, -112); ctx.lineTo(0, -164); ctx.lineTo(12, -112); ctx.closePath(); ctx.fill();
+    } else if (key === 'dubai') {
+      /* Dubai: Burj Khalifa stepped spire + Burj Al Arab sail + Marina skyline + Gulf */
+      _silSkyline(ctx, [[-228, 22, 74], [-200, 24, 96], [-170, 20, 82], [44, 24, 88], [76, 22, 74], [198, 24, 66]], 0.48);
+      /* Burj Khalifa */
+      ctx.fillRect(-46, -42, 48, 36); ctx.fillRect(-38, -86, 32, 46); ctx.fillRect(-31, -126, 18, 42);
+      ctx.fillRect(-26, -154, 8, 30); ctx.fillRect(-23.5, -184, 3, 32);
+      /* Burj Al Arab sail on right */
+      ctx.beginPath(); ctx.moveTo(118, -6); ctx.lineTo(118, -128); ctx.quadraticCurveTo(176, -86, 152, -6); ctx.closePath(); ctx.fill();
+      ctx.fillRect(116, -148, 3, 142);
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'abudhabi') {
+      /* Abu Dhabi: Sheikh Zayed Grand Mosque domes & minarets + Etihad Towers */
+      _silSkyline(ctx, [[-224, 20, 92], [-198, 22, 114], [-170, 20, 84]], 0.42);
+      ctx.fillRect(-102, -46, 204, 40);
+      _silDome(ctx, 0, -46, 44, 24);
+      _silDome(ctx, -64, -46, 24, 14); _silDome(ctx, 64, -46, 24, 14);
+      [-118, 118].forEach(function (mx) { ctx.fillRect(mx - 6, -128, 12, 122); _silDome(ctx, mx, -128, 8, 14); });
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'doha') {
+      /* Doha: Museum of Islamic Art stepped cubes + West Bay skyline + Corniche */
+      _silSkyline(ctx, [[-228, 22, 86], [-200, 24, 112], [-170, 22, 96], [-142, 24, 78], [136, 24, 92], [168, 26, 76]], 0.48);
+      /* Museum of Islamic Art */
+      ctx.fillRect(-74, -44, 148, 38); ctx.fillRect(-52, -78, 104, 36); ctx.fillRect(-30, -108, 60, 32);
+      ctx.fillStyle = cutColor; ctx.fillRect(-14, -96, 28, 14); ctx.fillStyle = color;
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'istanbul') {
+      /* Istanbul: Hagia Sophia / Blue Mosque cascading domes + 4 pencil minarets + Bosphorus */
+      _silSkyline(ctx, [[-230, 30, 44], [190, 32, 48]], 0.42);
+      ctx.fillRect(-92, -52, 184, 46);
+      _silDome(ctx, 0, -52, 54, 22);
+      _silDome(ctx, -56, -52, 26, 12); _silDome(ctx, 56, -52, 26, 12);
+      [-136, -106, 106, 136].forEach(function (mx, idx) {
+        var mh = (idx === 1 || idx === 2) ? 148 : 126;
+        ctx.fillRect(mx - 4, -mh, 8, mh - 6);
+        ctx.beginPath(); ctx.moveTo(mx - 5, -mh); ctx.lineTo(mx, -mh - 20); ctx.lineTo(mx + 5, -mh); ctx.closePath(); ctx.fill();
+      });
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'cairo') {
+      /* Cairo: Great Pyramids of Giza (3 layered pyramids) + Sphinx + palms */
+      ctx.beginPath(); ctx.moveTo(-210, 0); ctx.lineTo(-104, -148); ctx.lineTo(2, 0); ctx.closePath(); ctx.fill();
+      ctx.save(); ctx.globalAlpha *= 0.78;
+      ctx.beginPath(); ctx.moveTo(-26, 0); ctx.lineTo(68, -126); ctx.lineTo(162, 0); ctx.closePath(); ctx.fill();
+      ctx.restore();
+      ctx.beginPath(); ctx.moveTo(96, 0); ctx.lineTo(164, -76); ctx.lineTo(232, 0); ctx.closePath(); ctx.fill();
+      _silPalm(ctx, -206, 0, 56, 12);
+    } else if (key === 'capetown') {
+      /* Cape Town: Table Mountain flat massif + Lion's Head + Signal Hill + V&A harbour */
+      ctx.beginPath();
+      ctx.moveTo(-248, -6); ctx.lineTo(-188, -62); ctx.lineTo(-152, -96); ctx.lineTo(-118, -56);
+      ctx.lineTo(-84, -138); ctx.lineTo(96, -138); ctx.lineTo(148, -68); ctx.lineTo(248, -6);
+      ctx.closePath(); ctx.fill();
+      _silSkyline(ctx, [[-110, 22, 46], [-82, 24, 58], [-52, 20, 44], [24, 24, 52], [56, 22, 42]], 0.78);
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'marrakech') {
+      /* Marrakech: Koutoubia Mosque square minaret + Atlas Mountains + palms */
+      _silHills(ctx, [[-250, -30], [-140, -86], [0, -72], [140, -92], [250, -32]], 0.30);
+      ctx.fillRect(-130, -48, 260, 48);
+      ctx.fillRect(-26, -138, 52, 92);
+      ctx.fillRect(-14, -158, 28, 22);
+      _silDome(ctx, 0, -158, 12, 14);
+      _silPalm(ctx, -172, 0, 74, -12); _silPalm(ctx, 168, 0, 70, 14);
+    } else if (key === 'sydney') {
+      /* Sydney: Opera House sails + Sydney Harbour Bridge arch + CBD skyline + harbour */
+      _silSkyline(ctx, [[-236, 24, 72], [-206, 22, 94], [-178, 24, 82]], 0.42);
+      /* Sydney Harbour Bridge on left-centre */
+      ctx.beginPath(); ctx.arc(-44, -6, 108, Math.PI, 0); ctx.lineWidth = 6; ctx.stroke();
+      ctx.fillRect(-162, -40, 236, 6);
+      ctx.fillRect(-158, -82, 16, 76); ctx.fillRect(56, -82, 16, 76);
+      /* Opera House sails on right */
+      [[64, 52, 84], [102, 48, 72], [142, 44, 58], [176, 36, 44]].forEach(function (s) {
+        ctx.beginPath(); ctx.moveTo(s[0], -8); ctx.quadraticCurveTo(s[0] + s[1] * 0.25, -s[2], s[0] + s[1], -8); ctx.closePath(); ctx.fill();
+      });
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'melbourne') {
+      /* Melbourne: Flinders Street Station dome + Eureka Tower + Yarra River */
+      _silSkyline(ctx, [[-228, 24, 76], [-196, 26, 98], [-164, 24, 82], [146, 26, 86], [178, 24, 68]], 0.48);
+      /* Flinders Street Station */
+      ctx.fillRect(-118, -56, 152, 50);
+      _silDome(ctx, -42, -56, 32, 18);
+      /* Eureka Tower */
+      ctx.fillRect(62, -162, 34, 156); ctx.fillRect(77.5, -180, 3, 20);
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'brisbane') {
+      /* Brisbane: Story Bridge cantilever + Brisbane River + CBD skyline */
+      _silSkyline(ctx, [[-228, 24, 74], [-198, 26, 96], [-164, 24, 82], [156, 26, 84], [188, 24, 66]], 0.48);
+      ctx.fillRect(-140, -28, 280, 6);
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(-132, -28); ctx.lineTo(-68, -94); ctx.lineTo(0, -56); ctx.lineTo(68, -94); ctx.lineTo(132, -28); ctx.stroke();
+      ctx.fillRect(-72, -94, 8, 88); ctx.fillRect(64, -94, 8, 88);
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'goldcoast') {
+      /* Gold Coast: Q1 spire + Surfers Paradise beachfront high-rises + surf */
+      _silSkyline(ctx, [[-196, 24, 68], [-164, 26, 88], [-128, 24, 102], [-94, 26, 82], [38, 26, 96], [72, 24, 84], [108, 26, 72], [144, 24, 58]], 0.56);
+      /* Q1 Tower */
+      ctx.beginPath(); ctx.moveTo(-26, -6); ctx.lineTo(-18, -142); ctx.lineTo(18, -142); ctx.lineTo(26, -6); ctx.closePath(); ctx.fill();
+      ctx.fillRect(-2, -182, 4, 42);
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'perth') {
+      /* Perth: Bell Tower glass spire + Elizabeth Quay skyline + Swan River */
+      _silSkyline(ctx, [[-220, 26, 74], [-186, 28, 98], [-150, 24, 114], [92, 26, 96], [126, 28, 82], [162, 24, 64]], 0.50);
+      /* Swan Bell Tower */
+      ctx.beginPath(); ctx.moveTo(-28, -6); ctx.lineTo(-12, -124); ctx.lineTo(12, -124); ctx.lineTo(28, -6); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-54, -22); ctx.quadraticCurveTo(-24, -108, -8, -158); ctx.lineTo(8, -158); ctx.quadraticCurveTo(24, -108, 54, -22); ctx.lineWidth = 3; ctx.stroke();
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'auckland') {
+      /* Auckland: Sky Tower needle + Rangitoto Island volcano + Waitemata Harbour */
+      _silHills(ctx, [[-250, -18], [-160, -54], [-90, -24], [110, -68], [180, -68], [250, -18]], 0.30);
+      _silSkyline(ctx, [[-196, 24, 66], [-164, 26, 82], [58, 26, 76], [92, 24, 62]], 0.50);
+      /* Sky Tower */
+      ctx.fillRect(-8, -138, 16, 132);
+      ctx.fillRect(-26, -124, 52, 16);
+      ctx.fillRect(-2, -182, 4, 46);
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'queenstown') {
+      /* Queenstown: The Remarkables jagged alpine range + Lake Wakatipu */
+      ctx.beginPath();
+      ctx.moveTo(-248, -6); ctx.lineTo(-182, -96); ctx.lineTo(-134, -74); ctx.lineTo(-76, -142);
+      ctx.lineTo(-32, -104); ctx.lineTo(22, -158); ctx.lineTo(78, -108); ctx.lineTo(136, -136);
+      ctx.lineTo(192, -84); ctx.lineTo(248, -6); ctx.closePath(); ctx.fill();
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'christchurch') {
+      /* Christchurch: Cardboard Cathedral A-frame + Port Hills */
+      _silHills(ctx, [[-250, -24], [-130, -72], [130, -68], [250, -22]], 0.30);
+      ctx.beginPath(); ctx.moveTo(-88, 0); ctx.lineTo(0, -144); ctx.lineTo(88, 0); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = cutColor;
+      ctx.beginPath(); ctx.moveTo(-48, 0); ctx.lineTo(0, -92); ctx.lineTo(48, 0); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = color;
+    } else if (key === 'nadi') {
+      /* Nadi Fiji: Sleeping Giant mountain ridge + traditional bure roof + palms + lagoon */
+      _silHills(ctx, [[-250, -20], [-150, -78], [-60, -62], [40, -86], [150, -54], [250, -18]], 0.34);
+      ctx.fillRect(-52, -40, 104, 34);
+      ctx.beginPath(); ctx.moveTo(-66, -38); ctx.lineTo(0, -96); ctx.lineTo(66, -38); ctx.closePath(); ctx.fill();
+      _silPalm(ctx, -138, -6, 78, -16); _silPalm(ctx, 134, -6, 72, 16);
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'papeete') {
+      /* Papeete Tahiti: Moorea dramatic volcanic spires + lagoon */
+      ctx.beginPath();
+      ctx.moveTo(-244, -6); ctx.lineTo(-162, -74); ctx.lineTo(-104, -148); ctx.lineTo(-64, -92);
+      ctx.lineTo(-12, -162); ctx.lineTo(38, -98); ctx.lineTo(96, -136); ctx.lineTo(164, -68); ctx.lineTo(244, -6);
+      ctx.closePath(); ctx.fill();
+      _silPalm(ctx, -184, -6, 62, 12);
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'edinburgh') {
+      /* Edinburgh: Edinburgh Castle atop Castle Rock + Scott Monument spire + Arthur's Seat */
+      _silHills(ctx, [[-250, -28], [-140, -62], [110, -94], [250, -28]], 0.30);
+      /* Castle Rock & Castle */
+      ctx.beginPath(); ctx.moveTo(-196, 0); ctx.lineTo(-162, -88); ctx.lineTo(-42, -88); ctx.lineTo(-8, 0); ctx.closePath(); ctx.fill();
+      ctx.fillRect(-146, -128, 86, 42); ctx.fillRect(-132, -146, 22, 20); ctx.fillRect(-92, -142, 20, 16);
+      /* Scott Monument Gothic spire on right */
+      ctx.beginPath(); ctx.moveTo(56, 0); ctx.lineTo(74, -148); ctx.lineTo(92, 0); ctx.closePath(); ctx.fill();
+    } else if (key === 'manchester') {
+      /* Manchester: Beetham Tower overhang + Town Hall clock tower + brick warehouses */
+      _silSkyline(ctx, [[-220, 34, 54], [-180, 30, 62], [122, 34, 60], [162, 30, 52]], 0.48);
+      /* Town Hall Gothic tower */
+      ctx.fillRect(-124, -68, 96, 68);
+      ctx.fillRect(-88, -132, 24, 66);
+      ctx.beginPath(); ctx.moveTo(-90, -132); ctx.lineTo(-76, -162); ctx.lineTo(-62, -132); ctx.closePath(); ctx.fill();
+      /* Beetham Tower iconic stepped overhang */
+      ctx.fillRect(28, -86, 36, 86); ctx.fillRect(28, -158, 48, 74); ctx.fillRect(30, -176, 4, 20);
+    } else if (key === 'dublin') {
+      /* Dublin: Samuel Beckett harp bridge + Ha'penny Bridge + Custom House dome + Liffey */
+      ctx.fillRect(-176, -54, 112, 48); _silDome(ctx, -120, -54, 24, 18);
+      /* Samuel Beckett cable-stayed harp bridge */
+      ctx.fillRect(-38, -22, 256, 6);
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(42, -22); ctx.quadraticCurveTo(10, -84, 72, -138); ctx.stroke();
+      ctx.lineWidth = 1.4;
+      [88, 112, 136, 160, 184, 204].forEach(function (bx) { ctx.beginPath(); ctx.moveTo(70, -134); ctx.lineTo(bx, -22); ctx.stroke(); });
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'nice') {
+      /* Nice: Promenade des Anglais palms + Hotel Negresco pink dome + Riviera hills + Baie des Anges */
+      _silHills(ctx, [[-250, -24], [-140, -76], [-40, -54], [110, -82], [250, -26]], 0.32);
+      ctx.fillRect(-88, -62, 176, 56);
+      _silDome(ctx, 0, -62, 34, 14);
+      _silPalm(ctx, -156, -6, 76, -12); _silPalm(ctx, 152, -6, 72, 14);
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'rome') {
+      /* Rome: Colosseum 3-tier arches + St. Peter's Basilica dome + umbrella pines */
+      ctx.fillRect(-156, -88, 164, 88);
+      ctx.fillRect(-156, -112, 92, 26);
+      ctx.fillStyle = cutColor;
+      for (var rc = 0; rc < 6; rc++) {
+        var rx = -140 + rc * 26;
+        ctx.beginPath(); ctx.arc(rx, -20, 8, Math.PI, 0); ctx.fill(); ctx.fillRect(rx - 8, -20, 16, 20);
+        ctx.beginPath(); ctx.arc(rx, -54, 8, Math.PI, 0); ctx.fill(); ctx.fillRect(rx - 8, -54, 16, 18);
+      }
+      ctx.fillStyle = color;
+      /* St. Peter's Basilica dome on right */
+      ctx.fillRect(44, -64, 136, 64);
+      _silDome(ctx, 112, -64, 44, 24);
+    } else if (key === 'venice') {
+      /* Venice: St Mark's Campanile + Santa Maria della Salute domes + Rialto + Grand Canal */
+      ctx.fillRect(-152, -48, 112, 42);
+      _silDome(ctx, -96, -48, 36, 18); _silDome(ctx, -56, -48, 18, 10);
+      /* Campanile */
+      ctx.fillRect(28, -138, 26, 132);
+      ctx.beginPath(); ctx.moveTo(24, -138); ctx.lineTo(41, -172); ctx.lineTo(58, -138); ctx.closePath(); ctx.fill();
+      /* Doge's Palace arcade */
+      ctx.fillRect(66, -54, 128, 48);
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'amsterdam') {
+      /* Amsterdam: Canal gabled townhouses + Westerkerk spire + arched canal bridge */
+      [[-188, 30, 84], [-156, 28, 96], [-126, 30, 88], [-94, 28, 102], [44, 30, 92], [76, 28, 86], [106, 30, 98], [138, 28, 84], [168, 30, 78]].forEach(function (gh) {
+        ctx.fillRect(gh[0], -gh[2], gh[1], gh[2] - 6);
+        ctx.beginPath(); ctx.moveTo(gh[0], -gh[2]); ctx.lineTo(gh[0] + gh[1] * 0.5, -gh[2] - 18); ctx.lineTo(gh[0] + gh[1], -gh[2]); ctx.closePath(); ctx.fill();
+      });
+      /* Westerkerk tower */
+      ctx.fillRect(-24, -148, 24, 142); ctx.beginPath(); ctx.moveTo(-26, -148); ctx.lineTo(-12, -174); ctx.lineTo(2, -148); ctx.closePath(); ctx.fill();
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'brussels') {
+      /* Brussels: Atomium 9 spheres + Grand-Place Town Hall spire */
+      /* Grand-Place spire left */
+      ctx.fillRect(-168, -64, 96, 64); ctx.fillRect(-128, -136, 16, 74);
+      ctx.beginPath(); ctx.moveTo(-130, -136); ctx.lineTo(-120, -162); ctx.lineTo(-110, -136); ctx.closePath(); ctx.fill();
+      /* Atomium right */
+      var ax = 76, ay = -86;
+      var pts = [[0, -52], [-46, -24], [46, -24], [-46, 28], [46, 28], [0, 54], [0, 0]];
+      ctx.lineWidth = 3;
+      [[0,1],[0,2],[1,3],[2,4],[3,5],[4,5],[0,6],[3,6],[4,6]].forEach(function (e) {
+        ctx.beginPath(); ctx.moveTo(ax + pts[e[0]][0], ay + pts[e[0]][1]); ctx.lineTo(ax + pts[e[1]][0], ay + pts[e[1]][1]); ctx.stroke();
+      });
+      pts.forEach(function (p) { ctx.beginPath(); ctx.arc(ax + p[0], ay + p[1], 11, 0, Math.PI * 2); ctx.fill(); });
+      ctx.fillRect(ax - 3, ay + 54, 6, 32);
+    } else if (key === 'zurich') {
+      /* Zurich: Grossmunster twin domed towers + Fraumunster slender spire + Lake Zurich + Alps */
+      _silHills(ctx, [[-250, -28], [-150, -96], [-50, -68], [60, -108], [160, -78], [250, -28]], 0.30);
+      ctx.fillRect(-108, -62, 112, 56);
+      [-86, -42].forEach(function (tx) { ctx.fillRect(tx - 12, -128, 24, 68); _silDome(ctx, tx, -128, 12, 10); });
+      /* Fraumunster slender spire */
+      ctx.fillRect(68, -76, 20, 70); ctx.beginPath(); ctx.moveTo(68, -76); ctx.lineTo(78, -148); ctx.lineTo(88, -76); ctx.closePath(); ctx.fill();
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'geneva') {
+      /* Geneva: Jet d'Eau 140m water plume + Mont Blanc Alps + Lake Geneva */
+      _silHills(ctx, [[-250, -24], [-150, -86], [-60, -64], [40, -118], [140, -82], [250, -24]], 0.34);
+      /* Jet d'Eau plume */
+      ctx.beginPath(); ctx.moveTo(-4, -6); ctx.quadraticCurveTo(-18, -112, -2, -168); ctx.quadraticCurveTo(18, -112, 6, -6); ctx.closePath(); ctx.fill();
+      _silSkyline(ctx, [[-210, 32, 46], [-172, 28, 52], [142, 30, 48], [178, 28, 42]], 0.50);
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'frankfurt') {
+      /* Frankfurt: Commerzbank Tower + Messeturm pencil spire + Main River skyline */
+      _silSkyline(ctx, [[-224, 24, 72], [-194, 26, 94], [-160, 24, 82], [124, 26, 86], [158, 24, 72]], 0.50);
+      /* Messeturm pencil */
+      ctx.fillRect(-98, -138, 30, 132); ctx.beginPath(); ctx.moveTo(-98, -138); ctx.lineTo(-83, -168); ctx.lineTo(-68, -138); ctx.closePath(); ctx.fill();
+      /* Commerzbank Tower */
+      ctx.fillRect(-16, -152, 38, 146); ctx.fillRect(1, -182, 3, 32);
+      /* Maintower */
+      ctx.fillRect(54, -128, 28, 122); ctx.fillRect(66, -148, 3, 22);
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'berlin') {
+      /* Berlin: Brandenburg Gate quadriga + Fernsehturm TV Tower sphere */
+      /* Brandenburg Gate left-centre */
+      ctx.fillRect(-164, -76, 152, 16); ctx.fillRect(-124, -96, 72, 22);
+      [-154, -128, -102, -74, -48, -22].forEach(function (cx2) { ctx.fillRect(cx2, -62, 10, 62); });
+      /* Fernsehturm TV Tower right */
+      ctx.fillRect(88, -148, 10, 148);
+      ctx.beginPath(); ctx.arc(93, -126, 22, 0, Math.PI * 2); ctx.fill();
+      ctx.fillRect(91.5, -184, 3, 38);
+    } else if (key === 'munich') {
+      /* Munich: Frauenkirche twin onion-domed towers + Neues Rathaus spire + Alps */
+      _silHills(ctx, [[-250, -24], [-130, -68], [130, -72], [250, -24]], 0.25);
+      ctx.fillRect(-132, -64, 136, 64);
+      [-108, -62].forEach(function (tx) { ctx.fillRect(tx - 12, -134, 24, 72); _silDome(ctx, tx, -134, 13, 8); });
+      /* Neues Rathaus Neo-Gothic spire */
+      ctx.fillRect(46, -64, 118, 64); ctx.fillRect(94, -128, 20, 66);
+      ctx.beginPath(); ctx.moveTo(92, -128); ctx.lineTo(104, -158); ctx.lineTo(116, -128); ctx.closePath(); ctx.fill();
+    } else if (key === 'barcelona') {
+      /* Barcelona: Sagrada Familia 4 tall sculpted towers + central tower + Mediterranean */
+      _silSkyline(ctx, [[-220, 32, 46], [-182, 28, 52], [150, 32, 48], [188, 28, 42]], 0.45);
+      ctx.fillRect(-92, -56, 184, 56);
+      [[-68, 138], [-32, 152], [0, 174], [32, 152], [68, 138]].forEach(function (tw) {
+        ctx.beginPath(); ctx.moveTo(tw[0] - 11, -56); ctx.lineTo(tw[0] - 5, -tw[1]); ctx.lineTo(tw[0] + 5, -tw[1]); ctx.lineTo(tw[0] + 11, -56); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.arc(tw[0], -tw[1] - 4, 6, 0, Math.PI * 2); ctx.fill();
+      });
+    } else if (key === 'madrid') {
+      /* Madrid: Palacio de Cibeles twin towers + Cuatro Torres skyline */
+      _silSkyline(ctx, [[-226, 20, 108], [-200, 20, 118], [-174, 20, 112], [-148, 20, 102]], 0.45);
+      ctx.fillRect(-86, -62, 212, 62);
+      ctx.fillRect(6, -118, 28, 58); ctx.beginPath(); ctx.moveTo(4, -118); ctx.lineTo(20, -148); ctx.lineTo(36, -118); ctx.closePath(); ctx.fill();
+      [-64, 104].forEach(function (tx) { ctx.fillRect(tx - 12, -98, 24, 38); ctx.beginPath(); ctx.moveTo(tx - 14, -98); ctx.lineTo(tx, -122); ctx.lineTo(tx + 14, -98); ctx.closePath(); ctx.fill(); });
+    } else if (key === 'lisbon') {
+      /* Lisbon: 25 de Abril Bridge + Belém Tower + Alfama hillside + Tagus River */
+      _silHills(ctx, [[-250, -24], [-140, -68], [140, -58], [250, -22]], 0.30);
+      /* Belém Tower on left */
+      ctx.fillRect(-168, -86, 44, 80); ctx.fillRect(-176, -42, 60, 36);
+      _silBridge(ctx, -84, 232, -26, [{ x: 24, top: -118 }, { x: 148, top: -118 }], -32);
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'porto') {
+      /* Porto: Dom Luis I double-deck iron arch bridge + Ribeira hillside + Douro River */
+      _silHills(ctx, [[-250, -32], [-150, -82], [150, -84], [250, -30]], 0.34);
+      ctx.fillRect(-196, -86, 392, 7); /* Upper metro deck */
+      ctx.fillRect(-196, -26, 392, 6); /* Lower road deck */
+      ctx.beginPath(); ctx.arc(0, -16, 114, Math.PI, 0); ctx.lineWidth = 7; ctx.stroke();
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'vienna') {
+      /* Vienna: St. Stephen's Cathedral Steffl spire + Karlskirche dome + Riesenrad */
+      /* Karlskirche left */
+      ctx.fillRect(-176, -54, 96, 54); _silDome(ctx, -128, -54, 26, 16);
+      /* St. Stephen's spire centre */
+      ctx.fillRect(-44, -64, 96, 64);
+      ctx.beginPath(); ctx.moveTo(-12, -64); ctx.lineTo(4, -172); ctx.lineTo(20, -64); ctx.closePath(); ctx.fill();
+      /* Riesenrad Ferris Wheel right */
+      ctx.lineWidth = 2.8; ctx.beginPath(); ctx.arc(146, -68, 38, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(146, -68); ctx.lineTo(132, 0); ctx.moveTo(146, -68); ctx.lineTo(160, 0); ctx.stroke();
+    } else if (key === 'prague') {
+      /* Prague: Charles Bridge Gothic towers + Church of Our Lady before Tyn twin spires + Vltava */
+      _silSkyline(ctx, [[-220, 32, 54], [176, 32, 52]], 0.42);
+      /* Tyn twin spires */
+      ctx.fillRect(-124, -74, 88, 68);
+      [-104, -56].forEach(function (tx) { ctx.beginPath(); ctx.moveTo(tx - 10, -74); ctx.lineTo(tx, -158); ctx.lineTo(tx + 10, -74); ctx.closePath(); ctx.fill(); });
+      /* Charles Bridge & bridge tower */
+      ctx.fillRect(-196, -24, 392, 10);
+      ctx.fillRect(72, -96, 34, 74); ctx.beginPath(); ctx.moveTo(68, -96); ctx.lineTo(89, -126); ctx.lineTo(110, -96); ctx.closePath(); ctx.fill();
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'budapest') {
+      /* Budapest: Hungarian Parliament Neo-Gothic dome + pinnacles + Danube */
+      ctx.fillRect(-186, -54, 372, 48);
+      _silDome(ctx, 0, -54, 34, 32);
+      [-146, -94, -52, 52, 94, 146].forEach(function (px) {
+        ctx.beginPath(); ctx.moveTo(px - 6, -54); ctx.lineTo(px, -108); ctx.lineTo(px + 6, -54); ctx.closePath(); ctx.fill();
+      });
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'athens') {
+      /* Athens: Parthenon atop Acropolis cliff + Lycabettus hill */
+      _silHills(ctx, [[-250, -24], [140, -96], [250, -24]], 0.28);
+      ctx.beginPath(); ctx.moveTo(-188, 0); ctx.lineTo(-148, -68); ctx.lineTo(112, -68); ctx.lineTo(154, 0); ctx.closePath(); ctx.fill();
+      /* Parthenon columns & pediment */
+      ctx.fillRect(-116, -78, 196, 12);
+      for (var ac = -104; ac <= 68; ac += 24) ctx.fillRect(ac, -122, 9, 46);
+      ctx.fillRect(-114, -132, 192, 12);
+      ctx.beginPath(); ctx.moveTo(-120, -132); ctx.lineTo(-18, -158); ctx.lineTo(84, -132); ctx.closePath(); ctx.fill();
+    } else if (key === 'reykjavik') {
+      /* Reykjavik: Hallgrimskirkja stepped basalt columns + Mount Esja + harbour */
+      _silHills(ctx, [[-250, -24], [-140, -76], [-40, -74], [140, -84], [250, -24]], 0.30);
+      for (var ri = -7; ri <= 7; ri++) {
+        var rh = 156 - Math.abs(ri) * 16;
+        ctx.fillRect(ri * 10 - 4, -rh - 6, 8, rh);
+      }
+      ctx.fillRect(-1.5, -176, 3, 18);
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'helsinki') {
+      /* Helsinki: Helsinki Cathedral white neoclassical dome + portico + Baltic harbour */
+      ctx.fillRect(-108, -56, 216, 50);
+      _silDome(ctx, 0, -56, 38, 22);
+      _silDome(ctx, -64, -56, 18, 12); _silDome(ctx, 64, -56, 18, 12);
+      ctx.fillStyle = cutColor;
+      for (var hc = -42; hc <= 42; hc += 14) ctx.fillRect(hc - 2, -44, 4, 34);
+      ctx.fillStyle = color;
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'stockholm') {
+      /* Stockholm: City Hall brick tower with Three Crowns + Riddarholmen spire + archipelago */
+      ctx.fillRect(-132, -56, 168, 50);
+      ctx.fillRect(-124, -148, 28, 94);
+      ctx.fillRect(-114, -166, 8, 20);
+      /* Riddarholmen ironwork spire right */
+      ctx.fillRect(68, -66, 76, 60);
+      ctx.beginPath(); ctx.moveTo(94, -66); ctx.lineTo(106, -158); ctx.lineTo(118, -66); ctx.closePath(); ctx.fill();
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'copenhagen') {
+      /* Copenhagen: Nyhavn gabled waterfront townhouses + Round Tower + canal */
+      [[-188, 34, 78], [-152, 32, 92], [-118, 34, 84], [-82, 32, 96], [-48, 34, 82], [68, 32, 86], [102, 34, 78], [138, 32, 92]].forEach(function (nh) {
+        ctx.fillRect(nh[0], -nh[2], nh[1], nh[2] - 6);
+        ctx.beginPath(); ctx.moveTo(nh[0], -nh[2]); ctx.lineTo(nh[0] + nh[1] * 0.5, -nh[2] - 16); ctx.lineTo(nh[0] + nh[1], -nh[2]); ctx.closePath(); ctx.fill();
+      });
+      /* Round Tower */
+      ctx.fillRect(6, -134, 42, 128); _silDome(ctx, 27, -134, 18, 14);
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'oslo') {
+      /* Oslo: Oslo Opera House dramatic angled marble roof + Barcode skyline + Oslofjord */
+      _silSkyline(ctx, [[-216, 22, 84], [-188, 24, 102], [-158, 20, 92], [148, 24, 88], [178, 22, 74]], 0.45);
+      ctx.beginPath(); ctx.moveTo(-148, -6); ctx.lineTo(-24, -56); ctx.lineTo(44, -92); ctx.lineTo(126, -64); ctx.lineTo(148, -6); ctx.closePath(); ctx.fill();
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'moscow') {
+      /* Moscow: Saint Basil's Cathedral cluster of onion domes + Kremlin Spasskaya Tower */
+      ctx.fillRect(-132, -54, 196, 54);
+      [[-92, 86, 16], [-56, 114, 20], [-18, 148, 26], [20, 114, 20], [54, 86, 16]].forEach(function (d) {
+        ctx.fillRect(d[0] - d[2] * 0.65, -d[1], d[2] * 1.3, d[1] - 54);
+        _silDome(ctx, d[0], -d[1], d[2], 18);
+      });
+      /* Spasskaya Tower right */
+      ctx.fillRect(118, -124, 30, 124); ctx.beginPath(); ctx.moveTo(114, -124); ctx.lineTo(133, -166); ctx.lineTo(152, -124); ctx.closePath(); ctx.fill();
+    } else if (key === 'stpetersburg') {
+      /* St Petersburg: Peter and Paul spire + Palace Bridge raised drawbridge + Neva */
+      ctx.fillRect(-156, -54, 136, 48);
+      ctx.beginPath(); ctx.moveTo(-96, -54); ctx.lineTo(-88, -168); ctx.lineTo(-80, -54); ctx.closePath(); ctx.fill();
+      /* Raised drawbridge */
+      ctx.lineWidth = 7;
+      ctx.beginPath(); ctx.moveTo(12, -16); ctx.lineTo(74, -84); ctx.moveTo(184, -16); ctx.lineTo(122, -84); ctx.stroke();
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'sanfrancisco') {
+      /* San Francisco: Golden Gate Bridge + Transamerica Pyramid + Marin Headlands + Bay */
+      _silHills(ctx, [[-250, -24], [-170, -68], [-80, -34], [160, -62], [250, -24]], 0.30);
+      _silBridge(ctx, -210, 110, -28, [{ x: -124, top: -136 }, { x: 18, top: -136 }], -34);
+      /* Transamerica Pyramid on right */
+      ctx.beginPath(); ctx.moveTo(134, -6); ctx.lineTo(156, -158); ctx.lineTo(178, -6); ctx.closePath(); ctx.fill();
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'la') {
+      /* Los Angeles: Griffith Observatory domes + Hollywood Hills + palm boulevard + Downtown */
+      _silHills(ctx, [[-250, -24], [-140, -82], [-20, -64], [120, -94], [250, -26]], 0.34);
+      ctx.fillRect(-124, -56, 136, 56);
+      _silDome(ctx, -56, -56, 26, 0); _silDome(ctx, -104, -56, 14, 0); _silDome(ctx, -8, -56, 14, 0);
+      _silSkyline(ctx, [[56, 22, 86], [84, 24, 112], [114, 22, 78]], 0.56);
+      _silPalm(ctx, -184, 0, 88, -12); _silPalm(ctx, 178, 0, 84, 14);
+    } else if (key === 'seattle') {
+      /* Seattle: Space Needle + Mount Rainier + Elliott Bay skyline */
+      _silHills(ctx, [[-250, -20], [-140, -48], [60, -128], [160, -54], [250, -20]], 0.30);
+      _silSkyline(ctx, [[-214, 24, 68], [-182, 26, 92], [74, 26, 86], [108, 28, 72], [144, 24, 58]], 0.50);
+      /* Space Needle */
+      ctx.beginPath(); ctx.moveTo(-42, -6); ctx.quadraticCurveTo(-18, -72, -26, -124); ctx.lineTo(-10, -124); ctx.quadraticCurveTo(-18, -72, 6, -6); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(-18, -130, 44, 10, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillRect(-20, -172, 4, 42);
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'chicago') {
+      /* Chicago: Willis (Sears) Tower twin antennas + John Hancock X-bracing + Lake Michigan */
+      _silSkyline(ctx, [[-224, 26, 72], [-192, 24, 88], [-160, 26, 78], [136, 26, 84], [168, 24, 68]], 0.48);
+      /* Willis Tower stepped tubes */
+      ctx.fillRect(-108, -104, 54, 98); ctx.fillRect(-98, -138, 36, 36); ctx.fillRect(-90, -158, 20, 22);
+      ctx.fillRect(-86, -184, 3, 28); ctx.fillRect(-75, -184, 3, 28);
+      /* John Hancock tapered tower */
+      ctx.beginPath(); ctx.moveTo(28, -6); ctx.lineTo(42, -148); ctx.lineTo(74, -148); ctx.lineTo(88, -6); ctx.closePath(); ctx.fill();
+      ctx.fillRect(48, -174, 2.5, 28); ctx.fillRect(66, -174, 2.5, 28);
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'washington') {
+      /* Washington DC: US Capitol dome + Washington Monument obelisk + Reflecting Pool */
+      ctx.fillRect(-176, -54, 192, 48);
+      _silDome(ctx, -80, -54, 38, 26);
+      /* Washington Monument */
+      ctx.beginPath(); ctx.moveTo(94, -6); ctx.lineTo(100, -156); ctx.lineTo(108, -174); ctx.lineTo(116, -156); ctx.lineTo(122, -6); ctx.closePath(); ctx.fill();
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'boston') {
+      /* Boston: Zakim Bunker Hill cable-stayed bridge + John Hancock + Prudential + Charles River */
+      _silSkyline(ctx, [[-220, 24, 86], [-190, 28, 118], [-156, 26, 134, 22], [-122, 24, 78]], 0.56);
+      _silBridge(ctx, -64, 228, -24, [{ x: 36, top: -124 }, { x: 146, top: -124 }], -28);
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'honolulu') {
+      /* Honolulu: Diamond Head crater ridge + Waikiki palms + Pacific surf */
+      ctx.beginPath();
+      ctx.moveTo(-244, -6); ctx.lineTo(-148, -66); ctx.lineTo(-42, -52); ctx.lineTo(54, -118);
+      ctx.lineTo(138, -84); ctx.lineTo(244, -6); ctx.closePath(); ctx.fill();
+      _silPalm(ctx, -162, -6, 86, 16); _silPalm(ctx, -124, -6, 68, -12);
+      _silPalm(ctx, 168, -6, 76, -16);
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'lasvegas') {
+      /* Las Vegas: Stratosphere spire + Luxor pyramid + High Roller wheel + Strip */
+      _silSkyline(ctx, [[-216, 26, 72], [-182, 28, 86], [148, 26, 78]], 0.45);
+      /* Luxor pyramid */
+      ctx.beginPath(); ctx.moveTo(-148, 0); ctx.lineTo(-92, -88); ctx.lineTo(-36, 0); ctx.closePath(); ctx.fill();
+      /* Stratosphere tower */
+      ctx.fillRect(-4, -142, 10, 142); ctx.fillRect(-18, -134, 38, 16); ctx.fillRect(0, -176, 3, 36);
+      /* High Roller wheel */
+      ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(92, -66, 42, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(92, -66); ctx.lineTo(78, 0); ctx.moveTo(92, -66); ctx.lineTo(106, 0); ctx.stroke();
+    } else if (key === 'toronto') {
+      /* Toronto: CN Tower SkyPod + Rogers Centre dome + Lake Ontario skyline */
+      _silSkyline(ctx, [[-224, 26, 78], [-192, 28, 104], [-158, 24, 88], [62, 28, 112], [98, 26, 94], [134, 28, 76]], 0.52);
+      /* CN Tower */
+      ctx.beginPath(); ctx.moveTo(-18, -6); ctx.lineTo(-7, -142); ctx.lineTo(7, -142); ctx.lineTo(18, -6); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(0, -128, 26, 9, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillRect(-2, -184, 4, 46);
+      /* Rogers Centre dome */
+      _silDome(ctx, -84, -6, 46, 0);
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'vancouver') {
+      /* Vancouver: Canada Place 5 white sails + North Shore Mountains + Burrard Inlet */
+      _silHills(ctx, [[-250, -30], [-150, -108], [-60, -76], [40, -122], [140, -88], [250, -32]], 0.34);
+      _silSkyline(ctx, [[-214, 24, 74], [-184, 26, 92], [146, 26, 86], [178, 24, 68]], 0.48);
+      /* Canada Place 5 sails */
+      ctx.fillRect(-124, -22, 248, 16);
+      [-92, -46, 0, 46, 92].forEach(function (sx) {
+        ctx.beginPath(); ctx.moveTo(sx - 20, -22); ctx.lineTo(sx, -78); ctx.lineTo(sx + 20, -22); ctx.closePath(); ctx.fill();
+      });
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'calgary') {
+      /* Calgary: Calgary Tower observation saucer + Bow skyscraper + Canadian Rockies */
+      _silHills(ctx, [[-250, -26], [-160, -96], [-90, -68], [20, -118], [120, -84], [250, -28]], 0.30);
+      _silSkyline(ctx, [[-196, 26, 86], [-162, 28, 114], [74, 28, 108], [110, 26, 82]], 0.54);
+      ctx.fillRect(-10, -138, 16, 138);
+      ctx.fillRect(-28, -132, 52, 16);
+      ctx.fillRect(-3.5, -168, 3, 32);
+    } else if (key === 'montreal') {
+      /* Montreal: Olympic Stadium inclined tower + Biosphere geodesic dome + Mount Royal */
+      _silHills(ctx, [[-250, -24], [-130, -76], [20, -52], [250, -22]], 0.30);
+      /* Olympic Stadium inclined tower */
+      ctx.beginPath(); ctx.moveTo(-124, 0); ctx.lineTo(-42, -48); ctx.lineTo(14, 0); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-36, 0); ctx.quadraticCurveTo(-24, -84, -74, -158); ctx.lineTo(-56, -158); ctx.quadraticCurveTo(-8, -84, -14, 0); ctx.closePath(); ctx.fill();
+      /* Biosphere dome on right */
+      ctx.lineWidth = 2.4; ctx.beginPath(); ctx.arc(106, -48, 42, 0, Math.PI * 2); ctx.stroke();
+    } else if (key === 'rio') {
+      /* Rio de Janeiro: Sugarloaf Mountain + Corcovado Christ the Redeemer + Guanabara Bay */
+      ctx.beginPath(); ctx.moveTo(-232, -6); ctx.quadraticCurveTo(-158, -118, -118, -112); ctx.quadraticCurveTo(-78, -106, -34, -6); ctx.closePath(); ctx.fill();
+      /* Corcovado peak + Christ the Redeemer */
+      ctx.beginPath(); ctx.moveTo(14, -6); ctx.lineTo(84, -124); ctx.lineTo(132, -124); ctx.lineTo(222, -6); ctx.closePath(); ctx.fill();
+      ctx.fillRect(104, -162, 8, 38); ctx.fillRect(82, -152, 52, 6);
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'lima') {
+      /* Lima: Miraflores coastal cliffs + Plaza Mayor twin cathedral towers + Pacific */
+      ctx.beginPath(); ctx.moveTo(-244, -6); ctx.lineTo(-196, -58); ctx.lineTo(196, -58); ctx.lineTo(244, -6); ctx.closePath(); ctx.fill();
+      ctx.fillRect(-68, -108, 136, 52);
+      [-52, 52].forEach(function (tx) { ctx.fillRect(tx - 12, -144, 24, 38); _silDome(ctx, tx, -144, 12, 12); });
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'mexicocity') {
+      /* Mexico City: Angel of Independence column + Palacio de Bellas Artes dome + volcanoes */
+      _silHills(ctx, [[-250, -24], [-150, -82], [150, -96], [250, -24]], 0.28);
+      /* Bellas Artes dome left */
+      ctx.fillRect(-168, -56, 128, 56); _silDome(ctx, -104, -56, 34, 14);
+      /* Angel of Independence column right */
+      ctx.fillRect(36, -32, 68, 32);
+      ctx.fillRect(62, -148, 16, 118);
+      ctx.beginPath(); ctx.moveTo(52, -164); ctx.lineTo(70, -154); ctx.lineTo(88, -164); ctx.lineTo(70, -146); ctx.closePath(); ctx.fill();
+    } else if (key === 'cancun') {
+      /* Cancun: Chichen Itza El Castillo stepped Maya pyramid + Caribbean palms + turquoise bay */
+      for (var mp = 0; mp < 7; mp++) {
+        var mw = 176 - mp * 20;
+        ctx.fillRect(-mw * 0.5, -6 - (mp + 1) * 14, mw, 14);
+      }
+      ctx.fillRect(-20, -126, 40, 22);
+      _silPalm(ctx, -164, -6, 78, -14); _silPalm(ctx, 162, -6, 72, 14);
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'buenosaires') {
+      /* Buenos Aires: Obelisco de Buenos Aires + Puente de la Mujer canted harp bridge + skyline */
+      _silSkyline(ctx, [[-216, 28, 66], [-182, 26, 82], [-148, 28, 72], [156, 26, 74]], 0.48);
+      /* Obelisco */
+      ctx.beginPath(); ctx.moveTo(-64, -6); ctx.lineTo(-56, -156); ctx.lineTo(-48, -172); ctx.lineTo(-40, -156); ctx.lineTo(-32, -6); ctx.closePath(); ctx.fill();
+      /* Puente de la Mujer */
+      ctx.fillRect(14, -22, 186, 6);
+      ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(92, -22); ctx.lineTo(148, -126); ctx.stroke();
+      ctx.lineWidth = 1.4;
+      [34, 54, 74].forEach(function (bx) { ctx.beginPath(); ctx.moveTo(144, -120); ctx.lineTo(bx, -22); ctx.stroke(); });
+      _silWater(ctx, -4, cutColor);
+    } else {
+      /* Subtle aircraft window horizon fallback for unmapped minor airports */
+      ctx.beginPath(); ctx.ellipse(0, -68, 56, 72, 0, 0, Math.PI * 2); ctx.lineWidth = 3.5; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-48, -48); ctx.quadraticCurveTo(0, -62, 48, -48); ctx.lineWidth = 2; ctx.stroke();
     }
     ctx.restore();
   }
-
   function drawPlaneGlyph(ctx, cx, cy, size, color) {
     ctx.save();
     ctx.translate(cx, cy);
@@ -3066,6 +3728,44 @@
     return lines.join('\n');
   }
 
+
+  function copyCardImage(canvas, filename, onDone) {
+    if (!canvas) {
+      if (onDone) onDone('failed');
+      return;
+    }
+    canvasToPngBlob(canvas, function (blob) {
+      if (!blob) {
+        downloadCanvasAsPng(canvas, filename);
+        if (onDone) onDone('downloaded');
+        return;
+      }
+      var canClipboardImage = Boolean(
+        global.navigator &&
+        global.navigator.clipboard &&
+        typeof global.navigator.clipboard.write === 'function' &&
+        typeof global.ClipboardItem === 'function'
+      );
+      if (!canClipboardImage) {
+        downloadCanvasAsPng(canvas, filename);
+        if (onDone) onDone('downloaded');
+        return;
+      }
+      try {
+        var item = new global.ClipboardItem({ 'image/png': blob });
+        global.navigator.clipboard.write([item]).then(function () {
+          if (onDone) onDone('copied');
+        }).catch(function () {
+          downloadCanvasAsPng(canvas, filename);
+          if (onDone) onDone('downloaded');
+        });
+      } catch (e) {
+        downloadCanvasAsPng(canvas, filename);
+        if (onDone) onDone('downloaded');
+      }
+    });
+  }
+
   global.ACHK_CARD = {
     LAYOUTS: LAYOUTS,
     LAYOUT_VARIANTS: LAYOUT_VARIANTS,
@@ -3077,6 +3777,8 @@
     getDisplayDomain: getDisplayDomain,
     renderCardCanvas: renderCardCanvas,
     canvasToPngBlob: canvasToPngBlob,
+    copyCardImage: copyCardImage,
+    getCitySilhouetteKey: getCitySilhouetteKey,
     downloadBlob: downloadBlob,
     downloadCanvas: downloadCanvas,
     shareBlobOrFallback: shareBlobOrFallback,
