@@ -2665,6 +2665,39 @@
     });
   }
 
+
+  function attachTicketTilt(el, maxDeg) {
+    if (!el || el._achkTiltBound) return;
+    if (global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    el._achkTiltBound = true;
+    var deg = maxDeg || 7;
+
+    function handleMove(clientX, clientY) {
+      var rect = el.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      var px = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+      var py = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
+      var rx = (0.5 - py) * deg * 2;
+      var ry = (px - 0.5) * deg * 2;
+      el.style.transform = 'perspective(1100px) rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg) translateZ(0)';
+      el.style.setProperty('--sheen-x', (px * 100).toFixed(1) + '%');
+      el.style.setProperty('--sheen-y', (py * 100).toFixed(1) + '%');
+      el.classList.add('is-tilting');
+    }
+
+    function resetTilt() {
+      el.style.transform = '';
+      el.classList.remove('is-tilting');
+    }
+
+    el.addEventListener('pointermove', function (e) {
+      if (e.pointerType === 'touch' && !e.pressure) return;
+      handleMove(e.clientX, e.clientY);
+    });
+    el.addEventListener('pointerleave', resetTilt);
+    el.addEventListener('pointercancel', resetTilt);
+  }
+
   function initHeroPassThemes() {
     var group = document.getElementById('heroPassThemes');
     var card = document.querySelector('.hero-pass-card');
@@ -2676,7 +2709,7 @@
       e.preventDefault();
       e.stopPropagation();
       var th = btn.getAttribute('data-hero-theme') || 'paper';
-      card.classList.remove('is-theme-paper', 'is-theme-dusk', 'is-theme-golden');
+      card.classList.remove('is-theme-paper', 'is-theme-dusk', 'is-theme-golden', 'is-theme-obsidian');
       card.classList.add('is-theme-' + th);
       group.querySelectorAll('[data-hero-theme]').forEach(function (b) {
         var active = b === btn;
@@ -2728,6 +2761,9 @@
     bindEvents();
     initScrollProgress();
     initHeroPassThemes();
+    attachTicketTilt(document.getElementById('heroPassCard'), 6.5);
+    attachTicketTilt(document.getElementById('postSubmitCanvas'), 5.5);
+    attachTicketTilt(document.getElementById('shareModalPreview'), 5.5);
     initFooterAccordions();
     syncOtherReasonVisibility();
     applyLanguage();

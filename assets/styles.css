@@ -4777,3 +4777,279 @@ summary:focus-visible {
   color: #145E80;
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
 }
+
+
+/* ==========================================================================
+   v30 Threads-Inspired Tactile Material Swatches, 3D Ticket Tilt & Punch Notches
+   ========================================================================== */
+
+/* Hero ticket: 3D perspective, specular sheen, and authentic top/bottom punch notches */
+.hero-pass-card {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+  will-change: transform;
+}
+
+.hero-pass-card.is-tilting {
+  transition: transform 0.08s linear;
+  box-shadow: 0 24px 48px rgba(15, 23, 42, 0.16), 0 4px 12px rgba(15, 23, 42, 0.08);
+}
+
+.hero-pass-card::before,
+.hero-pass-card::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  width: 24px;
+  height: 12px;
+  transform: translateX(-50%);
+  background: var(--ui-bg, #F9F8F6);
+  z-index: 4;
+  pointer-events: none;
+}
+
+.hero-pass-card::before {
+  top: -1px;
+  border-radius: 0 0 12px 12px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.hero-pass-card::after {
+  bottom: -1px;
+  border-radius: 12px 12px 0 0;
+  border-top: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.hero-pass-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 3;
+  opacity: 0;
+  background: radial-gradient(
+    circle 260px at var(--sheen-x, 50%) var(--sheen-y, 50%),
+    rgba(255, 255, 255, 0.24),
+    rgba(255, 255, 255, 0.04) 45%,
+    transparent 70%
+  );
+  transition: opacity 0.28s ease;
+}
+
+.hero-pass-card.is-tilting .hero-pass-sheen {
+  opacity: 1;
+}
+
+/* Interactive 3D tilt on post-submit & share modal keepsake card previews */
+.card-preview-canvas,
+.modal-preview-img {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+  will-change: transform;
+}
+
+.card-preview-canvas.is-tilting,
+.modal-preview-img.is-tilting {
+  transition: transform 0.08s linear;
+  box-shadow: 0 22px 44px rgba(15, 23, 42, 0.20);
+}
+
+/* Threads-inspired tactile metallic/material swatches (hero bar + post-submit + share modal) */
+.hero-pass-controls .hero-pass-themes {
+  background: transparent;
+  border: none;
+  padding: 2px 0;
+  gap: 12px;
+}
+
+.hero-pass-controls .hero-theme-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid rgba(15, 23, 42, 0.16);
+  position: relative;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.hero-pass-controls .hero-theme-dot:hover {
+  transform: scale(1.1);
+}
+
+.hero-pass-controls .hero-theme-dot.is-active {
+  border-color: rgba(15, 23, 42, 0.25);
+  box-shadow: 0 0 0 2.5px #F9F8F6, 0 0 0 4.2px var(--ui-ink, #0F172A);
+}
+
+.hero-pass-controls .hero-theme-dot.dot-paper,
+.swatch-dot.swatch-paper {
+  background: linear-gradient(135deg, #FFFFFF 0%, #F1ECE3 48%, #CFC7BA 100%);
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.9);
+}
+
+.hero-pass-controls .hero-theme-dot.dot-dusk,
+.swatch-dot.swatch-dusk {
+  background: linear-gradient(135deg, #091924 0%, #145E80 52%, #89C3E1 100%);
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.35);
+}
+
+.hero-pass-controls .hero-theme-dot.dot-golden,
+.swatch-dot.swatch-golden {
+  background: linear-gradient(135deg, #FAF0D7 0%, #D9A760 48%, #3B2D18 100%);
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.55);
+}
+
+.hero-pass-controls .hero-theme-dot.is-active.dot-paper {
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.9), 0 0 0 2.5px #F9F8F6, 0 0 0 4.2px var(--ui-ink, #0F172A);
+}
+
+.hero-pass-controls .hero-theme-dot.is-active.dot-dusk {
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.35), 0 0 0 2.5px #F9F8F6, 0 0 0 4.2px #145E80;
+}
+
+.hero-pass-controls .hero-theme-dot.is-active.dot-golden {
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.55), 0 0 0 2.5px #F9F8F6, 0 0 0 4.2px #9E7232;
+}
+
+.card-theme-row .swatch-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1px solid rgba(15, 23, 42, 0.14);
+}
+
+
+/* ==========================================================================
+   v31 Shareable Collector Palettes (Warm Linen, Twilight Azure, Champagne Foil)
+   ========================================================================== */
+.hero-pass-card.is-theme-paper {
+  background: linear-gradient(145deg, #FCFBF8 0%, #F5F1E9 100%);
+  border-color: rgba(20, 94, 128, 0.16);
+}
+
+.hero-pass-card.is-theme-paper .hero-featured-excerpt,
+.hero-pass-card.is-theme-paper .hero-featured-excerpt:hover {
+  background: transparent;
+}
+
+.hero-pass-card.is-theme-dusk {
+  background: linear-gradient(145deg, #0E2E42 0%, #081D2B 100%);
+  border-color: rgba(125, 211, 252, 0.28);
+}
+
+.hero-pass-card.is-theme-dusk .hero-pass-top {
+  background: linear-gradient(135deg, #164966 0%, #0A2233 100%);
+}
+
+.hero-pass-card.is-theme-dusk .hero-featured-excerpt,
+.hero-pass-card.is-theme-dusk .hero-featured-excerpt:hover {
+  background: transparent;
+}
+
+.hero-pass-card.is-theme-dusk .specimen-tag {
+  color: #7DD3FC;
+}
+
+/* Champagne Gold 10th Anniversary Foil Edition (mirrors Threads gold ticket contrast) */
+.hero-pass-card.is-theme-golden {
+  background: linear-gradient(140deg, #E7D4AF 0%, #D4BA8B 48%, #C3A36E 100%);
+  border-color: rgba(168, 134, 78, 0.55);
+}
+
+.hero-pass-card.is-theme-golden .hero-pass-top {
+  background: linear-gradient(135deg, #212630 0%, #111419 100%);
+}
+
+.hero-pass-card.is-theme-golden .hero-pass-badge {
+  color: #EAD4A6;
+}
+
+.hero-pass-card.is-theme-golden .hero-featured-excerpt,
+.hero-pass-card.is-theme-golden .hero-featured-excerpt:hover {
+  background: transparent;
+}
+
+.hero-pass-card.is-theme-golden .hero-featured-dest {
+  color: #15181F;
+}
+
+.hero-pass-card.is-theme-golden .hero-featured-quote {
+  color: #232832;
+}
+
+.hero-pass-card.is-theme-golden .hero-featured-meta,
+.hero-pass-card.is-theme-golden .hero-featured-route {
+  color: #5C4D36;
+}
+
+.hero-pass-card.is-theme-golden .specimen-tag {
+  color: #5E4218;
+}
+
+.hero-pass-card.is-theme-golden .hero-featured-foot {
+  border-top-color: rgba(21, 24, 31, 0.16);
+}
+
+/* Match Champagne Foil orb to the luminous brushed gold surface */
+.hero-pass-controls .hero-theme-dot.dot-golden,
+.swatch-dot.swatch-golden {
+  background: linear-gradient(135deg, #FBF2DE 0%, #DEC393 48%, #9B7740 100%);
+}
+
+
+/* ==========================================================================
+   v32 Obsidian Graphic Finish & 4-Swatch Layout Polish
+   ========================================================================== */
+.hero-pass-card.is-theme-obsidian {
+  background: linear-gradient(155deg, #0D1016 0%, #151B24 100%);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.hero-pass-card.is-theme-obsidian .hero-pass-top {
+  background: radial-gradient(circle 120px at 96% 18%, rgba(255, 255, 255, 0.14), transparent 70%),
+              linear-gradient(135deg, #080A0E 0%, #121720 100%);
+}
+
+.hero-pass-card.is-theme-obsidian .hero-pass-badge {
+  color: #38BDF8;
+}
+
+.hero-pass-card.is-theme-obsidian .hero-featured-excerpt,
+.hero-pass-card.is-theme-obsidian .hero-featured-excerpt:hover {
+  background: transparent;
+}
+
+.hero-pass-card.is-theme-obsidian .hero-featured-dest {
+  color: #FFFFFF;
+}
+
+.hero-pass-card.is-theme-obsidian .hero-featured-quote {
+  color: #E2E8F0;
+}
+
+.hero-pass-card.is-theme-obsidian .hero-featured-meta,
+.hero-pass-card.is-theme-obsidian .hero-featured-route {
+  color: #8A99AE;
+}
+
+.hero-pass-card.is-theme-obsidian .specimen-tag {
+  color: #38BDF8;
+}
+
+.hero-pass-card.is-theme-obsidian .hero-featured-foot {
+  border-top-color: rgba(255, 255, 255, 0.12);
+}
+
+.hero-pass-controls .hero-theme-dot.dot-obsidian,
+.swatch-dot.swatch-obsidian {
+  background: linear-gradient(135deg, #090B0F 0%, #1C2330 56%, #38BDF8 100%);
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.25);
+}
+
+.hero-pass-controls .hero-theme-dot.is-active.dot-obsidian {
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.25), 0 0 0 2.5px #F9F8F6, 0 0 0 4.2px #0F172A;
+}
+
+.card-theme-row {
+  flex-wrap: wrap;
+  justify-content: center;
+}

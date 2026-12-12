@@ -60,12 +60,15 @@
       </div>
 
       <aside class="hero-mark-wrap" aria-label="Aviation Collective HK 10th Anniversary">
-        <div class="hero-pass-card is-theme-paper">
+        <div class="hero-pass-card is-theme-paper" id="heroPassCard">
+          <div class="hero-pass-sheen" aria-hidden="true"></div>
           <div class="hero-pass-top">
             <svg class="hero-pass-watermark" viewBox="0 0 360 120" fill="none" aria-hidden="true">
-              <path d="M-20 110 Q 150 -10 380 78" stroke="currentColor" stroke-width="1" stroke-dasharray="4 5" opacity="0.28"/>
+              <path d="M-20 110 Q 150 -10 380 78" stroke="currentColor" stroke-width="1" stroke-dasharray="4 5" opacity="0.26"/>
               <path d="M40 125 Q 200 24 390 102" stroke="currentColor" stroke-width="0.8" opacity="0.16"/>
-              <circle cx="294" cy="46" r="26" stroke="currentColor" stroke-width="0.8" stroke-dasharray="2 4" opacity="0.22"/>
+              <circle cx="298" cy="54" r="46" stroke="currentColor" stroke-width="0.7" stroke-dasharray="2 4" opacity="0.22"/>
+              <circle cx="298" cy="54" r="34" stroke="currentColor" stroke-width="0.8" opacity="0.24"/>
+              <circle cx="298" cy="54" r="22" stroke="currentColor" stroke-width="0.7" stroke-dasharray="3 3" opacity="0.28"/>
             </svg>
             <div class="hero-pass-brand">
               <img src="assets/10-anni-white-cropped.png" alt="10" class="hero-pass-ten">
@@ -89,10 +92,11 @@
           </div>
         </div>
         <div class="hero-pass-controls">
-          <div class="hero-pass-themes" id="heroPassThemes" role="group" aria-label="Preview card theme">
-            <button type="button" class="hero-theme-dot dot-paper is-active" data-hero-theme="paper" aria-label="Warm Paper" title="Warm Paper"></button>
+          <div class="hero-pass-themes" id="heroPassThemes" role="group" aria-label="Preview card finish">
+            <button type="button" class="hero-theme-dot dot-paper is-active" data-hero-theme="paper" aria-label="Cotton Paper" title="Cotton Paper"></button>
             <button type="button" class="hero-theme-dot dot-dusk" data-hero-theme="dusk" aria-label="Aviation Azure" title="Aviation Azure"></button>
-            <button type="button" class="hero-theme-dot dot-golden" data-hero-theme="golden" aria-label="Evening Horizon" title="Evening Horizon"></button>
+            <button type="button" class="hero-theme-dot dot-golden" data-hero-theme="golden" aria-label="10th Year Foil" title="10th Year Foil"></button>
+            <button type="button" class="hero-theme-dot dot-obsidian" data-hero-theme="obsidian" aria-label="Obsidian" title="Obsidian"></button>
           </div>
           <button type="button" id="specimenNextBtn" class="specimen-next-btn is-hidden" data-i18n="specimenNextBtn">Next memory</button>
         </div>
@@ -414,10 +418,11 @@
             <button type="button" id="postFmtStoryBtn" class="card-format-btn is-active" data-i18n="cardFormatStory">Story (9:16)</button>
             <button type="button" id="postFmtFeedBtn" class="card-format-btn" data-i18n="cardFormatFeed">Feed (4:5)</button>
           </div>
-          <div class="card-theme-row" id="postThemeRow" role="group" aria-label="Card paper style">
-            <button type="button" class="theme-swatch-btn is-active" data-card-theme="paper"><span class="swatch-dot swatch-paper"></span><span data-i18n="themePaper">Warm Paper</span></button>
+          <div class="card-theme-row" id="postThemeRow" role="group" aria-label="Card finish">
+            <button type="button" class="theme-swatch-btn is-active" data-card-theme="paper"><span class="swatch-dot swatch-paper"></span><span data-i18n="themePaper">Cotton Paper</span></button>
             <button type="button" class="theme-swatch-btn" data-card-theme="dusk"><span class="swatch-dot swatch-dusk"></span><span data-i18n="themeDusk">Aviation Azure</span></button>
-            <button type="button" class="theme-swatch-btn" data-card-theme="golden"><span class="swatch-dot swatch-golden"></span><span data-i18n="themeGolden">Evening Horizon</span></button>
+            <button type="button" class="theme-swatch-btn" data-card-theme="golden"><span class="swatch-dot swatch-golden"></span><span data-i18n="themeGolden">10th Year Foil</span></button>
+            <button type="button" class="theme-swatch-btn" data-card-theme="obsidian"><span class="swatch-dot swatch-obsidian"></span><span data-i18n="themeObsidian">Obsidian</span></button>
           </div>
           <canvas id="postSubmitCanvas" class="card-preview-canvas" width="1080" height="1920"></canvas>
           <div class="card-actions card-actions-pair">
@@ -525,10 +530,11 @@
         <h3 id="shareModalTitle" class="city-panel-title" data-i18n="shareModalTitle">Share this story</h3>
         <button type="button" id="shareModalClose" class="btn-secondary" data-i18n="closePanel">Close</button>
       </div>
-      <div class="card-theme-row" id="modalThemeRow" role="group" aria-label="Card paper style">
-        <button type="button" class="theme-swatch-btn is-active" data-modal-theme="paper"><span class="swatch-dot swatch-paper"></span><span data-i18n="themePaper">Warm Paper</span></button>
+      <div class="card-theme-row" id="modalThemeRow" role="group" aria-label="Card finish">
+        <button type="button" class="theme-swatch-btn is-active" data-modal-theme="paper"><span class="swatch-dot swatch-paper"></span><span data-i18n="themePaper">Cotton Paper</span></button>
         <button type="button" class="theme-swatch-btn" data-modal-theme="dusk"><span class="swatch-dot swatch-dusk"></span><span data-i18n="themeDusk">Aviation Azure</span></button>
-        <button type="button" class="theme-swatch-btn" data-modal-theme="golden"><span class="swatch-dot swatch-golden"></span><span data-i18n="themeGolden">Evening Horizon</span></button>
+        <button type="button" class="theme-swatch-btn" data-modal-theme="golden"><span class="swatch-dot swatch-golden"></span><span data-i18n="themeGolden">10th Year Foil</span></button>
+        <button type="button" class="theme-swatch-btn" data-modal-theme="obsidian"><span class="swatch-dot swatch-obsidian"></span><span data-i18n="themeObsidian">Obsidian</span></button>
       </div>
       <img id="shareModalPreview" class="modal-preview-img" alt="Shareable travel card preview">
       <div class="modal-actions">

@@ -16,10 +16,12 @@
 
   var THEMES = {
     paper: {
-      outerBg: '#EEF2F6',
-      cardBg: '#FFFFFF',
-      cardShadow: 'rgba(15, 23, 42, 0.08)',
-      frameStroke: '#E2E8F0',
+      outerBg: '#E6E0D5',
+      outerBgEnd: '#D8D0C3',
+      cardBg: '#FCFBF8',
+      cardBgEnd: '#F5F1E9',
+      cardShadow: 'rgba(28, 25, 23, 0.14)',
+      frameStroke: 'rgba(20, 94, 128, 0.16)',
       topBar: '#0D85B2',
       titleInk: '#0F172A',
       bodyInk: '#1E293B',
@@ -27,64 +29,117 @@
       mutedInk: '#64748B',
       accentInk: '#0D85B2',
       accentDeep: '#145E80',
-      divider: '#E2E8F0',
-      perfStroke: '#CBD5E1',
-      routeBg: '#F8FAFC',
-      routeStroke: '#E2E8F0',
+      divider: 'rgba(15, 23, 42, 0.11)',
+      perfStroke: 'rgba(20, 94, 128, 0.28)',
+      routeBg: '#F4F0E8',
+      routeStroke: 'rgba(15, 23, 42, 0.09)',
       arcColor: '#0D85B2',
-      arcMuted: '#CBD5E1',
-      capsuleBg: '#EBF6FC',
-      capsuleStroke: '#B8DFF2',
+      arcMuted: 'rgba(20, 94, 128, 0.28)',
+      capsuleBg: '#E7F4FA',
+      capsuleStroke: '#B3DDF0',
       capsuleInk: '#145E80',
       useWhiteLogo: false
     },
     dusk: {
-      outerBg: '#091924',
-      cardBg: '#102A3A',
-      cardShadow: 'rgba(0, 0, 0, 0.34)',
-      frameStroke: 'rgba(137, 195, 225, 0.22)',
-      topBar: '#89C3E1',
+      outerBg: '#071824',
+      outerBgEnd: '#0E364D',
+      cardBg: '#0E2E42',
+      cardBgEnd: '#081D2B',
+      cardShadow: 'rgba(0, 0, 0, 0.44)',
+      frameStroke: 'rgba(125, 211, 252, 0.26)',
+      topBar: '#7DD3FC',
       titleInk: '#FFFFFF',
       bodyInk: '#F1F5F9',
       subInk: '#CBD5E1',
-      mutedInk: '#94A3B8',
-      accentInk: '#89C3E1',
+      mutedInk: '#93B4C8',
+      accentInk: '#7DD3FC',
       accentDeep: '#BAE6FD',
       divider: 'rgba(255, 255, 255, 0.14)',
-      perfStroke: 'rgba(137, 195, 225, 0.28)',
-      routeBg: '#0C212E',
-      routeStroke: 'rgba(137, 195, 225, 0.18)',
-      arcColor: '#89C3E1',
-      arcMuted: 'rgba(137, 195, 225, 0.28)',
-      capsuleBg: 'rgba(137, 195, 225, 0.14)',
-      capsuleStroke: 'rgba(137, 195, 225, 0.42)',
+      perfStroke: 'rgba(125, 211, 252, 0.34)',
+      routeBg: 'rgba(6, 20, 30, 0.56)',
+      routeStroke: 'rgba(125, 211, 252, 0.22)',
+      arcColor: '#7DD3FC',
+      arcMuted: 'rgba(125, 211, 252, 0.30)',
+      capsuleBg: 'rgba(125, 211, 252, 0.14)',
+      capsuleStroke: 'rgba(125, 211, 252, 0.42)',
       capsuleInk: '#E0F2FE',
       useWhiteLogo: true
     },
     golden: {
-      outerBg: '#12161B',
-      cardBg: '#1C222A',
-      cardShadow: 'rgba(0, 0, 0, 0.38)',
-      frameStroke: 'rgba(217, 167, 96, 0.24)',
-      topBar: '#D9A760',
-      titleInk: '#F8FAFC',
-      bodyInk: '#E2E8F0',
+      outerBg: '#0C0E12',
+      outerBgEnd: '#191510',
+      cardBg: '#E6D2AC',
+      cardBgEnd: '#C3A36E',
+      cardShadow: 'rgba(0, 0, 0, 0.52)',
+      frameStroke: 'rgba(255, 246, 224, 0.46)',
+      topBar: '#1A1F28',
+      titleInk: '#15181F',
+      bodyInk: '#1F242D',
+      subInk: '#3A342B',
+      mutedInk: '#5C4D36',
+      accentInk: '#5E4218',
+      accentDeep: '#3E2B0E',
+      divider: 'rgba(21, 24, 31, 0.16)',
+      perfStroke: 'rgba(21, 24, 31, 0.28)',
+      routeBg: 'rgba(255, 248, 232, 0.36)',
+      routeStroke: 'rgba(21, 24, 31, 0.14)',
+      arcColor: '#15181F',
+      arcMuted: 'rgba(21, 24, 31, 0.28)',
+      capsuleBg: 'rgba(21, 24, 31, 0.10)',
+      capsuleStroke: 'rgba(21, 24, 31, 0.26)',
+      capsuleInk: '#15181F',
+      useWhiteLogo: false
+    },
+    obsidian: {
+      outerBg: '#050608',
+      outerBgEnd: '#10141C',
+      cardBg: '#0D1016',
+      cardBgEnd: '#151B24',
+      cardShadow: 'rgba(0, 0, 0, 0.62)',
+      frameStroke: 'rgba(255, 255, 255, 0.14)',
+      topBar: '#0D85B2',
+      titleInk: '#FFFFFF',
+      bodyInk: '#F1F5F9',
       subInk: '#CBD5E1',
-      mutedInk: '#94A3B8',
-      accentInk: '#D9A760',
-      accentDeep: '#ECC88E',
-      divider: 'rgba(255, 255, 255, 0.12)',
-      perfStroke: 'rgba(217, 167, 96, 0.28)',
-      routeBg: '#161B22',
-      routeStroke: 'rgba(217, 167, 96, 0.20)',
-      arcColor: '#D9A760',
-      arcMuted: 'rgba(217, 167, 96, 0.28)',
-      capsuleBg: 'rgba(217, 167, 96, 0.14)',
-      capsuleStroke: 'rgba(217, 167, 96, 0.42)',
-      capsuleInk: '#F3D8A8',
-      useWhiteLogo: true
+      mutedInk: '#8A99AE',
+      accentInk: '#38BDF8',
+      accentDeep: '#7DD3FC',
+      divider: 'rgba(255, 255, 255, 0.13)',
+      perfStroke: 'rgba(255, 255, 255, 0.24)',
+      routeBg: 'rgba(255, 255, 255, 0.045)',
+      routeStroke: 'rgba(255, 255, 255, 0.12)',
+      arcColor: '#38BDF8',
+      arcMuted: 'rgba(56, 189, 248, 0.28)',
+      capsuleBg: 'rgba(56, 189, 248, 0.14)',
+      capsuleStroke: 'rgba(56, 189, 248, 0.42)',
+      capsuleInk: '#E0F2FE',
+      useWhiteLogo: true,
+      hasCornerEmblem: true
     }
   };
+
+  var cachedGrainCanvas = null;
+  function getGrainCanvas() {
+    if (cachedGrainCanvas) return cachedGrainCanvas;
+    var g = document.createElement('canvas');
+    g.width = 64;
+    g.height = 64;
+    var gctx = g.getContext('2d');
+    var imgData = gctx.createImageData(64, 64);
+    var d = imgData.data;
+    var seed = 1337;
+    for (var i = 0; i < d.length; i += 4) {
+      seed = (seed * 1664525 + 1013904223) | 0;
+      var v = (seed >>> 24) & 255;
+      d[i] = v;
+      d[i + 1] = v;
+      d[i + 2] = v;
+      d[i + 3] = 255;
+    }
+    gctx.putImageData(imgData, 0, 0);
+    cachedGrainCanvas = g;
+    return g;
+  }
 
   function getDisplayDomain() {
     var cfg = global.ACHK_PORTAL_CONFIG || {};
@@ -246,6 +301,76 @@
     ctx.lineTo(-4, 4);
     ctx.closePath();
     ctx.fill();
+    ctx.restore();
+  }
+
+
+  function drawTicketPunchNotches(ctx, cardX, cardY, cardW, cardH, theme) {
+    var r = 24;
+    var cx = cardX + cardW / 2;
+    ctx.save();
+    ctx.fillStyle = theme.outerBg;
+    ctx.strokeStyle = theme.frameStroke;
+    ctx.lineWidth = 2;
+
+    // Top semicircular ticket punch notch
+    ctx.beginPath();
+    ctx.arc(cx, cardY, r, 0, Math.PI, false);
+    ctx.fill();
+    ctx.stroke();
+
+    // Bottom semicircular ticket punch notch
+    ctx.beginPath();
+    ctx.arc(cx, cardY + cardH, r, Math.PI, Math.PI * 2, false);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawGuillocheRings(ctx, cx, cy, theme) {
+    ctx.save();
+    ctx.strokeStyle = theme.accentInk;
+    ctx.globalAlpha = theme.useWhiteLogo ? 0.16 : 0.12;
+    ctx.lineWidth = 1.4;
+    for (var ring = 0; ring < 3; ring++) {
+      var baseR = 54 + ring * 22;
+      ctx.beginPath();
+      for (var deg = 0; deg <= 360; deg += 4) {
+        var rad = deg * Math.PI / 180;
+        var wave = Math.sin(rad * (10 + ring * 2)) * (5 + ring * 1.5);
+        var px = cx + Math.cos(rad) * (baseR + wave);
+        var py = cy + Math.sin(rad) * (baseR + wave);
+        if (deg === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawDecorativeBarcode(ctx, x, y, w, h, seedStr, theme) {
+    var seed = 0;
+    var s = String(seedStr || 'ACHK2026');
+    for (var i = 0; i < s.length; i++) {
+      seed = ((seed << 5) - seed + s.charCodeAt(i)) | 0;
+    }
+    ctx.save();
+    ctx.fillStyle = theme.mutedInk;
+    ctx.globalAlpha = theme.useWhiteLogo ? 0.36 : 0.30;
+    var curX = x;
+    var step = 0;
+    while (curX < x + w - 2) {
+      seed = (seed * 1664525 + 1013904223) | 0;
+      var barW = ((Math.abs(seed) % 3) === 0) ? 4 : 2;
+      var gapW = ((Math.abs(seed >> 4) % 3) === 0) ? 4 : 2;
+      if (curX + barW <= x + w) {
+        ctx.fillRect(curX, y, barW, h);
+      }
+      curX += barW + gapW;
+      step++;
+      if (step > 80) break;
+    }
     ctx.restore();
   }
 
@@ -415,8 +540,11 @@
     var padX = 56;
     var contentW = cardW - padX * 2;
 
-    // Background mat with subtle editorial flight-path arcs
-    ctx.fillStyle = theme.outerBg;
+    // Background mat with rich tonal gradient + subtle editorial flight-path arcs
+    var outerGrad = ctx.createLinearGradient(0, 0, W, H);
+    outerGrad.addColorStop(0, theme.outerBg);
+    outerGrad.addColorStop(1, theme.outerBgEnd || theme.outerBg);
+    ctx.fillStyle = outerGrad;
     ctx.fillRect(0, 0, W, H);
 
     ctx.save();
@@ -462,28 +590,70 @@
     ctx.shadowBlur = 44;
     ctx.shadowOffsetY = 18;
     drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 24);
-    ctx.fillStyle = theme.cardBg;
+    var cardSurfGrad = ctx.createLinearGradient(cardX, cardY, cardX + cardW, cardY + cardH);
+    cardSurfGrad.addColorStop(0, theme.cardBg);
+    cardSurfGrad.addColorStop(1, theme.cardBgEnd || theme.cardBg);
+    ctx.fillStyle = cardSurfGrad;
     ctx.fill();
     ctx.restore();
 
-    // Card border + top accent bar + subtle header flight-arc watermark
+    // Card border + subtle material foil/paper sheen + guilloché compass watermark
     ctx.save();
     drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 24);
     ctx.clip();
+
+    var sheenGrad = ctx.createLinearGradient(cardX, cardY, cardX + cardW, cardY + cardH);
+    if (themeKey === 'golden') {
+      sheenGrad.addColorStop(0, 'rgba(255, 250, 235, 0.36)');
+      sheenGrad.addColorStop(0.32, 'rgba(255, 244, 214, 0.06)');
+      sheenGrad.addColorStop(0.58, 'rgba(255, 250, 235, 0.24)');
+      sheenGrad.addColorStop(1, 'rgba(62, 43, 14, 0.14)');
+    } else if (themeKey === 'dusk') {
+      sheenGrad.addColorStop(0, 'rgba(137, 195, 225, 0.14)');
+      sheenGrad.addColorStop(0.45, 'rgba(13, 133, 178, 0.03)');
+      sheenGrad.addColorStop(1, 'rgba(9, 25, 36, 0.16)');
+    } else {
+      sheenGrad.addColorStop(0, 'rgba(255, 255, 255, 0.65)');
+      sheenGrad.addColorStop(0.5, 'rgba(244, 240, 232, 0.25)');
+      sheenGrad.addColorStop(1, 'rgba(226, 232, 240, 0.20)');
+    }
+    ctx.fillStyle = sheenGrad;
+    ctx.fillRect(cardX, cardY, cardW, cardH);
+
     ctx.fillStyle = theme.topBar;
     ctx.fillRect(cardX, cardY, cardW, 10);
 
+    // Subtle tactile paper/foil micro-grain so gradients feel printed
+    try {
+      var grainPat = ctx.createPattern(getGrainCanvas(), 'repeat');
+      if (grainPat) {
+        ctx.save();
+        ctx.globalAlpha = themeKey === 'paper' ? 0.032 : 0.042;
+        ctx.fillStyle = grainPat;
+        ctx.fillRect(cardX, cardY, cardW, cardH);
+        ctx.restore();
+      }
+    } catch (e) {}
+
+    if (theme.hasCornerEmblem) {
+      // Bold cropped white corner medallion (inspired by Threads milestone graphic card)
+      ctx.save();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.arc(cardX + cardW - 42, cardY + 72, isStory ? 185 : 158, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    } else {
+      drawGuillocheRings(ctx, cardX + cardW - 128, cardY + 188, theme);
+    }
+
     ctx.strokeStyle = theme.arcMuted;
-    ctx.globalAlpha = theme.useWhiteLogo ? 0.22 : 0.36;
+    ctx.globalAlpha = theme.useWhiteLogo ? 0.22 : 0.34;
     ctx.lineWidth = 1.5;
     ctx.setLineDash([5, 7]);
     ctx.beginPath();
-    ctx.moveTo(cardX + cardW * 0.42, cardY + 12);
-    ctx.quadraticCurveTo(cardX + cardW * 0.78, cardY + 60, cardX + cardW + 20, cardY + 260);
-    ctx.stroke();
-    ctx.setLineDash([3, 5]);
-    ctx.beginPath();
-    ctx.arc(cardX + cardW - 110, cardY + 180, 62, 0, Math.PI * 2);
+    ctx.moveTo(cardX + cardW * 0.38, cardY + 16);
+    ctx.quadraticCurveTo(cardX + cardW * 0.76, cardY + 62, cardX + cardW + 20, cardY + 265);
     ctx.stroke();
     ctx.restore();
 
@@ -515,12 +685,18 @@
         }
       }
 
-      // Anniversary date stamp top right
-      ctx.fillStyle = theme.mutedInk;
-      ctx.textAlign = 'right';
-      ctx.font = '500 19px "Inter", "PingFang HK", "Noto Sans TC", sans-serif';
-      ctx.fillText(lang === 'zh-Hant' ? '2026 年 12 月 17 日' : '17 DEC 2026', rightX, y + Math.round(logoH * 0.65));
-      ctx.textAlign = 'left';
+      if (theme.hasCornerEmblem && anniBlue) {
+        var bigH = isStory ? 116 : 98;
+        var bigW = Math.round(bigH * (anniBlue.naturalWidth / anniBlue.naturalHeight));
+        ctx.drawImage(anniBlue, cardX + cardW - bigW - 38, cardY + (isStory ? 56 : 46), bigW, bigH);
+      } else {
+        // Anniversary date stamp top right
+        ctx.fillStyle = theme.mutedInk;
+        ctx.textAlign = 'right';
+        ctx.font = '500 19px "Inter", "PingFang HK", "Noto Sans TC", sans-serif';
+        ctx.fillText(lang === 'zh-Hant' ? '2026 年 12 月 17 日' : '17 DEC 2026', rightX, y + Math.round(logoH * 0.65));
+        ctx.textAlign = 'left';
+      }
 
       y += logoH + (isStory ? 40 : 32);
 
@@ -762,6 +938,20 @@
         : (lang === 'zh-Hant' ? ('分享你的故事 · ' + domain) : ('Pin yours · ' + domain));
       ctx.fillText(ctaFooter, rightX, footerY);
       ctx.textAlign = 'left';
+
+      // Subtle decorative boarding-pass barcode tucked in upper-right below date stamp
+      if (!theme.hasCornerEmblem) drawDecorativeBarcode(
+        ctx,
+        rightX - 150,
+        cardY + (isStory ? 114 : 96),
+        150,
+        24,
+        (destCode || 'HKG') + String(dot.year || '2026') + String(dot.submissionId || ''),
+        theme
+      );
+
+      // Authentic top & bottom semicircular ticket punch notches
+      drawTicketPunchNotches(ctx, cardX, cardY, cardW, cardH, theme);
 
       if (callback) callback(canvas);
     });
