@@ -1978,26 +1978,165 @@
     var isModal = target === 'modal';
     var bar = document.getElementById(isModal ? 'modalHkEasterBar' : 'postHkEasterBar');
     if (!bar) return;
-    var active = Boolean(cardMod && cardMod.isHkMilestoneYear && dot && cardMod.isHkMilestoneYear(dot));
-    if (!active) {
+    var edition = (cardMod && cardMod.getHkHeritageEdition && dot) ? cardMod.getHkHeritageEdition(dot) : '';
+    if (!edition) {
       bar.classList.add('is-hidden');
       bar.innerHTML = '';
       return;
     }
-    var yr = String(dot.year || '');
-    var cur = isModal ? (state.modalHkEdition || 'movebeyond') : (state.postHkEdition || 'movebeyond');
-    var mbLabel = t('hkMoveBeyondLabel') || (state.lang === 'zh-Hant' ? '志在飛躍' : 'Move Beyond');
+    var cur = isModal ? (state.modalHkEdition || 'special') : (state.postHkEdition || 'special');
+    var specialLabel = edition === 'kaitak'
+      ? (t('hkKaiTakLabel') || (state.lang === 'zh-Hant' ? '啟德' : 'Kai Tak'))
+      : (edition === 'goodbye'
+        ? (t('hkGoodbyeLabel') || (state.lang === 'zh-Hant' ? '再見' : 'Goodbye'))
+        : (t('hkMoveBeyondLabel') || (state.lang === 'zh-Hant' ? '志在飛躍' : 'Move Beyond')));
     var normLabel = t('hkNormalLabel') || (state.lang === 'zh-Hant' ? '標準版' : 'Normal');
     var attr = isModal ? 'data-modal-hk-edition' : 'data-post-hk-edition';
+    var isSpecialActive = cur !== 'normal';
     bar.innerHTML =
-      '<span class="hk-easter-sparkle" aria-hidden="true">✦</span>' +
-      '<button type="button" class="hk-easter-btn' + (cur === 'movebeyond' ? ' is-active' : '') + '" ' + attr + '="movebeyond">' +
-        escapeHtml(mbLabel) +
+      '<button type="button" class="hk-easter-btn' + (isSpecialActive ? ' is-active' : '') + '" ' + attr + '="special">' +
+        escapeHtml(specialLabel) +
       '</button>' +
-      '<button type="button" class="hk-easter-btn' + (cur === 'normal' ? ' is-active' : '') + '" ' + attr + '="normal">' +
+      '<button type="button" class="hk-easter-btn' + (!isSpecialActive ? ' is-active' : '') + '" ' + attr + '="normal">' +
         escapeHtml(normLabel) +
       '</button>';
     bar.classList.remove('is-hidden');
+  }
+
+  /* ==========================================================================
+     Special Editions Passport Book (11 curated special stamps & HKG heritage editions)
+     ========================================================================== */
+  var STORAGE_SPECIAL_KEY = 'achk_special_editions_v1';
+  var SPECIAL_EDITIONS = [
+    { id: 'japan', code: 'JP', en: 'Japan · Landing Permission', zh: '日本 · 上陸許可', clueEn: 'Mt Fuji landing permission sticker', clueZh: '富士山上陸許可貼紙', accent: '#1E6091' },
+    { id: 'schengen', code: 'EU', en: 'Schengen · Entry Stamp', zh: '神根 · 入境印章', clueEn: '12 stars across 29 European borders', clueZh: '跨越 29 國的十二星入境印章', accent: '#1F2937' },
+    { id: 'schengen_exit', code: 'EU←', en: 'Schengen · Exit Stamp', zh: '神根 · 出境印章', clueEn: 'Outbound from Schengen with rounded corners', clueZh: '從神根地區出發的圓角離境印章', accent: '#334155' },
+    { id: 'maldives', code: 'MLE', en: 'Maldives · Marine Stamp', zh: '馬爾代夫 · 海洋印章', clueEn: 'Reef sharks, sea turtle & turquoise lagoon', clueZh: '礁鯊、海龜與熱帶環礁印章', accent: '#2B5B4E' },
+    { id: 'adelaide', code: 'FTA', en: 'Adelaide · FTA Cadet Log', zh: '阿德萊德 · FTA 飛行日誌', clueEn: 'Where cadet pilots earn their wings', clueZh: '見習機師振翅高飛之地', accent: '#123E6C' },
+    { id: 'uk', code: 'UK', en: 'UK · Immigration Officer', zh: '英國 · 入境官印章', clueEn: 'Double-border stamp & six months endorsement', clueZh: '雙框印章與六個月逗留批註', accent: '#181C22' },
+    { id: 'us', code: 'US', en: 'US · CBP Admitted', zh: '美國 · CBP 入境橢圓章', clueEn: 'Royal-blue oval with bold red date', clueZh: '藍色橢圓邊框與紅色入境日期', accent: '#2254A6' },
+    { id: 'au', code: 'AU', en: 'Australia · Arrival Stamp', zh: '澳洲 · 經典入境印章', clueEn: 'Curved-barrel immigration arrival stamp', clueZh: '弧形邊框經典澳洲入境印章', accent: '#27272A' },
+    { id: 'hk_kaitak', code: '1998', en: 'Hong Kong · Kai Tak', zh: '香港 · 啟德', clueEn: 'Checkerboard Hill & Runway 13, 1998', clueZh: '1998 年 · 格仔山與十三跑道', accent: '#B43B32' },
+    { id: 'hk_goodbye', code: '2016', en: 'Hong Kong · Goodbye', zh: '香港 · 再見', clueEn: 'Queen of the Skies over Victoria Harbour, 2016', clueZh: '2016 年 · 空中女皇低飛維港', accent: '#0B6A88' },
+    { id: 'hk_movebeyond', code: '1946+', en: 'Hong Kong · Move Beyond', zh: '香港 · 志在飛躍', clueEn: 'Betsy (VR-HDB) every 5 years since 1946', clueZh: '自 1946 年起每五年一遇的 Betsy', accent: '#006564' }
+  ];
+
+  function loadUnlockedSpecials() {
+    try {
+      var raw = window.localStorage.getItem(STORAGE_SPECIAL_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveUnlockedSpecials(arr) {
+    try {
+      window.localStorage.setItem(STORAGE_SPECIAL_KEY, JSON.stringify(arr));
+    } catch (e) {}
+  }
+
+  function updatePassportBookBadge() {
+    var unlocked = loadUnlockedSpecials();
+    var countEl = document.getElementById('passportBookCount');
+    if (countEl) countEl.textContent = unlocked.length + '/' + SPECIAL_EDITIONS.length;
+    var progEl = document.getElementById('passportBookProgress');
+    if (progEl) {
+      progEl.textContent = (state.lang === 'zh-Hant' ? '已解鎖 ' : 'Unlocked ') + unlocked.length + ' / ' + SPECIAL_EDITIONS.length;
+    }
+  }
+
+  function recordSpecialEditionsForDot(dot) {
+    if (!dot || !cardMod) return;
+    var unlocked = loadUnlockedSpecials();
+    var changed = false;
+    function unlock(id) {
+      if (unlocked.indexOf(id) === -1) {
+        unlocked.push(id);
+        changed = true;
+      }
+    }
+    if (cardMod.isJapanDestination && cardMod.isJapanDestination(dot)) unlock('japan');
+    if (cardMod.isSchengenDestination && cardMod.isSchengenDestination(dot)) unlock('schengen');
+    if (cardMod.isSchengenOrigin && cardMod.isSchengenOrigin(dot)) unlock('schengen_exit');
+    if (cardMod.isMaldivesDestination && cardMod.isMaldivesDestination(dot)) unlock('maldives');
+    if (cardMod.isAdelaideDestination && cardMod.isAdelaideDestination(dot)) unlock('adelaide');
+    if (cardMod.isUkDestination && cardMod.isUkDestination(dot)) unlock('uk');
+    if (cardMod.isUsDestination && cardMod.isUsDestination(dot)) unlock('us');
+    if (cardMod.isAuDestination && cardMod.isAuDestination(dot)) unlock('au');
+    if (cardMod.getHkHeritageEdition) {
+      var hkEd = cardMod.getHkHeritageEdition(dot);
+      if (hkEd === 'kaitak') unlock('hk_kaitak');
+      else if (hkEd === 'goodbye') unlock('hk_goodbye');
+      else if (hkEd === 'movebeyond') unlock('hk_movebeyond');
+    }
+    if (changed) saveUnlockedSpecials(unlocked);
+    updatePassportBookBadge();
+  }
+
+  function dotMatchesSpecialEdition(dot, editionId) {
+    if (!dot || !cardMod) return false;
+    if (editionId === 'japan') return Boolean(cardMod.isJapanDestination && cardMod.isJapanDestination(dot));
+    if (editionId === 'schengen') return Boolean(cardMod.isSchengenDestination && cardMod.isSchengenDestination(dot));
+    if (editionId === 'schengen_exit') return Boolean(cardMod.isSchengenOrigin && cardMod.isSchengenOrigin(dot));
+    if (editionId === 'maldives') return Boolean(cardMod.isMaldivesDestination && cardMod.isMaldivesDestination(dot));
+    if (editionId === 'adelaide') return Boolean(cardMod.isAdelaideDestination && cardMod.isAdelaideDestination(dot));
+    if (editionId === 'uk') return Boolean(cardMod.isUkDestination && cardMod.isUkDestination(dot));
+    if (editionId === 'us') return Boolean(cardMod.isUsDestination && cardMod.isUsDestination(dot));
+    if (editionId === 'au') return Boolean(cardMod.isAuDestination && cardMod.isAuDestination(dot));
+    if (editionId === 'hk_kaitak') return Boolean(cardMod.getHkHeritageEdition && cardMod.getHkHeritageEdition(dot) === 'kaitak');
+    if (editionId === 'hk_goodbye') return Boolean(cardMod.getHkHeritageEdition && cardMod.getHkHeritageEdition(dot) === 'goodbye');
+    if (editionId === 'hk_movebeyond') return Boolean(cardMod.getHkHeritageEdition && cardMod.getHkHeritageEdition(dot) === 'movebeyond');
+    return false;
+  }
+
+  function renderPassportBookModal() {
+    var grid = document.getElementById('passportBookGrid');
+    if (!grid) return;
+    var unlocked = loadUnlockedSpecials();
+    var isZh = state.lang === 'zh-Hant';
+    var allDots = Array.isArray(state.dots) ? state.dots : [];
+    updatePassportBookBadge();
+    grid.innerHTML = SPECIAL_EDITIONS.map(function (ed) {
+      var isOpen = unlocked.indexOf(ed.id) !== -1;
+      var hasSubmitted = allDots.some(function (d) { return dotMatchesSpecialEdition(d, ed.id); });
+      var title = isZh ? ed.zh : ed.en;
+      var clue = isZh ? ed.clueZh : ed.clueEn;
+      var statusLbl = isOpen
+        ? (t('passportBookUnlocked') || (isZh ? '已解鎖' : 'Unlocked'))
+        : (t('passportBookLocked') || (isZh ? '未發現' : 'Undiscovered'));
+      var footerHtml = '';
+      if (!isOpen) {
+        if (hasSubmitted) {
+          footerHtml = '<div class="passport-slot-meta">' + escapeHtml(t('passportBookInArchive') || (isZh ? '檔案庫已有故事 · 瀏覽即可解鎖' : 'In the archive · Explore to unlock')) + '</div>';
+        } else {
+          footerHtml = '<div class="passport-slot-meta is-empty">' + escapeHtml(t('passportBookNoneYet') || (isZh ? '尚待首位旅人解鎖' : 'No stories yet · Be the first')) + '</div>' +
+            '<button type="button" class="passport-slot-cta" data-pb-submit="1">' + escapeHtml(t('passportBookSubmitCta') || (isZh ? '分享故事' : 'Share a story')) + ' &rarr;</button>';
+        }
+      }
+      return '<div class="passport-slot' + (isOpen ? ' is-unlocked' : ' is-locked') + '">' +
+        '<div class="passport-slot-emblem" style="' + (isOpen ? ('border-color:' + ed.accent + ';color:' + ed.accent + ';') : '') + '">' +
+          escapeHtml(isOpen ? ed.code : '?') +
+        '</div>' +
+        '<div class="passport-slot-body">' +
+          '<div class="passport-slot-title">' + escapeHtml(isOpen ? title : statusLbl) + '</div>' +
+          '<div class="passport-slot-clue">' + escapeHtml(clue) + '</div>' +
+          footerHtml +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function openPassportBookModal() {
+    renderPassportBookModal();
+    var modal = document.getElementById('passportBookModal');
+    if (modal) modal.classList.remove('is-hidden');
+  }
+
+  function closePassportBookModal() {
+    var modal = document.getElementById('passportBookModal');
+    if (modal) modal.classList.add('is-hidden');
   }
 
   function renderPostSubmitCard(dot) {
@@ -2033,7 +2172,8 @@
 
   function openShareModal(dot) {
     state.modalDot = dot;
-    state.modalHkEdition = 'movebeyond';
+    state.modalHkEdition = 'special';
+    recordSpecialEditionsForDot(dot);
     if (state.modalVariantsByLayout) delete state.modalVariantsByLayout.passport;
     if (state.modalCardLayout === 'passport') {
       state.modalCardVariant = getDefaultVariant('passport', dot);
@@ -2638,7 +2778,8 @@
       state.isSubmitting = false;
       state.submittedDot = publicDot;
       state.postCardFormat = '9:16';
-      state.postHkEdition = 'movebeyond';
+      state.postHkEdition = 'special';
+      recordSpecialEditionsForDot(publicDot);
       if (state.postVariantsByLayout) delete state.postVariantsByLayout.passport;
       if (state.postCardLayout === 'passport') {
         state.postCardVariant = getDefaultVariant('passport', publicDot);
@@ -4011,6 +4152,30 @@
     attachTicketTilt(document.getElementById('postSubmitCanvas'), 5.5);
     attachTicketTilt(document.getElementById('shareModalPreview'), 5.5);
     initFooterAccordions();
+    updatePassportBookBadge();
+    var openPbBtn = document.getElementById('openPassportBookBtn');
+    if (openPbBtn) openPbBtn.addEventListener('click', openPassportBookModal);
+    var closePbBtn = document.getElementById('passportBookClose');
+    if (closePbBtn) closePbBtn.addEventListener('click', closePassportBookModal);
+    var pbModal = document.getElementById('passportBookModal');
+    if (pbModal) {
+      pbModal.addEventListener('click', function (e) {
+        if (e.target === pbModal) {
+          closePassportBookModal();
+          return;
+        }
+        var subBtn = e.target.closest('[data-pb-submit]');
+        if (subBtn) {
+          closePassportBookModal();
+          if (typeof setPageView === 'function') {
+            setPageView('submit', { scrollToTop: true });
+          } else {
+            var sec = document.getElementById('add-dot-section');
+            if (sec) sec.scrollIntoView({ behavior: 'smooth' });
+          }
+        }
+      });
+    }
     syncOtherReasonVisibility();
     applyLanguage();
     fetchDotsFromBackend();

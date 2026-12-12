@@ -175,7 +175,13 @@
             <button type="button" id="viewArchiveBtn" class="view-mode-btn" data-view="archive" data-i18n="viewArchive">Archive</button>
           </div>
         </div>
-        <span id="dotsCounter" class="dots-counter is-hidden"></span>
+        <div class="section-header-right">
+          <button type="button" id="openPassportBookBtn" class="passport-book-trigger" aria-haspopup="dialog">
+            <span data-i18n="passportBookBtn">Passport Book</span>
+            <span id="passportBookCount" class="passport-book-count">0/11</span>
+          </button>
+          <span id="dotsCounter" class="dots-counter is-hidden"></span>
+        </div>
       </div>
 
       <div id="mapVisualWrap">
@@ -731,6 +737,21 @@
         <p data-i18n="aboutPara3">Some Paper Still Travels gathers reader travel stories and keepsakes into a collective archive, paired with a time capsule held until December 2031.</p>
         <p class="about-modal-tagline" data-i18n="aboutTagline">Navigate the Moment</p>
       </div>
+    </div>
+  </div>
+
+  <!-- Special Editions Passport Book Modal -->
+  <div id="passportBookModal" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="passportBookTitle">
+    <div class="modal-panel modal-panel-editorial modal-panel-passport-book">
+      <div class="modal-header">
+        <div>
+          <p class="about-modal-eyebrow" id="passportBookProgress">0 / 11</p>
+          <h3 id="passportBookTitle" class="city-panel-title" data-i18n="passportBookTitle">Special Editions Passport Book</h3>
+        </div>
+        <button type="button" id="passportBookClose" class="reader-icon-btn reader-icon-close" aria-label="Close" title="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>
+      <p class="passport-book-intro" data-i18n="passportBookIntro">Discover hidden passport stamps and heritage aircraft editions by reading or sharing stories from selected places and milestone years.</p>
+      <div id="passportBookGrid" class="passport-book-grid"></div>
     </div>
   </div>
 

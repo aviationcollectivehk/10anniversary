@@ -400,10 +400,8 @@
     return destRaw.indexOf('australia') !== -1 || destRaw.indexOf('澳洲') !== -1;
   }
 
-  function isHkMilestoneYear(dot) {
+  function isHongKongDestination(dot) {
     if (!dot) return false;
-    var yr = parseInt(dot.year, 10);
-    if (!yr || yr < 1946 || ((yr - 1946) % 5 !== 0)) return false;
     var code = String(dot.destinationCode || '').trim().toUpperCase();
     if (code === 'HKG') return true;
     var citiesMod = global.ACHK_CITIES;
@@ -411,6 +409,20 @@
     if (cityObj && String(cityObj.code || '').toUpperCase() === 'HKG') return true;
     var destRaw = String(dot.destination || '').toLowerCase();
     return destRaw.indexOf('hong kong') !== -1 || destRaw.indexOf('香港') !== -1;
+  }
+
+  function getHkHeritageEdition(dot) {
+    if (!isHongKongDestination(dot)) return '';
+    var yr = parseInt(dot.year, 10);
+    if (!yr) return '';
+    if (yr === 1998) return 'kaitak';
+    if (yr === 2016) return 'goodbye';
+    if (yr >= 1946 && ((yr - 1946) % 5 === 0)) return 'movebeyond';
+    return '';
+  }
+
+  function isHkMilestoneYear(dot) {
+    return Boolean(getHkHeritageEdition(dot));
   }
 
 
@@ -1150,7 +1162,7 @@
     ctx.restore();
   }
 
-  function drawCitySilhouette(ctx, x, y, w, h, code, color, cutColor, yearStr, showBetsy) {
+  function drawCitySilhouette(ctx, x, y, w, h, code, color, cutColor, yearStr, hkHeritageMode) {
     var key = getCitySilhouetteKey(code);
     ctx.save();
     ctx.beginPath();
@@ -1237,14 +1249,98 @@
       /* Harbourfront mid-rise */
       ctx.fillRect(54, -68, 22, 68);
 
-      /* Easter egg: Betsy (VR-HDB, Douglas DC-3) over Hong Kong on every 5-year milestone since 1946 (1946, 1951 ... 2016, 2021, 2026) */
+      /* Hong Kong Heritage Aviation Trilogy:
+         - 1998 ('kaitak'): Checkerboard Hill + 747 banking on iconic Runway 13 IGS approach
+         - 2016 ('goodbye'): Boeing 747-400 Queen of the Skies farewell low-pass over Victoria Harbour
+         - Other 5-year milestones since 1946 ('movebeyond'): Betsy (VR-HDB, Douglas DC-3) */
       var hkYr = parseInt(yearStr, 10);
-      if (showBetsy !== false && hkYr >= 1946 && (hkYr - 1946) % 5 === 0) {
+      var hkMode = (typeof hkHeritageMode === 'string')
+        ? hkHeritageMode
+        : (hkYr === 1998 ? 'kaitak' : (hkYr === 2016 ? 'goodbye' : (hkYr >= 1946 && (hkYr - 1946) % 5 === 0 ? 'movebeyond' : '')));
+
+      if (hkMode === 'kaitak') {
+        /* Checkerboard Hill on far right hillside + banking 747 on Runway 13 approach */
+        ctx.save();
+        ctx.translate(182, -74);
+        ctx.rotate(-0.14);
+        ctx.fillStyle = color;
+        ctx.globalAlpha = 0.72;
+        ctx.fillRect(-26, -18, 52, 30);
+        ctx.fillStyle = cutColor || 'rgba(255,255,255,0.75)';
+        for (var cr = 0; cr < 3; cr++) {
+          for (var cc = 0; cc < 5; cc++) {
+            if ((cr + cc) % 2 === 0) {
+              ctx.fillRect(-24 + cc * 9.6, -16 + cr * 9, 9.6, 9);
+            }
+          }
+        }
+        ctx.restore();
+        /* Iconic Runway 13 right-turn banking Boeing 747 silhouette */
+        ctx.save();
+        ctx.translate(122, -138);
+        ctx.rotate(0.24);
+        ctx.scale(0.84, 0.84);
+        ctx.beginPath();
+        ctx.moveTo(-74, 4);
+        ctx.quadraticCurveTo(-68, -6, -50, -10);
+        /* 747 upper-deck hump */
+        ctx.quadraticCurveTo(-34, -20, -10, -17);
+        ctx.lineTo(44, -10);
+        ctx.lineTo(66, -42);
+        ctx.lineTo(78, -42);
+        ctx.lineTo(64, -6);
+        ctx.lineTo(72, 2);
+        ctx.quadraticCurveTo(22, 10, -34, 10);
+        ctx.quadraticCurveTo(-62, 10, -74, 4);
+        ctx.closePath();
+        ctx.fill();
+        /* Steeply banked swept wings + 4 engines */
+        ctx.beginPath(); ctx.moveTo(-18, 6); ctx.lineTo(30, 34); ctx.lineTo(42, 30); ctx.lineTo(8, 4); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(-12, -2); ctx.lineTo(24, -26); ctx.lineTo(34, -24); ctx.lineTo(6, -2); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(-2, 16, 8, 4, 0.2, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(16, 25, 7, 3.6, 0.2, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      } else if (hkMode === 'goodbye') {
+        /* 2016 Goodbye: Boeing 747-400 Queen of the Skies low-pass over Victoria Harbour */
+        ctx.save();
+        ctx.translate(132, -138);
+        ctx.rotate(0.05);
+        ctx.scale(0.92, 0.92);
+        /* Unmistakable Boeing 747-400 profile (facing left, classic upper-deck hump + tall swept tail) */
+        ctx.beginPath();
+        ctx.moveTo(-78, 4);
+        ctx.quadraticCurveTo(-72, -6, -54, -9);
+        /* Iconic 747 upper-deck hump */
+        ctx.quadraticCurveTo(-38, -21, -12, -18);
+        ctx.lineTo(46, -11);
+        ctx.lineTo(68, -44);
+        ctx.lineTo(80, -44);
+        ctx.lineTo(66, -7);
+        ctx.lineTo(75, 1);
+        ctx.quadraticCurveTo(24, 9, -36, 9);
+        ctx.quadraticCurveTo(-66, 9, -78, 4);
+        ctx.closePath();
+        ctx.fill();
+        /* Swept low wing with 747-400 winglet + twin visible underwing engines */
+        ctx.beginPath(); ctx.moveTo(-22, 6); ctx.lineTo(26, 22); ctx.lineTo(34, 14); ctx.lineTo(38, 15); ctx.lineTo(30, 26); ctx.lineTo(-4, 7); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(-10, 14, 9, 4.4, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(10, 18, 8, 4, 0, 0, Math.PI * 2); ctx.fill();
+        /* Upper-deck & main-deck window dots + subtle 747 mark */
+        ctx.fillStyle = cutColor || 'rgba(255,255,255,0.65)';
+        for (var u7 = 0; u7 < 5; u7++) {
+          ctx.fillRect(-46 + u7 * 6, -14, 3.2, 2.6);
+        }
+        for (var m7 = 0; m7 < 9; m7++) {
+          ctx.fillRect(-52 + m7 * 8, -4, 3.4, 2.6);
+        }
+        ctx.fillStyle = color;
+        ctx.restore();
+      } else if (hkMode === 'movebeyond') {
+        /* 5-year milestones since 1946: Betsy (VR-HDB, Douglas DC-3) over Hong Kong */
         ctx.save();
         ctx.translate(128, -138);
         ctx.rotate(0.05);
         ctx.scale(0.92, 0.92);
-        /* Classic Douglas DC-3 fuselage & broad rounded vertical tail fin (facing left, matching iconic photo) */
         ctx.beginPath();
         ctx.moveTo(-64, 3);
         ctx.quadraticCurveTo(-65, -4, -55, -7);
@@ -1259,14 +1355,11 @@
         ctx.quadraticCurveTo(-52, 8, -64, 3);
         ctx.closePath();
         ctx.fill();
-        /* Radial piston engine cowling + tucked main wheel + swept wing + tailwheel */
         ctx.fillRect(-44, 4, 16, 9);
         ctx.beginPath(); ctx.arc(-32, 14, 3.8, 0, Math.PI * 2); ctx.fill();
         ctx.beginPath(); ctx.moveTo(-28, 7); ctx.lineTo(14, 13); ctx.lineTo(22, 9); ctx.lineTo(-10, 4); ctx.closePath(); ctx.fill();
         ctx.beginPath(); ctx.arc(54, 7, 2.2, 0, Math.PI * 2); ctx.fill();
-        /* Spinning propeller disc blur */
         ctx.save(); ctx.globalAlpha = 0.55; ctx.fillRect(-47, -7, 2.2, 26); ctx.restore();
-        /* Cockpit windshield + square DC-3 cabin windows + subtle VR-HDB registration cutout */
         ctx.fillStyle = cutColor || 'rgba(255,255,255,0.65)';
         ctx.beginPath(); ctx.moveTo(-53, -6); ctx.lineTo(-46, -12); ctx.lineTo(-42, -12); ctx.lineTo(-42, -6); ctx.closePath(); ctx.fill();
         for (var dw = 0; dw < 7; dw++) {
@@ -2860,7 +2953,7 @@
     ctx.fillStyle = skyGrad;
     ctx.fillRect(cardX + 1, skyTopY, cardW - 2, skyH);
 
-    drawCitySilhouette(ctx, cardX + 1, skyTopY, cardW - 2, skyH, info.destCode, theme.silhouette, theme.silhouetteCut, info.yearStr, info.showBetsy);
+    drawCitySilhouette(ctx, cardX + 1, skyTopY, cardW - 2, skyH, info.destCode, theme.silhouette, theme.silhouetteCut, info.yearStr, info.hkHeritageMode);
 
     ctx.strokeStyle = theme.divider;
     ctx.lineWidth = 1.2;
@@ -3017,7 +3110,7 @@
     skyGrad.addColorStop(1, theme.skyBot);
     ctx.fillStyle = skyGrad;
     ctx.fillRect(cardX, routeBandY, cardW, routeBandH);
-    drawCitySilhouette(ctx, cardX, routeBandY, cardW, routeBandH, info.destCode, theme.silhouette, theme.silhouetteCut, info.yearStr, info.showBetsy);
+    drawCitySilhouette(ctx, cardX, routeBandY, cardW, routeBandH, info.destCode, theme.silhouette, theme.silhouetteCut, info.yearStr, info.hkHeritageMode);
     ctx.restore();
 
     var codeY = routeBandY + (isStory ? 120 : 94);
@@ -3362,7 +3455,7 @@
     ctx.fillStyle = artGrad;
     ctx.fillRect(artX, artY, artW, artH);
 
-    drawCitySilhouette(ctx, artX, artY, artW, artH, info.destCode, theme.silhouette, theme.silhouetteCut, info.yearStr, info.showBetsy);
+    drawCitySilhouette(ctx, artX, artY, artW, artH, info.destCode, theme.silhouette, theme.silhouetteCut, info.yearStr, info.hkHeritageMode);
 
     var useLightLogo = theme.isDarkCard;
     var logoImg = useLightLogo ? (assets.logoWhite || assets.logoColoured) : assets.logoColoured;
@@ -3536,7 +3629,7 @@
     ctx.strokeRect(cardX + innerPad, iataBoxY, contentW, iataBoxH);
     ctx.beginPath(); ctx.rect(cardX + innerPad, iataBoxY, contentW, iataBoxH); ctx.clip();
 
-    drawCitySilhouette(ctx, cardX + innerPad, iataBoxY + 20, contentW, iataBoxH - 20, info.destCode, theme.silhouette, theme.passBg, info.yearStr, info.showBetsy);
+    drawCitySilhouette(ctx, cardX + innerPad, iataBoxY + 20, contentW, iataBoxH - 20, info.destCode, theme.silhouette, theme.passBg, info.yearStr, info.hkHeritageMode);
 
     ctx.textAlign = 'left';
     ctx.fillStyle = theme.mutedInk;
@@ -3680,7 +3773,7 @@
     var heroTop = curY + (isStory ? 84 : 68);
     var heroH = isStory ? 270 : 210;
 
-    drawCitySilhouette(ctx, cardX + 22, heroTop, cardW - 44, heroH, info.destCode, theme.silhouette, theme.silhouetteCut, info.yearStr, info.showBetsy);
+    drawCitySilhouette(ctx, cardX + 22, heroTop, cardW - 44, heroH, info.destCode, theme.silhouette, theme.silhouetteCut, info.yearStr, info.hkHeritageMode);
 
     if ((stampVariant === 'schengen' && info.schengenCode) || (stampVariant === 'schengen_exit' && info.schengenOriginCode)) {
       /* Authentic Two-Tone Schengen Area Entry (sharp corners, -> in) or Exit (rounded corners, <- out) Stamp */
@@ -4403,7 +4496,7 @@
     ctx.fillStyle = skyGrad;
     ctx.fillRect(cardX, topY, cardW, artH);
 
-    drawCitySilhouette(ctx, cardX + 24, topY + 60, cardW - 48, artH - 60, info.destCode, theme.silhouette, theme.silhouetteCut, info.yearStr, info.showBetsy);
+    drawCitySilhouette(ctx, cardX + 24, topY + 60, cardW - 48, artH - 60, info.destCode, theme.silhouette, theme.silhouetteCut, info.yearStr, info.hkHeritageMode);
 
     ctx.textAlign = 'left';
     ctx.fillStyle = theme.skyCityInk;
@@ -4686,7 +4779,7 @@
         isUk: isUkDestination(dot),
         isUs: isUsDestination(dot),
         isAu: isAuDestination(dot),
-        showBetsy: isHkMilestoneYear(dot) && opts.hkEdition !== 'normal',
+        hkHeritageMode: (opts.hkEdition === 'normal') ? '' : getHkHeritageEdition(dot),
         monthStr: dot.month ? String(dot.month).padStart(2, '0') : '',
         originCode: originCode,
         originCity: originCity,
@@ -4925,6 +5018,7 @@
     isUkDestination: isUkDestination,
     isUsDestination: isUsDestination,
     isAuDestination: isAuDestination,
+    getHkHeritageEdition: getHkHeritageEdition,
     isHkMilestoneYear: isHkMilestoneYear,
     DEFAULT_VARIANTS: DEFAULT_VARIANTS,
     THEMES: THEMES,
