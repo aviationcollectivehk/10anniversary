@@ -8020,3 +8020,35 @@ body.is-reader-open {
   white-space: pre-line !important;
   text-wrap: balance;
 }
+
+/* Icon-only Filter & sort button matching search bar height */
+.archive-filter-btn.archive-filter-icon-btn {
+  min-width: 42px !important;
+  height: 42px !important;
+  padding: 0 11px !important;
+  justify-content: center !important;
+  gap: 5px !important;
+}
+
+/* Equal-width Hero CTA buttons (Leave a boarding pass / Enter the archive) */
+.hero-actions {
+  display: inline-grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+  max-width: 100% !important;
+  align-items: stretch !important;
+}
+.hero-actions .btn-primary,
+.hero-actions .btn-secondary {
+  width: 100% !important;
+  justify-content: center !important;
+  text-align: center !important;
+  white-space: nowrap !important;
+}
+@media (max-width: 520px) {
+  .hero-actions {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    width: 100% !important;
+  }
+}

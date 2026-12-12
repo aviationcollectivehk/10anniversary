@@ -311,6 +311,11 @@
       var val = t('customiserFormatLabel');
       if (typeof val === 'string') el.setAttribute('aria-label', val);
     });
+    var filterToggleBtn = document.getElementById('archiveFilterToggle');
+    if (filterToggleBtn && typeof t('filterSortBtn') === 'string') {
+      filterToggleBtn.setAttribute('aria-label', t('filterSortBtn'));
+      filterToggleBtn.setAttribute('title', t('filterSortBtn'));
+    }
     var shareCloseBtn = document.getElementById('shareModalClose');
     if (shareCloseBtn) {
       shareCloseBtn.setAttribute('aria-label', t('closePanel'));

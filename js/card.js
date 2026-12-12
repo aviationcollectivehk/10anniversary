@@ -3267,28 +3267,97 @@
 
     drawCitySilhouette(ctx, cardX + 22, heroTop, cardW - 44, heroH, info.destCode, theme.silhouette, theme.silhouetteCut);
 
-    /* Tilted Ink Entry Stamp on top-right (respects origin blank vs provided!) */
+    /* Tilted Ink Entry Stamp on top-right with varied authentic passport stamp shapes (seeded per story) */
     ctx.save();
-    var stampCx = cardX + cardW - innerPad - 98;
+    var stampSeedStr = String(info.destCode || info.destCity || '') + '|' + String(info.yearStr || '') + '|' + String(info.storyText || '').slice(0, 16);
+    var stampHash = 0;
+    for (var sh = 0; sh < stampSeedStr.length; sh++) {
+      stampHash = ((stampHash << 5) - stampHash + stampSeedStr.charCodeAt(sh)) | 0;
+    }
+    var stampShape = Math.abs(stampHash) % 6; // 0: rounded rect, 1: circle, 2: oval, 3: chamfered octagon, 4: elongated hexagon, 5: square
+    var stampTilts = [-0.15, -0.09, 0.08, -0.12, 0.06];
+    var stampAngle = stampTilts[Math.abs(stampHash >> 3) % stampTilts.length];
+    var stampCx = cardX + cardW - innerPad - 96;
     var stampCy = heroTop + (isStory ? 102 : 84);
     ctx.translate(stampCx, stampCy);
-    ctx.rotate(-0.14);
+    ctx.rotate(stampAngle);
     ctx.strokeStyle = theme.stampRed;
-    ctx.lineWidth = 3.2;
-    drawRoundedRectPath(ctx, -98, -54, 196, 108, 16); ctx.stroke();
-    ctx.lineWidth = 1.2;
-    drawRoundedRectPath(ctx, -90, -46, 180, 92, 11); ctx.stroke();
+
+    function strokeChamfer(hw, hh, cut) {
+      ctx.beginPath();
+      ctx.moveTo(-hw + cut, -hh);
+      ctx.lineTo(hw - cut, -hh);
+      ctx.lineTo(hw, -hh + cut);
+      ctx.lineTo(hw, hh - cut);
+      ctx.lineTo(hw - cut, hh);
+      ctx.lineTo(-hw + cut, hh);
+      ctx.lineTo(-hw, hh - cut);
+      ctx.lineTo(-hw, -hh + cut);
+      ctx.closePath();
+      ctx.stroke();
+    }
+    function strokeHex(hw, hh, tip) {
+      ctx.beginPath();
+      ctx.moveTo(-hw + tip, -hh);
+      ctx.lineTo(hw - tip, -hh);
+      ctx.lineTo(hw, 0);
+      ctx.lineTo(hw - tip, hh);
+      ctx.lineTo(-hw + tip, hh);
+      ctx.lineTo(-hw, 0);
+      ctx.closePath();
+      ctx.stroke();
+    }
+
+    if (stampShape === 1) {
+      // Circular immigration seal
+      ctx.lineWidth = 3.2;
+      ctx.beginPath(); ctx.arc(0, 0, 68, 0, Math.PI * 2); ctx.stroke();
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(0, 0, 60, 0, Math.PI * 2); ctx.stroke();
+    } else if (stampShape === 2) {
+      // Oval entry stamp
+      ctx.lineWidth = 3.2;
+      ctx.beginPath(); ctx.ellipse(0, 0, 102, 58, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.ellipse(0, 0, 94, 50, 0, 0, Math.PI * 2); ctx.stroke();
+    } else if (stampShape === 3) {
+      // Chamfered octagon stamp
+      ctx.lineWidth = 3.2;
+      strokeChamfer(98, 54, 18);
+      ctx.lineWidth = 1.2;
+      strokeChamfer(90, 46, 14);
+    } else if (stampShape === 4) {
+      // Elongated hexagon stamp
+      ctx.lineWidth = 3.2;
+      strokeHex(104, 54, 24);
+      ctx.lineWidth = 1.2;
+      strokeHex(95, 46, 20);
+    } else if (stampShape === 5) {
+      // Square immigration stamp
+      ctx.lineWidth = 3.2;
+      drawRoundedRectPath(ctx, -66, -66, 132, 132, 5); ctx.stroke();
+      ctx.lineWidth = 1.2;
+      drawRoundedRectPath(ctx, -58, -58, 116, 116, 3); ctx.stroke();
+    } else {
+      // Classic rounded-rectangle Schengen-style stamp
+      ctx.lineWidth = 3.2;
+      drawRoundedRectPath(ctx, -98, -54, 196, 108, 16); ctx.stroke();
+      ctx.lineWidth = 1.2;
+      drawRoundedRectPath(ctx, -90, -46, 180, 92, 11); ctx.stroke();
+    }
+
     ctx.fillStyle = theme.stampRed;
     ctx.textAlign = 'center';
-    ctx.font = '700 15px ' + fontSans;
-    ctx.fillText(lang === 'zh-Hant' ? '出境印記' : 'IMMIGRATION', 0, -20);
-    ctx.font = '800 30px ' + fontDisplay;
-    ctx.fillText((info.destCode || (info.destCity || '').slice(0, 6).toUpperCase()) + ' · ' + info.yearStr, 0, 14);
-    ctx.font = '700 13px ' + fontSans;
+    var isCircleStamp = (stampShape === 1 || stampShape === 5);
+    ctx.font = '700 ' + (isCircleStamp ? '13px ' : '15px ') + fontSans;
+    ctx.fillText(lang === 'zh-Hant' ? '出境印記' : 'IMMIGRATION', 0, isCircleStamp ? -24 : -20);
+    ctx.font = '800 ' + (isCircleStamp ? '24px ' : '30px ') + fontDisplay;
+    ctx.fillText((info.destCode || (info.destCity || '').slice(0, 6).toUpperCase()) + ' · ' + info.yearStr, 0, isCircleStamp ? 9 : 14);
+    ctx.font = '700 ' + (isCircleStamp ? '10.5px ' : '13px ') + fontSans;
     var stampSub = (info.hasRoute && info.distKm > 0)
-      ? ((info.originCode || info.originCity) + ' → ' + (info.destCode || info.destCity) + ' · ' + formatKm(info.distKm) + ' KM')
-      : (info.hasRoute ? ((info.originCode || info.originCity) + ' → ' + (info.destCode || info.destCity)) : 'AVIATION COLLECTIVE HK');
-    ctx.fillText(stampSub, 0, 36);
+      ? ((info.originCode || info.originCity) + ' → ' + (info.destCode || info.destCity) + (isCircleStamp ? '' : (' · ' + formatKm(info.distKm) + ' KM')))
+      : (info.hasRoute ? ((info.originCode || info.originCity) + ' → ' + (info.destCode || info.destCity)) : (isCircleStamp ? 'ACHK · 10' : 'AVIATION COLLECTIVE HK'));
+    ctx.fillText(stampSub, 0, isCircleStamp ? 30 : 36);
     ctx.restore();
 
     ctx.textAlign = 'left';
