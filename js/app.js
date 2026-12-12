@@ -1877,7 +1877,7 @@
 
   var VARIANT_LABELS = {
     boarding: { archival: 'variantBoardingArchival', wallet: 'variantBoardingWallet' },
-    passport: { stamp: 'variantPassportStamp', sticker: 'variantPassportSticker', schengen: 'variantPassportSchengen', schengen_exit: 'variantPassportSchengenExit', maldives: 'variantPassportMaldives' },
+    passport: { stamp: 'variantPassportStamp', sticker: 'variantPassportSticker', schengen: 'variantPassportSchengen', schengen_exit: 'variantPassportSchengenExit', maldives: 'variantPassportMaldives', adelaide: 'variantPassportAdelaide' },
     postcard: { vintage: 'variantPostcardVintage', minimal: 'variantPostcardMinimal' },
     luggage: { minimal: 'variantLuggageMinimal', airport: 'variantLuggageAirport' }
   };
@@ -1886,6 +1886,7 @@
     if (layout === 'passport' && dot && cardMod) {
       if (cardMod.isSchengenDestination && cardMod.isSchengenDestination(dot)) return 'schengen';
       if (cardMod.isMaldivesDestination && cardMod.isMaldivesDestination(dot)) return 'maldives';
+      if (cardMod.isAdelaideDestination && cardMod.isAdelaideDestination(dot)) return 'adelaide';
       if (cardMod.isSchengenOrigin && cardMod.isSchengenOrigin(dot)) return 'schengen_exit';
     }
     var defs = (cardMod && cardMod.DEFAULT_VARIANTS) || { boarding: 'wallet', passport: 'stamp', postcard: 'vintage', luggage: 'minimal' };
@@ -1903,16 +1904,18 @@
     var isSchengen = Boolean(cardMod && cardMod.isSchengenDestination && activeDot && cardMod.isSchengenDestination(activeDot));
     var isSchengenExit = Boolean(cardMod && cardMod.isSchengenOrigin && activeDot && cardMod.isSchengenOrigin(activeDot));
     var isMaldives = Boolean(cardMod && cardMod.isMaldivesDestination && activeDot && cardMod.isMaldivesDestination(activeDot));
+    var isAdelaide = Boolean(cardMod && cardMod.isAdelaideDestination && activeDot && cardMod.isAdelaideDestination(activeDot));
     var rawVariants = (cardMod && cardMod.LAYOUT_VARIANTS && cardMod.LAYOUT_VARIANTS[lay]) || [getDefaultVariant(lay, activeDot)];
     var variants = rawVariants.filter(function (v) {
       if (lay === 'passport' && v === 'sticker') return isJapan;
       if (lay === 'passport' && v === 'schengen') return isSchengen;
       if (lay === 'passport' && v === 'schengen_exit') return isSchengenExit;
       if (lay === 'passport' && v === 'maldives') return isMaldives;
+      if (lay === 'passport' && v === 'adelaide') return isAdelaide;
       return true;
     });
     if (lay === 'passport') {
-      var pref = isSchengen ? 'schengen' : (isMaldives ? 'maldives' : (isSchengenExit ? 'schengen_exit' : ''));
+      var pref = isSchengen ? 'schengen' : (isMaldives ? 'maldives' : (isAdelaide ? 'adelaide' : (isSchengenExit ? 'schengen_exit' : '')));
       if (pref && variants.indexOf(pref) > 0) {
         variants = [pref].concat(variants.filter(function (v) { return v !== pref; }));
       }
@@ -1928,6 +1931,7 @@
     var japanTag = t('japanExclusiveTag') || (state.lang === 'zh-Hant' ? '日本限定' : 'JAPAN EXCLUSIVE');
     var schengenTag = t('schengenExclusiveTag') || (state.lang === 'zh-Hant' ? '神根限定' : 'SCHENGEN EXCLUSIVE');
     var maldivesTag = t('maldivesExclusiveTag') || (state.lang === 'zh-Hant' ? '馬爾代夫限定' : 'MALDIVES EXCLUSIVE');
+    var adelaideTag = t('adelaideExclusiveTag') || (state.lang === 'zh-Hant' ? '阿德萊德限定' : 'ADL EXCLUSIVE');
     row.innerHTML = variants.map(function (v) {
       var lbl = labelMap[v] ? t(labelMap[v]) : v;
       var badge = '';
@@ -1937,6 +1941,8 @@
         badge = ' <span class="variant-excl-badge">' + escapeHtml(schengenTag) + '</span>';
       } else if (lay === 'passport' && v === 'maldives') {
         badge = ' <span class="variant-excl-badge">' + escapeHtml(maldivesTag) + '</span>';
+      } else if (lay === 'passport' && v === 'adelaide') {
+        badge = ' <span class="variant-excl-badge">' + escapeHtml(adelaideTag) + '</span>';
       }
       return '<button type="button" class="variant-seg-btn' + (cur === v ? ' is-active' : '') + '" ' + attr + '="' + escapeHtml(v) + '"><span class="variant-seg-lbl">' + escapeHtml(lbl) + '</span>' + badge + '</button>';
     }).join('');

@@ -20,7 +20,7 @@
   var LAYOUTS = ['boarding', 'passport', 'postcard', 'luggage'];
   var LAYOUT_VARIANTS = {
     boarding: ['wallet', 'archival'],
-    passport: ['stamp', 'sticker', 'schengen', 'schengen_exit', 'maldives'],
+    passport: ['stamp', 'sticker', 'schengen', 'schengen_exit', 'maldives', 'adelaide'],
     postcard: ['vintage', 'minimal'],
     luggage: ['minimal', 'airport']
   };
@@ -328,6 +328,17 @@
       try { destRaw = destRaw.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); } catch (e) {}
     }
     return destRaw.indexOf('maldives') !== -1 || destRaw.indexOf('male') === 0 || destRaw.indexOf('馬爾代夫') !== -1 || destRaw.indexOf('馬累') !== -1;
+  }
+
+  function isAdelaideDestination(dot) {
+    if (!dot) return false;
+    var code = String(dot.destinationCode || '').trim().toUpperCase();
+    if (code === 'ADL' || code === 'YPPF') return true;
+    var citiesMod = global.ACHK_CITIES;
+    var cityObj = citiesMod && citiesMod.findCity ? citiesMod.findCity(dot.destinationCode || dot.destination) : null;
+    if (cityObj && String(cityObj.code || '').toUpperCase() === 'ADL') return true;
+    var destRaw = String(dot.destination || '').toLowerCase();
+    return destRaw.indexOf('adelaide') !== -1 || destRaw.indexOf('parafield') !== -1 || destRaw.indexOf('阿德萊德') !== -1;
   }
 
 
@@ -928,7 +939,7 @@
       CAI: 'cairo', CPT: 'capetown', RAK: 'marrakech',
       /* Oceania & Pacific (9) */
       SYD: 'sydney', MEL: 'melbourne', BNE: 'brisbane',
-      OOL: 'goldcoast', PER: 'perth',
+      OOL: 'goldcoast', PER: 'perth', ADL: 'adelaide',
       AKL: 'auckland', ZQN: 'queenstown', CHC: 'christchurch',
       NAN: 'nadi', PPT: 'papeete',
       /* UK & Europe (25) */
@@ -2304,10 +2315,127 @@
       ctx.lineWidth = 1.4;
       [34, 54, 74].forEach(function (bx) { ctx.beginPath(); ctx.moveTo(144, -120); ctx.lineTo(bx, -22); ctx.stroke(); });
       _silWater(ctx, -4, cutColor);
+    } else if (key === 'adelaide') {
+      /* Adelaide (FTA / Parafield): Cadet training aircraft climbing over Adelaide Hills & Parafield runway/tower */
+      _silHills(ctx, [[-250, -18], [-160, -48], [-40, -34], [90, -56], [190, -44], [250, -18]], 0.28);
+      /* Parafield runway horizon + small control tower silhouette on far left */
+      ctx.fillRect(-236, -6, 472, 4);
+      ctx.save(); ctx.globalAlpha = 0.62;
+      ctx.fillRect(-194, -46, 12, 40);
+      ctx.beginPath(); ctx.moveTo(-204, -46); ctx.lineTo(-200, -60); ctx.lineTo(-176, -60); ctx.lineTo(-172, -46); ctx.closePath(); ctx.fill();
+      ctx.fillRect(-189, -70, 2, 10);
+      ctx.restore();
+      /* Low-wing single-engine cadet trainer aircraft (DA40 / Grob style) climbing toward upper-right */
+      ctx.save();
+      ctx.translate(18, -96);
+      ctx.rotate(-0.22);
+      /* Fuselage & tail fin */
+      ctx.beginPath();
+      ctx.moveTo(92, -4);
+      ctx.quadraticCurveTo(64, -14, 24, -14);
+      /* Bubble canopy dome */
+      ctx.quadraticCurveTo(4, -30, -24, -16);
+      ctx.lineTo(-78, -8);
+      /* Vertical tail fin + T-tail horizontal stabilizer */
+      ctx.lineTo(-96, -42);
+      ctx.lineTo(-108, -42);
+      ctx.lineTo(-102, -40);
+      ctx.lineTo(-84, -42);
+      ctx.lineTo(-100, -38);
+      ctx.lineTo(-94, -4);
+      ctx.quadraticCurveTo(-56, 4, -8, 10);
+      ctx.quadraticCurveTo(46, 12, 92, 4);
+      ctx.closePath();
+      ctx.fill();
+      /* Canopy glass cutout */
+      ctx.fillStyle = cutColor;
+      ctx.beginPath();
+      ctx.moveTo(22, -12);
+      ctx.quadraticCurveTo(2, -25, -20, -13);
+      ctx.lineTo(22, -12);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = color;
+      /* Swept trainer wing + landing gear wheel fairing */
+      ctx.beginPath();
+      ctx.moveTo(20, 6);
+      ctx.lineTo(-22, 26);
+      ctx.lineTo(-34, 24);
+      ctx.lineTo(-4, 6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath(); ctx.ellipse(8, 18, 9, 4, 0, 0, Math.PI * 2); ctx.fill();
+      /* Spinning propeller blur disc at nose */
+      ctx.save();
+      ctx.globalAlpha = 0.55;
+      ctx.fillRect(94, -26, 3.5, 52);
+      ctx.restore();
+      /* Subtle climb contrail / flight path arc behind tail */
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.globalAlpha = 0.42;
+      ctx.lineWidth = 2.2;
+      ctx.setLineDash([7, 7]);
+      ctx.beginPath();
+      ctx.moveTo(-110, 4);
+      ctx.quadraticCurveTo(-165, 22, -215, 42);
+      ctx.stroke();
+      ctx.restore();
+      ctx.restore();
     } else {
-      /* Subtle aircraft window horizon fallback for unmapped minor airports */
-      ctx.beginPath(); ctx.ellipse(0, -68, 56, 72, 0, 0, Math.PI * 2); ctx.lineWidth = 3.5; ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(-48, -48); ctx.quadraticCurveTo(0, -62, 48, -48); ctx.lineWidth = 2; ctx.stroke();
+      /* Oval aircraft cabin window fallback for cities without a custom skyline */
+      ctx.save();
+      var wy = -88;
+      /* Outer cabin window housing (rounded oval bezel) */
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 5.5;
+      ctx.beginPath();
+      ctx.ellipse(0, wy, 64, 80, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      /* Inner recessed glass rim */
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.ellipse(0, wy, 52, 68, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      /* Clip inside the oval glass */
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(0, wy, 50, 66, 0, 0, Math.PI * 2);
+      ctx.clip();
+      /* Subtle pulled-down top window shade */
+      ctx.save();
+      ctx.globalAlpha = 0.24;
+      ctx.fillRect(-54, wy - 68, 108, 22);
+      ctx.restore();
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-50, wy - 46);
+      ctx.lineTo(50, wy - 46);
+      ctx.stroke();
+      /* High-altitude horizon + soft cloud deck at bottom */
+      ctx.save();
+      ctx.globalAlpha = 0.34;
+      ctx.beginPath();
+      ctx.moveTo(-54, wy + 22);
+      ctx.quadraticCurveTo(-24, wy + 12, 0, wy + 20);
+      ctx.quadraticCurveTo(24, wy + 10, 54, wy + 18);
+      ctx.lineTo(54, wy + 70);
+      ctx.lineTo(-54, wy + 70);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+      /* Swept aircraft wing & upturned winglet glimpsed through the window */
+      ctx.beginPath();
+      ctx.moveTo(-54, wy + 34);
+      ctx.lineTo(18, wy + 4);
+      ctx.lineTo(28, wy - 12);
+      ctx.lineTo(34, wy - 11);
+      ctx.lineTo(24, wy + 10);
+      ctx.lineTo(-54, wy + 52);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+      ctx.restore();
     }
     ctx.restore();
   }
@@ -3414,7 +3542,11 @@
       var pbX = hx - 82, pbY = -hy + 12, pbW = 68, pbH = 26;
       ctx.lineWidth = 2.0;
       ctx.strokeRect(pbX, pbY, pbW, pbH);
-      drawPlaneGlyph(ctx, pbX + pbW * 0.5, pbY + pbH * 0.5, 11, isExitStamp ? Math.PI : 0, outerInk);
+      ctx.save();
+      ctx.translate(pbX + pbW * 0.5, pbY + pbH * 0.5);
+      if (isExitStamp) ctx.rotate(Math.PI);
+      drawPlaneGlyph(ctx, 0, 0, 15, outerInk);
+      ctx.restore();
 
       // Centre: Classic red-ink Schengen date stamp
       var yrShort = String(info.yearStr || '2026').slice(-2);
@@ -3647,6 +3779,100 @@
       ctx.restore();
       ctx.restore();
 
+      ctx.restore();
+    } else if (stampVariant === 'adelaide' && info.isAdelaide) {
+      /* Adelaide Exclusive (FTA / Parafield Cadet Flight Log & Wings Stamp) */
+      ctx.save();
+      var acx = cardX + cardW - innerPad - 104;
+      var acy = heroTop + (isStory ? 104 : 86);
+      ctx.translate(acx, acy);
+      ctx.rotate(-0.08);
+
+      var navyInk = theme.isDarkCard ? 'rgba(148, 206, 248, 0.92)' : 'rgba(18, 62, 108, 0.88)';
+      var redInkAdl = theme.isDarkCard ? 'rgba(244, 122, 112, 0.94)' : 'rgba(194, 52, 44, 0.90)';
+
+      // Outer crisp ring + inner thin ring
+      ctx.strokeStyle = navyInk;
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.arc(0, 0, 82, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.arc(0, 0, 72, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Small side stars/dots flanking the centre band
+      ctx.fillStyle = navyInk;
+      [-62, 62].forEach(function (dx) {
+        ctx.beginPath();
+        ctx.arc(dx, 0, 2.4, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Top & bottom curved arc text helper
+      function drawArcText(str, radius, startAngle, step, flipBottom) {
+        ctx.save();
+        ctx.fillStyle = navyInk;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        var total = (str.length - 1) * step;
+        var a0 = startAngle - total / 2;
+        for (var i = 0; i < str.length; i++) {
+          var a = a0 + i * step;
+          ctx.save();
+          ctx.rotate(a);
+          ctx.translate(0, flipBottom ? radius : -radius);
+          if (flipBottom) ctx.rotate(Math.PI);
+          ctx.fillText(str[i], 0, 0);
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+
+      ctx.font = '700 10px ' + fontSans;
+      drawArcText('FLIGHT TRAINING ADELAIDE', 58, 0, 0.115, false);
+      ctx.font = '700 9.5px ' + fontSans;
+      drawArcText('PARAFIELD · YPPF · ACHK', 59, 0, -0.115, true);
+
+      // Centre-top miniature pilot wings + plane glyph
+      ctx.save();
+      ctx.strokeStyle = navyInk;
+      ctx.lineWidth = 1.8;
+      ctx.lineCap = 'round';
+      // Left & right 3-feather wings
+      [-1, 1].forEach(function (dir) {
+        ctx.beginPath();
+        ctx.moveTo(dir * 10, -24); ctx.lineTo(dir * 32, -26);
+        ctx.moveTo(dir * 10, -20); ctx.lineTo(dir * 27, -21);
+        ctx.moveTo(dir * 10, -16); ctx.lineTo(dir * 21, -16);
+        ctx.stroke();
+      });
+      drawPlaneGlyph(ctx, 0, -21, 14, navyInk);
+      ctx.restore();
+
+      // Centre bold FTA · ADL header
+      ctx.fillStyle = navyInk;
+      ctx.textAlign = 'center';
+      ctx.font = '800 20px ' + fontSans;
+      ctx.fillText('FTA · ADL', 0, 4);
+
+      // Centre red-ink date/year stamp
+      var adlMonths = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+      var adlM = info.monthStr ? (parseInt(info.monthStr, 10) - 1) : -1;
+      var adlDate = (adlM >= 0 && adlM < 12)
+        ? ('10 ' + adlMonths[adlM] + ' ' + String(info.yearStr || '2026'))
+        : ('10 · ' + String(info.yearStr || '2026'));
+      ctx.fillStyle = redInkAdl;
+      ctx.font = '700 15px ' + fontSans;
+      ctx.fillText(adlDate, 0, 24);
+
+      ctx.fillStyle = navyInk;
+      ctx.font = '700 9px ' + fontSans;
+      ctx.fillText('CADET FLIGHT LOG', 0, 38);
       ctx.restore();
     } else {
     /* Tilted Ink Entry Stamp on top-right with varied authentic passport stamp shapes (seeded per story) */
@@ -4077,6 +4303,7 @@
         isSchengenOrigin: isSchengenOrigin(dot),
         schengenOriginCode: getSchengenOriginCode(dot),
         isMaldives: isMaldivesDestination(dot),
+        isAdelaide: isAdelaideDestination(dot),
         monthStr: dot.month ? String(dot.month).padStart(2, '0') : '',
         originCode: originCode,
         originCity: originCity,
@@ -4108,6 +4335,8 @@
           renderPassportPageStamp(ctx, W, H, info, renderTheme, assets, lang, isStory, fontSans, fontDisplay, 'schengen_exit');
         } else if (opts.variant === 'maldives' && info.isMaldives) {
           renderPassportPageStamp(ctx, W, H, info, renderTheme, assets, lang, isStory, fontSans, fontDisplay, 'maldives');
+        } else if (opts.variant === 'adelaide' && info.isAdelaide) {
+          renderPassportPageStamp(ctx, W, H, info, renderTheme, assets, lang, isStory, fontSans, fontDisplay, 'adelaide');
         } else {
           renderPassportPageStamp(ctx, W, H, info, renderTheme, assets, lang, isStory, fontSans, fontDisplay, 'stamp');
         }
@@ -4303,6 +4532,7 @@
     isSchengenOrigin: isSchengenOrigin,
     getSchengenOriginCode: getSchengenOriginCode,
     isMaldivesDestination: isMaldivesDestination,
+    isAdelaideDestination: isAdelaideDestination,
     DEFAULT_VARIANTS: DEFAULT_VARIANTS,
     THEMES: THEMES,
     truncateStory: truncateStory,
