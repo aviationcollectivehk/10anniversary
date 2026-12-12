@@ -5212,9 +5212,18 @@
       jCrop.width = 868;
       jCrop.height = 568;
       var jcCtx = jCrop.getContext('2d');
-      jcCtx.fillStyle = '#FFFFFF';
-      jcCtx.fillRect(0, 0, jCrop.width, jCrop.height);
+      jcCtx.clearRect(0, 0, jCrop.width, jCrop.height);
       jcCtx.drawImage(jOff, 106, 168, 868, 568, 0, 0, 868, 568);
+      try {
+        var jData = jcCtx.getImageData(0, 0, jCrop.width, jCrop.height);
+        var jpx = jData.data;
+        for (var ji = 0; ji < jpx.length; ji += 4) {
+          if (jpx[ji] >= 250 && jpx[ji + 1] >= 250 && jpx[ji + 2] >= 250) {
+            jpx[ji + 3] = 0;
+          }
+        }
+        jcCtx.putImageData(jData, 0, 0);
+      } catch (e) {}
       _realStampCache[cacheKey] = jCrop;
       return jCrop;
     }
@@ -5285,9 +5294,20 @@
     crop.width = cropW;
     crop.height = cropH;
     var cctx = crop.getContext('2d');
-    cctx.fillStyle = '#FFFFFF';
-    cctx.fillRect(0, 0, cropW, cropH);
+    cctx.clearRect(0, 0, cropW, cropH);
     cctx.drawImage(off, cropX, cropY, cropW, cropH, 0, 0, cropW, cropH);
+    /* Strip off-white paper & grain pixels to true alpha=0 so zero rectangular box appears behind ink stamps */
+    try {
+      var idata = cctx.getImageData(0, 0, cropW, cropH);
+      var px = idata.data;
+      for (var pi = 0; pi < px.length; pi += 4) {
+        var pr = px[pi], pg = px[pi + 1], pb = px[pi + 2];
+        if (pr >= 232 && pg >= 228 && pb >= 218) {
+          px[pi + 3] = 0;
+        }
+      }
+      cctx.putImageData(idata, 0, 0);
+    } catch (e) {}
 
     _realStampCache[cacheKey] = crop;
     return crop;
@@ -5305,8 +5325,8 @@
       var realCanvas = getRealPassportStampCanvas(id, isZh, fontSans, fontDisplay);
       if (realCanvas) {
         ctx.save();
-        /* Multiply makes the pure-white backing transparent so the real stamp ink sits directly on the visa page */
-        ctx.globalCompositeOperation = 'multiply';
+        /* True alpha-masked stamp ink sits cleanly directly on the visa page */
+        ctx.globalCompositeOperation = 'source-over';
         var scale = Math.min((bw * 1.06) / realCanvas.width, (bh * 1.16) / realCanvas.height);
         var dw = realCanvas.width * scale;
         var dh = realCanvas.height * scale;
@@ -5387,7 +5407,7 @@
     ctx.restore();
 
     var pad = 9;
-    var ax = px + pad, ay = py + pad, aw = pw - pad * 2, ah = ph - pad * 2 - 19;
+    var ax = px + pad, ay = py + pad, aw = pw - pad * 2, ah = ph - pad * 2 - (id === 'dokdo' ? 25 : 19);
     ctx.save();
     drawRoundedRectPath(ctx, ax, ay, aw, ah, 4);
     ctx.clip();
@@ -5407,8 +5427,18 @@
     ctx.fillStyle = ink;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = '800 10.5px ' + fontSans;
-    ctx.fillText(isZh ? ac.labelZh : ac.labelEn, 0, py + ph - 14);
+    if (id === 'dokdo') {
+      ctx.font = '800 9.5px ' + fontSans;
+      ctx.fillText(isZh ? ac.labelZh : ac.labelEn, 0, py + ph - 20);
+      ctx.save();
+      ctx.globalAlpha = 0.82;
+      ctx.font = '600 8px "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", ' + fontSans;
+      ctx.fillText('독도는 우리땅', 0, py + ph - 9);
+      ctx.restore();
+    } else {
+      ctx.font = '800 10.5px ' + fontSans;
+      ctx.fillText(isZh ? ac.labelZh : ac.labelEn, 0, py + ph - 14);
+    }
 
     ctx.restore();
   }
@@ -5446,7 +5476,7 @@
 
       drawCoverBackdrop(ctx, W, H, theme, lang, false);
 
-      var padX = 52, padY = 56, cardX = padX, cardY = padY, cardW = W - padX * 2, cardH = H - padY * 2;
+      var padX = 52, padY = 82, cardX = padX, cardY = padY, cardW = W - padX * 2, cardH = H - padY * 2;
       fillPaperPanel(ctx, cardX, cardY, cardW, cardH, 22, theme, null);
 
       ctx.save();
@@ -5574,7 +5604,7 @@
       ctx.textAlign = 'right';
       ctx.fillStyle = theme.accent;
       ctx.font = '700 14.5px ' + fontSans;
-      ctx.fillText('achk10.vercel.app', innerX + innerW, mrzY + 14);
+      ctx.fillText('@aviationcollectivehk', innerX + innerW, mrzY + 14);
 
       if (typeof callback === 'function') callback(canvas);
     });
