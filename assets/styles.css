@@ -442,7 +442,7 @@ a:hover {
   font-size: 0.92rem;
   font-weight: 500;
   color: var(--brand-aviation);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: normal;
 }
 
 /* Digital Time Capsule Intro Card (warm archival stub accent) */
@@ -810,7 +810,7 @@ a:hover {
   font-weight: 600;
   color: var(--brand-aviation);
   margin-left: 4px;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: normal;
 }
 
 /* Latest Stories List (boarding-pass stub feel) */
@@ -866,7 +866,7 @@ a:hover {
   font-weight: 600;
   letter-spacing: 0.04em;
   color: var(--brand-azure);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: normal;
 }
 
 .dot-story {
@@ -1068,7 +1068,7 @@ a:hover {
   font-size: 0.82rem;
   color: var(--ui-caption);
   text-align: right;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: normal;
 }
 
 /* Large Searchable City Picker */
@@ -1183,7 +1183,7 @@ a:hover {
 }
 
 .city-opt-iata {
-  font-family: var(--font-sans); font-variant-numeric: tabular-nums;
+  font-family: var(--font-sans); font-variant-numeric: normal;
   font-size: 12.5px;
   font-weight: 600;
   color: var(--brand-azure);
@@ -1767,7 +1767,7 @@ a:hover {
 }
 
 .specimen-iata {
-  font-family: var(--font-sans); font-variant-numeric: tabular-nums;
+  font-family: var(--font-sans); font-variant-numeric: normal;
   font-size: 0.78rem;
   font-weight: 700;
   color: var(--brand-azure);
@@ -1841,7 +1841,7 @@ a:hover {
 }
 
 .specimen-route-code {
-  font-family: var(--font-sans); font-variant-numeric: tabular-nums;
+  font-family: var(--font-sans); font-variant-numeric: normal;
   font-size: 0.74rem;
   font-weight: 600;
   color: var(--brand-azure);
@@ -1869,7 +1869,7 @@ a:hover {
 }
 
 .specimen-stamp {
-  font-family: var(--font-sans); font-variant-numeric: tabular-nums;
+  font-family: var(--font-sans); font-variant-numeric: normal;
   font-size: 0.7rem;
   font-weight: 600;
   color: var(--sepia-accent);
@@ -1894,7 +1894,7 @@ a:hover {
 }
 
 .step-num {
-  font-family: var(--font-sans); font-variant-numeric: tabular-nums;
+  font-family: var(--font-sans); font-variant-numeric: normal;
   font-size: 0.78rem;
   font-weight: 600;
   color: var(--brand-aviation);
@@ -1930,7 +1930,7 @@ a:hover {
   border-radius: 10px;
   background: #F2F9FD;
   border: 1px solid #C8E4F3;
-  font-family: var(--font-sans); font-variant-numeric: tabular-nums;
+  font-family: var(--font-sans); font-variant-numeric: normal;
   font-size: 0.84rem;
   font-weight: 600;
   color: var(--brand-azure);
@@ -2017,7 +2017,7 @@ a:hover {
 }
 
 .capsule-year-stamp {
-  font-family: var(--font-sans); font-variant-numeric: tabular-nums;
+  font-family: var(--font-sans); font-variant-numeric: normal;
   font-size: 0.76rem;
   font-weight: 600;
   letter-spacing: 0.06em;
@@ -2211,7 +2211,7 @@ a:hover {
   border: 1px solid var(--ui-line);
   color: var(--ui-caption);
   font-family: var(--font-sans);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: normal;
   font-size: 0.78rem;
   font-weight: 500;
   padding: 4px 11px;
@@ -2295,7 +2295,7 @@ a:hover {
 
 .city-year-label {
   font-family: var(--font-sans);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: normal;
   font-size: 0.86rem;
   font-weight: 600;
   color: var(--brand-azure);
@@ -2879,7 +2879,7 @@ h1, h2, h3 {
 
 .hero-anni-years {
   margin: 0 0 4px;
-  font-family: var(--font-sans); font-variant-numeric: tabular-nums;
+  font-family: var(--font-sans); font-variant-numeric: normal;
   font-size: 0.82rem;
   font-weight: 600;
   letter-spacing: 0.16em;
@@ -2946,14 +2946,14 @@ h1, h2, h3 {
 }
 
 .hero-featured-route {
-  font-family: var(--font-sans); font-variant-numeric: tabular-nums;
+  font-family: var(--font-sans); font-variant-numeric: normal;
   font-size: 0.72rem;
   color: var(--ui-caption);
 }
 
 /* Plain-ink 5-year label (no rounded AI pill) */
 .capsule-year-label {
-  font-family: var(--font-sans); font-variant-numeric: tabular-nums;
+  font-family: var(--font-sans); font-variant-numeric: normal;
   font-size: 0.74rem;
   font-weight: 600;
   letter-spacing: 0.1em;
@@ -2988,7 +2988,7 @@ h1, h2, h3 {
 }
 
 .passport-stamps-progress {
-  font-family: var(--font-sans); font-variant-numeric: tabular-nums;
+  font-family: var(--font-sans); font-variant-numeric: normal;
   font-size: 0.78rem;
   font-weight: 600;
   color: var(--brand-azure);
@@ -3202,7 +3202,7 @@ h1, h2, h3 {
 }
 
 .bcbp-local-badge {
-  font-family: var(--font-sans); font-variant-numeric: tabular-nums;
+  font-family: var(--font-sans); font-variant-numeric: normal;
   font-size: 0.68rem;
   font-weight: 600;
   letter-spacing: 0.1em;
@@ -3837,7 +3837,7 @@ summary:focus-visible {
 }
 
 .step-num {
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: normal;
   color: var(--brand-aviation);
   font-weight: 600;
   letter-spacing: 0.08em;
@@ -6818,7 +6818,8 @@ body.is-reader-open {
   border-radius: 0 !important;
   padding: 0 !important;
   color: #5C6672 !important;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-sans);
+  font-variant-numeric: normal;
   font-size: 0.8125rem;
   letter-spacing: 0.04em;
 }
@@ -6892,10 +6893,10 @@ body.is-reader-open {
   position: relative;
 }
 .hero-stub-code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-display);
   font-size: 1.05rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
 }
 .hero-stub-year {
   font-size: 0.75rem;
@@ -7543,7 +7544,8 @@ body.is-reader-open {
   border-radius: 0 !important;
   padding: 0 !important;
   color: #5C6672 !important;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-sans);
+  font-variant-numeric: normal;
   font-size: 0.78rem !important;
   font-weight: 500 !important;
   letter-spacing: 0.05em;
@@ -8030,10 +8032,10 @@ body.is-reader-open {
   gap: 5px !important;
 }
 
-/* Equal-width Hero CTA buttons (Leave a boarding pass / Enter the archive) */
+/* Equal-width Hero CTA buttons with comfortable horizontal breathing room */
 .hero-actions {
   display: inline-grid !important;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  grid-template-columns: repeat(2, minmax(max-content, 1fr)) !important;
   gap: 12px !important;
   max-width: 100% !important;
   align-items: stretch !important;
@@ -8041,14 +8043,29 @@ body.is-reader-open {
 .hero-actions .btn-primary,
 .hero-actions .btn-secondary {
   width: 100% !important;
+  padding: 12px 24px !important;
   justify-content: center !important;
   text-align: center !important;
   white-space: nowrap !important;
 }
-@media (max-width: 520px) {
+@media (max-width: 560px) {
   .hero-actions {
     display: grid !important;
     grid-template-columns: 1fr !important;
     width: 100% !important;
   }
+}
+
+/* Remove faint pure-white background behind active Map / Archive underline tab */
+.view-mode-btn,
+.view-mode-btn:hover,
+.view-mode-btn.is-active {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Use Inter proportional numerals on stories counter (no tabular serifed 1s) */
+.dots-counter {
+  font-family: var(--font-sans) !important;
+  font-variant-numeric: normal !important;
 }
