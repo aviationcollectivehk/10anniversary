@@ -1887,6 +1887,7 @@
 
   function getDefaultVariant(layout, dot) {
     if (layout === 'passport' && dot && cardMod) {
+      if (cardMod.isJapanDestination && cardMod.isJapanDestination(dot)) return 'sticker';
       if (cardMod.isSchengenDestination && cardMod.isSchengenDestination(dot)) return 'schengen';
       if (cardMod.isMaldivesDestination && cardMod.isMaldivesDestination(dot)) return 'maldives';
       if (cardMod.isAdelaideDestination && cardMod.isAdelaideDestination(dot)) return 'adelaide';
@@ -2265,7 +2266,7 @@
 
 
   /* Fullscreen Story Reader */
-  var readerState = { list: [], index: -1, dot: null, layout: 'boarding', variant: '', hkEdition: 'special', canvas: null, blob: null, renderSeq: 0 };
+  var readerState = { list: [], index: -1, dot: null, layout: 'boarding', variant: '', color: 'paper', hkEdition: 'special', canvas: null, blob: null, renderSeq: 0 };
 
   function getPreferredReaderLayout(dot) {
     if (!dot || !cardMod) return 'boarding';
@@ -2319,15 +2320,33 @@
         spWrap.innerHTML = '';
       } else {
         var isZh = state.lang === 'zh-Hant';
+        var specialTagByEd = {
+          japan: t('japanExclusiveTag') || (isZh ? '日本限定' : 'JAPAN EXCLUSIVE'),
+          schengen: t('schengenExclusiveTag') || (isZh ? '神根限定' : 'SCHENGEN EXCLUSIVE'),
+          schengen_exit: t('schengenExclusiveTag') || (isZh ? '神根限定' : 'SCHENGEN EXCLUSIVE'),
+          maldives: t('maldivesExclusiveTag') || (isZh ? '馬爾代夫限定' : 'MALDIVES EXCLUSIVE'),
+          adelaide: t('adelaideExclusiveTag') || (isZh ? '阿德萊德限定' : 'ADL EXCLUSIVE'),
+          uk: t('ukExclusiveTag') || (isZh ? '英國限定' : 'UK EXCLUSIVE'),
+          us: t('usExclusiveTag') || (isZh ? '美國限定' : 'US EXCLUSIVE'),
+          au: t('auExclusiveTag') || (isZh ? '澳洲限定' : 'AU EXCLUSIVE'),
+          hk_kaitak: isZh ? '啟德限定' : 'KAI TAK EXCLUSIVE',
+          hk_goodbye: isZh ? '空中女皇限定' : 'QUEEN EXCLUSIVE',
+          hk_movebeyond: isZh ? '香港限定' : 'HK EXCLUSIVE',
+          dokdo: isZh ? '獨島限定' : 'DOKDO EXCLUSIVE',
+          toulouse: isZh ? '圖盧茲限定' : 'TLS EXCLUSIVE',
+          seattle: isZh ? '西雅圖限定' : 'SEA EXCLUSIVE',
+          sintmaarten: isZh ? '聖馬丁限定' : 'SXM EXCLUSIVE'
+        };
         spWrap.innerHTML = matchedSpecials.map(function (ed) {
           var lbl = isZh ? ed.zh : ed.en;
+          var tag = specialTagByEd[ed.id] || (isZh ? '特別版' : 'SPECIAL');
           var isPassportEd = Boolean(SPECIAL_STAMP_EDITION_MAP[ed.id]);
           var isShowing = isPassportEd
             ? (lay === 'passport' && vnt === SPECIAL_STAMP_EDITION_MAP[ed.id])
             : (lay !== 'passport' && (readerState.hkEdition || 'special') !== 'normal');
           return '<button type="button" class="reader-special-pill' + (isShowing ? ' is-current' : '') + '" data-reader-jump-edition="' + escapeHtml(ed.id) + '" style="--sp-accent:' + escapeHtml(ed.accent || '#0B6A88') + '">' +
-            '<span class="reader-special-star" aria-hidden="true">&#10022;</span>' +
-            '<span>' + escapeHtml(lbl) + '</span>' +
+            '<span class="reader-special-tag">' + escapeHtml(tag) + '</span>' +
+            '<span class="reader-special-name">' + escapeHtml(lbl) + '</span>' +
           '</button>';
         }).join('');
         spWrap.classList.remove('is-hidden');
@@ -2393,12 +2412,24 @@
         vRow.innerHTML = '';
       } else {
         var rLabelMap = (VARIANT_LABELS && VARIANT_LABELS[lay]) || {};
-        var specialPassportVariants = { sticker: 1, schengen: 1, schengen_exit: 1, maldives: 1, adelaide: 1, uk: 1, us: 1, au: 1, sg: 1 };
+        var rIsZh = state.lang === 'zh-Hant';
+        var exclTagMap = {
+          sticker: t('japanExclusiveTag') || (rIsZh ? '日本限定' : 'JAPAN EXCLUSIVE'),
+          schengen: t('schengenExclusiveTag') || (rIsZh ? '神根限定' : 'SCHENGEN EXCLUSIVE'),
+          schengen_exit: t('schengenExclusiveTag') || (rIsZh ? '神根限定' : 'SCHENGEN EXCLUSIVE'),
+          maldives: t('maldivesExclusiveTag') || (rIsZh ? '馬爾代夫限定' : 'MALDIVES EXCLUSIVE'),
+          adelaide: t('adelaideExclusiveTag') || (rIsZh ? '阿德萊德限定' : 'ADL EXCLUSIVE'),
+          uk: t('ukExclusiveTag') || (rIsZh ? '英國限定' : 'UK EXCLUSIVE'),
+          us: t('usExclusiveTag') || (rIsZh ? '美國限定' : 'US EXCLUSIVE'),
+          au: t('auExclusiveTag') || (rIsZh ? '澳洲限定' : 'AU EXCLUSIVE'),
+          sg: t('sgExclusiveTag') || (rIsZh ? '新加坡限定' : 'SIN EXCLUSIVE')
+        };
         vRow.innerHTML = list.map(function (v) {
           var key = rLabelMap[v];
           var lbl = (key && t(key)) || v;
-          var isExcl = lay === 'passport' && Boolean(specialPassportVariants[v]);
-          return '<button type="button" class="reader-variant-btn' + (vnt === v ? ' is-active' : '') + (isExcl ? ' is-special-variant' : '') + '" data-reader-variant="' + escapeHtml(v) + '">' + (isExcl ? '<span class="reader-var-star" aria-hidden="true">&#10022;</span> ' : '') + escapeHtml(lbl) + '</button>';
+          var exclTag = lay === 'passport' ? exclTagMap[v] : '';
+          var badgeHtml = exclTag ? (' <span class="variant-excl-badge">' + escapeHtml(exclTag) + '</span>') : '';
+          return '<button type="button" class="reader-variant-btn' + (vnt === v ? ' is-active' : '') + (exclTag ? ' is-special-variant' : '') + '" data-reader-variant="' + escapeHtml(v) + '">' + escapeHtml(lbl) + badgeHtml + '</button>';
         }).join('');
         vRow.classList.remove('is-hidden');
       }
@@ -2407,10 +2438,14 @@
     readerState.canvas = null;
     readerState.blob = null;
     var seq = ++readerState.renderSeq;
+    var rColor = readerState.color || 'paper';
+    document.querySelectorAll('#readerThemeRow [data-reader-theme]').forEach(function (b) {
+      b.classList.toggle('is-active', b.getAttribute('data-reader-theme') === rColor);
+    });
     cardMod.renderCardCanvas(dot, state.lang, '4:5', {
       layout: lay,
       variant: vnt,
-      color: 'paper',
+      color: rColor,
       hkEdition: readerState.hkEdition || 'special'
     }, function (canvas) {
       if (seq !== readerState.renderSeq) return;
@@ -2596,6 +2631,7 @@
         openShareModal(target);
         state.modalCardLayout = pickedLay;
         state.modalCardVariant = pickedVar;
+        state.modalCardTheme = readerState.color || 'paper';
         state.modalHkEdition = pickedHk;
         renderShareModalPreview(target);
       });
@@ -4382,6 +4418,7 @@
       toastViewBtn.addEventListener('click', function () {
         var tEl = document.getElementById('specialUnlockToast');
         if (tEl) tEl.classList.add('is-hidden');
+        closeStoryReader(true);
         openPassportBookModal();
       });
     }
@@ -4431,6 +4468,15 @@
         renderReaderCardDock(readerState.dot);
       });
     }
+    var rThemeRow = document.getElementById('readerThemeRow');
+    if (rThemeRow) {
+      rThemeRow.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-reader-theme]');
+        if (!btn || !readerState.dot) return;
+        readerState.color = btn.getAttribute('data-reader-theme') || 'paper';
+        renderReaderCardDock(readerState.dot);
+      });
+    }
     var rLayoutRow = document.getElementById('readerLayoutRow');
     if (rLayoutRow) {
       rLayoutRow.addEventListener('click', function (e) {
@@ -4457,6 +4503,26 @@
         if (!btn || !readerState.dot) return;
         readerState.hkEdition = btn.getAttribute('data-reader-hk-edition') || 'special';
         renderReaderCardDock(readerState.dot);
+      });
+    }
+    var rDockShareBtn = document.getElementById('readerDockShareBtn');
+    if (rDockShareBtn) {
+      rDockShareBtn.addEventListener('click', function () {
+        if (!readerState.dot) return;
+        var target = readerState.dot;
+        var pickedLay = readerState.layout || 'boarding';
+        var pickedVar = readerState.variant || getDefaultVariant(pickedLay, target);
+        var pickedHk = readerState.hkEdition || 'special';
+        closeStoryReader(true);
+        state.modalCardLayout = pickedLay;
+        state.modalCardVariant = pickedVar;
+        if (state.modalVariantsByLayout) state.modalVariantsByLayout[pickedLay] = pickedVar;
+        openShareModal(target);
+        state.modalCardLayout = pickedLay;
+        state.modalCardVariant = pickedVar;
+        state.modalCardTheme = readerState.color || 'paper';
+        state.modalHkEdition = pickedHk;
+        renderShareModalPreview(target);
       });
     }
     var rDlBtn = document.getElementById('readerDownloadCardBtn');
