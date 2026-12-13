@@ -2282,6 +2282,24 @@
     return hasStampSpecial ? 'passport' : 'boarding';
   }
 
+  var SPECIAL_STAMP_EDITION_MAP = {
+    japan: 'sticker',
+    schengen: 'schengen',
+    schengen_exit: 'schengen_exit',
+    maldives: 'maldives',
+    adelaide: 'adelaide',
+    uk: 'uk',
+    us: 'us',
+    au: 'au'
+  };
+
+  function getMatchingSpecialEditions(dot) {
+    if (!dot || !cardMod) return [];
+    return SPECIAL_EDITIONS.filter(function (ed) {
+      return dotMatchesSpecialEdition(dot, ed.id);
+    });
+  }
+
   function renderReaderCardDock(dot) {
     var img = document.getElementById('readerCardPreview');
     if (!img || !dot || !cardMod) return;
@@ -2289,8 +2307,38 @@
     var vnt = readerState.variant || getDefaultVariant(lay, dot);
     readerState.variant = vnt;
 
+    var matchedSpecials = getMatchingSpecialEditions(dot);
+    var hasPassportSpecial = matchedSpecials.some(function (ed) { return Boolean(SPECIAL_STAMP_EDITION_MAP[ed.id]); });
+    var hasSkylineSpecial = matchedSpecials.some(function (ed) { return !SPECIAL_STAMP_EDITION_MAP[ed.id]; });
+
+    /* Special Edition indicator pills in Travel Card Dock (click to jump straight to that special card) */
+    var spWrap = document.getElementById('readerSpecialBadges');
+    if (spWrap) {
+      if (!matchedSpecials.length) {
+        spWrap.classList.add('is-hidden');
+        spWrap.innerHTML = '';
+      } else {
+        var isZh = state.lang === 'zh-Hant';
+        spWrap.innerHTML = matchedSpecials.map(function (ed) {
+          var lbl = isZh ? ed.zh : ed.en;
+          var isPassportEd = Boolean(SPECIAL_STAMP_EDITION_MAP[ed.id]);
+          var isShowing = isPassportEd
+            ? (lay === 'passport' && vnt === SPECIAL_STAMP_EDITION_MAP[ed.id])
+            : (lay !== 'passport' && (readerState.hkEdition || 'special') !== 'normal');
+          return '<button type="button" class="reader-special-pill' + (isShowing ? ' is-current' : '') + '" data-reader-jump-edition="' + escapeHtml(ed.id) + '" style="--sp-accent:' + escapeHtml(ed.accent || '#0B6A88') + '">' +
+            '<span class="reader-special-star" aria-hidden="true">&#10022;</span>' +
+            '<span>' + escapeHtml(lbl) + '</span>' +
+          '</button>';
+        }).join('');
+        spWrap.classList.remove('is-hidden');
+      }
+    }
+
     document.querySelectorAll('#readerLayoutRow [data-reader-layout]').forEach(function (b) {
-      b.classList.toggle('is-active', b.getAttribute('data-reader-layout') === lay);
+      var bLay = b.getAttribute('data-reader-layout');
+      b.classList.toggle('is-active', bLay === lay);
+      var tabHasSpecial = (bLay === 'passport' && hasPassportSpecial) || (bLay !== 'passport' && hasSkylineSpecial);
+      b.classList.toggle('has-special', tabHasSpecial);
     });
 
     /* Special edition toggle bar (HK Heritage / Dokdo) */
@@ -2345,10 +2393,12 @@
         vRow.innerHTML = '';
       } else {
         var rLabelMap = (VARIANT_LABELS && VARIANT_LABELS[lay]) || {};
+        var specialPassportVariants = { sticker: 1, schengen: 1, schengen_exit: 1, maldives: 1, adelaide: 1, uk: 1, us: 1, au: 1, sg: 1 };
         vRow.innerHTML = list.map(function (v) {
           var key = rLabelMap[v];
           var lbl = (key && t(key)) || v;
-          return '<button type="button" class="reader-variant-btn' + (vnt === v ? ' is-active' : '') + '" data-reader-variant="' + escapeHtml(v) + '">' + escapeHtml(lbl) + '</button>';
+          var isExcl = lay === 'passport' && Boolean(specialPassportVariants[v]);
+          return '<button type="button" class="reader-variant-btn' + (vnt === v ? ' is-active' : '') + (isExcl ? ' is-special-variant' : '') + '" data-reader-variant="' + escapeHtml(v) + '">' + (isExcl ? '<span class="reader-var-star" aria-hidden="true">&#10022;</span> ' : '') + escapeHtml(lbl) + '</button>';
         }).join('');
         vRow.classList.remove('is-hidden');
       }
@@ -2536,8 +2586,18 @@
       shareBtn.addEventListener('click', function () {
         if (!readerState.dot) return;
         var target = readerState.dot;
-        closeStoryReader();
+        var pickedLay = readerState.layout || 'boarding';
+        var pickedVar = readerState.variant || getDefaultVariant(pickedLay, target);
+        var pickedHk = readerState.hkEdition || 'special';
+        closeStoryReader(true);
+        state.modalCardLayout = pickedLay;
+        state.modalCardVariant = pickedVar;
+        if (state.modalVariantsByLayout) state.modalVariantsByLayout[pickedLay] = pickedVar;
         openShareModal(target);
+        state.modalCardLayout = pickedLay;
+        state.modalCardVariant = pickedVar;
+        state.modalHkEdition = pickedHk;
+        renderShareModalPreview(target);
       });
     }
     if (quoteBtn) {
@@ -4352,6 +4412,25 @@
       });
     }
     /* Side-by-side Story Reader Travel Card Dock controls */
+    var rSpBadges = document.getElementById('readerSpecialBadges');
+    if (rSpBadges) {
+      rSpBadges.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-reader-jump-edition]');
+        if (!btn || !readerState.dot) return;
+        var edId = btn.getAttribute('data-reader-jump-edition') || '';
+        if (SPECIAL_STAMP_EDITION_MAP[edId]) {
+          readerState.layout = 'passport';
+          readerState.variant = SPECIAL_STAMP_EDITION_MAP[edId];
+        } else {
+          if (readerState.layout === 'passport') {
+            readerState.layout = 'boarding';
+            readerState.variant = getDefaultVariant('boarding', readerState.dot);
+          }
+          readerState.hkEdition = 'special';
+        }
+        renderReaderCardDock(readerState.dot);
+      });
+    }
     var rLayoutRow = document.getElementById('readerLayoutRow');
     if (rLayoutRow) {
       rLayoutRow.addEventListener('click', function (e) {
@@ -4378,20 +4457,6 @@
         if (!btn || !readerState.dot) return;
         readerState.hkEdition = btn.getAttribute('data-reader-hk-edition') || 'special';
         renderReaderCardDock(readerState.dot);
-      });
-    }
-    var rCustomizeBtn = document.getElementById('readerCustomizeBtn');
-    if (rCustomizeBtn) {
-      rCustomizeBtn.addEventListener('click', function () {
-        if (!readerState.dot) return;
-        var targetDot = readerState.dot;
-        state.modalCardLayout = readerState.layout || 'boarding';
-        state.modalCardVariant = readerState.variant || getDefaultVariant(state.modalCardLayout, targetDot);
-        if (state.modalVariantsByLayout) state.modalVariantsByLayout[state.modalCardLayout] = state.modalCardVariant;
-        var pickedHk = readerState.hkEdition || 'special';
-        openShareModal(targetDot);
-        state.modalHkEdition = pickedHk;
-        renderShareModalPreview(targetDot);
       });
     }
     var rDlBtn = document.getElementById('readerDownloadCardBtn');

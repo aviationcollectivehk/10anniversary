@@ -9492,3 +9492,166 @@ body {
     grid-template-columns: 1fr !important;
   }
 }
+
+
+/* ==========================================================================
+   v51.28 Story Reader Dock Special Edition Indicators
+   ========================================================================== */
+.reader-special-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.reader-special-badges.is-hidden {
+  display: none !important;
+}
+.reader-special-pill {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(11, 106, 136, 0.24);
+  background: rgba(11, 106, 136, 0.08);
+  color: var(--sp-accent, #0B6A88);
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  max-width: 100%;
+  text-align: left;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.reader-special-pill:hover {
+  background: rgba(11, 106, 136, 0.15);
+  border-color: rgba(11, 106, 136, 0.42);
+}
+.reader-special-pill.is-current {
+  background: var(--sp-accent, #0B6A88);
+  border-color: var(--sp-accent, #0B6A88);
+  color: #FFFFFF;
+}
+.reader-special-star {
+  font-size: 0.7rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.reader-style-btn.has-special {
+  position: relative;
+}
+.reader-style-btn.has-special::after {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #0B6A88;
+  margin-left: 5px;
+  vertical-align: middle;
+}
+.reader-var-star {
+  font-size: 0.68rem;
+  opacity: 0.88;
+}
+
+
+/* ==========================================================================
+   v51.29 Mobile Hero Boarding Pass Height & Footer Clipping Fix
+   ========================================================================== */
+@media (max-width: 560px) {
+  .hero-pass-card.hero-pass-landscape {
+    aspect-ratio: 1.26 / 1 !important;
+    min-height: 274px !important;
+    height: auto !important;
+  }
+  .hero-pass-landscape .hero-pass-top {
+    padding: 10px 14px !important;
+    min-height: 48px !important;
+  }
+  .hero-pass-body-split .hero-featured-excerpt {
+    padding: 12px 12px 11px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+  }
+  .hero-featured-head {
+    gap: 2px 8px !important;
+    flex-wrap: wrap !important;
+    margin-bottom: 6px !important;
+  }
+  .hero-featured-head .hero-featured-meta,
+  .hero-featured-head .hero-featured-kicker,
+  .hero-featured-head span {
+    font-size: 0.68rem !important;
+    line-height: 1.25 !important;
+  }
+  .hero-featured-dest {
+    font-size: 1.15rem !important;
+    line-height: 1.2 !important;
+    margin-bottom: 5px !important;
+  }
+  .hero-featured-quote {
+    font-size: 0.85rem !important;
+    line-height: 1.42 !important;
+    margin-bottom: 8px !important;
+    display: -webkit-box !important;
+    -webkit-line-clamp: 2 !important;
+    -webkit-box-orient: vertical !important;
+    overflow: hidden !important;
+  }
+  .hero-featured-foot {
+    margin-top: auto !important;
+    padding-top: 8px !important;
+    gap: 6px !important;
+    flex-wrap: nowrap !important;
+  }
+  .hero-featured-foot .hero-featured-route,
+  .hero-featured-foot span {
+    font-size: 0.68rem !important;
+    white-space: nowrap !important;
+  }
+  .hero-pass-stub {
+    width: 72px !important;
+    padding: 10px 6px !important;
+    flex-shrink: 0 !important;
+  }
+  .hero-stub-code {
+    font-size: 1.05rem !important;
+  }
+}
+
+
+/* ==========================================================================
+   v51.30 Modal Stacking Above Mobile Header & Always-Visible Close Button
+   ========================================================================== */
+.modal-backdrop {
+  z-index: 9800 !important;
+  padding-top: max(14px, env(safe-area-inset-top, 14px)) !important;
+  padding-bottom: max(16px, env(safe-area-inset-bottom, 16px)) !important;
+}
+.story-reader-backdrop {
+  padding-top: max(14px, env(safe-area-inset-top, 14px)) !important;
+  padding-bottom: max(20px, env(safe-area-inset-bottom, 20px)) !important;
+}
+@media (max-width: 780px) {
+  .modal-panel .modal-header {
+    position: sticky !important;
+    top: -16px !important;
+    z-index: 10 !important;
+    background: #FFFFFF !important;
+    margin-left: -14px !important;
+    margin-right: -14px !important;
+    padding: 12px 14px 12px !important;
+    border-bottom: 1px solid rgba(25, 31, 40, 0.08) !important;
+  }
+  .modal-panel .modal-header .reader-icon-close,
+  .modal-panel .modal-header .modal-close-btn {
+    min-width: 40px !important;
+    min-height: 40px !important;
+    flex-shrink: 0 !important;
+  }
+}
