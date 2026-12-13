@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+TC:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
-  <link rel="stylesheet" href="assets/styles.css?v=51.25">
+  <link rel="stylesheet" href="assets/styles.css?v=51.27">
 </head>
 <body>
   <div id="scrollProgressBar" class="scroll-progress-bar" aria-hidden="true"></div>
@@ -773,6 +773,7 @@
         <button type="button" id="passportBookClose" class="reader-icon-btn reader-icon-close" aria-label="Close" title="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
       </div>
       <p class="passport-book-intro" data-i18n="passportBookIntro">Discover hidden passport stamps and heritage aircraft editions by reading or sharing stories from selected places and milestone years.</p>
+      <p class="passport-book-storage-note" data-i18n="passportBookStorageNote">Stamps are saved automatically in this browser. Turn off private or incognito browsing if you plan to come back and keep collecting.</p>
       <div id="passportCollectorBanner" class="passport-collector-banner is-hidden">
         <div class="passport-collector-copy">
           <div class="passport-collector-title" data-i18n="collectorUnlockedTitle">All 15 special editions unlocked</div>
@@ -780,6 +781,10 @@
         </div>
         <div class="passport-collector-form">
           <input type="text" id="collectorNameInput" class="passport-collector-input" maxlength="40" placeholder="Your name (optional)" data-i18n-placeholder="collectorNamePlaceholder" autocomplete="name">
+          <div id="collectorFmtRow" class="passport-collector-fmt" role="group" aria-label="Collector passport format">
+            <button type="button" class="passport-collector-fmt-btn is-active" data-collector-format="4:5" data-i18n="collectorFmtFeed">Feed (4:5)</button>
+            <button type="button" class="passport-collector-fmt-btn" data-collector-format="9:16" data-i18n="collectorFmtStory">Story (9:16)</button>
+          </div>
           <button type="button" id="downloadCollectorPassportBtn" class="btn-primary passport-collector-btn" data-i18n="collectorDownloadBtn">Download collector's passport</button>
         </div>
       </div>
@@ -829,14 +834,14 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script src="js/config.js"></script>
-  <script src="js/i18n.js?v=51.25"></script>
-  <script src="js/cities.js?v=51.25"></script>
+  <script src="js/i18n.js?v=51.27"></script>
+  <script src="js/cities.js?v=51.27"></script>
   <script src="js/seed-examples.js"></script>
   <script src="js/map-svg.js"></script>
   <script src="js/map-leaflet.js"></script>
-  <script src="js/card.js?v=51.25"></script>
+  <script src="js/card.js?v=51.27"></script>
   <script src="js/bcbp.js"></script>
-  <script src="js/app.js?v=51.25"></script>
+  <script src="js/app.js?v=51.27"></script>
   <!-- Quiet Special Edition Unlock Toast -->
   <div id="specialUnlockToast" class="special-unlock-toast is-hidden" role="status" aria-live="polite">
     <span id="specialUnlockToastText" class="special-unlock-toast-text"></span>

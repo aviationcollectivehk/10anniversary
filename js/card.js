@@ -1040,7 +1040,7 @@
       SDJ: 'sendai', TAK: 'takamatsu', KMQ: 'kanazawa', OKJ: 'okayama',
       /* Korea (3) */
       ICN: 'seoul', GMP: 'seoul', SEL: 'seoul',
-      PUS: 'busan', TAE: 'eastkorea', CJU: 'jeju',
+      PUS: 'busan', TAE: 'eastkorea', USN: 'eastkorea', KPO: 'eastkorea', DOKDO: 'dokdo_only', CJU: 'jeju',
       /* Taiwan region (3) */
       TPE: 'taipei', TSA: 'taipei', KHH: 'kaohsiung', RMQ: 'taichung',
       /* Chinese Mainland (11) */
@@ -2706,6 +2706,10 @@
         _silDistantDokdo(ctx, 28, -14, 0.62, cutColor);
       }
       _silSkyline(ctx, [[-228, 20, 62], [-202, 22, 78], [-174, 20, 56], [-146, 18, 48], [164, 20, 58], [190, 22, 72], [216, 18, 50]], 0.56);
+      _silWater(ctx, -4, cutColor);
+    } else if (key === 'dokdo_only') {
+      /* Pure Dokdo (East Sea / Donghae): volcanic twin islets, sea stack, Elephant Rock & moonlit East Sea without mainland skyline */
+      _silDistantDokdo(ctx, -18, -8, 1.18, cutColor);
       _silWater(ctx, -4, cutColor);
     } else if (key === 'adelaide') {
       /* Adelaide (FTA / Parafield): Cadet training aircraft climbing over Adelaide Hills & Parafield runway/tower */
@@ -5387,7 +5391,7 @@
       hk_kaitak:     { code: 'HKG', year: '1998', mode: 'kaitak',     skyTop: '#F9ECE9', skyBot: '#F2DDD8', sil: 'rgba(148, 44, 38, 0.62)',  labelEn: 'GOODBYE KAI TAK · 1998', labelZh: '再見啟德 · 1998' },
       hk_goodbye:    { code: 'HKG', year: '2016', mode: 'goodbye',    skyTop: '#E7F3F7', skyBot: '#D6EAF0', sil: 'rgba(11, 106, 136, 0.64)', labelEn: 'FAREWELL QUEEN · 2016', labelZh: '告別空中女皇 · 2016' },
       hk_movebeyond: { code: 'HKG', year: '2026', mode: 'movebeyond', skyTop: '#E6F2F0', skyBot: '#D5E9E5', sil: 'rgba(0, 101, 100, 0.64)',  labelEn: 'MOVE BEYOND · 1946+', labelZh: '志在飛躍 · 1946+' },
-      dokdo:         { code: 'PUS', year: '2026', mode: 'dokdo',      skyTop: '#E8F0F8', skyBot: '#D7E5F2', sil: 'rgba(27, 77, 122, 0.66)',  labelEn: 'DOKDO · EAST SEA',  labelZh: '獨島 · 東海' },
+      dokdo:         { code: 'DOKDO', year: '2026', mode: 'dokdo',    skyTop: '#E8F0F8', skyBot: '#D7E5F2', sil: 'rgba(27, 77, 122, 0.68)',  labelEn: 'DOKDO · EAST SEA',  labelZh: '獨島 · 東海' },
       toulouse:      { code: 'TLS', year: '2026', mode: '',           skyTop: '#EAF0FA', skyBot: '#DAE5F6', sil: 'rgba(29, 78, 216, 0.58)',  labelEn: 'TOULOUSE · TLS',    labelZh: '圖盧茲 · TLS' },
       seattle:       { code: 'SEA', year: '2026', mode: '',           skyTop: '#E9F0F6', skyBot: '#D9E5F0', sil: 'rgba(15, 76, 129, 0.62)',  labelEn: 'SEATTLE · SEA',     labelZh: '西雅圖 · SEA' },
       sintmaarten:   { code: 'SXM', year: '2026', mode: '',           skyTop: '#E6F4F7', skyBot: '#D2EAF0', sil: 'rgba(14, 116, 144, 0.64)', labelEn: 'MAHO BEACH · SXM',  labelZh: '馬霍海灘 · SXM' }
@@ -5461,10 +5465,18 @@
     }
   }
 
-  /* 15/15 Collector's Keepsake Passport Page (1080x1350 4:5 Archival Visa Sheet) */
-  function renderCollectorPassportCanvas(holderName, lang, editions, callback) {
+  /* 15/15 Collector's Keepsake Passport Page (4:5 1080x1350 or 9:16 1080x1920 Archival Visa Sheet) */
+  function renderCollectorPassportCanvas(holderName, lang, editions, formatOrCallback, maybeCallback) {
+    var format = '4:5';
+    var callback = maybeCallback;
+    if (typeof formatOrCallback === 'function') {
+      callback = formatOrCallback;
+    } else if (formatOrCallback === '9:16' || formatOrCallback === '4:5') {
+      format = formatOrCallback;
+    }
+    var isStory = format === '9:16';
     loadBrandAssets(function (logoColoured, logoWhite, anniBlue, anniWhite) {
-      var W = 1080, H = 1350;
+      var W = 1080, H = isStory ? 1920 : 1350;
       var canvas = document.createElement('canvas');
       canvas.width = W;
       canvas.height = H;
@@ -5474,9 +5486,9 @@
       var fontDisplay = isZh ? '"Noto Sans TC", "Garet", sans-serif' : '"Garet", "Inter", sans-serif';
       var theme = THEMES.paper;
 
-      drawCoverBackdrop(ctx, W, H, theme, lang, false);
+      drawCoverBackdrop(ctx, W, H, theme, lang, isStory);
 
-      var padX = 52, padY = 82, cardX = padX, cardY = padY, cardW = W - padX * 2, cardH = H - padY * 2;
+      var padX = 52, padY = isStory ? 186 : 82, cardX = padX, cardY = padY, cardW = W - padX * 2, cardH = H - padY * 2;
       fillPaperPanel(ctx, cardX, cardY, cardW, cardH, 22, theme, null);
 
       ctx.save();
@@ -5571,10 +5583,10 @@
 
       var list = Array.isArray(editions) ? editions.slice(0, 15) : [];
       var cols = 3, rows = 5;
-      var gapX = 20, gapY = 16;
+      var gapX = 20, gapY = isStory ? 26 : 16;
       var cellW = (innerW - gapX * (cols - 1)) / cols;
-      var gridTop = curY + 20;
-      var gridH = cardY + cardH - 128 - gridTop;
+      var gridTop = curY + (isStory ? 34 : 20);
+      var gridH = cardY + cardH - (isStory ? 148 : 128) - gridTop;
       var cellH = (gridH - gapY * (rows - 1)) / rows;
       var tilts = [-0.065, 0.045, -0.04, 0.055, -0.05, 0.04, -0.045, 0.06, -0.035, 0.05, -0.055, 0.04, -0.05, 0.055, -0.035];
 

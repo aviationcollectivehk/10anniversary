@@ -51,7 +51,8 @@
     modalDot: null,
     capsuleEmailRevealed: false,
     emailTouched: false,
-    dropdownFocusIndex: -1
+    dropdownFocusIndex: -1,
+    collectorFormat: '4:5'
   };
 
   var mapCtrl = null;
@@ -1588,7 +1589,7 @@
     /\b(?:(?:five|5|v)\s*demands?|5d1l|fdnsnl|not\s*one\s*less)\b/i,
     /\b(?:hong\s*kong|hk|taiwan|tw|tibet|xinjiang|uyghur|canton)\s+independence\b/i,
     /\b(?:tiananmen\s*(?:square\s*)?(?:massacre|incident|protest|crackdown|1989|89|64)|june\s*(?:4th|4|fourth)\s*(?:1989|massacre|incident|tiananmen)|tank\s*man|8964|19890604|89\s*[\/\-.]\s*64)\b/i,
-    /\b(?:xi\s*jin\s*ping|xijinping|winnie\s*the\s*pooh|falun\s*gong|falun\s*dafa|umbrella\s*(?:movement|revolution)|occupy\s*central|white\s*paper\s*(?:movement|revolution|protest)|national\s*security\s*law|article\s*23|anti\s*extradition|ccp)\b/i
+    /\b(?:xi\s*jin\s*ping|xijinping|winnie\s*the\s*pooh|falun\s*gong|falun\s*dafa|umbrella\s*(?:movement|revolution)|occupy\s*central|white\s*paper\s*(?:movement|revolution|protest)|national\s*security\s*law|article\s*23|anti\s*extradition|ccp|take\s*shima)\b/i
   ];
 
   var BLOCKED_COMPACT_EN = [
@@ -1601,7 +1602,7 @@
     'xijinping', 'winniethepooh', 'falungong', 'falundafa',
     'umbrellamovement', 'umbrellarevolution', 'occupycentral',
     'nationalsecuritylaw', 'article23', 'antiextradition',
-    'motherfucker', 'cocksucker', 'killyourself', 'diuleilomo'
+    'motherfucker', 'cocksucker', 'killyourself', 'diuleilomo', 'takeshima'
   ];
 
   var BLOCKED_CENSORED_PATTERNS = [
@@ -1637,7 +1638,7 @@
     '佔中', '占中', '佔領中環', '占领中环', '元朗721', '721元朗', '太子831', '831太子',
     '反對逃犯條例', '反对逃犯条例',
     '黎智英', '黃之鋒', '黄之锋', '周庭', '羅冠聰', '罗冠聪', '梁天琦', '戴耀廷',
-    '林鄭', '林郑', '李家超', '鄧炳強', '邓炳强', '蔡英文', '賴清德', '赖清德'
+    '林鄭', '林郑', '李家超', '鄧炳強', '邓炳强', '蔡英文', '賴清德', '赖清德', '竹島', '竹岛'
   ];
 
   function normalizeModerationBase(text) {
@@ -2033,7 +2034,7 @@
     { id: 'hk_kaitak', code: '1998', en: 'Goodbye Kai Tak and Thank You', zh: '再見啟德，謝謝你', clueEn: 'Checkerboard Hill & Runway 13, 1998', clueZh: '1998 年 · 格仔山與十三跑道', accent: '#B43B32' },
     { id: 'hk_goodbye', code: '2016', en: 'Farewell Queen of the Skies', zh: '告別空中女皇', clueEn: 'Queen of the Skies over Victoria Harbour, 2016', clueZh: '2016 年 · 空中女皇低飛維港', accent: '#0B6A88' },
     { id: 'hk_movebeyond', code: '1946+', en: 'Hong Kong · Move Beyond', zh: '香港 · 志在飛躍', clueEn: 'Betsy (VR-HDB) every 5 years since 1946', clueZh: '自 1946 年起每五年一遇的 Betsy', accent: '#006564' },
-    { id: 'dokdo', code: 'DOK', en: 'Dokdo · Eastern Korea', zh: '獨島 · 韓國東岸', clueEn: 'Beautiful island of Korea in the East Sea', clueZh: '東海上的韓國美麗島嶼', accent: '#1B4D7A' },
+    { id: 'dokdo', code: 'DOK', en: 'Dokdo · East Sea (Donghae)', zh: '獨島 · 東海', clueEn: 'Beautiful island of Korea in the East Sea', clueZh: '東海上的韓國美麗島嶼', accent: '#1B4D7A' },
     { id: 'toulouse', code: 'TLS', en: 'Toulouse · Airbus Delivery', zh: '圖盧茲 · 空中巴士交付', clueEn: 'Widebody climbing from Blagnac hangar', clueZh: '廣體客機從布拉尼亞克廠房起飛', accent: '#1D4ED8' },
     { id: 'seattle', code: 'SEA', en: 'Seattle · Boeing Delivery', zh: '西雅圖 · 波音交付', clueEn: 'Widebody climbing past Mount Rainier', clueZh: '廣體客機掠過雷尼爾山與太空針塔', accent: '#0F4C81' },
     { id: 'sintmaarten', code: 'SXM', en: 'Sint Maarten · Maho Beach', zh: '聖馬丁 · 馬霍海灘', clueEn: 'Widebody skimming low over the beach fence', clueZh: '廣體客機貼近海灘圍欄低空掠過', accent: '#0E7490' }
@@ -2322,7 +2323,8 @@
     /* Compact variant row (especially useful for Passport exclusive stamps) */
     var vRow = document.getElementById('readerVariantRow');
     if (vRow) {
-      var list = (LAYOUT_VARIANTS_UI[lay] || []).filter(function (v) {
+      var rawList = (cardMod && cardMod.LAYOUT_VARIANTS && cardMod.LAYOUT_VARIANTS[lay]) || [getDefaultVariant(lay, dot)];
+      var list = rawList.filter(function (v) {
         if (lay === 'passport' && v === 'sticker') return Boolean(cardMod.isJapanDestination && cardMod.isJapanDestination(dot));
         if (lay === 'passport' && v === 'schengen') return Boolean(cardMod.isSchengenDestination && cardMod.isSchengenDestination(dot));
         if (lay === 'passport' && v === 'schengen_exit') return Boolean(cardMod.isSchengenOrigin && cardMod.isSchengenOrigin(dot));
@@ -2334,12 +2336,17 @@
         if (lay === 'passport' && v === 'sg') return Boolean(cardMod.isSgDestination && cardMod.isSgDestination(dot));
         return true;
       });
+      if (list.length && list.indexOf(vnt) === -1) {
+        vnt = list[0];
+        readerState.variant = vnt;
+      }
       if (list.length <= 1) {
         vRow.classList.add('is-hidden');
         vRow.innerHTML = '';
       } else {
+        var rLabelMap = (VARIANT_LABELS && VARIANT_LABELS[lay]) || {};
         vRow.innerHTML = list.map(function (v) {
-          var key = VARIANT_I18N_KEY[lay + '_' + v];
+          var key = rLabelMap[v];
           var lbl = (key && t(key)) || v;
           return '<button type="button" class="reader-variant-btn' + (vnt === v ? ' is-active' : '') + '" data-reader-variant="' + escapeHtml(v) + '">' + escapeHtml(lbl) + '</button>';
         }).join('');
@@ -2479,7 +2486,8 @@
     readerState.list = list;
     readerState.index = idx;
     readerState.dot = list[idx];
-    renderStoryReader();
+    try { recordSpecialEditionsForDot(readerState.dot); } catch (e) {}
+    try { renderStoryReader(); } catch (e) {}
     var statusEl = document.getElementById('readerInlineStatus');
     if (statusEl) statusEl.textContent = statusMsg || '';
     var modal = document.getElementById('storyReaderModal');
@@ -2503,7 +2511,8 @@
     var n = readerState.list.length;
     readerState.index = (readerState.index + delta + n) % n;
     readerState.dot = readerState.list[readerState.index];
-    renderStoryReader();
+    try { recordSpecialEditionsForDot(readerState.dot); } catch (e) {}
+    try { renderStoryReader(); } catch (e) {}
   }
 
   function initStoryReader() {
@@ -4316,15 +4325,28 @@
         openPassportBookModal();
       });
     }
+    var collectorFmtRow = document.getElementById('collectorFmtRow');
+    if (collectorFmtRow) {
+      collectorFmtRow.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-collector-format]');
+        if (!btn) return;
+        state.collectorFormat = btn.getAttribute('data-collector-format') === '9:16' ? '9:16' : '4:5';
+        collectorFmtRow.querySelectorAll('[data-collector-format]').forEach(function (b) {
+          b.classList.toggle('is-active', b.getAttribute('data-collector-format') === state.collectorFormat);
+        });
+      });
+    }
     var dlCollectorBtn = document.getElementById('downloadCollectorPassportBtn');
     if (dlCollectorBtn) {
       dlCollectorBtn.addEventListener('click', function () {
         if (!cardMod || !cardMod.renderCollectorPassportCanvas) return;
         var nameInput = document.getElementById('collectorNameInput');
         var holderName = nameInput ? nameInput.value.trim() : '';
-        cardMod.renderCollectorPassportCanvas(holderName, state.lang, SPECIAL_EDITIONS, function (canvas) {
+        var fmt = state.collectorFormat === '9:16' ? '9:16' : '4:5';
+        var suffix = fmt === '9:16' ? 'story-9x16' : 'feed-4x5';
+        cardMod.renderCollectorPassportCanvas(holderName, state.lang, SPECIAL_EDITIONS, fmt, function (canvas) {
           if (cardMod.downloadCanvas) {
-            cardMod.downloadCanvas(canvas, 'achk-10th-collectors-passport-15of15.png');
+            cardMod.downloadCanvas(canvas, 'achk-10th-collectors-passport-15of15-' + suffix + '.png');
           }
         });
       });
