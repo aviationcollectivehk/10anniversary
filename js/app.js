@@ -2618,6 +2618,23 @@
     }
   }
 
+  function shareReaderCardDirectly() {
+    if (!readerState.dot || !cardMod) return;
+    var lay = readerState.layout || 'boarding';
+    var name = 'achk-' + lay + '-' + (readerState.dot.destinationCode || 'story').toLowerCase() + '-' + (readerState.dot.year || '2026') + '-4x5.png';
+    if (readerState.blob && cardMod.shareBlobOrFallback) {
+      cardMod.shareBlobOrFallback(readerState.blob, name, readerState.canvas);
+      return;
+    }
+    if (readerState.canvas && cardMod.shareOrDownloadCanvas) {
+      cardMod.shareOrDownloadCanvas(readerState.canvas, name);
+      return;
+    }
+    if (readerState.canvas && cardMod.downloadCanvas) {
+      cardMod.downloadCanvas(readerState.canvas, name);
+    }
+  }
+
   function closeStoryReader(skipRestoreScroll) {
     var modal = document.getElementById('storyReaderModal');
     if (modal) modal.classList.add('is-hidden');
@@ -2654,23 +2671,7 @@
     if (nextBtn) nextBtn.addEventListener('click', function () { stepStoryReader(1); });
 
     if (shareBtn) {
-      shareBtn.addEventListener('click', function () {
-        if (!readerState.dot) return;
-        var target = readerState.dot;
-        var pickedLay = readerState.layout || 'boarding';
-        var pickedVar = readerState.variant || getDefaultVariant(pickedLay, target);
-        var pickedHk = readerState.hkEdition || 'special';
-        closeStoryReader(true);
-        state.modalCardLayout = pickedLay;
-        state.modalCardVariant = pickedVar;
-        if (state.modalVariantsByLayout) state.modalVariantsByLayout[pickedLay] = pickedVar;
-        openShareModal(target);
-        state.modalCardLayout = pickedLay;
-        state.modalCardVariant = pickedVar;
-        state.modalCardTheme = readerState.color || 'paper';
-        state.modalHkEdition = pickedHk;
-        renderShareModalPreview(target);
-      });
+      shareBtn.addEventListener('click', shareReaderCardDirectly);
     }
     if (quoteBtn) {
       quoteBtn.addEventListener('click', function () {
@@ -4536,23 +4537,7 @@
     }
     var rDockShareBtn = document.getElementById('readerDockShareBtn');
     if (rDockShareBtn) {
-      rDockShareBtn.addEventListener('click', function () {
-        if (!readerState.dot) return;
-        var target = readerState.dot;
-        var pickedLay = readerState.layout || 'boarding';
-        var pickedVar = readerState.variant || getDefaultVariant(pickedLay, target);
-        var pickedHk = readerState.hkEdition || 'special';
-        closeStoryReader(true);
-        state.modalCardLayout = pickedLay;
-        state.modalCardVariant = pickedVar;
-        if (state.modalVariantsByLayout) state.modalVariantsByLayout[pickedLay] = pickedVar;
-        openShareModal(target);
-        state.modalCardLayout = pickedLay;
-        state.modalCardVariant = pickedVar;
-        state.modalCardTheme = readerState.color || 'paper';
-        state.modalHkEdition = pickedHk;
-        renderShareModalPreview(target);
-      });
+      rDockShareBtn.addEventListener('click', shareReaderCardDirectly);
     }
     var rDlBtn = document.getElementById('readerDownloadCardBtn');
     if (rDlBtn) {

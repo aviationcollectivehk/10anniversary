@@ -9470,14 +9470,36 @@ body {
     font-size: 0.8rem !important;
   }
 
-  /* Archive toolbar & search controls */
+  /* Archive header, random story link, toolbar & search controls */
+  .sub-heading-row {
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    flex-wrap: nowrap !important;
+  }
+  .sub-heading-cluster {
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+  }
+  #randomStoryBtn {
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+    text-align: right !important;
+    font-size: 0.84rem !important;
+  }
   .archive-toolbar {
-    flex-wrap: wrap !important;
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
     gap: 8px !important;
   }
   .archive-search-wrap {
-    flex: 1 1 100% !important;
+    flex: 1 1 0% !important;
     min-width: 0 !important;
+    width: auto !important;
+  }
+  .archive-filter-btn {
+    flex-shrink: 0 !important;
   }
 }
 

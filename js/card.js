@@ -5941,7 +5941,7 @@
       ctx.fillStyle = '#E0F2FE';
       ctx.textAlign = 'left';
       ctx.font = '800 12px ' + fontSans;
-      ctx.fillText(isZh ? '香港 · 紫外光簽證頁' : 'HONG KONG · UV VISA', 18, 28);
+      ctx.fillText(isZh ? '香港 · 紫外光燈' : 'HONG KONG · UV LIGHT', 18, 28);
       ctx.fillStyle = '#FDE047';
       ctx.textAlign = 'right';
       ctx.font = '800 11px ' + fontSans;
