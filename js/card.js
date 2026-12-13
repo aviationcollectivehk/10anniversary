@@ -910,7 +910,7 @@
     loadImageOnce('assets/achk-logo-white-cropped.png', 'assets/achk-logo-white.png', function (img) { cachedLogoWhite = img; doneOne(); });
     loadImageOnce('assets/10-anni-aviation-blue-cropped.png', 'assets/10-anni-aviation-blue.png', function (img) { cachedAnniBlue = img; doneOne(); });
     loadImageOnce('assets/10-anni-white-cropped.png', 'assets/10-anni-white.png', function (img) { cachedAnniWhite = img; doneOne(); });
-    loadImageOnce('assets/hk-uv-backdrop.jpg?v=51.35', 'assets/hk-uv-backdrop.jpg', function (img) { cachedHkUvBackdrop = img; doneOne(); });
+    loadImageOnce('assets/hk-uv-backdrop.jpg?v=51.38', 'assets/hk-uv-backdrop.jpg', function (img) { cachedHkUvBackdrop = img; doneOne(); });
   }
 
   function haversineKm(lat1, lon1, lat2, lon2) {
@@ -5887,6 +5887,10 @@
     ctx.fillText('AVIATION COLLECTIVE HK', 0, 32);
     ctx.restore();
 
+    ctx.save();
+    ctx.shadowColor = 'rgba(2, 6, 23, 0.85)';
+    ctx.shadowBlur = 10;
+    ctx.shadowOffsetY = 2;
     ctx.textAlign = 'left';
     ctx.fillStyle = uvTheme.accent;
     ctx.font = '700 16px ' + fontSans;
@@ -5917,6 +5921,7 @@
     var stubH = isStory ? 236 : 196;
     var stubTopY = topY + cardH - stubH;
     drawStoryBody(ctx, cardX + innerPad, bodyDivY + 26, stubTopY - 24, contentW, info.storyText, info.feelingText, uvTheme, lang, isStory, fontSans, true);
+    ctx.restore();
 
     ctx.strokeStyle = uvTheme.divider; ctx.lineWidth = 1.4;
     ctx.beginPath(); ctx.moveTo(cardX + innerPad, stubTopY); ctx.lineTo(cardX + cardW - innerPad, stubTopY); ctx.stroke();

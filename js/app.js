@@ -2240,7 +2240,7 @@
         ? (isZh ? '已解鎖 · 適用於香港護照卡及 15/15 典藏護照' : 'Unlocked · Available on Hong Kong passport cards & 15/15 Collector\'s Passport')
         : (isZh ? '未發現 · 瀏覽或分享任何香港故事即可解鎖' : 'Undiscovered · Open or share any Hong Kong story to unlock');
       var uvPreviewHtml = uvOpen
-        ? '<img class="passport-secret-preview" src="assets/hk-uv-backdrop.jpg?v=51.35" alt="' + escapeHtml(uvTitle) + '">'
+        ? '<img class="passport-secret-preview" src="assets/hk-uv-backdrop.jpg?v=51.38" alt="' + escapeHtml(uvTitle) + '">'
         : '<div class="passport-secret-emblem">UV</div>';
       secretSlot.className = 'passport-secret-slot ' + (uvOpen ? 'is-unlocked' : 'is-locked');
       secretSlot.innerHTML =
