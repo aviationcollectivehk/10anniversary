@@ -9852,7 +9852,9 @@ body {
 .passport-secret-preview {
   width: 170px;
   max-width: 42%;
-  height: auto;
+  height: 112px;
+  object-fit: cover;
+  object-position: center 58%;
   border-radius: 10px;
   border: 1px solid rgba(103, 232, 249, 0.42);
   box-shadow: 0 6px 18px rgba(56, 189, 248, 0.22);

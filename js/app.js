@@ -1995,6 +1995,13 @@
     var isModal = target === 'modal';
     var bar = document.getElementById(isModal ? 'modalHkEasterBar' : 'postHkEasterBar');
     if (!bar) return;
+    var activeLay = isModal ? (state.modalCardLayout || 'boarding') : (state.postCardLayout || 'boarding');
+    var activeVnt = isModal ? (state.modalCardVariant || '') : (state.postCardVariant || '');
+    if (activeLay === 'passport' && activeVnt === 'hk_uv') {
+      bar.classList.add('is-hidden');
+      bar.innerHTML = '';
+      return;
+    }
     var edition = (cardMod && cardMod.getHkHeritageEdition && dot) ? cardMod.getHkHeritageEdition(dot) : '';
     if (!edition && cardMod && cardMod.isDokdoDestination && dot && cardMod.isDokdoDestination(dot)) {
       edition = 'dokdo';
@@ -2232,8 +2239,8 @@
       var uvStatus = uvOpen
         ? (isZh ? '已解鎖 · 適用於香港護照卡及 15/15 典藏護照' : 'Unlocked · Available on Hong Kong passport cards & 15/15 Collector\'s Passport')
         : (isZh ? '未發現 · 瀏覽或分享任何香港故事即可解鎖' : 'Undiscovered · Open or share any Hong Kong story to unlock');
-      var uvPreviewHtml = uvOpen && cardMod && cardMod.renderHkUvMiniPreview
-        ? '<img class="passport-secret-preview" src="' + cardMod.renderHkUvMiniPreview(state.lang) + '" alt="' + escapeHtml(uvTitle) + '">'
+      var uvPreviewHtml = uvOpen
+        ? '<img class="passport-secret-preview" src="assets/hk-uv-backdrop.jpg?v=51.35" alt="' + escapeHtml(uvTitle) + '">'
         : '<div class="passport-secret-emblem">UV</div>';
       secretSlot.className = 'passport-secret-slot ' + (uvOpen ? 'is-unlocked' : 'is-locked');
       secretSlot.innerHTML =
@@ -2389,8 +2396,9 @@
     /* Special edition toggle bar (HK Heritage / Dokdo) */
     var hkBar = document.getElementById('readerHkEasterBar');
     if (hkBar) {
-      var edition = (cardMod.getHkHeritageEdition && dot) ? cardMod.getHkHeritageEdition(dot) : '';
-      if (!edition && cardMod.isDokdoDestination && cardMod.isDokdoDestination(dot)) edition = 'dokdo';
+      var hideForUv = (lay === 'passport' && vnt === 'hk_uv');
+      var edition = (!hideForUv && cardMod.getHkHeritageEdition && dot) ? cardMod.getHkHeritageEdition(dot) : '';
+      if (!edition && !hideForUv && cardMod.isDokdoDestination && cardMod.isDokdoDestination(dot)) edition = 'dokdo';
       if (!edition) {
         hkBar.classList.add('is-hidden');
         hkBar.innerHTML = '';
