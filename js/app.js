@@ -52,7 +52,8 @@
     capsuleEmailRevealed: false,
     emailTouched: false,
     dropdownFocusIndex: -1,
-    collectorFormat: '4:5'
+    collectorFormat: '4:5',
+    collectorTheme: 'paper'
   };
 
   var mapCtrl = null;
@@ -1880,7 +1881,7 @@
 
   var VARIANT_LABELS = {
     boarding: { archival: 'variantBoardingArchival', wallet: 'variantBoardingWallet' },
-    passport: { stamp: 'variantPassportStamp', sticker: 'variantPassportSticker', schengen: 'variantPassportSchengen', schengen_exit: 'variantPassportSchengenExit', maldives: 'variantPassportMaldives', adelaide: 'variantPassportAdelaide', uk: 'variantPassportUk', us: 'variantPassportUs', au: 'variantPassportAu', sg: 'variantPassportSg' },
+    passport: { stamp: 'variantPassportStamp', sticker: 'variantPassportSticker', schengen: 'variantPassportSchengen', schengen_exit: 'variantPassportSchengenExit', maldives: 'variantPassportMaldives', adelaide: 'variantPassportAdelaide', uk: 'variantPassportUk', us: 'variantPassportUs', au: 'variantPassportAu', sg: 'variantPassportSg', hk_uv: 'variantPassportHkUv' },
     postcard: { vintage: 'variantPostcardVintage', minimal: 'variantPostcardMinimal' },
     luggage: { minimal: 'variantLuggageMinimal', airport: 'variantLuggageAirport' }
   };
@@ -1895,6 +1896,7 @@
       if (cardMod.isUsDestination && cardMod.isUsDestination(dot)) return 'us';
       if (cardMod.isAuDestination && cardMod.isAuDestination(dot)) return 'au';
       if (cardMod.isSgDestination && cardMod.isSgDestination(dot)) return 'sg';
+      if (cardMod.isHongKongDestination && cardMod.isHongKongDestination(dot)) return 'hk_uv';
       if (cardMod.isSchengenOrigin && cardMod.isSchengenOrigin(dot)) return 'schengen_exit';
     }
     var defs = (cardMod && cardMod.DEFAULT_VARIANTS) || { boarding: 'wallet', passport: 'stamp', postcard: 'vintage', luggage: 'minimal' };
@@ -1917,6 +1919,7 @@
     var isUs = Boolean(cardMod && cardMod.isUsDestination && activeDot && cardMod.isUsDestination(activeDot));
     var isAu = Boolean(cardMod && cardMod.isAuDestination && activeDot && cardMod.isAuDestination(activeDot));
     var isSg = Boolean(cardMod && cardMod.isSgDestination && activeDot && cardMod.isSgDestination(activeDot));
+    var isHkUv = Boolean(cardMod && cardMod.isHongKongDestination && activeDot && cardMod.isHongKongDestination(activeDot));
     var rawVariants = (cardMod && cardMod.LAYOUT_VARIANTS && cardMod.LAYOUT_VARIANTS[lay]) || [getDefaultVariant(lay, activeDot)];
     var variants = rawVariants.filter(function (v) {
       if (lay === 'passport' && v === 'sticker') return isJapan;
@@ -1928,6 +1931,7 @@
       if (lay === 'passport' && v === 'us') return isUs;
       if (lay === 'passport' && v === 'au') return isAu;
       if (lay === 'passport' && v === 'sg') return isSg;
+      if (lay === 'passport' && v === 'hk_uv') return isHkUv;
       return true;
     });
     if (lay === 'passport') {
@@ -1938,7 +1942,8 @@
         : (isUs ? 'us'
         : (isAu ? 'au'
         : (isSg ? 'sg'
-        : (isSchengenExit ? 'schengen_exit' : '')))))));
+        : (isHkUv ? 'hk_uv'
+        : (isSchengenExit ? 'schengen_exit' : ''))))))));
       if (pref && variants.indexOf(pref) > 0) {
         variants = [pref].concat(variants.filter(function (v) { return v !== pref; }));
       }
@@ -1959,6 +1964,7 @@
     var usTag = t('usExclusiveTag') || (state.lang === 'zh-Hant' ? '美國限定' : 'US EXCLUSIVE');
     var auTag = t('auExclusiveTag') || (state.lang === 'zh-Hant' ? '澳洲限定' : 'AU EXCLUSIVE');
     var sgTag = t('sgExclusiveTag') || (state.lang === 'zh-Hant' ? '新加坡限定' : 'SIN EXCLUSIVE');
+    var hkUvTag = t('hkUvExclusiveTag') || (state.lang === 'zh-Hant' ? '香港限定' : 'HK EXCLUSIVE');
     row.innerHTML = variants.map(function (v) {
       var lbl = labelMap[v] ? t(labelMap[v]) : v;
       var badge = '';
@@ -1978,6 +1984,8 @@
         badge = ' <span class="variant-excl-badge">' + escapeHtml(auTag) + '</span>';
       } else if (lay === 'passport' && v === 'sg') {
         badge = ' <span class="variant-excl-badge">' + escapeHtml(sgTag) + '</span>';
+      } else if (lay === 'passport' && v === 'hk_uv') {
+        badge = ' <span class="variant-excl-badge">' + escapeHtml(hkUvTag) + '</span>';
       }
       return '<button type="button" class="variant-seg-btn' + (cur === v ? ' is-active' : '') + '" ' + attr + '="' + escapeHtml(v) + '"><span class="variant-seg-lbl">' + escapeHtml(lbl) + '</span>' + badge + '</button>';
     }).join('');
@@ -2023,6 +2031,38 @@
      Special Editions Passport Book (11 curated special stamps & HKG heritage editions)
      ========================================================================== */
   var STORAGE_SPECIAL_KEY = 'achk_special_editions_v1';
+  var STORAGE_SECRET_UV_KEY = 'achk_secret_uv_v1';
+  var SECRET_UV_EDITION = {
+    id: 'hk_uv',
+    code: 'UV',
+    en: 'Hong Kong · Ultraviolet Visa Page',
+    zh: '香港 · 紫外光簽證頁',
+    clueEn: 'Hidden under blacklight on Hong Kong passport pages (or unlocked at 15/15)',
+    clueZh: '隱藏於香港護照簽證頁的紫外光夜景（或集齊 15/15 自動解鎖）',
+    accent: '#7C3AED'
+  };
+  function isSecretUvUnlocked() {
+    try {
+      if (window.localStorage.getItem(STORAGE_SECRET_UV_KEY) === '1') return true;
+    } catch (e) {}
+    return loadUnlockedSpecials().length >= SPECIAL_EDITIONS.length;
+  }
+  function unlockSecretUv(showToast) {
+    var already = isSecretUvUnlocked();
+    try { window.localStorage.setItem(STORAGE_SECRET_UV_KEY, '1'); } catch (e) {}
+    if (!already && showToast) {
+      var toast = document.getElementById('specialUnlockToast');
+      var txt = document.getElementById('specialUnlockToastText');
+      if (toast && txt) {
+        var isZh = state.lang === 'zh-Hant';
+        txt.textContent = (isZh ? '已解鎖隱藏特別版 (+1) · ' : 'Unlocked Secret (+1) · ') + (isZh ? SECRET_UV_EDITION.zh : SECRET_UV_EDITION.en);
+        toast.classList.remove('is-hidden');
+        if (specialToastTimer) clearTimeout(specialToastTimer);
+        specialToastTimer = setTimeout(function () { toast.classList.add('is-hidden'); }, 4800);
+      }
+    }
+    updatePassportBookBadge();
+  }
   var SPECIAL_EDITIONS = [
     { id: 'japan', code: 'JP', en: 'Japan · Landing Permission', zh: '日本 · 上陸許可', clueEn: 'Mt Fuji landing permission sticker', clueZh: '富士山上陸許可貼紙', accent: '#1E6091' },
     { id: 'schengen', code: 'EU', en: 'Schengen · Entry Stamp', zh: '神根 · 入境印章', clueEn: '12 stars across 29 European borders', clueZh: '跨越 29 國的十二星入境印章', accent: '#1F2937' },
@@ -2059,11 +2099,13 @@
 
   function updatePassportBookBadge() {
     var unlocked = loadUnlockedSpecials();
+    var hasUv = isSecretUvUnlocked();
+    var suffix = hasUv ? ' + 1' : '';
     var countEl = document.getElementById('passportBookCount');
-    if (countEl) countEl.textContent = unlocked.length + '/' + SPECIAL_EDITIONS.length;
+    if (countEl) countEl.textContent = unlocked.length + '/' + SPECIAL_EDITIONS.length + suffix;
     var progEl = document.getElementById('passportBookProgress');
     if (progEl) {
-      progEl.textContent = (state.lang === 'zh-Hant' ? '已解鎖 ' : 'Unlocked ') + unlocked.length + ' / ' + SPECIAL_EDITIONS.length;
+      progEl.textContent = (state.lang === 'zh-Hant' ? '已解鎖 ' : 'Unlocked ') + unlocked.length + ' / ' + SPECIAL_EDITIONS.length + (hasUv ? (state.lang === 'zh-Hant' ? ' (+1 紫外光)' : ' (+1 UV)') : '');
     }
   }
 
@@ -2100,6 +2142,9 @@
     if (changed) {
       saveUnlockedSpecials(unlocked);
       if (newlyUnlocked.length) showSpecialUnlockToast(newlyUnlocked[0], unlocked.length);
+    }
+    if ((cardMod.isHongKongDestination && cardMod.isHongKongDestination(dot)) || unlocked.length >= SPECIAL_EDITIONS.length) {
+      unlockSecretUv(!newlyUnlocked.length);
     }
     updatePassportBookBadge();
   }
@@ -2178,6 +2223,28 @@
         '</div>' +
       '</div>';
     }).join('');
+    var secretSlot = document.getElementById('passportSecretSlot');
+    if (secretSlot) {
+      var uvOpen = isSecretUvUnlocked();
+      var uvTitle = isZh ? SECRET_UV_EDITION.zh : SECRET_UV_EDITION.en;
+      var uvClue = isZh ? SECRET_UV_EDITION.clueZh : SECRET_UV_EDITION.clueEn;
+      var uvBadge = isZh ? '15 + 1 隱藏紫外光特別版' : '15 + 1 SECRET UV EDITION';
+      var uvStatus = uvOpen
+        ? (isZh ? '已解鎖 · 適用於香港護照卡及 15/15 典藏護照' : 'Unlocked · Available on Hong Kong passport cards & 15/15 Collector\'s Passport')
+        : (isZh ? '未發現 · 瀏覽或分享任何香港故事即可解鎖' : 'Undiscovered · Open or share any Hong Kong story to unlock');
+      var uvPreviewHtml = uvOpen && cardMod && cardMod.renderHkUvMiniPreview
+        ? '<img class="passport-secret-preview" src="' + cardMod.renderHkUvMiniPreview(state.lang) + '" alt="' + escapeHtml(uvTitle) + '">'
+        : '<div class="passport-secret-emblem">UV</div>';
+      secretSlot.className = 'passport-secret-slot ' + (uvOpen ? 'is-unlocked' : 'is-locked');
+      secretSlot.innerHTML =
+        uvPreviewHtml +
+        '<div class="passport-secret-copy">' +
+          '<div class="passport-secret-tag">' + escapeHtml(uvBadge) + '</div>' +
+          '<div class="passport-secret-title">' + escapeHtml(uvOpen ? uvTitle : (isZh ? '隱藏紫外光簽證頁' : 'Secret Ultraviolet Visa Page')) + '</div>' +
+          '<div class="passport-secret-clue">' + escapeHtml(uvClue) + '</div>' +
+          '<div class="passport-secret-status">' + escapeHtml(uvStatus) + '</div>' +
+        '</div>';
+    }
   }
 
   function openPassportBookModal() {
@@ -2309,7 +2376,7 @@
     readerState.variant = vnt;
 
     var matchedSpecials = getMatchingSpecialEditions(dot);
-    var hasPassportSpecial = matchedSpecials.some(function (ed) { return Boolean(SPECIAL_STAMP_EDITION_MAP[ed.id]); });
+    var hasPassportSpecial = matchedSpecials.some(function (ed) { return Boolean(SPECIAL_STAMP_EDITION_MAP[ed.id]); }) || Boolean(cardMod.isHongKongDestination && cardMod.isHongKongDestination(dot));
     var hasSkylineSpecial = matchedSpecials.some(function (ed) { return !SPECIAL_STAMP_EDITION_MAP[ed.id]; });
 
     document.querySelectorAll('#readerLayoutRow [data-reader-layout]').forEach(function (b) {
@@ -2360,6 +2427,7 @@
         if (lay === 'passport' && v === 'us') return Boolean(cardMod.isUsDestination && cardMod.isUsDestination(dot));
         if (lay === 'passport' && v === 'au') return Boolean(cardMod.isAuDestination && cardMod.isAuDestination(dot));
         if (lay === 'passport' && v === 'sg') return Boolean(cardMod.isSgDestination && cardMod.isSgDestination(dot));
+        if (lay === 'passport' && v === 'hk_uv') return Boolean(cardMod.isHongKongDestination && cardMod.isHongKongDestination(dot));
         return true;
       });
       if (list.length && list.indexOf(vnt) === -1) {
@@ -2381,7 +2449,8 @@
           uk: t('ukExclusiveTag') || (rIsZh ? '英國限定' : 'UK EXCLUSIVE'),
           us: t('usExclusiveTag') || (rIsZh ? '美國限定' : 'US EXCLUSIVE'),
           au: t('auExclusiveTag') || (rIsZh ? '澳洲限定' : 'AU EXCLUSIVE'),
-          sg: t('sgExclusiveTag') || (rIsZh ? '新加坡限定' : 'SIN EXCLUSIVE')
+          sg: t('sgExclusiveTag') || (rIsZh ? '新加坡限定' : 'SIN EXCLUSIVE'),
+          hk_uv: t('hkUvExclusiveTag') || (rIsZh ? '香港限定' : 'HK EXCLUSIVE')
         };
         vRow.innerHTML = list.map(function (v) {
           var key = rLabelMap[v];
@@ -4392,6 +4461,17 @@
         });
       });
     }
+    var collectorThemeRow = document.getElementById('collectorThemeRow');
+    if (collectorThemeRow) {
+      collectorThemeRow.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-collector-theme]');
+        if (!btn) return;
+        state.collectorTheme = btn.getAttribute('data-collector-theme') === 'uv' ? 'uv' : 'paper';
+        collectorThemeRow.querySelectorAll('[data-collector-theme]').forEach(function (b) {
+          b.classList.toggle('is-active', b.getAttribute('data-collector-theme') === state.collectorTheme);
+        });
+      });
+    }
     var dlCollectorBtn = document.getElementById('downloadCollectorPassportBtn');
     if (dlCollectorBtn) {
       dlCollectorBtn.addEventListener('click', function () {
@@ -4399,8 +4479,9 @@
         var nameInput = document.getElementById('collectorNameInput');
         var holderName = nameInput ? nameInput.value.trim() : '';
         var fmt = state.collectorFormat === '9:16' ? '9:16' : '4:5';
-        var suffix = fmt === '9:16' ? 'story-9x16' : 'feed-4x5';
-        cardMod.renderCollectorPassportCanvas(holderName, state.lang, SPECIAL_EDITIONS, fmt, function (canvas) {
+        var themeMode = state.collectorTheme === 'uv' ? 'uv' : 'paper';
+        var suffix = (themeMode === 'uv' ? 'uv-' : '') + (fmt === '9:16' ? 'story-9x16' : 'feed-4x5');
+        cardMod.renderCollectorPassportCanvas(holderName, state.lang, SPECIAL_EDITIONS, fmt, themeMode, function (canvas) {
           if (cardMod.downloadCanvas) {
             cardMod.downloadCanvas(canvas, 'achk-10th-collectors-passport-15of15-' + suffix + '.png');
           }

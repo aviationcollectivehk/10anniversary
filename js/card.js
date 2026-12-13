@@ -20,7 +20,7 @@
   var LAYOUTS = ['boarding', 'passport', 'postcard', 'luggage'];
   var LAYOUT_VARIANTS = {
     boarding: ['wallet', 'archival'],
-    passport: ['stamp', 'sticker', 'schengen', 'schengen_exit', 'maldives', 'adelaide', 'uk', 'us', 'au', 'sg'],
+    passport: ['stamp', 'sticker', 'schengen', 'schengen_exit', 'maldives', 'adelaide', 'uk', 'us', 'au', 'sg', 'hk_uv'],
     postcard: ['vintage', 'minimal'],
     luggage: ['minimal', 'airport']
   };
@@ -4947,6 +4947,7 @@
         isUs: isUsDestination(dot),
         isAu: isAuDestination(dot),
         isSg: isSgDestination(dot),
+        isHongKong: isHongKongDestination(dot),
         hkHeritageMode: (opts.hkEdition === 'normal') ? '' : (getHkHeritageEdition(dot) || (isDokdoDestination(dot) ? 'dokdo' : '')),
         monthStr: dot.month ? String(dot.month).padStart(2, '0') : '',
         originCode: originCode,
@@ -4989,6 +4990,8 @@
           renderPassportPageStamp(ctx, W, H, info, renderTheme, assets, lang, isStory, fontSans, fontDisplay, 'au');
         } else if (opts.variant === 'sg' && info.isSg) {
           renderPassportPageStamp(ctx, W, H, info, renderTheme, assets, lang, isStory, fontSans, fontDisplay, 'sg');
+        } else if (opts.variant === 'hk_uv' && info.isHongKong) {
+          renderPassportPageUv(ctx, W, H, info, assets, lang, isStory, fontSans, fontDisplay);
         } else {
           renderPassportPageStamp(ctx, W, H, info, renderTheme, assets, lang, isStory, fontSans, fontDisplay, 'stamp');
         }
@@ -5465,16 +5468,467 @@
     }
   }
 
-  /* 15/15 Collector's Keepsake Passport Page (4:5 1080x1350 or 9:16 1080x1920 Archival Visa Sheet) */
-  function renderCollectorPassportCanvas(holderName, lang, editions, formatOrCallback, maybeCallback) {
+
+  /* ==========================================================================
+     15+1 Secret Edition: Hong Kong Ultraviolet Visa Page Backdrop (Zero Bauhinia)
+     ========================================================================== */
+  function drawHkUvVisaBackdrop(ctx, x, y, w, h, fontSans) {
+    ctx.save();
+    /* 1. Deep ultraviolet midnight-indigo sky */
+    var sky = ctx.createLinearGradient(x, y, x, y + h);
+    sky.addColorStop(0, '#070B24');
+    sky.addColorStop(0.42, '#0E1A4B');
+    sky.addColorStop(0.72, '#14266A');
+    sky.addColorStop(0.82, '#0C163F');
+    sky.addColorStop(1, '#060A1E');
+    ctx.fillStyle = sky;
+    ctx.fillRect(x, y, w, h);
+
+    /* Soft blacklight ambient glows */
+    var glow1 = ctx.createRadialGradient(x + w * 0.28, y + h * 0.66, 10, x + w * 0.28, y + h * 0.66, w * 0.55);
+    glow1.addColorStop(0, 'rgba(56, 189, 248, 0.20)');
+    glow1.addColorStop(0.6, 'rgba(129, 140, 248, 0.08)');
+    glow1.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = glow1;
+    ctx.fillRect(x, y, w, h);
+
+    var glow2 = ctx.createRadialGradient(x + w * 0.78, y + h * 0.34, 10, x + w * 0.78, y + h * 0.34, w * 0.48);
+    glow2.addColorStop(0, 'rgba(192, 132, 252, 0.22)');
+    glow2.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = glow2;
+    ctx.fillRect(x, y, w, h);
+
+    /* 2. Deterministic UV starfield & fluorescent security fibres */
+    var seed = 10162026;
+    function rand() {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    }
+    var starCount = Math.min(180, Math.max(55, Math.round((w * h) / 7000)));
+    for (var s = 0; s < starCount; s++) {
+      var sx = x + rand() * w;
+      var sy = y + rand() * (h * 0.72);
+      var sr = 0.7 + rand() * 1.9;
+      var colPick = rand();
+      ctx.fillStyle = colPick < 0.55
+        ? ('rgba(186, 230, 253, ' + (0.28 + rand() * 0.6).toFixed(2) + ')')
+        : (colPick < 0.82
+          ? ('rgba(216, 180, 254, ' + (0.28 + rand() * 0.55).toFixed(2) + ')')
+          : ('rgba(254, 240, 138, ' + (0.35 + rand() * 0.55).toFixed(2) + ')'));
+      ctx.beginPath();
+      ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+      ctx.fill();
+      if (sr > 2.2) {
+        ctx.strokeStyle = 'rgba(224, 242, 254, 0.42)';
+        ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        ctx.moveTo(sx - sr * 3, sy); ctx.lineTo(sx + sr * 3, sy);
+        ctx.moveTo(sx, sy - sr * 3); ctx.lineTo(sx, sy + sr * 3);
+        ctx.stroke();
+      }
+    }
+    /* Fine fluorescent UV security fibres */
+    for (var f = 0; f < 26; f++) {
+      var fx = x + rand() * w;
+      var fy = y + rand() * (h * 0.78);
+      var fa = rand() * Math.PI * 2;
+      var fl = 6 + rand() * 10;
+      ctx.strokeStyle = f % 2 === 0 ? 'rgba(244, 114, 182, 0.34)' : 'rgba(56, 189, 248, 0.32)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(fx, fy);
+      ctx.lineTo(fx + Math.cos(fa) * fl, fy + Math.sin(fa) * fl);
+      ctx.stroke();
+    }
+
+    /* 3. Sweeping iridescent UV rainbow laser lines across the upper sky */
+    var rbColors = [
+      'rgba(255, 77, 109, 0.72)',
+      'rgba(255, 169, 48, 0.72)',
+      'rgba(250, 232, 80, 0.72)',
+      'rgba(52, 211, 153, 0.72)',
+      'rgba(56, 189, 248, 0.76)',
+      'rgba(168, 85, 247, 0.72)'
+    ];
+    for (var ri = 0; ri < rbColors.length; ri++) {
+      var off = ri * Math.max(2.6, h * 0.0036);
+      ctx.strokeStyle = rbColors[ri];
+      ctx.lineWidth = Math.max(1.4, h * 0.002);
+      ctx.beginPath();
+      ctx.moveTo(x - w * 0.04, y + h * 0.14 + off);
+      ctx.bezierCurveTo(
+        x + w * 0.32, y + h * 0.04 + off,
+        x + w * 0.62, y + h * 0.28 + off,
+        x + w * 1.04, y + h * 0.21 + off
+      );
+      ctx.stroke();
+    }
+
+    /* 4. Translucent magenta UV security ribbon with repeating ACHK10 micro-text */
+    ctx.save();
+    var ribH = Math.max(18, h * 0.048);
+    ctx.beginPath();
+    ctx.moveTo(x - 10, y + h * 0.13);
+    ctx.quadraticCurveTo(x + w * 0.48, y + h * 0.25, x + w + 10, y + h * 0.11);
+    ctx.lineTo(x + w + 10, y + h * 0.11 + ribH);
+    ctx.quadraticCurveTo(x + w * 0.48, y + h * 0.25 + ribH, x - 10, y + h * 0.13 + ribH);
+    ctx.closePath();
+    var ribGrad = ctx.createLinearGradient(x, y + h * 0.10, x + w, y + h * 0.24);
+    ribGrad.addColorStop(0, 'rgba(219, 39, 119, 0.28)');
+    ribGrad.addColorStop(0.5, 'rgba(236, 72, 153, 0.34)');
+    ribGrad.addColorStop(1, 'rgba(219, 39, 119, 0.26)');
+    ctx.fillStyle = ribGrad;
+    ctx.fill();
+
+    /* Micro-lettering along the ribbon */
+    var ribTxt = 'ACHK10 · AVIATION COLLECTIVE HK · 2016–2026 · ACHK10 · ';
+    ctx.fillStyle = 'rgba(253, 164, 175, 0.28)';
+    ctx.font = '800 ' + Math.max(9, Math.round(ribH * 0.56)) + 'px ' + (fontSans || 'sans-serif');
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.save();
+    ctx.translate(x + w * 0.5, y + h * 0.18 + ribH * 0.48);
+    ctx.rotate(-0.025);
+    ctx.fillText(ribTxt + ribTxt, 0, 0);
+    ctx.restore();
+    ctx.restore();
+
+    /* 5. Delicate glowing UV butterflies on the right side (echoing visa page 27) */
+    function drawUvButterfly(bx, by, sc, rot) {
+      ctx.save();
+      ctx.translate(bx, by);
+      ctx.rotate(rot);
+      ctx.scale(sc, sc);
+      ctx.fillStyle = 'rgba(103, 232, 249, 0.34)';
+      ctx.strokeStyle = 'rgba(196, 181, 253, 0.72)';
+      ctx.lineWidth = 1.1;
+      /* Left wings */
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.bezierCurveTo(-16, -18, -28, -4, -14, 6);
+      ctx.bezierCurveTo(-22, 12, -12, 20, 0, 8);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      /* Right wings */
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.bezierCurveTo(16, -18, 28, -4, 14, 6);
+      ctx.bezierCurveTo(22, 12, 12, 20, 0, 8);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+    var bScale = Math.max(0.55, w / 920);
+    drawUvButterfly(x + w * 0.87, y + h * 0.46, bScale * 0.95, -0.22);
+    drawUvButterfly(x + w * 0.83, y + h * 0.54, bScale * 0.76, 0.14);
+
+    /* 6. Illuminated Victoria Harbour night skyline + neon reflections */
+    var waterY = y + h * 0.80;
+    var skyBaseY = waterY;
+    var scaleX = w / 1000;
+    var scaleH = (h * 0.34) / 260;
+
+    /* Iconic HK towers [left, width, height, glowType] */
+    var towers = [
+      [18, 56, 236, 'ifc'],
+      [82, 34, 118, 'gold'],
+      [122, 46, 152, 'cyan'],
+      [174, 42, 134, 'gold'],
+      [224, 52, 188, 'cp'],
+      [284, 38, 128, 'gold'],
+      [328, 48, 166, 'boc'],
+      [384, 42, 114, 'cyan'],
+      [434, 48, 138, 'gold'],
+      [490, 52, 108, 'emerald'],
+      [550, 44, 126, 'gold'],
+      [602, 54, 148, 'cyan'],
+      [664, 46, 118, 'gold'],
+      [718, 52, 136, 'emerald'],
+      [778, 44, 112, 'gold'],
+      [830, 48, 124, 'cyan'],
+      [886, 46, 98, 'gold'],
+      [938, 44, 82, 'cyan']
+    ];
+
+    for (var ti = 0; ti < towers.length; ti++) {
+      var tw = towers[ti];
+      var tx = x + tw[0] * scaleX;
+      var tWidth = tw[1] * scaleX;
+      var tHeight = tw[2] * scaleH;
+      var ty = skyBaseY - tHeight;
+      var kind = tw[3];
+
+      /* Tower body */
+      var tGrad = ctx.createLinearGradient(tx, ty, tx, skyBaseY);
+      if (kind === 'ifc') {
+        tGrad.addColorStop(0, 'rgba(186, 230, 253, 0.38)');
+        tGrad.addColorStop(0.5, 'rgba(56, 189, 248, 0.24)');
+        tGrad.addColorStop(1, 'rgba(250, 204, 21, 0.26)');
+      } else if (kind === 'cp') {
+        tGrad.addColorStop(0, 'rgba(244, 63, 94, 0.42)');
+        tGrad.addColorStop(0.4, 'rgba(168, 85, 247, 0.26)');
+        tGrad.addColorStop(1, 'rgba(56, 189, 248, 0.22)');
+      } else if (kind === 'boc') {
+        tGrad.addColorStop(0, 'rgba(103, 232, 249, 0.36)');
+        tGrad.addColorStop(1, 'rgba(30, 58, 138, 0.34)');
+      } else if (kind === 'emerald') {
+        tGrad.addColorStop(0, 'rgba(52, 211, 153, 0.38)');
+        tGrad.addColorStop(1, 'rgba(16, 185, 129, 0.18)');
+      } else if (kind === 'cyan') {
+        tGrad.addColorStop(0, 'rgba(56, 189, 248, 0.32)');
+        tGrad.addColorStop(1, 'rgba(99, 102, 241, 0.20)');
+      } else {
+        tGrad.addColorStop(0, 'rgba(253, 224, 71, 0.30)');
+        tGrad.addColorStop(1, 'rgba(245, 158, 11, 0.16)');
+      }
+      ctx.fillStyle = tGrad;
+      ctx.fillRect(tx, ty, tWidth, tHeight);
+
+      /* Crown / Spire details */
+      if (kind === 'ifc') {
+        ctx.fillStyle = 'rgba(224, 242, 254, 0.48)';
+        ctx.fillRect(tx + tWidth * 0.12, ty - tHeight * 0.06, tWidth * 0.76, tHeight * 0.06);
+      } else if (kind === 'cp') {
+        ctx.fillStyle = 'rgba(251, 113, 133, 0.72)';
+        ctx.beginPath();
+        ctx.moveTo(tx + tWidth * 0.5, ty - tHeight * 0.16);
+        ctx.lineTo(tx + tWidth * 0.85, ty);
+        ctx.lineTo(tx + tWidth * 0.15, ty);
+        ctx.closePath();
+        ctx.fill();
+      } else if (kind === 'boc') {
+        ctx.strokeStyle = 'rgba(165, 243, 252, 0.65)';
+        ctx.lineWidth = Math.max(1, scaleX * 1.4);
+        ctx.beginPath();
+        ctx.moveTo(tx, ty + tHeight * 0.25); ctx.lineTo(tx + tWidth, ty + tHeight * 0.55);
+        ctx.moveTo(tx + tWidth, ty + tHeight * 0.25); ctx.lineTo(tx, ty + tHeight * 0.55);
+        ctx.moveTo(tx, ty + tHeight * 0.55); ctx.lineTo(tx + tWidth, ty + tHeight * 0.85);
+        ctx.moveTo(tx + tWidth, ty + tHeight * 0.55); ctx.lineTo(tx, ty + tHeight * 0.85);
+        ctx.stroke();
+      }
+
+      /* Illuminated neon window strips */
+      var rowStep = Math.max(5, tHeight / 16);
+      for (var wy = ty + rowStep; wy < skyBaseY - 4; wy += rowStep) {
+        ctx.fillStyle = (Math.floor(wy) % 3 === 0)
+          ? 'rgba(254, 240, 138, 0.48)'
+          : (kind === 'emerald' ? 'rgba(110, 231, 183, 0.42)' : 'rgba(186, 230, 253, 0.36)');
+        ctx.fillRect(tx + tWidth * 0.14, wy, tWidth * 0.72, Math.max(1.5, rowStep * 0.28));
+      }
+    }
+
+    /* Harbour promenade glow line */
+    var promGrad = ctx.createLinearGradient(x, waterY, x + w, waterY);
+    promGrad.addColorStop(0, 'rgba(250, 204, 21, 0.72)');
+    promGrad.addColorStop(0.35, 'rgba(56, 189, 248, 0.72)');
+    promGrad.addColorStop(0.65, 'rgba(244, 63, 94, 0.66)');
+    promGrad.addColorStop(1, 'rgba(250, 204, 21, 0.62)');
+    ctx.fillStyle = promGrad;
+    ctx.fillRect(x, waterY - 2, w, 3.5);
+
+    /* Shimmering neon water reflections */
+    var refCols = [
+      [0.06, 0.05, 'rgba(186, 230, 253, 0.45)'],
+      [0.24, 0.05, 'rgba(244, 63, 94, 0.50)'],
+      [0.44, 0.06, 'rgba(250, 204, 21, 0.48)'],
+      [0.62, 0.05, 'rgba(103, 232, 249, 0.48)'],
+      [0.76, 0.05, 'rgba(52, 211, 153, 0.42)']
+    ];
+    for (var rc = 0; rc < refCols.length; rc++) {
+      var rrx = x + refCols[rc][0] * w;
+      var rrw = refCols[rc][1] * w;
+      ctx.fillStyle = refCols[rc][2];
+      for (var ry = waterY + 8; ry < y + h - 8; ry += Math.max(7, h * 0.012)) {
+        var decay = 1 - (ry - waterY) / (y + h - waterY);
+        var rw = rrw * (0.45 + 0.55 * decay);
+        ctx.fillRect(rrx - rw * 0.15 + Math.sin(ry * 0.2) * 5, ry, rw, 2.4);
+      }
+    }
+
+    ctx.restore();
+  }
+
+  /* Variant 2-UV: Hong Kong Ultraviolet Visa Page (HK EXCLUSIVE 15+1) */
+  function renderPassportPageUv(ctx, W, H, info, assets, lang, isStory, fontSans, fontDisplay) {
+    /* Deep blacklight outer cover backdrop */
+    var bgGrad = ctx.createLinearGradient(0, 0, W, H);
+    bgGrad.addColorStop(0, '#040614');
+    bgGrad.addColorStop(0.5, '#09102C');
+    bgGrad.addColorStop(1, '#050818');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.save();
+    ctx.fillStyle = 'rgba(165, 180, 252, 0.48)';
+    ctx.textAlign = 'center';
+    ctx.font = '700 18px ' + fontSans;
+    ctx.fillText('AVIATION COLLECTIVE HK', W / 2, isStory ? 148 : 50);
+    ctx.fillText(lang === 'zh-Hant' ? '十週年紀念 · 紫外光特別版' : '10TH ANNIVERSARY · UV EDITION', W / 2, isStory ? H - 106 : H - 34);
+    ctx.restore();
+
+    var padX = 72, cardX = padX, cardW = W - padX * 2, innerPad = 56, contentW = cardW - innerPad * 2;
+    var topY = isStory ? 212 : 78, cardH = isStory ? 1480 : 1192;
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(56, 189, 248, 0.24)';
+    ctx.shadowBlur = 36;
+    ctx.shadowOffsetY = 10;
+    drawRoundedRectPath(ctx, cardX, topY, cardW, cardH, 24);
+    ctx.fillStyle = '#080E2B';
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    drawRoundedRectPath(ctx, cardX, topY, cardW, cardH, 24);
+    ctx.clip();
+    drawHkUvVisaBackdrop(ctx, cardX, topY, cardW, cardH, fontSans);
+
+    /* Subtle dark frosted scrim over story zone so text is effortlessly legible */
+    var scrimGrad = ctx.createLinearGradient(cardX, topY + 210, cardX, topY + cardH - 180);
+    scrimGrad.addColorStop(0, 'rgba(7, 11, 34, 0.56)');
+    scrimGrad.addColorStop(0.6, 'rgba(7, 11, 34, 0.66)');
+    scrimGrad.addColorStop(1, 'rgba(7, 11, 34, 0.34)');
+    ctx.fillStyle = scrimGrad;
+    ctx.fillRect(cardX, topY + 190, cardW, cardH - 360);
+
+    /* Fluorescent UV security frame */
+    ctx.strokeStyle = 'rgba(129, 140, 248, 0.42)';
+    ctx.lineWidth = 1.6;
+    drawRoundedRectPath(ctx, cardX + 18, topY + 18, cardW - 36, cardH - 36, 14);
+    ctx.stroke();
+    ctx.restore();
+
+    var uvTheme = Object.assign({}, THEMES.obsidian, {
+      accent: '#67E8F9',
+      titleInk: '#F8FAFC',
+      subInk: '#BAE6FD',
+      bodyInk: '#F1F5F9',
+      mutedInk: 'rgba(196, 181, 253, 0.82)',
+      divider: 'rgba(129, 140, 248, 0.30)',
+      pillBg: 'rgba(56, 189, 248, 0.16)',
+      pillBorder: 'rgba(103, 232, 249, 0.45)',
+      pillInk: '#E0F2FE',
+      isDarkCard: true
+    });
+
+    var curY = topY + 52;
+    drawBrandHeaderLockup(ctx, cardX + innerPad, curY, assets.logoWhite || assets.logoColoured, assets.anniWhite || assets.anniBlue, uvTheme.divider, uvTheme.accent, fontDisplay);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#E879F9';
+    ctx.font = '700 17px ' + fontSans;
+    ctx.fillText(lang === 'zh-Hant' ? '簽證 / VISAS · UV 10' : 'VISAS · UV PAGE 10', cardX + cardW - innerPad, curY + 34);
+
+    var heroTop = curY + (isStory ? 84 : 68);
+    var heroH = isStory ? 246 : 196;
+
+    /* Glowing fluorescent UV HKG Seal in top-right */
+    ctx.save();
+    var ux = cardX + cardW - innerPad - 96;
+    var uy = heroTop + (isStory ? 98 : 80);
+    ctx.translate(ux, uy);
+    ctx.rotate(-0.10);
+    ctx.shadowColor = 'rgba(103, 232, 249, 0.55)';
+    ctx.shadowBlur = 12;
+    ctx.strokeStyle = '#67E8F9';
+    ctx.lineWidth = 3.0;
+    ctx.beginPath(); ctx.ellipse(0, 0, 96, 56, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = 'rgba(232, 121, 249, 0.86)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.ellipse(0, 0, 86, 46, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#E879F9';
+    ctx.font = '800 12px ' + fontSans;
+    ctx.fillText('ULTRAVIOLET · HKG', 0, -20);
+    ctx.fillStyle = '#FDE047';
+    ctx.font = '800 28px ' + fontDisplay;
+    ctx.fillText('HKG · ' + info.yearStr, 0, 12);
+    ctx.fillStyle = '#67E8F9';
+    ctx.font = '700 11px ' + fontSans;
+    ctx.fillText('AVIATION COLLECTIVE HK', 0, 32);
+    ctx.restore();
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = uvTheme.accent;
+    ctx.font = '700 16px ' + fontSans;
+    ctx.fillText(lang === 'zh-Hant' ? '目的地 / DESTINATION · 紫外光版' : 'DESTINATION / ENTRY · UV EDITION', cardX + innerPad, heroTop + 42);
+    ctx.fillStyle = uvTheme.titleInk;
+    drawFittedValue(ctx, info.destCity || info.destCode || 'Hong Kong', cardX + innerPad, heroTop + (isStory ? 116 : 98), contentW - 216, isStory ? 66 : 54, 34, 1, '800', fontDisplay);
+    ctx.fillStyle = uvTheme.subInk;
+    ctx.font = '600 22px ' + fontSans;
+    var uvRouteSub = info.hasRoute
+      ? ((info.originCode || info.originCity) + ' → ' + (info.destCode || info.destCity) + (info.distKm > 0 ? ' · ' + formatKm(info.distKm) + ' KM' : ''))
+      : (info.destCode || 'HKG');
+    if (uvRouteSub) ctx.fillText(uvRouteSub, cardX + innerPad, heroTop + (isStory ? 156 : 134));
+
+    var metaY = heroTop + heroH + 10;
+    ctx.strokeStyle = uvTheme.divider; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(cardX + innerPad, metaY - 16); ctx.lineTo(cardX + cardW - innerPad, metaY - 16); ctx.stroke();
+
+    drawMetadataRow(ctx, cardX, innerPad, contentW, metaY, [
+      { lbl: lang === 'zh-Hant' ? '年份 / YEAR' : 'YEAR', val: info.yearStr, weight: 0.65, maxLines: 1 },
+      { lbl: lang === 'zh-Hant' ? '旅程 / CHAPTER' : 'CHAPTER', val: info.reasonLabel || '-', weight: 1.15, maxLines: 2 },
+      { lbl: lang === 'zh-Hant' ? '持證人 / HOLDER' : 'HOLDER', val: info.authorStr, weight: 1.5, maxLines: 2 }
+    ], uvTheme, fontSans);
+
+    var bodyDivY = metaY + (isStory ? 82 : 70);
+    ctx.strokeStyle = uvTheme.divider; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(cardX + innerPad, bodyDivY); ctx.lineTo(cardX + cardW - innerPad, bodyDivY); ctx.stroke();
+
+    var stubH = isStory ? 236 : 196;
+    var stubTopY = topY + cardH - stubH;
+    drawStoryBody(ctx, cardX + innerPad, bodyDivY + 26, stubTopY - 24, contentW, info.storyText, info.feelingText, uvTheme, lang, isStory, fontSans, true);
+
+    ctx.strokeStyle = uvTheme.divider; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(cardX + innerPad, stubTopY); ctx.lineTo(cardX + cardW - innerPad, stubTopY); ctx.stroke();
+    drawFooterStubContent(ctx, cardX, stubTopY + 4, cardW, stubH - 12, innerPad, info, uvTheme, lang, isStory, fontSans, fontDisplay, false);
+  }
+
+  function renderHkUvMiniPreview(lang) {
+    try {
+      var c = document.createElement('canvas');
+      c.width = 340;
+      c.height = 186;
+      var ctx = c.getContext('2d');
+      var isZh = lang === 'zh-Hant';
+      var fontSans = isZh ? '"Noto Sans TC", "PingFang HK", "Inter", sans-serif' : '"Inter", -apple-system, sans-serif';
+      drawRoundedRectPath(ctx, 0, 0, c.width, c.height, 14);
+      ctx.clip();
+      drawHkUvVisaBackdrop(ctx, 0, 0, c.width, c.height, fontSans);
+      ctx.strokeStyle = 'rgba(129, 140, 248, 0.55)';
+      ctx.lineWidth = 1.5;
+      drawRoundedRectPath(ctx, 8, 8, c.width - 16, c.height - 16, 9);
+      ctx.stroke();
+      ctx.fillStyle = '#E0F2FE';
+      ctx.textAlign = 'left';
+      ctx.font = '800 12px ' + fontSans;
+      ctx.fillText(isZh ? '香港 · 紫外光簽證頁' : 'HONG KONG · UV VISA', 18, 28);
+      ctx.fillStyle = '#FDE047';
+      ctx.textAlign = 'right';
+      ctx.font = '800 11px ' + fontSans;
+      ctx.fillText('15 + 1', c.width - 18, 28);
+      return c.toDataURL('image/png');
+    } catch (e) {
+      return '';
+    }
+  }
+
+  /* 15/15 Collector's Keepsake Passport Page (4:5 1080x1350 or 9:16 1080x1920, Paper or UV Blacklight) */
+  function renderCollectorPassportCanvas(holderName, lang, editions, formatOrCallback, themeOrCallback, maybeCallback) {
     var format = '4:5';
+    var themeMode = 'paper';
     var callback = maybeCallback;
     if (typeof formatOrCallback === 'function') {
       callback = formatOrCallback;
-    } else if (formatOrCallback === '9:16' || formatOrCallback === '4:5') {
-      format = formatOrCallback;
+    } else {
+      if (formatOrCallback === '9:16' || formatOrCallback === '4:5') format = formatOrCallback;
+      if (typeof themeOrCallback === 'function') {
+        callback = themeOrCallback;
+      } else if (themeOrCallback === 'uv' || themeOrCallback === 'paper') {
+        themeMode = themeOrCallback;
+      }
     }
     var isStory = format === '9:16';
+    var isUv = themeMode === 'uv';
     loadBrandAssets(function (logoColoured, logoWhite, anniBlue, anniWhite) {
       var W = 1080, H = isStory ? 1920 : 1350;
       var canvas = document.createElement('canvas');
@@ -5484,67 +5938,112 @@
       var isZh = lang === 'zh-Hant';
       var fontSans = isZh ? '"Noto Sans TC", "PingFang HK", "Inter", sans-serif' : '"Inter", -apple-system, sans-serif';
       var fontDisplay = isZh ? '"Noto Sans TC", "Garet", sans-serif' : '"Garet", "Inter", sans-serif';
-      var theme = THEMES.paper;
+      var theme = isUv ? Object.assign({}, THEMES.obsidian, {
+        accent: '#67E8F9',
+        titleInk: '#F8FAFC',
+        mutedInk: 'rgba(196, 181, 253, 0.84)',
+        divider: 'rgba(129, 140, 248, 0.30)'
+      }) : THEMES.paper;
 
-      drawCoverBackdrop(ctx, W, H, theme, lang, isStory);
+      if (isUv) {
+        var bgG = ctx.createLinearGradient(0, 0, W, H);
+        bgG.addColorStop(0, '#040614');
+        bgG.addColorStop(0.5, '#09102C');
+        bgG.addColorStop(1, '#050818');
+        ctx.fillStyle = bgG;
+        ctx.fillRect(0, 0, W, H);
+        ctx.save();
+        ctx.fillStyle = 'rgba(165, 180, 252, 0.50)';
+        ctx.textAlign = 'center';
+        ctx.font = '700 18px ' + fontSans;
+        ctx.fillText('AVIATION COLLECTIVE HK', W / 2, isStory ? 130 : 48);
+        ctx.fillText(isZh ? '十週年紀念 · 紫外光典藏版' : '10TH ANNIVERSARY · UV EDITION', W / 2, isStory ? H - 102 : H - 34);
+        ctx.restore();
+      } else {
+        drawCoverBackdrop(ctx, W, H, theme, lang, isStory);
+      }
 
       var padX = 52, padY = isStory ? 186 : 82, cardX = padX, cardY = padY, cardW = W - padX * 2, cardH = H - padY * 2;
-      fillPaperPanel(ctx, cardX, cardY, cardW, cardH, 22, theme, null);
+      if (isUv) {
+        ctx.save();
+        ctx.shadowColor = 'rgba(56, 189, 248, 0.24)';
+        ctx.shadowBlur = 34;
+        ctx.shadowOffsetY = 10;
+        drawRoundedRectPath(ctx, cardX, cardY, cardW, cardH, 22);
+        ctx.fillStyle = '#080E2B';
+        ctx.fill();
+        ctx.restore();
+      } else {
+        fillPaperPanel(ctx, cardX, cardY, cardW, cardH, 22, theme, null);
+      }
 
       ctx.save();
       drawRoundedRectPath(ctx, cardX, cardY, cardW, cardH, 22);
       ctx.clip();
 
-      var pageGrad = ctx.createLinearGradient(cardX, cardY, cardX, cardY + cardH);
-      pageGrad.addColorStop(0, 'rgba(250, 248, 242, 0.55)');
-      pageGrad.addColorStop(1, 'rgba(241, 236, 224, 0.45)');
-      ctx.fillStyle = pageGrad;
-      ctx.fillRect(cardX, cardY, cardW, cardH);
+      if (isUv) {
+        drawHkUvVisaBackdrop(ctx, cardX, cardY, cardW, cardH, fontSans);
+        ctx.strokeStyle = 'rgba(129, 140, 248, 0.42)';
+        ctx.lineWidth = 1.5;
+        drawRoundedRectPath(ctx, cardX + 18, cardY + 18, cardW - 36, cardH - 36, 14);
+        ctx.stroke();
+      } else {
+        var pageGrad = ctx.createLinearGradient(cardX, cardY, cardX, cardY + cardH);
+        pageGrad.addColorStop(0, 'rgba(250, 248, 242, 0.55)');
+        pageGrad.addColorStop(1, 'rgba(241, 236, 224, 0.45)');
+        ctx.fillStyle = pageGrad;
+        ctx.fillRect(cardX, cardY, cardW, cardH);
 
-      ctx.strokeStyle = 'rgba(11, 106, 136, 0.045)';
-      ctx.lineWidth = 1;
-      for (var ly = cardY + 220; ly < cardY + cardH - 110; ly += 28) {
-        ctx.beginPath(); ctx.moveTo(cardX + 32, ly); ctx.lineTo(cardX + cardW - 32, ly); ctx.stroke();
-      }
+        ctx.strokeStyle = 'rgba(11, 106, 136, 0.045)';
+        ctx.lineWidth = 1;
+        for (var ly = cardY + 220; ly < cardY + cardH - 110; ly += 28) {
+          ctx.beginPath(); ctx.moveTo(cardX + 32, ly); ctx.lineTo(cardX + cardW - 32, ly); ctx.stroke();
+        }
 
-      var gcx = cardX + cardW * 0.5, gcy = cardY + cardH * 0.54;
-      ctx.strokeStyle = 'rgba(11, 106, 136, 0.065)';
-      ctx.lineWidth = 1.2;
-      for (var gr = 110; gr <= 450; gr += 46) {
-        ctx.beginPath(); ctx.arc(gcx, gcy, gr, 0, Math.PI * 2); ctx.stroke();
-      }
-      ctx.strokeStyle = 'rgba(11, 106, 136, 0.04)';
-      for (var ga = 0; ga < 8; ga++) {
-        var ang = ga * Math.PI / 4;
-        ctx.beginPath();
-        ctx.moveTo(gcx + Math.cos(ang) * 70, gcy + Math.sin(ang) * 70);
-        ctx.lineTo(gcx + Math.cos(ang) * 430, gcy + Math.sin(ang) * 430);
+        var gcx = cardX + cardW * 0.5, gcy = cardY + cardH * 0.54;
+        ctx.strokeStyle = 'rgba(11, 106, 136, 0.065)';
+        ctx.lineWidth = 1.2;
+        for (var gr = 110; gr <= 450; gr += 46) {
+          ctx.beginPath(); ctx.arc(gcx, gcy, gr, 0, Math.PI * 2); ctx.stroke();
+        }
+        ctx.strokeStyle = 'rgba(11, 106, 136, 0.04)';
+        for (var ga = 0; ga < 8; ga++) {
+          var ang = ga * Math.PI / 4;
+          ctx.beginPath();
+          ctx.moveTo(gcx + Math.cos(ang) * 70, gcy + Math.sin(ang) * 70);
+          ctx.lineTo(gcx + Math.cos(ang) * 430, gcy + Math.sin(ang) * 430);
+          ctx.stroke();
+        }
+
+        ctx.strokeStyle = 'rgba(11, 106, 136, 0.18)';
+        ctx.lineWidth = 1.4;
+        drawRoundedRectPath(ctx, cardX + 18, cardY + 18, cardW - 36, cardH - 36, 14);
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(25, 31, 40, 0.07)';
+        ctx.lineWidth = 1;
+        drawRoundedRectPath(ctx, cardX + 24, cardY + 24, cardW - 48, cardH - 48, 10);
         ctx.stroke();
       }
-
-      ctx.strokeStyle = 'rgba(11, 106, 136, 0.18)';
-      ctx.lineWidth = 1.4;
-      drawRoundedRectPath(ctx, cardX + 18, cardY + 18, cardW - 36, cardH - 36, 14);
-      ctx.stroke();
-      ctx.strokeStyle = 'rgba(25, 31, 40, 0.07)';
-      ctx.lineWidth = 1;
-      drawRoundedRectPath(ctx, cardX + 24, cardY + 24, cardW - 48, cardH - 48, 10);
-      ctx.stroke();
       ctx.restore();
 
       var innerX = cardX + 52, innerW = cardW - 104, curY = cardY + 46;
-      drawBrandHeaderLockup(ctx, innerX, curY, logoColoured, anniBlue, theme.divider, theme.accent, fontDisplay);
+      drawBrandHeaderLockup(
+        ctx, innerX, curY,
+        isUv ? (logoWhite || logoColoured) : logoColoured,
+        isUv ? (anniWhite || anniBlue) : anniBlue,
+        theme.divider, theme.accent, fontDisplay
+      );
 
       ctx.textAlign = 'right';
-      ctx.fillStyle = theme.accent;
+      ctx.fillStyle = isUv ? '#E879F9' : theme.accent;
       ctx.font = '700 14px ' + fontSans;
-      ctx.fillText(isZh ? '十週年典藏護照 · 簽證頁' : "COLLECTOR'S PASSPORT · VISA PAGE", innerX + innerW, curY + 20);
+      ctx.fillText(isZh ? (isUv ? '十週年典藏護照 · 紫外光版' : '十週年典藏護照 · 簽證頁') : (isUv ? "COLLECTOR'S PASSPORT · UV EDITION" : "COLLECTOR'S PASSPORT · VISA PAGE"), innerX + innerW, curY + 20);
       ctx.fillStyle = theme.mutedInk;
       ctx.font = '600 13px ' + fontSans;
-      ctx.fillText(isZh ? '全套 15 / 15 特別印章' : 'COMPLETE EDITION · 15 OF 15', innerX + innerW, curY + 40);
+      ctx.fillText(isZh ? (isUv ? '全套 15 + 1 特別印章' : '全套 15 / 15 特別印章') : (isUv ? 'COMPLETE EDITION · 15 + 1' : 'COMPLETE EDITION · 15 OF 15'), innerX + innerW, curY + 40);
 
       curY += 72;
-      ctx.strokeStyle = 'rgba(25, 31, 40, 0.12)';
+      ctx.strokeStyle = isUv ? 'rgba(129, 140, 248, 0.28)' : 'rgba(25, 31, 40, 0.12)';
       ctx.lineWidth = 1.2;
       ctx.beginPath(); ctx.moveTo(innerX, curY); ctx.lineTo(innerX + innerW, curY); ctx.stroke();
 
@@ -5572,12 +6071,12 @@
       ctx.fillStyle = theme.mutedInk;
       ctx.font = '700 11.5px ' + fontSans;
       ctx.fillText(isZh ? '紀念年份 ISSUED' : 'ISSUED', innerX + innerW, metaTop);
-      ctx.fillStyle = theme.accent;
+      ctx.fillStyle = isUv ? '#FDE047' : theme.accent;
       ctx.font = '800 19px ' + fontSans;
       ctx.fillText('2016–2026', innerX + innerW, metaTop + 28);
 
       curY += 72;
-      ctx.strokeStyle = 'rgba(25, 31, 40, 0.12)';
+      ctx.strokeStyle = isUv ? 'rgba(129, 140, 248, 0.28)' : 'rgba(25, 31, 40, 0.12)';
       ctx.lineWidth = 1.2;
       ctx.beginPath(); ctx.moveTo(innerX, curY); ctx.lineTo(innerX + innerW, curY); ctx.stroke();
 
@@ -5596,25 +6095,39 @@
         var row = Math.floor(i / cols);
         var cx = innerX + col * (cellW + gapX) + cellW / 2;
         var cy = gridTop + row * (cellH + gapY) + cellH / 2;
-        drawSpecialEditionMiniStamp(ctx, ed, cx, cy, cellW * 0.91, cellH * 0.86, tilts[i % tilts.length], isZh, fontSans, fontDisplay);
+        if (isUv) {
+          /* Subtle luminous parchment-glow tile behind dark-ink stamps so every real stamp pops cleanly on UV */
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(tilts[i % tilts.length]);
+          var tw = cellW * 0.90, th = cellH * 0.84;
+          drawRoundedRectPath(ctx, -tw / 2, -th / 2, tw, th, 12);
+          ctx.fillStyle = 'rgba(248, 250, 252, 0.88)';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(103, 232, 249, 0.50)';
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+          ctx.restore();
+        }
+        drawSpecialEditionMiniStamp(ctx, ed, cx, cy, cellW * (isUv ? 0.84 : 0.91), cellH * (isUv ? 0.78 : 0.86), tilts[i % tilts.length], isZh, fontSans, fontDisplay);
       }
 
       var mrzY = cardY + cardH - 82;
-      ctx.strokeStyle = 'rgba(25, 31, 40, 0.12)';
+      ctx.strokeStyle = isUv ? 'rgba(129, 140, 248, 0.30)' : 'rgba(25, 31, 40, 0.12)';
       ctx.lineWidth = 1.2;
       ctx.beginPath(); ctx.moveTo(innerX, mrzY - 22); ctx.lineTo(innerX + innerW, mrzY - 22); ctx.stroke();
 
       var mrzName = (cleanName || 'TRAVELLER').toUpperCase().replace(/[^A-Z0-9]+/g, '<').replace(/^<+|<+$/g, '').slice(0, 22) || 'TRAVELLER';
       var mrz1 = ('P<ACHK<<' + mrzName + '<<SOME<PAPER<STILL<TRAVELS<<<<<<<<<<<<').slice(0, 44);
-      var mrz2 = 'ACHK10<<2016<<2026<<COLLECTOR<<15OF15<<<<<<<';
+      var mrz2 = isUv ? 'ACHK10<<2016<<2026<<UV<EDITION<<15PLUS1<<<<<' : 'ACHK10<<2016<<2026<<COLLECTOR<<15OF15<<<<<<<';
       ctx.textAlign = 'left';
-      ctx.fillStyle = 'rgba(25, 31, 40, 0.48)';
+      ctx.fillStyle = isUv ? 'rgba(186, 230, 253, 0.72)' : 'rgba(25, 31, 40, 0.48)';
       ctx.font = '600 13.5px "Courier New", Courier, monospace';
       ctx.fillText(mrz1, innerX, mrzY + 4);
       ctx.fillText(mrz2, innerX, mrzY + 24);
 
       ctx.textAlign = 'right';
-      ctx.fillStyle = theme.accent;
+      ctx.fillStyle = isUv ? '#67E8F9' : theme.accent;
       ctx.font = '700 14.5px ' + fontSans;
       ctx.fillText('@aviationcollectivehk', innerX + innerW, mrzY + 14);
 
@@ -5636,7 +6149,9 @@
     isUsDestination: isUsDestination,
     isAuDestination: isAuDestination,
     getHkHeritageEdition: getHkHeritageEdition,
+    isHongKongDestination: isHongKongDestination,
     isHkMilestoneYear: isHkMilestoneYear,
+    renderHkUvMiniPreview: renderHkUvMiniPreview,
     isSgDestination: isSgDestination,
     isToulouseDestination: isToulouseDestination,
     isSeattleDestination: isSeattleDestination,

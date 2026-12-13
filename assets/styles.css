@@ -9827,3 +9827,109 @@ body {
   background: rgba(255, 255, 255, 0.24) !important;
   color: #FFFFFF !important;
 }
+
+
+/* ==========================================================================
+   v51.34 15 + 1 Secret Hong Kong UV Edition Slot inside Passport Book
+   ========================================================================== */
+.passport-secret-slot {
+  margin-top: 16px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: linear-gradient(135deg, #090F2E 0%, #161F52 55%, #1E1647 100%);
+  border: 1px solid rgba(129, 140, 248, 0.36);
+  color: #F8FAFC;
+  box-shadow: 0 10px 28px rgba(7, 11, 36, 0.24);
+}
+.passport-secret-slot.is-locked {
+  border-style: dashed;
+  border-color: rgba(165, 180, 252, 0.34);
+  background: linear-gradient(135deg, #111827 0%, #1E243B 100%);
+}
+.passport-secret-preview {
+  width: 170px;
+  max-width: 42%;
+  height: auto;
+  border-radius: 10px;
+  border: 1px solid rgba(103, 232, 249, 0.42);
+  box-shadow: 0 6px 18px rgba(56, 189, 248, 0.22);
+  flex-shrink: 0;
+  display: block;
+}
+.passport-secret-emblem {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  border: 2px dashed rgba(165, 180, 252, 0.48);
+  background: rgba(124, 58, 237, 0.16);
+  color: #C4B5FD;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display, 'Garet', var(--font-sans));
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  flex-shrink: 0;
+}
+.passport-secret-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  text-align: left;
+}
+.passport-secret-tag {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: rgba(103, 232, 249, 0.16);
+  color: #67E8F9;
+}
+.passport-secret-title {
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: #F8FAFC;
+  line-height: 1.3;
+}
+.passport-secret-clue {
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: rgba(226, 232, 240, 0.82);
+}
+.passport-secret-status {
+  margin-top: 2px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #E879F9;
+}
+.passport-secret-slot.is-locked .passport-secret-status {
+  color: #A5B4FC;
+}
+@media (max-width: 640px) {
+  .passport-secret-slot {
+    flex-direction: column;
+    text-align: center;
+    padding: 14px;
+    gap: 12px;
+  }
+  .passport-secret-preview {
+    width: 100%;
+    max-width: 240px;
+  }
+  .passport-secret-copy {
+    align-items: center;
+    text-align: center;
+  }
+  .passport-secret-tag {
+    align-self: center;
+  }
+}
