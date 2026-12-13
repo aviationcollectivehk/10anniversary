@@ -9759,3 +9759,71 @@ body {
 .special-unlock-toast {
   z-index: 10500 !important;
 }
+
+
+/* ==========================================================================
+   v51.33 Reader Dock Crisp Colour Swatches & High-Contrast Exclusive Badges
+   ========================================================================== */
+.reader-color-dots {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 4px 7px !important;
+  border-radius: 999px !important;
+  background: #EFECE4 !important;
+  border: 1px solid rgba(25, 31, 40, 0.10) !important;
+}
+.reader-color-btn {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  border: 2px solid transparent !important;
+  background: transparent !important;
+  padding: 2px !important;
+  margin: 0 !important;
+  border-radius: 999px !important;
+  width: 26px !important;
+  height: 26px !important;
+  min-width: 26px !important;
+  min-height: 26px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  flex-shrink: 0 !important;
+  box-sizing: border-box !important;
+  transition: border-color 0.15s ease, transform 0.15s ease !important;
+}
+.reader-color-btn:hover {
+  transform: scale(1.08) !important;
+}
+.reader-color-btn.is-active {
+  border-color: #0B6A88 !important;
+  background: #FFFFFF !important;
+}
+.reader-color-btn .swatch-dot {
+  display: block !important;
+  width: 16px !important;
+  height: 16px !important;
+  min-width: 16px !important;
+  min-height: 16px !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(25, 31, 40, 0.22) !important;
+  box-sizing: border-box !important;
+}
+.reader-color-btn .swatch-paper {
+  background: #FAF8F2 !important;
+}
+.reader-color-btn .swatch-dusk {
+  background: #185470 !important;
+}
+.reader-color-btn .swatch-golden {
+  background: #C8A878 !important;
+}
+.reader-color-btn .swatch-obsidian {
+  background: #191F28 !important;
+}
+.reader-variant-btn.is-active .variant-excl-badge,
+#readerVariantRow .reader-variant-btn.is-active .variant-excl-badge {
+  background: rgba(255, 255, 255, 0.24) !important;
+  color: #FFFFFF !important;
+}

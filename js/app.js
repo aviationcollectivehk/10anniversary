@@ -2312,47 +2312,6 @@
     var hasPassportSpecial = matchedSpecials.some(function (ed) { return Boolean(SPECIAL_STAMP_EDITION_MAP[ed.id]); });
     var hasSkylineSpecial = matchedSpecials.some(function (ed) { return !SPECIAL_STAMP_EDITION_MAP[ed.id]; });
 
-    /* Special Edition indicator pills in Travel Card Dock (click to jump straight to that special card) */
-    var spWrap = document.getElementById('readerSpecialBadges');
-    if (spWrap) {
-      if (!matchedSpecials.length) {
-        spWrap.classList.add('is-hidden');
-        spWrap.innerHTML = '';
-      } else {
-        var isZh = state.lang === 'zh-Hant';
-        var specialTagByEd = {
-          japan: t('japanExclusiveTag') || (isZh ? '日本限定' : 'JAPAN EXCLUSIVE'),
-          schengen: t('schengenExclusiveTag') || (isZh ? '神根限定' : 'SCHENGEN EXCLUSIVE'),
-          schengen_exit: t('schengenExclusiveTag') || (isZh ? '神根限定' : 'SCHENGEN EXCLUSIVE'),
-          maldives: t('maldivesExclusiveTag') || (isZh ? '馬爾代夫限定' : 'MALDIVES EXCLUSIVE'),
-          adelaide: t('adelaideExclusiveTag') || (isZh ? '阿德萊德限定' : 'ADL EXCLUSIVE'),
-          uk: t('ukExclusiveTag') || (isZh ? '英國限定' : 'UK EXCLUSIVE'),
-          us: t('usExclusiveTag') || (isZh ? '美國限定' : 'US EXCLUSIVE'),
-          au: t('auExclusiveTag') || (isZh ? '澳洲限定' : 'AU EXCLUSIVE'),
-          hk_kaitak: isZh ? '啟德限定' : 'KAI TAK EXCLUSIVE',
-          hk_goodbye: isZh ? '空中女皇限定' : 'QUEEN EXCLUSIVE',
-          hk_movebeyond: isZh ? '香港限定' : 'HK EXCLUSIVE',
-          dokdo: isZh ? '獨島限定' : 'DOKDO EXCLUSIVE',
-          toulouse: isZh ? '圖盧茲限定' : 'TLS EXCLUSIVE',
-          seattle: isZh ? '西雅圖限定' : 'SEA EXCLUSIVE',
-          sintmaarten: isZh ? '聖馬丁限定' : 'SXM EXCLUSIVE'
-        };
-        spWrap.innerHTML = matchedSpecials.map(function (ed) {
-          var lbl = isZh ? ed.zh : ed.en;
-          var tag = specialTagByEd[ed.id] || (isZh ? '特別版' : 'SPECIAL');
-          var isPassportEd = Boolean(SPECIAL_STAMP_EDITION_MAP[ed.id]);
-          var isShowing = isPassportEd
-            ? (lay === 'passport' && vnt === SPECIAL_STAMP_EDITION_MAP[ed.id])
-            : (lay !== 'passport' && (readerState.hkEdition || 'special') !== 'normal');
-          return '<button type="button" class="reader-special-pill' + (isShowing ? ' is-current' : '') + '" data-reader-jump-edition="' + escapeHtml(ed.id) + '" style="--sp-accent:' + escapeHtml(ed.accent || '#0B6A88') + '">' +
-            '<span class="reader-special-tag">' + escapeHtml(tag) + '</span>' +
-            '<span class="reader-special-name">' + escapeHtml(lbl) + '</span>' +
-          '</button>';
-        }).join('');
-        spWrap.classList.remove('is-hidden');
-      }
-    }
-
     document.querySelectorAll('#readerLayoutRow [data-reader-layout]').forEach(function (b) {
       var bLay = b.getAttribute('data-reader-layout');
       b.classList.toggle('is-active', bLay === lay);
@@ -4449,25 +4408,6 @@
       });
     }
     /* Side-by-side Story Reader Travel Card Dock controls */
-    var rSpBadges = document.getElementById('readerSpecialBadges');
-    if (rSpBadges) {
-      rSpBadges.addEventListener('click', function (e) {
-        var btn = e.target.closest('[data-reader-jump-edition]');
-        if (!btn || !readerState.dot) return;
-        var edId = btn.getAttribute('data-reader-jump-edition') || '';
-        if (SPECIAL_STAMP_EDITION_MAP[edId]) {
-          readerState.layout = 'passport';
-          readerState.variant = SPECIAL_STAMP_EDITION_MAP[edId];
-        } else {
-          if (readerState.layout === 'passport') {
-            readerState.layout = 'boarding';
-            readerState.variant = getDefaultVariant('boarding', readerState.dot);
-          }
-          readerState.hkEdition = 'special';
-        }
-        renderReaderCardDock(readerState.dot);
-      });
-    }
     var rThemeRow = document.getElementById('readerThemeRow');
     if (rThemeRow) {
       rThemeRow.addEventListener('click', function (e) {
