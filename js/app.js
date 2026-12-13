@@ -2233,12 +2233,19 @@
     var secretSlot = document.getElementById('passportSecretSlot');
     if (secretSlot) {
       var uvOpen = isSecretUvUnlocked();
+      var showUvHint = uvOpen || unlocked.length >= 10;
       var uvTitle = isZh ? SECRET_UV_EDITION.zh : SECRET_UV_EDITION.en;
       var uvClue = isZh ? SECRET_UV_EDITION.clueZh : SECRET_UV_EDITION.clueEn;
       var uvBadge = isZh ? '15 + 1 隱藏紫外光特別版' : '15 + 1 SECRET UV EDITION';
-      var uvStatus = uvOpen
-        ? (isZh ? '已解鎖 · 適用於香港護照卡及 15/15 典藏護照' : 'Unlocked · Available on Hong Kong passport cards & 15/15 Collector\'s Passport')
-        : (isZh ? '未發現 · 瀏覽或分享任何香港故事即可解鎖' : 'Undiscovered · Open or share any Hong Kong story to unlock');
+      var uvDisplayTitle = uvOpen ? uvTitle : (isZh ? '特別紫外光護照簽證頁' : 'Special UV Passport Visa Page');
+      var uvClueHtml = showUvHint
+        ? '<div class="passport-secret-clue">' + escapeHtml(uvClue) + '</div>'
+        : '';
+      var uvStatusHtml = uvOpen
+        ? '<div class="passport-secret-status">' + escapeHtml(isZh ? '已解鎖 · 適用於香港護照卡及 15/15 典藏護照' : 'Unlocked · Available on Hong Kong passport cards & 15/15 Collector\'s Passport') + '</div>'
+        : (showUvHint
+          ? '<div class="passport-secret-status">' + escapeHtml(isZh ? '未發現 · 瀏覽或分享任何香港故事即可解鎖' : 'Undiscovered · Open or share any Hong Kong story to unlock') + '</div>'
+          : '');
       var uvPreviewHtml = uvOpen
         ? '<img class="passport-secret-preview" src="assets/hk-uv-backdrop.jpg?v=51.38" alt="' + escapeHtml(uvTitle) + '">'
         : '<div class="passport-secret-emblem">UV</div>';
@@ -2247,9 +2254,9 @@
         uvPreviewHtml +
         '<div class="passport-secret-copy">' +
           '<div class="passport-secret-tag">' + escapeHtml(uvBadge) + '</div>' +
-          '<div class="passport-secret-title">' + escapeHtml(uvOpen ? uvTitle : (isZh ? '隱藏紫外光簽證頁' : 'Secret Ultraviolet Visa Page')) + '</div>' +
-          '<div class="passport-secret-clue">' + escapeHtml(uvClue) + '</div>' +
-          '<div class="passport-secret-status">' + escapeHtml(uvStatus) + '</div>' +
+          '<div class="passport-secret-title">' + escapeHtml(uvDisplayTitle) + '</div>' +
+          uvClueHtml +
+          uvStatusHtml +
         '</div>';
     }
   }
