@@ -93,6 +93,7 @@
 
     var onSelectCity = (options && options.onSelectCity) || function () {};
     var map = null;
+    var tileLayer = null;
     var arcLayer = null;
     var pinLayer = null;
     var currentGroups = [];
@@ -132,7 +133,7 @@
 
         map.attributionControl.setPrefix('');
 
-        var tileLayer = global.L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Shaded_Relief/MapServer/tile/{z}/{y}/{x}', {
+        tileLayer = global.L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
           minZoom: 1,
           maxZoom: 5,
           noWrap: true,
@@ -281,7 +282,14 @@
     function reset() {
       focusedContinent = null;
       if (fallbackCtrl) return fallbackCtrl.reset();
-      if (map) map.setView(CONTINENT_VIEWS.World.center, CONTINENT_VIEWS.World.zoom, { animate: true });
+      if (map) {
+        try { map.invalidateSize({ animate: false, pan: false }); } catch (e) {}
+        if (tileLayer && typeof tileLayer.redraw === 'function') {
+          try { tileLayer.redraw(); } catch (e) {}
+        }
+        map.setView(CONTINENT_VIEWS.World.center, CONTINENT_VIEWS.World.zoom, { animate: true });
+        if (lastDots && lastDots.length) render(lastDots, currentLang);
+      }
     }
 
     function zoomToContinent(name) {
@@ -319,11 +327,36 @@
       setActiveCityKey: setActiveCityKey,
       getGroups: getGroups,
       invalidateSize: function () {
-        if (map) {
-          setTimeout(function () {
-            try { map.invalidateSize(); } catch (e) {}
-          }, 60);
+        if (fallbackCtrl && typeof fallbackCtrl.invalidateSize === 'function') {
+          fallbackCtrl.invalidateSize();
+          return;
         }
+        if (!map) return;
+        var repair = function () {
+          if (!map) return;
+          try {
+            var el = containerEl.querySelector('.leaflet-map-canvas');
+            var stageW = Math.max(320, (el && el.clientWidth) || containerEl.clientWidth || 960);
+            var fitMinZoom = Math.min(3, Math.max(1.5, Math.ceil((Math.log(stageW / 256) / Math.LN2) * 2) / 2));
+            CONTINENT_VIEWS.World.zoom = fitMinZoom;
+            map.setMinZoom(fitMinZoom);
+            map.invalidateSize({ animate: false, pan: false });
+            if (tileLayer && typeof tileLayer.redraw === 'function') {
+              tileLayer.redraw();
+            }
+            var targetView = (focusedContinent && CONTINENT_VIEWS[focusedContinent])
+              ? CONTINENT_VIEWS[focusedContinent]
+              : CONTINENT_VIEWS.World;
+            map.setView(targetView.center, Math.max(fitMinZoom, targetView.zoom), { animate: false });
+            render(lastDots, currentLang);
+          } catch (e) {}
+        };
+        if (typeof global.requestAnimationFrame === 'function') {
+          global.requestAnimationFrame(repair);
+        } else {
+          repair();
+        }
+        setTimeout(repair, 140);
       },
       getFocusedContinent: function () { return focusedContinent; }
     };

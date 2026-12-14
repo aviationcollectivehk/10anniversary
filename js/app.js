@@ -52,7 +52,7 @@
     capsuleEmailRevealed: false,
     emailTouched: false,
     dropdownFocusIndex: -1,
-    collectorFormat: '4:5',
+    collectorFormat: '9:16',
     collectorTheme: 'paper'
   };
 
@@ -642,6 +642,11 @@
   function renderStoriesCounter() {
     var el = document.getElementById('dotsCounter');
     if (!el) return;
+    if (state.isLoadingDots) {
+      el.classList.add('is-hidden');
+      el.textContent = '';
+      return;
+    }
     var total = state.dots.length;
     var minThreshold = typeof cfg.STORY_COUNTER_MIN_THRESHOLD === 'number'
       ? cfg.STORY_COUNTER_MIN_THRESHOLD
@@ -986,6 +991,9 @@
     if (mapBtn) mapBtn.classList.toggle('is-active', !isArchive);
     if (archBtn) archBtn.classList.toggle('is-active', isArchive);
     if (heading) heading.textContent = isArchive ? t('archiveTitle') : t('mapTitle');
+    if (!isArchive && mapCtrl && typeof mapCtrl.invalidateSize === 'function') {
+      mapCtrl.invalidateSize();
+    }
   }
 
   function renderYearFilters() {
@@ -1231,6 +1239,10 @@
   function renderMapAndLists() {
     renderStoriesCounter();
     var mapStage = document.getElementById('mapStage');
+    if (mapStage && !state.isLoadingDots) {
+      mapStage.classList.remove('is-loading');
+      mapStage.removeAttribute('data-loading-text');
+    }
     var mapFallback = document.getElementById('mapFallback');
     var ok = mapCtrl && mapCtrl.render(state.dots, state.lang);
     if (!ok) {
@@ -1822,7 +1834,17 @@
     var fm = document.getElementById('futureMessage');
     var mkt = document.getElementById('consentMarketing');
     var star = document.getElementById('emailReqStar');
-    var needsEmail = (cfg.TIME_CAPSULE_ENABLED && fm && fm.value.trim().length > 0) || !!(mkt && mkt.checked);
+    var lblEl = document.getElementById('emailLabelText');
+    var hasMessage = Boolean(cfg.TIME_CAPSULE_ENABLED && fm && fm.value.trim().length > 0);
+    var wantsMarketing = Boolean(mkt && mkt.checked);
+    var needsEmail = hasMessage || wantsMarketing;
+    if (lblEl) {
+      var lblKey = (hasMessage && wantsMarketing)
+        ? 'q6LabelBoth'
+        : (hasMessage ? 'q6LabelCapsule' : (wantsMarketing ? 'q6LabelUpdates' : 'q6Label'));
+      lblEl.setAttribute('data-i18n', lblKey);
+      lblEl.textContent = t(lblKey) || t('q6Label');
+    }
     if (star) {
       star.classList.toggle('is-hidden', !needsEmail);
     }
@@ -1903,13 +1925,7 @@
     return defs[layout] || 'wallet';
   }
 
-  function renderVariantButtons(target, dotOverride) {
-    var isModal = target === 'modal';
-    var row = document.getElementById(isModal ? 'modalVariantRow' : 'postVariantRow');
-    if (!row) return;
-    var lay = isModal ? (state.modalCardLayout || 'boarding') : (state.postCardLayout || 'boarding');
-    var activeDot = dotOverride || (isModal ? state.modalDot : state.submittedDot);
-    var cur = isModal ? (state.modalCardVariant || getDefaultVariant(lay, activeDot)) : (state.postCardVariant || getDefaultVariant(lay, activeDot));
+  function getAvailableVariantsForDot(lay, activeDot) {
     var isJapan = Boolean(cardMod && cardMod.isJapanDestination && activeDot && cardMod.isJapanDestination(activeDot));
     var isSchengen = Boolean(cardMod && cardMod.isSchengenDestination && activeDot && cardMod.isSchengenDestination(activeDot));
     var isSchengenExit = Boolean(cardMod && cardMod.isSchengenOrigin && activeDot && cardMod.isSchengenOrigin(activeDot));
@@ -1935,7 +1951,8 @@
       return true;
     });
     if (lay === 'passport') {
-      var pref = isSchengen ? 'schengen'
+      var pref = isJapan ? 'sticker'
+        : (isSchengen ? 'schengen'
         : (isMaldives ? 'maldives'
         : (isAdelaide ? 'adelaide'
         : (isUk ? 'uk'
@@ -1943,12 +1960,23 @@
         : (isAu ? 'au'
         : (isSg ? 'sg'
         : (isHkUv ? 'hk_uv'
-        : (isSchengenExit ? 'schengen_exit' : ''))))))));
+        : (isSchengenExit ? 'schengen_exit' : '')))))))));
       if (pref && variants.indexOf(pref) > 0) {
         variants = [pref].concat(variants.filter(function (v) { return v !== pref; }));
       }
     }
     if (!variants.length) variants = [getDefaultVariant(lay, activeDot)];
+    return variants;
+  }
+
+  function renderVariantButtons(target, dotOverride) {
+    var isModal = target === 'modal';
+    var row = document.getElementById(isModal ? 'modalVariantRow' : 'postVariantRow');
+    if (!row) return;
+    var lay = isModal ? (state.modalCardLayout || 'boarding') : (state.postCardLayout || 'boarding');
+    var activeDot = dotOverride || (isModal ? state.modalDot : state.submittedDot);
+    var cur = isModal ? (state.modalCardVariant || getDefaultVariant(lay, activeDot)) : (state.postCardVariant || getDefaultVariant(lay, activeDot));
+    var variants = getAvailableVariantsForDot(lay, activeDot);
     if (variants.indexOf(cur) === -1) {
       cur = variants[0];
       if (isModal) state.modalCardVariant = cur;
@@ -2119,6 +2147,7 @@
   function recordSpecialEditionsForDot(dot) {
     if (!dot || !cardMod) return;
     var unlocked = loadUnlockedSpecials();
+    var prevCount = unlocked.length;
     var changed = false;
     var newlyUnlocked = [];
     function unlock(id) {
@@ -2148,12 +2177,55 @@
     }
     if (changed) {
       saveUnlockedSpecials(unlocked);
-      if (newlyUnlocked.length) showSpecialUnlockToast(newlyUnlocked[0], unlocked.length);
+      if (prevCount < SPECIAL_EDITIONS.length && unlocked.length >= SPECIAL_EDITIONS.length) {
+        showCollectorCelebration();
+      } else if (newlyUnlocked.length) {
+        showSpecialUnlockToast(newlyUnlocked[0], unlocked.length);
+      }
     }
     if ((cardMod.isHongKongDestination && cardMod.isHongKongDestination(dot)) || unlocked.length >= SPECIAL_EDITIONS.length) {
       unlockSecretUv(!newlyUnlocked.length);
     }
     updatePassportBookBadge();
+  }
+
+  var collectorCelebrateTimer = null;
+  var collectorCelebrateHideTimer = null;
+  function hideCollectorCelebration() {
+    var ov = document.getElementById('collectorCelebrateOverlay');
+    if (!ov) return;
+    if (collectorCelebrateTimer) { clearTimeout(collectorCelebrateTimer); collectorCelebrateTimer = null; }
+    if (collectorCelebrateHideTimer) { clearTimeout(collectorCelebrateHideTimer); collectorCelebrateHideTimer = null; }
+    ov.classList.remove('is-fading');
+    ov.classList.add('is-hidden');
+  }
+
+  function showCollectorCelebration() {
+    var ov = document.getElementById('collectorCelebrateOverlay');
+    if (!ov) return;
+    var titleEl = document.getElementById('collectorCelebrateTitle');
+    var subEl = document.getElementById('collectorCelebrateSub');
+    var isZh = state.lang === 'zh-Hant';
+    if (titleEl) titleEl.textContent = isZh ? '集齊全套 15 / 15 特別印章！' : 'All 15 special editions unlocked!';
+    if (subEl) subEl.textContent = isZh ? '十週年典藏護照已就緒 · 點擊查看' : "Collector's Passport ready · Tap to open";
+    if (collectorCelebrateTimer) clearTimeout(collectorCelebrateTimer);
+    if (collectorCelebrateHideTimer) clearTimeout(collectorCelebrateHideTimer);
+    ov.classList.remove('is-fading');
+    ov.classList.remove('is-hidden');
+    if (!ov._boundClick) {
+      ov._boundClick = true;
+      ov.addEventListener('click', function () {
+        hideCollectorCelebration();
+        openPassportBookModal();
+      });
+    }
+    collectorCelebrateTimer = setTimeout(function () {
+      ov.classList.add('is-fading');
+      collectorCelebrateHideTimer = setTimeout(function () {
+        ov.classList.add('is-hidden');
+        ov.classList.remove('is-fading');
+      }, 320);
+    }, 1950);
   }
 
   var specialToastTimer = null;
@@ -2236,7 +2308,7 @@
       var showUvHint = uvOpen || unlocked.length >= 10;
       var uvTitle = isZh ? SECRET_UV_EDITION.zh : SECRET_UV_EDITION.en;
       var uvClue = isZh ? SECRET_UV_EDITION.clueZh : SECRET_UV_EDITION.clueEn;
-      var uvBadge = isZh ? '15 + 1 隱藏紫外光特別版' : '15 + 1 SECRET UV EDITION';
+      var uvBadge = isZh ? '+ 隱藏特別版' : '+ SECRET EDITION';
       var uvDisplayTitle = uvOpen ? uvTitle : (isZh ? '特別紫外光護照簽證頁' : 'Special UV Passport Visa Page');
       var uvClueHtml = showUvHint
         ? '<div class="passport-secret-clue">' + escapeHtml(uvClue) + '</div>'
@@ -2430,20 +2502,7 @@
     /* Compact variant row (especially useful for Passport exclusive stamps) */
     var vRow = document.getElementById('readerVariantRow');
     if (vRow) {
-      var rawList = (cardMod && cardMod.LAYOUT_VARIANTS && cardMod.LAYOUT_VARIANTS[lay]) || [getDefaultVariant(lay, dot)];
-      var list = rawList.filter(function (v) {
-        if (lay === 'passport' && v === 'sticker') return Boolean(cardMod.isJapanDestination && cardMod.isJapanDestination(dot));
-        if (lay === 'passport' && v === 'schengen') return Boolean(cardMod.isSchengenDestination && cardMod.isSchengenDestination(dot));
-        if (lay === 'passport' && v === 'schengen_exit') return Boolean(cardMod.isSchengenOrigin && cardMod.isSchengenOrigin(dot));
-        if (lay === 'passport' && v === 'maldives') return Boolean(cardMod.isMaldivesDestination && cardMod.isMaldivesDestination(dot));
-        if (lay === 'passport' && v === 'adelaide') return Boolean(cardMod.isAdelaideDestination && cardMod.isAdelaideDestination(dot));
-        if (lay === 'passport' && v === 'uk') return Boolean(cardMod.isUkDestination && cardMod.isUkDestination(dot));
-        if (lay === 'passport' && v === 'us') return Boolean(cardMod.isUsDestination && cardMod.isUsDestination(dot));
-        if (lay === 'passport' && v === 'au') return Boolean(cardMod.isAuDestination && cardMod.isAuDestination(dot));
-        if (lay === 'passport' && v === 'sg') return Boolean(cardMod.isSgDestination && cardMod.isSgDestination(dot));
-        if (lay === 'passport' && v === 'hk_uv') return Boolean(cardMod.isHongKongDestination && cardMod.isHongKongDestination(dot));
-        return true;
-      });
+      var list = getAvailableVariantsForDot(lay, dot);
       if (list.length && list.indexOf(vnt) === -1) {
         vnt = list[0];
         readerState.variant = vnt;
@@ -2880,6 +2939,12 @@
   /* Data loading: show examples ONLY on localhost when WEB_APP_URL is empty */
   function fetchDotsFromBackend() {
     state.isLoadingDots = true;
+    var mapStageEl = document.getElementById('mapStage');
+    if (mapStageEl) {
+      mapStageEl.classList.add('is-loading');
+      mapStageEl.setAttribute('data-loading-text', t('archiveLoading') || (state.lang === 'zh-Hant' ? '正在載入故事…' : 'Loading stories…'));
+    }
+    renderStoriesCounter();
     renderLatestList();
     if (!cfg.WEB_APP_URL) {
       state.dots = isLocalhostPreview() ? (global.ACHK_SEED_EXAMPLES || []).slice() : [];
@@ -4313,14 +4378,22 @@
       }
     });
 
+    card.addEventListener('dragstart', function (e) { e.preventDefault(); });
+    card.addEventListener('selectstart', function (e) { e.preventDefault(); });
+
     card.addEventListener('pointerdown', function (e) {
       if (e.button && e.button !== 0) return;
+      if (e.pointerType !== 'touch') e.preventDefault();
       dragging = true;
       moved = false;
       startX = e.clientX;
       startY = e.clientY;
       startRotY = curRotY;
       card.classList.add('is-tilting');
+      if (document.body) document.body.classList.add('is-hero-dragging');
+      if (global.getSelection) {
+        try { global.getSelection().removeAllRanges(); } catch (err) {}
+      }
       if (card.setPointerCapture) {
         try { card.setPointerCapture(e.pointerId); } catch (err) {}
       }
@@ -4328,6 +4401,7 @@
 
     card.addEventListener('pointermove', function (e) {
       if (dragging) {
+        if (e.cancelable) e.preventDefault();
         var dx = e.clientX - startX;
         var dy = e.clientY - startY;
         if (Math.abs(dx) > 5 || Math.abs(dy) > 5) moved = true;
@@ -4354,6 +4428,7 @@
     function endDrag(e) {
       if (!dragging) return;
       dragging = false;
+      if (document.body) document.body.classList.remove('is-hero-dragging');
       if (card.releasePointerCapture && e && e.pointerId != null) {
         try { card.releasePointerCapture(e.pointerId); } catch (err) {}
       }

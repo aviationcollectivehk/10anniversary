@@ -2931,11 +2931,12 @@
     var safeStory = String(storyText || '').trim() || (lang === 'zh-Hant' ? '那張登機證還留著。' : 'Some paper still travels.');
     var safeFeeling = String(feelingText || '').trim();
 
-    /* Adaptively size story & feeling typography so 100% fits with ZERO truncation and NO awkward blank void */
-    var startFs = isStory ? 46 : 36;
-    if (safeStory.length > 260) startFs = isStory ? 28 : 23;
-    else if (safeStory.length > 160) startFs = isStory ? 34 : 28;
-    else if (safeStory.length > 80) startFs = isStory ? 40 : 32;
+    /* Adaptively size story & feeling typography so short stories fill calmly and long stories never truncate */
+    var startFs = isStory ? 62 : 48;
+    if (safeStory.length > 240) startFs = isStory ? 30 : 24;
+    else if (safeStory.length > 150) startFs = isStory ? 36 : 30;
+    else if (safeStory.length > 95) startFs = isStory ? 44 : 36;
+    else if (safeStory.length > 45) startFs = isStory ? 52 : 42;
 
     var storyFontSize = startFs;
     var feelingFontSize = Math.max(16, Math.round(storyFontSize * 0.68));
@@ -2963,7 +2964,7 @@
       storyFontSize -= 1.5;
     }
 
-    var centerRatio = totalContentH < zoneH * 0.55 ? 0.44 : 0.30;
+    var centerRatio = totalContentH < zoneH * 0.50 ? 0.46 : 0.30;
     var blockStartY = topY + Math.max(0, Math.round((zoneH - totalContentH) * centerRatio));
 
     if (lined) {
@@ -5322,24 +5323,84 @@
     return crop;
   }
 
-  function drawSpecialEditionMiniStamp(ctx, ed, cx, cy, bw, bh, tilt, isZh, fontSans, fontDisplay) {
+  function toFluorescentUvStampCanvas(srcCanvas) {
+    try {
+      var w = srcCanvas.width, h = srcCanvas.height;
+      var out = document.createElement('canvas');
+      out.width = w;
+      out.height = h;
+      var octx = out.getContext('2d');
+      octx.drawImage(srcCanvas, 0, 0);
+      var imgData = octx.getImageData(0, 0, w, h);
+      var d = imgData.data;
+      for (var i = 0; i < d.length; i += 4) {
+        var a = d[i + 3];
+        if (a <= 8) continue;
+        var r = d[i], g = d[i + 1], b = d[i + 2];
+        if (r > g + 28 && r > b + 28) {
+          /* Crimson/red date & accent ink -> fluorescent neon coral-magenta */
+          d[i] = 255;
+          d[i + 1] = 92;
+          d[i + 2] = 168;
+        } else if ((g > r + 14 && g >= b - 10) || (b > r + 18 && g > r + 18 && g > 70)) {
+          /* Teal/green ink (e.g. Maldives) -> luminous UV mint */
+          d[i] = 52;
+          d[i + 1] = 245;
+          d[i + 2] = 197;
+        } else {
+          /* Dark/navy/blue immigration ink -> electric UV cyan-ice */
+          var lum = (r + g + b) / 3;
+          if (lum < 85) {
+            d[i] = 165;
+            d[i + 1] = 243;
+            d[i + 2] = 252;
+          } else {
+            d[i] = 92;
+            d[i + 1] = 235;
+            d[i + 2] = 255;
+          }
+        }
+        d[i + 3] = Math.min(255, Math.round(a * 1.18));
+      }
+      octx.putImageData(imgData, 0, 0);
+      return out;
+    } catch (e) {
+      return srcCanvas;
+    }
+  }
+
+  function drawSpecialEditionMiniStamp(ctx, ed, cx, cy, bw, bh, tilt, isZh, fontSans, fontDisplay, isUv) {
     var id = String((ed && ed.id) || '');
     var ink = (ed && ed.accent) || '#0B6A88';
     ctx.save();
     ctx.translate(cx, cy);
     ctx.rotate(tilt || 0);
 
-    /* 1. The 7 Passport Ink Stamps: render the EXACT real passport stamp artwork */
+    /* 1. The 7 Passport Ink Stamps + Japan sticker: render the EXACT real passport stamp artwork */
     if (id === 'japan' || id === 'schengen' || id === 'schengen_exit' || id === 'maldives' || id === 'adelaide' || id === 'uk' || id === 'us' || id === 'au') {
       var realCanvas = getRealPassportStampCanvas(id, isZh, fontSans, fontDisplay);
       if (realCanvas) {
         ctx.save();
-        /* True alpha-masked stamp ink sits cleanly directly on the visa page */
         ctx.globalCompositeOperation = 'source-over';
         var scale = Math.min((bw * 1.06) / realCanvas.width, (bh * 1.16) / realCanvas.height);
         var dw = realCanvas.width * scale;
         var dh = realCanvas.height * scale;
-        ctx.drawImage(realCanvas, -dw / 2, -dh / 2, dw, dh);
+        if (isUv && id !== 'japan') {
+          var uvStamp = toFluorescentUvStampCanvas(realCanvas);
+          ctx.shadowColor = 'rgba(56, 224, 255, 0.88)';
+          ctx.shadowBlur = 14;
+          ctx.drawImage(uvStamp, -dw / 2, -dh / 2, dw, dh);
+          ctx.shadowColor = 'rgba(232, 121, 249, 0.48)';
+          ctx.shadowBlur = 4;
+          ctx.drawImage(uvStamp, -dw / 2, -dh / 2, dw, dh);
+        } else {
+          if (isUv) {
+            ctx.shadowColor = 'rgba(2, 6, 23, 0.50)';
+            ctx.shadowBlur = 14;
+            ctx.shadowOffsetY = 4;
+          }
+          ctx.drawImage(realCanvas, -dw / 2, -dh / 2, dw, dh);
+        }
         ctx.restore();
         ctx.restore();
         return;
@@ -5959,7 +6020,7 @@
 
   /* 15/15 Collector's Keepsake Passport Page (4:5 1080x1350 or 9:16 1080x1920, Paper or UV Blacklight) */
   function renderCollectorPassportCanvas(holderName, lang, editions, formatOrCallback, themeOrCallback, maybeCallback) {
-    var format = '4:5';
+    var format = '9:16';
     var themeMode = 'paper';
     var callback = maybeCallback;
     if (typeof formatOrCallback === 'function') {
@@ -6140,21 +6201,7 @@
         var row = Math.floor(i / cols);
         var cx = innerX + col * (cellW + gapX) + cellW / 2;
         var cy = gridTop + row * (cellH + gapY) + cellH / 2;
-        if (isUv) {
-          /* Subtle luminous parchment-glow tile behind dark-ink stamps so every real stamp pops cleanly on UV */
-          ctx.save();
-          ctx.translate(cx, cy);
-          ctx.rotate(tilts[i % tilts.length]);
-          var tw = cellW * 0.90, th = cellH * 0.84;
-          drawRoundedRectPath(ctx, -tw / 2, -th / 2, tw, th, 12);
-          ctx.fillStyle = 'rgba(248, 250, 252, 0.88)';
-          ctx.fill();
-          ctx.strokeStyle = 'rgba(103, 232, 249, 0.50)';
-          ctx.lineWidth = 1.4;
-          ctx.stroke();
-          ctx.restore();
-        }
-        drawSpecialEditionMiniStamp(ctx, ed, cx, cy, cellW * (isUv ? 0.84 : 0.91), cellH * (isUv ? 0.78 : 0.86), tilts[i % tilts.length], isZh, fontSans, fontDisplay);
+        drawSpecialEditionMiniStamp(ctx, ed, cx, cy, cellW * 0.91, cellH * 0.86, tilts[i % tilts.length], isZh, fontSans, fontDisplay, isUv);
       }
 
       var mrzY = cardY + cardH - 82;
