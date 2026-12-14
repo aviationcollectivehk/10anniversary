@@ -444,6 +444,9 @@
       customiserVariantLabel: 'Variant',
       customiserFormatLabel: 'Format',
       customiserColourLabel: 'Colour',
+      heroPaperStockLabel: 'Paper stock',
+      ariaStepsStrip: 'How the archive works',
+      ariaManifestoBand: 'Campaign statement',
       cardCopyText: 'Copy card text',
       cardCopied: 'Card text copied.',
       inviteFriendBtn: 'Send to someone from this trip',
@@ -828,9 +831,9 @@
       q5Label: '給五年後自己的話（可選）',
       q5Hint: '只有你會看到，在 2031 年 12 月電郵寄回給你時。輸入訊息後會顯示下方的電郵欄位。',
       q6Label: '你的電郵',
-      q6LabelCapsule: '你的電郵（2031 年寄回時光錦囊必填）',
+      q6LabelCapsule: '你的電郵（2031 年寄回時間囊必填）',
       q6LabelUpdates: '你的電郵（接收活動消息必填）',
-      q6LabelBoth: '你的電郵（時光錦囊及活動消息必填）',
+      q6LabelBoth: '你的電郵（時間囊及活動消息必填）',
       q6Placeholder: 'name@example.com',
       q6Hint: '用作五年後（2031 年 12 月）寄回時間囊；僅在下方勾選訂閱時方會寄送偶爾更新。絕不公開或出售。',
       emailValidOk: '電郵格式正確，五年後見。',
@@ -875,6 +878,9 @@
       customiserVariantLabel: '版本',
       customiserFormatLabel: '尺寸',
       customiserColourLabel: '紙色',
+      heroPaperStockLabel: '紙質',
+      ariaStepsStrip: '檔案運作方式',
+      ariaManifestoBand: '十週年宣言',
       cardCopyText: '複製卡片文字',
       cardCopied: '已複製文字。',
       inviteFriendBtn: '傳給那趟旅程同行的人',
@@ -930,13 +936,40 @@
     }
   };
 
-  function getReasonLabel(reasonId, lang) {
+  function matchReasonToken(token) {
+    var norm = String(token || '').trim().toLowerCase();
+    if (!norm) return null;
     for (var i = 0; i < REASONS.length; i++) {
-      if (REASONS[i].id === reasonId || REASONS[i].en === reasonId || REASONS[i].zh === reasonId) {
-        return lang === 'zh-Hant' ? REASONS[i].zh : REASONS[i].en;
+      if (
+        String(REASONS[i].id).toLowerCase() === norm ||
+        String(REASONS[i].en).toLowerCase() === norm ||
+        String(REASONS[i].zh).toLowerCase() === norm
+      ) {
+        return REASONS[i];
       }
     }
-    return reasonId || '';
+    return null;
+  }
+
+  function getReasonLabel(reasonId, lang) {
+    var raw = String(reasonId || '').trim();
+    if (!raw) return '';
+    var direct = matchReasonToken(raw);
+    if (direct) return lang === 'zh-Hant' ? direct.zh : direct.en;
+    var seps = [' · ', ' — ', ' - ', ' / '];
+    for (var s = 0; s < seps.length; s++) {
+      var idx = raw.indexOf(seps[s]);
+      if (idx > 0) {
+        var prefix = raw.slice(0, idx).trim();
+        var rest = raw.slice(idx + seps[s].length).trim();
+        var matched = matchReasonToken(prefix);
+        if (matched) {
+          var baseLabel = lang === 'zh-Hant' ? matched.zh : matched.en;
+          return rest ? (baseLabel + seps[s] + rest) : baseLabel;
+        }
+      }
+    }
+    return raw;
   }
 
   global.ACHK_I18N = {

@@ -25,10 +25,10 @@
   }
 
   function getPinTier(count) {
-    if (count >= 10) return { outerR: 15, innerR: 8, tier: 'xl' };
-    if (count >= 5) return { outerR: 12, innerR: 6.5, tier: 'lg' };
-    if (count >= 2) return { outerR: 9.5, innerR: 5, tier: 'md' };
-    return { outerR: 7.5, innerR: 4.2, tier: 'sm' };
+    if (count >= 10) return { outerR: 11.5, innerR: 6.4, tier: 'xl' };
+    if (count >= 5) return { outerR: 9.5, innerR: 5.4, tier: 'lg' };
+    if (count >= 2) return { outerR: 7.6, innerR: 4.5, tier: 'md' };
+    return { outerR: 6.2, innerR: 3.7, tier: 'sm' };
   }
 
   function groupDotsByCity(dots) {
@@ -99,6 +99,7 @@
     var currentGroups = [];
     var activeCityKey = null;
     var focusedContinent = null;
+    var focusedCityView = null;
     var fallbackCtrl = null;
     var tileErrorCount = 0;
     var lastDots = [];
@@ -302,6 +303,7 @@
 
     function reset() {
       focusedContinent = null;
+      focusedCityView = null;
       if (fallbackCtrl) return fallbackCtrl.reset();
       if (map) {
         try { map.invalidateSize({ animate: false, pan: false }); } catch (e) {}
@@ -325,7 +327,50 @@
         return;
       }
       focusedContinent = name;
+      focusedCityView = null;
       map.setView(v.center, v.zoom, { animate: true });
+    }
+
+    function focusCity(lat, lon, cityKey) {
+      if (cityKey) activeCityKey = cityKey;
+      focusedContinent = null;
+      if (fallbackCtrl) {
+        if (cityKey && typeof fallbackCtrl.setActiveCityKey === 'function') {
+          fallbackCtrl.setActiveCityKey(cityKey);
+        }
+        return;
+      }
+      if (!initMapIfNeeded() || !map) return;
+      var numLat = parseFloat(lat);
+      var numLon = parseFloat(lon);
+      if (isNaN(numLat) || isNaN(numLon)) {
+        reset();
+        return;
+      }
+      var applyFocus = function () {
+        if (!map) return;
+        try {
+          var el = containerEl.querySelector('.leaflet-map-canvas');
+          var stageW = Math.max(320, (el && el.clientWidth) || containerEl.clientWidth || 960);
+          var fitMinZoom = Math.min(3, Math.max(2, Math.ceil(Math.log(stageW / 256) / Math.LN2)));
+          CONTINENT_VIEWS.World.zoom = fitMinZoom;
+          CONTINENT_VIEWS.World.center = stageW < 640 ? [18, 114] : [22, 18];
+          map.setMinZoom(fitMinZoom);
+          map.invalidateSize({ animate: false, pan: false });
+          if (tileLayer && typeof tileLayer.redraw === 'function') {
+            tileLayer.redraw();
+          }
+          var targetZoom = Math.min(map.getMaxZoom(), Math.max(fitMinZoom, 4));
+          focusedCityView = { center: [numLat, numLon], zoom: targetZoom };
+          map.setView(focusedCityView.center, targetZoom, { animate: false });
+          if (lastDots && lastDots.length) render(lastDots, currentLang);
+        } catch (e) {}
+      };
+      applyFocus();
+      if (typeof global.requestAnimationFrame === 'function') {
+        global.requestAnimationFrame(applyFocus);
+      }
+      setTimeout(applyFocus, 160);
     }
 
     function setActiveCityKey(key) {
@@ -345,6 +390,7 @@
       zoomOut: zoomOut,
       reset: reset,
       zoomToContinent: zoomToContinent,
+      focusCity: focusCity,
       setActiveCityKey: setActiveCityKey,
       getGroups: getGroups,
       invalidateSize: function () {
@@ -358,17 +404,20 @@
           try {
             var el = containerEl.querySelector('.leaflet-map-canvas');
             var stageW = Math.max(320, (el && el.clientWidth) || containerEl.clientWidth || 960);
-            var fitMinZoom = Math.min(3, Math.max(1.5, Math.ceil((Math.log(stageW / 256) / Math.LN2) * 2) / 2));
+            var fitMinZoom = Math.min(3, Math.max(2, Math.ceil(Math.log(stageW / 256) / Math.LN2)));
             CONTINENT_VIEWS.World.zoom = fitMinZoom;
+            CONTINENT_VIEWS.World.center = stageW < 640 ? [18, 114] : [22, 18];
             map.setMinZoom(fitMinZoom);
             map.invalidateSize({ animate: false, pan: false });
             if (tileLayer && typeof tileLayer.redraw === 'function') {
               tileLayer.redraw();
             }
-            var targetView = (focusedContinent && CONTINENT_VIEWS[focusedContinent])
-              ? CONTINENT_VIEWS[focusedContinent]
-              : CONTINENT_VIEWS.World;
-            map.setView(targetView.center, Math.max(fitMinZoom, targetView.zoom), { animate: false });
+            var targetView = focusedCityView
+              ? focusedCityView
+              : ((focusedContinent && CONTINENT_VIEWS[focusedContinent])
+                ? CONTINENT_VIEWS[focusedContinent]
+                : CONTINENT_VIEWS.World);
+            map.setView(targetView.center, Math.min(map.getMaxZoom(), Math.max(fitMinZoom, targetView.zoom)), { animate: false });
             render(lastDots, currentLang);
           } catch (e) {}
         };

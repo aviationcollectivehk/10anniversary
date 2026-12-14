@@ -41,6 +41,7 @@
     modalCardLayout: 'boarding',
     modalCardVariant: 'wallet',
     modalVariantsByLayout: { boarding: 'wallet' },
+    cardPrefsByStory: {},
     modalCardBlob: null,
     modalCardCanvas: null,
     modalCardTheme: 'paper',
@@ -304,9 +305,32 @@
       ['#modalVariantRow', 'customiserVariantLabel'],
       ['#postThemeRow', 'customiserColourLabel'],
       ['#modalThemeRow', 'customiserColourLabel'],
+      ['#readerCardDock', 'readerCardDockTitle'],
+      ['#readerThemeRow', 'customiserColourLabel'],
+      ['#readerFormatRow', 'customiserFormatLabel'],
+      ['#readerLayoutRow', 'customiserStyleLabel'],
+      ['#readerVariantRow', 'customiserVariantLabel'],
+      ['.steps-strip', 'ariaStepsStrip'],
+      ['.manifesto-band', 'ariaManifestoBand'],
       ['.kr-footer-links', 'ariaFooterNav'],
       ['.kr-footer-socials', 'ariaSocials']
     ];
+    var themeLabelMap = {
+      paper: t('themePaper') || 'Cream',
+      dusk: t('themeDusk') || 'Azure Blue',
+      golden: t('themeGolden') || 'Kraft',
+      obsidian: t('themeObsidian') || 'Charcoal'
+    };
+    document.querySelectorAll('[data-reader-theme], [data-card-theme], [data-modal-theme]').forEach(function (b) {
+      var tk = b.getAttribute('data-reader-theme') || b.getAttribute('data-card-theme') || b.getAttribute('data-modal-theme') || 'paper';
+      var tl = themeLabelMap[tk] || tk;
+      b.setAttribute('title', tl);
+      b.setAttribute('aria-label', tl);
+    });
+    var rThemeName = document.getElementById('readerThemeName');
+    if (rThemeName) {
+      rThemeName.textContent = themeLabelMap[readerState.color || 'paper'] || themeLabelMap.paper;
+    }
     ariaMap.forEach(function (pair) {
       var node = document.querySelector(pair[0]);
       var val = t(pair[1]);
@@ -2391,14 +2415,67 @@
     });
   }
 
+  function getStoryPrefKey(dot) {
+    if (!dot) return '';
+    if (dot.submissionId) return String(dot.submissionId).trim();
+    return String(dot.destinationCode || dot.destination || '').trim().toUpperCase() + '|' + String(dot.year || '').trim();
+  }
+
+  function getDefaultCardPrefsForDot(dot) {
+    var lay = getPreferredReaderLayout(dot);
+    return {
+      layout: lay,
+      variant: getDefaultVariant(lay, dot),
+      format: '9:16',
+      color: 'paper',
+      hkEdition: 'special'
+    };
+  }
+
+  function getCardPrefsForDot(dot) {
+    var def = getDefaultCardPrefsForDot(dot);
+    var key = getStoryPrefKey(dot);
+    var saved = key && state.cardPrefsByStory && state.cardPrefsByStory[key];
+    if (!saved) return def;
+    var lay = saved.layout || def.layout;
+    var avail = getAvailableVariantsForDot(lay, dot);
+    var vnt = (saved.variant && avail.indexOf(saved.variant) !== -1) ? saved.variant : getDefaultVariant(lay, dot);
+    return {
+      layout: lay,
+      variant: vnt,
+      format: saved.format || def.format,
+      color: saved.color || def.color,
+      hkEdition: saved.hkEdition || def.hkEdition
+    };
+  }
+
+  function saveCardPrefsForDot(dot, patch) {
+    var key = getStoryPrefKey(dot);
+    if (!key) return;
+    if (!state.cardPrefsByStory) state.cardPrefsByStory = {};
+    var cur = getCardPrefsForDot(dot);
+    var next = {
+      layout: (patch && patch.layout) || cur.layout,
+      variant: (patch && patch.variant) || cur.variant,
+      format: (patch && patch.format) || cur.format,
+      color: (patch && patch.color) || cur.color,
+      hkEdition: (patch && patch.hkEdition) || cur.hkEdition
+    };
+    state.cardPrefsByStory[key] = next;
+  }
+
   function openShareModal(dot) {
     state.modalDot = dot;
-    state.modalHkEdition = 'special';
     recordSpecialEditionsForDot(dot);
-    if (state.modalVariantsByLayout) delete state.modalVariantsByLayout.passport;
-    if (state.modalCardLayout === 'passport') {
-      state.modalCardVariant = getDefaultVariant('passport', dot);
-    }
+    var prefs = getCardPrefsForDot(dot);
+    state.modalCardLayout = prefs.layout;
+    state.modalCardVariant = prefs.variant;
+    state.modalCardFormat = prefs.format;
+    state.modalCardTheme = prefs.color;
+    state.modalHkEdition = prefs.hkEdition;
+    if (!state.modalVariantsByLayout) state.modalVariantsByLayout = {};
+    delete state.modalVariantsByLayout.passport;
+    state.modalVariantsByLayout[prefs.layout] = prefs.variant;
     document.getElementById('shareModalStatus').textContent = '';
     document.getElementById('shareModal').classList.remove('is-hidden');
     renderShareModalPreview(dot);
@@ -2447,7 +2524,8 @@
       (cardMod.isAdelaideDestination && cardMod.isAdelaideDestination(dot)) ||
       (cardMod.isUkDestination && cardMod.isUkDestination(dot)) ||
       (cardMod.isUsDestination && cardMod.isUsDestination(dot)) ||
-      (cardMod.isAuDestination && cardMod.isAuDestination(dot))
+      (cardMod.isAuDestination && cardMod.isAuDestination(dot)) ||
+      (cardMod.isSgDestination && cardMod.isSgDestination(dot))
     );
     return hasStampSpecial ? 'passport' : 'boarding';
   }
@@ -2483,7 +2561,9 @@
 
     document.querySelectorAll('#readerLayoutRow [data-reader-layout]').forEach(function (b) {
       var bLay = b.getAttribute('data-reader-layout');
-      b.classList.toggle('is-active', bLay === lay);
+      var isAct = bLay === lay;
+      b.classList.toggle('is-active', isAct);
+      b.setAttribute('aria-pressed', isAct ? 'true' : 'false');
       b.classList.remove('has-special');
     });
 
@@ -2523,8 +2603,10 @@
         vnt = list[0];
         readerState.variant = vnt;
       }
+      var vGroup = document.getElementById('readerVariantGroup');
       if (list.length <= 1) {
         vRow.classList.add('is-hidden');
+        if (vGroup) vGroup.classList.add('is-hidden');
         vRow.innerHTML = '';
       } else {
         var rLabelMap = (VARIANT_LABELS && VARIANT_LABELS[lay]) || {};
@@ -2546,9 +2628,10 @@
           var lbl = (key && t(key)) || v;
           var exclTag = lay === 'passport' ? exclTagMap[v] : '';
           var badgeHtml = exclTag ? (' <span class="variant-excl-badge">' + escapeHtml(exclTag) + '</span>') : '';
-          return '<button type="button" class="reader-variant-btn' + (vnt === v ? ' is-active' : '') + (exclTag ? ' is-special-variant' : '') + '" data-reader-variant="' + escapeHtml(v) + '">' + escapeHtml(lbl) + badgeHtml + '</button>';
+          return '<button type="button" class="reader-variant-btn' + (vnt === v ? ' is-active' : '') + (exclTag ? ' is-special-variant' : '') + '" data-reader-variant="' + escapeHtml(v) + '" aria-pressed="' + (vnt === v ? 'true' : 'false') + '">' + escapeHtml(lbl) + badgeHtml + '</button>';
         }).join('');
         vRow.classList.remove('is-hidden');
+        if (vGroup) vGroup.classList.remove('is-hidden');
       }
     }
 
@@ -2558,11 +2641,30 @@
     var rFmt = readerState.format || '9:16';
     var rColor = readerState.color || 'paper';
     document.querySelectorAll('#readerFormatRow [data-reader-format]').forEach(function (b) {
-      b.classList.toggle('is-active', b.getAttribute('data-reader-format') === rFmt);
+      var isAct = b.getAttribute('data-reader-format') === rFmt;
+      b.classList.toggle('is-active', isAct);
+      b.setAttribute('aria-pressed', isAct ? 'true' : 'false');
     });
+    var rThemeNames = {
+      paper: t('themePaper') || 'Cream',
+      dusk: t('themeDusk') || 'Azure Blue',
+      golden: t('themeGolden') || 'Kraft',
+      obsidian: t('themeObsidian') || 'Charcoal'
+    };
     document.querySelectorAll('#readerThemeRow [data-reader-theme]').forEach(function (b) {
-      b.classList.toggle('is-active', b.getAttribute('data-reader-theme') === rColor);
+      var tk = b.getAttribute('data-reader-theme');
+      var isAct = tk === rColor;
+      b.classList.toggle('is-active', isAct);
+      b.setAttribute('aria-pressed', isAct ? 'true' : 'false');
+      if (rThemeNames[tk]) {
+        b.setAttribute('title', rThemeNames[tk]);
+        b.setAttribute('aria-label', rThemeNames[tk]);
+      }
     });
+    var rThemeNameEl = document.getElementById('readerThemeName');
+    if (rThemeNameEl) {
+      rThemeNameEl.textContent = rThemeNames[rColor] || rThemeNames.paper;
+    }
     cardMod.renderCardCanvas(dot, state.lang, rFmt, {
       layout: lay,
       variant: vnt,
@@ -2685,9 +2787,14 @@
     document.getElementById('readerPrevBtn').disabled = total <= 1;
     document.getElementById('readerNextBtn').disabled = total <= 1;
     document.getElementById('readerInlineStatus').textContent = '';
-    readerState.layout = getPreferredReaderLayout(dot);
-    readerState.variant = getDefaultVariant(readerState.layout, dot);
-    readerState.hkEdition = 'special';
+    var dockStatusEl = document.getElementById('readerDockStatus');
+    if (dockStatusEl) dockStatusEl.textContent = '';
+    var rPrefs = getCardPrefsForDot(dot);
+    readerState.layout = rPrefs.layout;
+    readerState.variant = rPrefs.variant;
+    readerState.format = rPrefs.format;
+    readerState.color = rPrefs.color;
+    readerState.hkEdition = rPrefs.hkEdition;
     renderReaderCardDock(dot);
   }
 
@@ -2718,11 +2825,14 @@
 
   function shareReaderCardDirectly() {
     if (!readerState.dot || !cardMod) return;
+    var fmt = readerState.format || '9:16';
     var lay = readerState.layout || 'boarding';
-    var fmtSlug = (readerState.format === '9:16') ? '9x16' : '4x5';
+    var fmtSlug = (fmt === '9:16') ? '9x16' : '4x5';
     var name = 'achk-' + lay + '-' + (readerState.dot.destinationCode || 'story').toLowerCase() + '-' + (readerState.dot.year || '2026') + '-' + fmtSlug + '.png';
     var btn = document.getElementById('readerDockShareBtn');
     var prevTxt = btn ? btn.textContent : '';
+    var inlineStatus = document.getElementById('readerInlineStatus');
+    var dockStatus = document.getElementById('readerDockStatus');
     if (btn) {
       btn.classList.add('is-busy');
       btn.textContent = state.lang === 'zh-Hant' ? '準備中…' : 'Preparing…';
@@ -2733,18 +2843,35 @@
         btn.textContent = prevTxt;
       }
     };
+    var onFallback = function () {
+      restoreBtn();
+      var fallbackMsg = t('shareStoryFallback');
+      if (dockStatus) dockStatus.textContent = fallbackMsg;
+      if (inlineStatus) inlineStatus.textContent = fallbackMsg;
+      try {
+        var shareUrl = buildStoryShareUrl ? buildStoryShareUrl(readerState.dot) : '';
+        if (shareUrl && navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(shareUrl).catch(function () {});
+        }
+      } catch (e) {}
+    };
     setTimeout(restoreBtn, 1600);
     if (readerState.blob && cardMod.shareBlobOrFallback) {
-      cardMod.shareBlobOrFallback(readerState.blob, name, readerState.canvas, restoreBtn);
+      cardMod.shareBlobOrFallback(readerState.blob, name, readerState.canvas, onFallback);
       return;
     }
-    if (readerState.canvas && cardMod.shareOrDownloadCanvas) {
-      cardMod.shareOrDownloadCanvas(readerState.canvas, name, restoreBtn);
+    if (cardMod.shareToStoryOrFallback) {
+      cardMod.shareToStoryOrFallback(readerState.dot, state.lang, {
+        layout: lay,
+        variant: readerState.variant || getDefaultVariant(lay, readerState.dot),
+        color: readerState.color || 'paper',
+        hkEdition: readerState.hkEdition || 'special'
+      }, fmt, onFallback);
       return;
     }
     if (readerState.canvas && cardMod.downloadCanvas) {
       cardMod.downloadCanvas(readerState.canvas, name);
-      restoreBtn();
+      onFallback();
     }
   }
 
@@ -3193,13 +3320,16 @@
     function finishSuccess() {
       state.isSubmitting = false;
       state.submittedDot = publicDot;
-      state.postCardFormat = '9:16';
-      state.postHkEdition = 'special';
       recordSpecialEditionsForDot(publicDot);
-      if (state.postVariantsByLayout) delete state.postVariantsByLayout.passport;
-      if (state.postCardLayout === 'passport') {
-        state.postCardVariant = getDefaultVariant('passport', publicDot);
-      }
+      var postPrefs = getCardPrefsForDot(publicDot);
+      state.postCardLayout = postPrefs.layout;
+      state.postCardVariant = postPrefs.variant;
+      state.postCardFormat = postPrefs.format;
+      state.postCardTheme = postPrefs.color;
+      state.postHkEdition = postPrefs.hkEdition;
+      if (!state.postVariantsByLayout) state.postVariantsByLayout = {};
+      delete state.postVariantsByLayout.passport;
+      state.postVariantsByLayout[postPrefs.layout] = postPrefs.variant;
       state.dots.unshift(publicDot);
       trackEvt('achk_story_submit', {
         destination_code: publicDot.destinationCode || '',
@@ -3333,12 +3463,35 @@
     var viewOnMapBtn = document.getElementById('viewOnMapBtn');
     if (viewOnMapBtn) {
       viewOnMapBtn.addEventListener('click', function () {
-        var sid = state.submittedDot && state.submittedDot.submissionId;
+        var dot = state.submittedDot;
+        var sid = dot && dot.submissionId;
+        state.viewMode = 'map';
+        applyViewMode(false);
         setPageView('explore', false);
-        if (sid) {
-          setTimeout(function () { highlightStoryById(sid); }, 100);
-        } else {
-          global.scrollTo({ top: 0, behavior: 'smooth' });
+        var mapSec = document.getElementById('map-section');
+        if (mapSec) mapSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (dot) {
+          var cityObj = citiesMod && citiesMod.findCity ? citiesMod.findCity(dot.destinationCode || dot.destination) : null;
+          var targetLat = cityObj ? cityObj.lat : parseFloat(dot.lat);
+          var targetLon = cityObj ? cityObj.lon : parseFloat(dot.lon);
+          var targetKey = cityObj ? cityObj.code : (!isNaN(targetLat) && !isNaN(targetLon) ? (targetLat.toFixed(2) + ',' + targetLon.toFixed(2)) : null);
+          setTimeout(function () {
+            if (mapCtrl && typeof mapCtrl.focusCity === 'function' && !isNaN(targetLat) && !isNaN(targetLon)) {
+              mapCtrl.focusCity(targetLat, targetLon, targetKey);
+            } else if (mapCtrl && typeof mapCtrl.invalidateSize === 'function') {
+              mapCtrl.invalidateSize();
+            }
+            if (targetKey && typeof openCityPanelByKey === 'function') {
+              openCityPanelByKey(targetKey, false);
+            }
+            if (sid) {
+              document.querySelectorAll('.dot-entry.is-highlighted').forEach(function (n) {
+                n.classList.remove('is-highlighted');
+              });
+              var cardEl = document.getElementById('dot-' + sid);
+              if (cardEl) cardEl.classList.add('is-highlighted');
+            }
+          }, 80);
         }
       });
     }
@@ -3587,6 +3740,7 @@
         var nextLay = btn.getAttribute('data-card-layout') || 'boarding';
         state.postCardLayout = nextLay;
         state.postCardVariant = state.postVariantsByLayout[nextLay] || getDefaultVariant(nextLay, state.submittedDot);
+        saveCardPrefsForDot(state.submittedDot, { layout: state.postCardLayout, variant: state.postCardVariant });
         renderPostSubmitCard(state.submittedDot);
       });
     }
@@ -3596,9 +3750,10 @@
       postVariantRow.addEventListener('click', function (e) {
         var btn = e.target.closest('[data-card-variant]');
         if (!btn || !state.submittedDot) return;
-        var v = btn.getAttribute('data-card-variant') || getDefaultVariant(state.postCardLayout);
+        var v = btn.getAttribute('data-card-variant') || getDefaultVariant(state.postCardLayout, state.submittedDot);
         state.postCardVariant = v;
         state.postVariantsByLayout[state.postCardLayout] = v;
+        saveCardPrefsForDot(state.submittedDot, { layout: state.postCardLayout, variant: v });
         renderPostSubmitCard(state.submittedDot);
       });
     }
@@ -3609,6 +3764,7 @@
         var btn = e.target.closest('[data-card-theme]');
         if (!btn || !state.submittedDot) return;
         state.postCardTheme = btn.getAttribute('data-card-theme') || 'paper';
+        saveCardPrefsForDot(state.submittedDot, { color: state.postCardTheme });
         renderPostSubmitCard(state.submittedDot);
       });
     }
@@ -3621,6 +3777,7 @@
         var nextLay = btn.getAttribute('data-modal-layout') || 'boarding';
         state.modalCardLayout = nextLay;
         state.modalCardVariant = state.modalVariantsByLayout[nextLay] || getDefaultVariant(nextLay, state.modalDot);
+        saveCardPrefsForDot(state.modalDot, { layout: state.modalCardLayout, variant: state.modalCardVariant });
         renderShareModalPreview(state.modalDot);
       });
     }
@@ -3630,9 +3787,10 @@
       modalVariantRow.addEventListener('click', function (e) {
         var btn = e.target.closest('[data-modal-variant]');
         if (!btn || !state.modalDot) return;
-        var v = btn.getAttribute('data-modal-variant') || getDefaultVariant(state.modalCardLayout);
+        var v = btn.getAttribute('data-modal-variant') || getDefaultVariant(state.modalCardLayout, state.modalDot);
         state.modalCardVariant = v;
         state.modalVariantsByLayout[state.modalCardLayout] = v;
+        saveCardPrefsForDot(state.modalDot, { layout: state.modalCardLayout, variant: v });
         renderShareModalPreview(state.modalDot);
       });
     }
@@ -3642,7 +3800,8 @@
       postHkBar.addEventListener('click', function (e) {
         var btn = e.target.closest('[data-post-hk-edition]');
         if (!btn || !state.submittedDot) return;
-        state.postHkEdition = btn.getAttribute('data-post-hk-edition') || 'movebeyond';
+        state.postHkEdition = btn.getAttribute('data-post-hk-edition') || 'special';
+        saveCardPrefsForDot(state.submittedDot, { hkEdition: state.postHkEdition });
         renderPostSubmitCard(state.submittedDot);
       });
     }
@@ -3651,7 +3810,8 @@
       modalHkBar.addEventListener('click', function (e) {
         var btn = e.target.closest('[data-modal-hk-edition]');
         if (!btn || !state.modalDot) return;
-        state.modalHkEdition = btn.getAttribute('data-modal-hk-edition') || 'movebeyond';
+        state.modalHkEdition = btn.getAttribute('data-modal-hk-edition') || 'special';
+        saveCardPrefsForDot(state.modalDot, { hkEdition: state.modalHkEdition });
         renderShareModalPreview(state.modalDot);
       });
     }
@@ -3662,6 +3822,7 @@
         var btn = e.target.closest('[data-modal-theme]');
         if (!btn || !state.modalDot) return;
         state.modalCardTheme = btn.getAttribute('data-modal-theme') || 'paper';
+        saveCardPrefsForDot(state.modalDot, { color: state.modalCardTheme });
         renderShareModalPreview(state.modalDot);
       });
     }
@@ -3967,11 +4128,13 @@
     document.getElementById('postFmtStoryBtn').addEventListener('click', function () {
       if (!state.submittedDot) return;
       state.postCardFormat = '9:16';
+      saveCardPrefsForDot(state.submittedDot, { format: '9:16' });
       renderPostSubmitCard(state.submittedDot);
     });
     document.getElementById('postFmtFeedBtn').addEventListener('click', function () {
       if (!state.submittedDot) return;
       state.postCardFormat = '4:5';
+      saveCardPrefsForDot(state.submittedDot, { format: '4:5' });
       renderPostSubmitCard(state.submittedDot);
     });
     document.getElementById('postShareStoryBtn').addEventListener('click', function () {
@@ -4163,6 +4326,7 @@
       mFmtStory.addEventListener('click', function () {
         if (!state.modalDot) return;
         state.modalCardFormat = '9:16';
+        saveCardPrefsForDot(state.modalDot, { format: '9:16' });
         renderShareModalPreview(state.modalDot);
       });
     }
@@ -4170,6 +4334,7 @@
       mFmtFeed.addEventListener('click', function () {
         if (!state.modalDot) return;
         state.modalCardFormat = '4:5';
+        saveCardPrefsForDot(state.modalDot, { format: '4:5' });
         renderShareModalPreview(state.modalDot);
       });
     }
@@ -4645,6 +4810,7 @@
         var btn = e.target.closest('[data-reader-theme]');
         if (!btn || !readerState.dot) return;
         readerState.color = btn.getAttribute('data-reader-theme') || 'paper';
+        saveCardPrefsForDot(readerState.dot, { color: readerState.color });
         renderReaderCardDock(readerState.dot);
       });
     }
@@ -4653,7 +4819,8 @@
       rFmtRow.addEventListener('click', function (e) {
         var btn = e.target.closest('[data-reader-format]');
         if (!btn || !readerState.dot) return;
-        readerState.format = btn.getAttribute('data-reader-format') || '4:5';
+        readerState.format = btn.getAttribute('data-reader-format') || '9:16';
+        saveCardPrefsForDot(readerState.dot, { format: readerState.format });
         renderReaderCardDock(readerState.dot);
       });
     }
@@ -4664,6 +4831,7 @@
         if (!btn || !readerState.dot) return;
         readerState.layout = btn.getAttribute('data-reader-layout') || 'boarding';
         readerState.variant = getDefaultVariant(readerState.layout, readerState.dot);
+        saveCardPrefsForDot(readerState.dot, { layout: readerState.layout, variant: readerState.variant });
         renderReaderCardDock(readerState.dot);
       });
     }
@@ -4673,6 +4841,7 @@
         var btn = e.target.closest('[data-reader-variant]');
         if (!btn || !readerState.dot) return;
         readerState.variant = btn.getAttribute('data-reader-variant') || getDefaultVariant(readerState.layout, readerState.dot);
+        saveCardPrefsForDot(readerState.dot, { layout: readerState.layout, variant: readerState.variant });
         renderReaderCardDock(readerState.dot);
       });
     }
@@ -4682,6 +4851,7 @@
         var btn = e.target.closest('[data-reader-hk-edition]');
         if (!btn || !readerState.dot) return;
         readerState.hkEdition = btn.getAttribute('data-reader-hk-edition') || 'special';
+        saveCardPrefsForDot(readerState.dot, { hkEdition: readerState.hkEdition });
         renderReaderCardDock(readerState.dot);
       });
     }

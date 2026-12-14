@@ -54,7 +54,7 @@
       skyCityInk: '#3A586E',
       skyAccent: '#258FBC',
       skyArc: 'rgba(37, 143, 188, 0.42)',
-      silhouette: 'rgba(29, 108, 143, 0.18)',
+      silhouette: 'rgba(29, 108, 143, 0.26)',
       silhouetteCut: '#DDF0F9',
       stampBg: '#1D6C8F',
       stampRed: 'rgba(164, 52, 46, 0.80)',
@@ -180,7 +180,7 @@
       skyCityInk: '#B8C7D6',
       skyAccent: '#89C3E1',
       skyArc: 'rgba(137, 195, 225, 0.48)',
-      silhouette: 'rgba(155, 208, 236, 0.28)',
+      silhouette: 'rgba(155, 208, 236, 0.34)',
       silhouetteCut: '#1B2532',
       stampBg: '#258FBC',
       stampRed: 'rgba(235, 118, 112, 0.88)',
@@ -2932,11 +2932,11 @@
     var safeFeeling = String(feelingText || '').trim();
 
     /* Adaptively size story & feeling typography so short stories fill calmly and long stories never truncate */
-    var startFs = isStory ? 62 : 48;
-    if (safeStory.length > 240) startFs = isStory ? 30 : 24;
-    else if (safeStory.length > 150) startFs = isStory ? 36 : 30;
-    else if (safeStory.length > 95) startFs = isStory ? 44 : 36;
-    else if (safeStory.length > 45) startFs = isStory ? 52 : 42;
+    var startFs = isStory ? 66 : 52;
+    if (safeStory.length > 240) startFs = isStory ? 31 : 25;
+    else if (safeStory.length > 150) startFs = isStory ? 38 : 31;
+    else if (safeStory.length > 95) startFs = isStory ? 46 : 38;
+    else if (safeStory.length > 45) startFs = isStory ? 56 : 45;
 
     var storyFontSize = startFs;
     var feelingFontSize = Math.max(16, Math.round(storyFontSize * 0.68));

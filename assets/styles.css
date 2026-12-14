@@ -10497,3 +10497,163 @@ body.is-hero-dragging * {
   padding-left: 0 !important;
   padding-right: 0 !important;
 }
+
+
+/* ==========================================================================
+   v53.0 Careful Fix: Narrow-Viewport Wrapping, Constrained-Height Actions,
+   Reader Dock Group Labels, Full Author Width, & Clean Perforation Notches
+   ========================================================================== */
+
+/* Compact accessible group labels & colour name inside #readerCardDock */
+.reader-theme-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.reader-theme-name {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #374151;
+  white-space: nowrap;
+}
+.reader-dock-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.reader-dock-group.is-hidden {
+  display: none !important;
+}
+.reader-dock-group-label {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #6B7684;
+  line-height: 1.1;
+}
+.reader-dock-status {
+  font-size: 0.76rem;
+  line-height: 1.35;
+  color: #0B6A88;
+  min-height: 0;
+}
+.reader-dock-status:not(:empty) {
+  margin-top: 2px;
+}
+
+/* Prevent pill text clipping or overlap in narrow viewports (~845px) */
+.reader-style-btn,
+.reader-variant-btn {
+  white-space: normal !important;
+  line-height: 1.2 !important;
+  min-width: 0 !important;
+  text-align: center !important;
+}
+@media (max-width: 960px) {
+  .modal-panel-share-studio .card-layout-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .modal-panel-share-studio .layout-tab-btn {
+    white-space: normal !important;
+    min-width: 0 !important;
+    min-height: 36px !important;
+    padding: 6px 8px !important;
+    line-height: 1.2 !important;
+  }
+  .modal-panel-share-studio .card-variant-row {
+    flex-wrap: wrap !important;
+  }
+  .modal-panel-share-studio .variant-seg-btn {
+    height: auto !important;
+    min-height: 32px !important;
+    padding: 6px 10px !important;
+    white-space: normal !important;
+    line-height: 1.2 !important;
+  }
+  .modal-panel-share-studio .card-actions.card-actions-pair .btn-primary {
+    white-space: normal !important;
+  }
+}
+
+/* Keep Download / Share actions reachable on constrained viewport heights (~652px) */
+@media (max-height: 760px) {
+  .modal-panel-share-studio {
+    max-height: calc(100vh - 24px) !important;
+    overflow-y: auto !important;
+    padding: 16px 20px 16px !important;
+  }
+  .modal-panel-share-studio .modal-header {
+    padding-bottom: 10px !important;
+    margin-bottom: 12px !important;
+  }
+  .modal-panel-share-studio .share-studio-preview {
+    min-height: 220px !important;
+    padding: 12px !important;
+  }
+  .modal-panel-share-studio .share-studio-preview .modal-preview-img {
+    max-height: 38vh !important;
+    width: auto !important;
+    max-width: 100% !important;
+    object-fit: contain !important;
+  }
+  .modal-panel-share-studio .modal-actions {
+    position: sticky !important;
+    bottom: 0 !important;
+    background: #FFFFFF !important;
+    padding-top: 8px !important;
+    border-top: 1px solid rgba(25, 31, 40, 0.08) !important;
+    z-index: 4 !important;
+  }
+  .story-reader-shell {
+    max-height: calc(100vh - 24px) !important;
+    overflow-y: auto !important;
+  }
+  .reader-card-preview-img {
+    max-height: 34vh !important;
+    width: auto !important;
+    max-width: 100% !important;
+    object-fit: contain !important;
+  }
+  .reader-card-dock-actions {
+    position: sticky !important;
+    bottom: 0 !important;
+    background: #FAF8F2 !important;
+    padding-top: 6px !important;
+    z-index: 4 !important;
+  }
+}
+
+/* Let story author use full available flex width before ellipsis */
+.dot-entry .dot-footer.dot-footer-main .dot-author,
+.reader-sheet-foot .dot-author {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+.dot-footer-actions {
+  flex-shrink: 0 !important;
+}
+
+/* Align fullscreen boarding-pass perforation notches cleanly on the dashed line */
+.reader-bp-stub::before,
+.reader-bp-stub::after {
+  left: -8.75px !important;
+  width: 16px !important;
+  height: 16px !important;
+  box-sizing: border-box !important;
+}
+.reader-bp-stub::before {
+  top: -8px !important;
+  background: #0E4A68 !important;
+}
+.reader-bp-stub::after {
+  bottom: -8px !important;
+  background: #121A24 !important;
+  border: 1px solid rgba(25, 31, 40, 0.12) !important;
+}
