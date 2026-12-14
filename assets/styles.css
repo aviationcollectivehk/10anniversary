@@ -10766,3 +10766,57 @@ body.is-hero-dragging * {
     gap: 20px !important;
   }
 }
+
+
+/* ==========================================================================
+   v54.1 Dock Colour Selector Fit (All Widths) & Zero-Flash Preview Swaps
+   ========================================================================== */
+.reader-card-dock {
+  overflow-x: hidden !important;
+  box-sizing: border-box !important;
+}
+.reader-card-dock-head {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 6px 8px !important;
+  min-width: 0 !important;
+  width: 100% !important;
+}
+.reader-card-dock-title {
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+}
+.reader-theme-wrap {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  margin-left: auto !important;
+}
+.reader-theme-name {
+  font-size: 0.72rem !important;
+  font-weight: 600 !important;
+  color: #374151 !important;
+  white-space: nowrap !important;
+}
+.reader-card-dock .reader-color-dots {
+  padding: 3px 7px !important;
+  gap: 6px !important;
+  flex-shrink: 0 !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+.reader-card-preview-img,
+.modal-preview-img {
+  transition: opacity 0.14s ease !important;
+}
+.is-preview-updating {
+  opacity: 0.72 !important;
+}
+.is-preview-loading {
+  opacity: 0 !important;
+  visibility: visible !important;
+}

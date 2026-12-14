@@ -5089,29 +5089,59 @@
     });
   }
 
-  function shareBlobOrFallback(blob, filename, fallbackCanvas, onFallbackDownload) {
-    if (blob && typeof File !== 'undefined' && navigator.share && navigator.canShare) {
+  function shareBlobOrFallback(blob, filename, fallbackCanvas, onFallbackDownload, shareMeta, onDone) {
+    var doDownloadFallback = function () {
+      downloadBlob(blob, filename, fallbackCanvas);
+      if (onFallbackDownload) onFallbackDownload();
+      if (onDone) onDone('downloaded');
+    };
+    var tryLinkShareOrDownload = function () {
+      if (typeof navigator !== 'undefined' && typeof navigator.share === 'function' && shareMeta && shareMeta.url) {
+        try {
+          var linkData = {
+            title: shareMeta.title || 'Some Paper Still Travels',
+            text: shareMeta.text || '',
+            url: shareMeta.url
+          };
+          navigator.share(linkData).then(function () {
+            if (onDone) onDone('shared');
+          }).catch(function (err) {
+            if (err && err.name === 'AbortError') {
+              if (onDone) onDone('cancelled');
+              return;
+            }
+            doDownloadFallback();
+          });
+          return true;
+        } catch (e) {}
+      }
+      doDownloadFallback();
+      return false;
+    };
+
+    if (blob && typeof File !== 'undefined' && typeof navigator !== 'undefined' && typeof navigator.share === 'function' && typeof navigator.canShare === 'function') {
       var file = new File([blob], filename, { type: 'image/png' });
       /* Pass ONLY files (no title/text) so iOS/Android share the actual PNG image instead of copying a text title */
       var shareData = { files: [file] };
       try {
         if (navigator.canShare(shareData)) {
-          navigator.share(shareData).catch(function (err) {
-            if (err && err.name !== 'AbortError') {
-              downloadBlob(blob, filename, fallbackCanvas);
-              if (onFallbackDownload) onFallbackDownload();
+          navigator.share(shareData).then(function () {
+            if (onDone) onDone('shared');
+          }).catch(function (err) {
+            if (err && err.name === 'AbortError') {
+              if (onDone) onDone('cancelled');
+              return;
             }
+            tryLinkShareOrDownload();
           });
           return true;
         }
       } catch (e) {}
     }
-    downloadBlob(blob, filename, fallbackCanvas);
-    if (onFallbackDownload) onFallbackDownload();
-    return false;
+    return tryLinkShareOrDownload();
   }
 
-  function shareToStoryOrFallback(dot, lang, themeOrFallback, formatOrFallback, maybeFallback) {
+  function shareToStoryOrFallback(dot, lang, themeOrFallback, formatOrFallback, maybeFallback, shareMeta, onDone) {
     var opts = { layout: 'boarding', variant: 'wallet', color: 'paper' }, format = '9:16', onFallbackDownload = null;
     if (typeof themeOrFallback === 'function') {
       onFallbackDownload = themeOrFallback;
@@ -5128,7 +5158,7 @@
     var filename = 'achk-' + opts.layout + '-' + (dot.destinationCode || 'story').toLowerCase() + '-' + (dot.year || '2026') + '-' + suffix + '.png';
     renderCardCanvas(dot, lang, format, opts, function (canvas) {
       canvasToPngBlob(canvas, function (blob) {
-        shareBlobOrFallback(blob, filename, canvas, onFallbackDownload);
+        shareBlobOrFallback(blob, filename, canvas, onFallbackDownload, shareMeta, onDone);
       });
     });
   }

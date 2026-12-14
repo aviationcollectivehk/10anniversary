@@ -2514,9 +2514,19 @@
     renderHkEasterBar('modal', dot);
     state.modalCardBlob = null;
     state.modalCardCanvas = null;
+    var mDotId = getStoryPrefKey(dot);
+    var mSameStory = mDotId && state.lastModalDotId === mDotId;
+    state.lastModalDotId = mDotId;
     if (img) {
-      img.classList.add('is-preview-loading');
-      img.removeAttribute('src');
+      if (mSameStory && img.getAttribute('src')) {
+        img.classList.add('is-preview-updating');
+      } else {
+        var mSvg = mfmt === '4:5'
+          ? 'data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1350"/>'
+          : 'data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920"/>';
+        img.classList.add('is-preview-loading');
+        img.src = mSvg;
+      }
     }
     var mSeq = (state.modalRenderSeq = (state.modalRenderSeq || 0) + 1);
     cardMod.renderCardCanvas(dot, state.lang, mfmt, { layout: mlay, variant: state.modalCardVariant || mvnt, color: mth, hkEdition: state.modalHkEdition || 'movebeyond' }, function (canvas) {
@@ -2524,6 +2534,7 @@
       if (img) {
         img.src = canvas.toDataURL('image/png');
         img.classList.remove('is-preview-loading');
+        img.classList.remove('is-preview-updating');
       }
       state.modalCardCanvas = canvas;
       if (cardMod.canvasToPngBlob) {
@@ -2659,14 +2670,21 @@
 
     readerState.canvas = null;
     readerState.blob = null;
-    if (readerState.previewUrl) {
-      try { URL.revokeObjectURL(readerState.previewUrl); } catch (e) {}
-      readerState.previewUrl = '';
-    }
-    img.classList.add('is-preview-loading');
-    img.removeAttribute('src');
     var seq = ++readerState.renderSeq;
     var rFmt = readerState.format || '9:16';
+    var rDotId = getStoryPrefKey(dot);
+    var rSameStory = rDotId && readerState.lastRenderedDotId === rDotId;
+    readerState.lastRenderedDotId = rDotId;
+    img.setAttribute('data-fmt', rFmt);
+    if (rSameStory && img.getAttribute('src')) {
+      img.classList.add('is-preview-updating');
+    } else {
+      var rSvg = rFmt === '4:5'
+        ? 'data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1350"/>'
+        : 'data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920"/>';
+      img.classList.add('is-preview-loading');
+      img.src = rSvg;
+    }
     var rColor = readerState.color || 'paper';
     document.querySelectorAll('#readerFormatRow [data-reader-format]').forEach(function (b) {
       var isAct = b.getAttribute('data-reader-format') === rFmt;
@@ -2713,14 +2731,17 @@
             readerState.previewUrl = nextUrl;
             img.src = nextUrl;
             img.classList.remove('is-preview-loading');
+            img.classList.remove('is-preview-updating');
           } else {
             img.src = canvas.toDataURL('image/png');
             img.classList.remove('is-preview-loading');
+            img.classList.remove('is-preview-updating');
           }
         });
       } else {
         img.src = canvas.toDataURL('image/png');
         img.classList.remove('is-preview-loading');
+        img.classList.remove('is-preview-updating');
       }
     });
   }
@@ -2854,6 +2875,19 @@
     }
   }
 
+  function buildStoryShareMeta(dot) {
+    if (!dot) return { title: 'Some Paper Still Travels', text: '', url: getShareBaseUrl() };
+    var cityObj = citiesMod && citiesMod.findCity ? citiesMod.findCity(dot.destinationCode || dot.destination) : null;
+    var dest = cityObj ? (state.lang === 'zh-Hant' ? cityObj.zhCity : cityObj.city) : String(dot.destination || '').split(',')[0].trim();
+    var title = (state.lang === 'zh-Hant' ? '紙上重逢' : 'Some Paper Still Travels') + ' | ' + dest + (dot.year ? ' (' + dot.year + ')' : '');
+    var url = getShareBaseUrl() + (dot.submissionId ? ('#dot-' + dot.submissionId) : '');
+    return {
+      title: title,
+      text: String(dot.whatHappened || '').slice(0, 140),
+      url: url
+    };
+  }
+
   function shareReaderCardDirectly() {
     if (!readerState.dot || !cardMod) return;
     var fmt = readerState.format || '9:16';
@@ -2864,31 +2898,34 @@
     var prevTxt = btn ? btn.textContent : '';
     var inlineStatus = document.getElementById('readerInlineStatus');
     var dockStatus = document.getElementById('readerDockStatus');
-    if (btn) {
-      btn.classList.add('is-busy');
-      btn.textContent = state.lang === 'zh-Hant' ? '準備中…' : 'Preparing…';
-    }
+    var shareMeta = buildStoryShareMeta(readerState.dot);
+    var restored = false;
     var restoreBtn = function () {
+      if (restored) return;
+      restored = true;
       if (btn) {
         btn.classList.remove('is-busy');
         btn.textContent = prevTxt;
       }
     };
+    if (btn) {
+      btn.classList.add('is-busy');
+      btn.textContent = state.lang === 'zh-Hant' ? '準備中…' : 'Preparing…';
+    }
     var onFallback = function () {
       restoreBtn();
       var fallbackMsg = t('shareStoryFallback');
       if (dockStatus) dockStatus.textContent = fallbackMsg;
       if (inlineStatus) inlineStatus.textContent = '';
       try {
-        var shareUrl = buildStoryShareUrl ? buildStoryShareUrl(readerState.dot) : '';
-        if (shareUrl && navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(shareUrl).catch(function () {});
+        if (shareMeta.url && navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(shareMeta.url).catch(function () {});
         }
       } catch (e) {}
     };
     setTimeout(restoreBtn, 1600);
     if (readerState.blob && cardMod.shareBlobOrFallback) {
-      cardMod.shareBlobOrFallback(readerState.blob, name, readerState.canvas, onFallback);
+      cardMod.shareBlobOrFallback(readerState.blob, name, readerState.canvas, onFallback, shareMeta, restoreBtn);
       return;
     }
     if (cardMod.shareToStoryOrFallback) {
@@ -2897,12 +2934,14 @@
         variant: readerState.variant || getDefaultVariant(lay, readerState.dot),
         color: readerState.color || 'paper',
         hkEdition: readerState.hkEdition || 'special'
-      }, fmt, onFallback);
+      }, fmt, onFallback, shareMeta, restoreBtn);
       return;
     }
     if (readerState.canvas && cardMod.downloadCanvas) {
       cardMod.downloadCanvas(readerState.canvas, name);
       onFallback();
+    } else {
+      restoreBtn();
     }
   }
 
@@ -4170,15 +4209,16 @@
       var suffix = fmt === '4:5' ? '4x5' : '9x16';
       var lay = state.postCardLayout || 'boarding';
       var name = 'achk-' + lay + '-' + (state.submittedDot.destinationCode || 'story').toLowerCase() + '-' + (state.submittedDot.year || '2026') + '-' + suffix + '.png';
+      var postMeta = buildStoryShareMeta(state.submittedDot);
       if (state.postCardBlob && cardMod.shareBlobOrFallback) {
         cardMod.shareBlobOrFallback(state.postCardBlob, name, state.postCardCanvas, function () {
           document.getElementById('postCardStatus').textContent = t('shareStoryFallback');
-        });
+        }, postMeta);
         return;
       }
       cardMod.shareToStoryOrFallback(state.submittedDot, state.lang, { layout: lay, variant: state.postCardVariant || getDefaultVariant(lay, state.submittedDot), color: state.postCardTheme || 'paper', hkEdition: state.postHkEdition || 'movebeyond' }, fmt, function () {
         document.getElementById('postCardStatus').textContent = t('shareStoryFallback');
-      });
+      }, postMeta);
     });
     document.getElementById('postInviteFriendBtn').addEventListener('click', function () {
       inviteFriendForDot(state.submittedDot, document.getElementById('postCardStatus'));
@@ -4336,15 +4376,16 @@
       var msuf = mfmt === '4:5' ? '4x5' : '9x16';
       var mlay = state.modalCardLayout || 'boarding';
       var name = 'achk-' + mlay + '-' + (state.modalDot.destinationCode || 'story').toLowerCase() + '-' + (state.modalDot.year || '2026') + '-' + msuf + '.png';
+      var modalMeta = buildStoryShareMeta(state.modalDot);
       if (state.modalCardBlob && cardMod.shareBlobOrFallback) {
         cardMod.shareBlobOrFallback(state.modalCardBlob, name, state.modalCardCanvas, function () {
           document.getElementById('shareModalStatus').textContent = t('shareStoryFallback');
-        });
+        }, modalMeta);
         return;
       }
-      cardMod.shareToStoryOrFallback(state.modalDot, state.lang, { layout: mlay, variant: state.modalCardVariant || getDefaultVariant(mlay, state.modalDot), color: state.modalCardTheme || 'paper', hkEdition: state.modalHkEdition || 'movebeyond' }, '9:16', function () {
+      cardMod.shareToStoryOrFallback(state.modalDot, state.lang, { layout: mlay, variant: state.modalCardVariant || getDefaultVariant(mlay, state.modalDot), color: state.modalCardTheme || 'paper', hkEdition: state.modalHkEdition || 'movebeyond' }, mfmt, function () {
         document.getElementById('shareModalStatus').textContent = t('shareStoryFallback');
-      });
+      }, modalMeta);
     });
 
     var mFmtStory = document.getElementById('modalFmtStoryBtn');
