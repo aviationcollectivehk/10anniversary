@@ -112,9 +112,10 @@
         var stageW = Math.max(320, el.clientWidth || containerEl.clientWidth || 960);
         var fitMinZoom = Math.min(3, Math.max(2, Math.ceil(Math.log(stageW / 256) / Math.LN2)));
         CONTINENT_VIEWS.World.zoom = fitMinZoom;
+        CONTINENT_VIEWS.World.center = stageW < 640 ? [18, 114] : [22, 18];
 
         map = global.L.map(el, {
-          center: [22, 18],
+          center: CONTINENT_VIEWS.World.center,
           zoom: fitMinZoom,
           minZoom: fitMinZoom,
           maxZoom: 5,
@@ -286,7 +287,7 @@
       if (!map) return;
       var curZ = map.getZoom();
       var worldZ = CONTINENT_VIEWS.World.zoom;
-      var nextZ = Math.min(map.getMaxZoom(), curZ + 0.5);
+      var nextZ = Math.min(map.getMaxZoom(), curZ + 1);
       if (!focusedContinent && curZ <= worldZ + 0.15) {
         map.setView(getStoryClusterCenter(), Math.min(map.getMaxZoom(), Math.max(nextZ, worldZ + 1.0)), { animate: true });
       } else {
@@ -296,7 +297,7 @@
 
     function zoomOut() {
       if (fallbackCtrl) return fallbackCtrl.zoomOut();
-      if (map) map.setZoom(Math.max(map.getMinZoom(), map.getZoom() - 0.5), { animate: true });
+      if (map) map.setZoom(Math.max(map.getMinZoom(), map.getZoom() - 1), { animate: true });
     }
 
     function reset() {
