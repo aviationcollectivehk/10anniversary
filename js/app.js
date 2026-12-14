@@ -63,6 +63,7 @@
   var citiesMod = global.ACHK_CITIES;
   var cardMod = global.ACHK_CARD;
   var bcbpMod = global.ACHK_BCBP;
+  function trackEvt(name, params) { if (typeof global.ACHK_TRACK === 'function') global.ACHK_TRACK(name, params); }
   var activeCameraSession = null;
 
   function t(key) {
@@ -924,14 +925,17 @@
     hideBcbpNamePrompt();
     if (!result || result.status === 'no_barcode') {
       setBcbpStatus(t('bcbpNotFound'), false);
+      trackEvt('achk_barcode_scan', { status: 'no_barcode' });
       return;
     }
     if (result.status === 'baggage_tag') {
       setBcbpStatus(t('bcbpBaggageTag'), false);
+      trackEvt('achk_barcode_scan', { status: 'baggage_tag' });
       return;
     }
     if (result.status === 'not_bcbp') {
       setBcbpStatus(t('bcbpNotBcbp'), false);
+      trackEvt('achk_barcode_scan', { status: 'not_bcbp' });
       return;
     }
 
@@ -967,6 +971,7 @@
       selectCityByCode(matched.code);
       var cityLabel = (state.lang === 'zh-Hant' ? matched.zhCity : matched.city) + ' (' + matched.code + ')';
       setBcbpStatus(t('bcbpSuccess')(cityLabel, monthLabel, parsed.year || ''), true);
+      trackEvt('achk_barcode_scan', { status: 'success', destination_code: matched.code });
     } else {
       var cityInput = document.getElementById('citySearchInput');
       if (cityInput) {
@@ -974,6 +979,7 @@
         syncCityClearBtn();
       }
       setBcbpStatus(t('bcbpUnknownAirport')(parsed.destinationCode, monthLabel), true);
+      trackEvt('achk_barcode_scan', { status: 'unknown_airport', destination_code: parsed.destinationCode });
     }
 
     if (parsed.passengerName) {
@@ -986,6 +992,7 @@
   }
 
   function applyViewMode() {
+    trackEvt('achk_view_mode_switch', { mode: state.viewMode });
     var mapWrap = document.getElementById('mapVisualWrap');
     var mapBtn = document.getElementById('viewMapBtn');
     var archBtn = document.getElementById('viewArchiveBtn');
@@ -2181,7 +2188,11 @@
     }
     if (changed) {
       saveUnlockedSpecials(unlocked);
+      newlyUnlocked.forEach(function (edId) {
+        trackEvt('achk_special_edition_unlock', { edition_id: edId, total_unlocked: unlocked.length });
+      });
       if (prevCount < SPECIAL_EDITIONS.length && unlocked.length >= SPECIAL_EDITIONS.length) {
+        trackEvt('achk_collector_15_complete', { has_uv: isSecretUvUnlocked() });
         showCollectorCelebration();
       } else if (newlyUnlocked.length) {
         showSpecialUnlockToast(newlyUnlocked[0], unlocked.length);
@@ -2339,6 +2350,7 @@
 
   function openPassportBookModal() {
     renderPassportBookModal();
+    trackEvt('achk_passport_book_open', { unlocked_count: loadUnlockedSpecials().length, has_uv: isSecretUvUnlocked() });
     var modal = document.getElementById('passportBookModal');
     if (modal) modal.classList.remove('is-hidden');
   }
@@ -2692,6 +2704,7 @@
     readerState.list = list;
     readerState.index = idx;
     readerState.dot = list[idx];
+    trackEvt('achk_story_open', { destination_code: readerState.dot.destinationCode || '', is_featured: Boolean(readerState.dot.featured), year: readerState.dot.year || '' });
     try { recordSpecialEditionsForDot(readerState.dot); } catch (e) {}
     try { renderStoryReader(); } catch (e) {}
     var statusEl = document.getElementById('readerInlineStatus');
@@ -3188,6 +3201,14 @@
         state.postCardVariant = getDefaultVariant('passport', publicDot);
       }
       state.dots.unshift(publicDot);
+      trackEvt('achk_story_submit', {
+        destination_code: publicDot.destinationCode || '',
+        has_origin: Boolean(publicDot.originCode || publicDot.origin),
+        has_capsule: Boolean(cfg.TIME_CAPSULE_ENABLED && consentCapsule),
+        has_marketing_optin: Boolean(consentMarketing),
+        is_companion_reply: Boolean(publicDot.pairedWithId),
+        year: publicDot.year || ''
+      });
       try { recordStampSubmitted(); } catch (e) {}
       try { renderMapAndLists(); } catch (e) {}
 
