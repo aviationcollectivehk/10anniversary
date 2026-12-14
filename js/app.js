@@ -2388,10 +2388,8 @@
   }
 
   function renderPostSubmitCard(dot) {
-    var canvas = document.getElementById('postSubmitCanvas');
+    var img = document.getElementById('postSubmitPreviewImg');
     var fmt = state.postCardFormat || '9:16';
-    canvas.width = 1080;
-    canvas.height = fmt === '4:5' ? 1350 : 1920;
     document.getElementById('postFmtStoryBtn').classList.toggle('is-active', fmt === '9:16');
     document.getElementById('postFmtFeedBtn').classList.toggle('is-active', fmt === '4:5');
     var lay = state.postCardLayout || 'boarding';
@@ -2407,13 +2405,44 @@
     renderHkEasterBar('post', dot);
     state.postCardBlob = null;
     state.postCardCanvas = null;
+    var pSeq = (state.postRenderSeq = (state.postRenderSeq || 0) + 1);
+    if (img) {
+      if (img.getAttribute('src')) {
+        img.classList.add('is-preview-updating');
+      } else {
+        var pSvg = fmt === '4:5'
+          ? 'data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1350"/>'
+          : 'data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920"/>';
+        img.classList.add('is-preview-loading');
+        img.src = pSvg;
+      }
+    }
     cardMod.renderCardCanvas(dot, state.lang, fmt, { layout: lay, variant: state.postCardVariant || vnt, color: th, hkEdition: state.postHkEdition || 'movebeyond' }, function (rendered) {
-      var ctx = canvas.getContext('2d');
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(rendered, 0, 0);
+      if (pSeq !== state.postRenderSeq) return;
       state.postCardCanvas = rendered;
       if (cardMod.canvasToPngBlob) {
-        cardMod.canvasToPngBlob(rendered, function (blob) { state.postCardBlob = blob; });
+        cardMod.canvasToPngBlob(rendered, function (blob) {
+          if (pSeq !== state.postRenderSeq) return;
+          state.postCardBlob = blob;
+          if (img) {
+            if (blob && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
+              var nextUrl = URL.createObjectURL(blob);
+              if (state.postPreviewUrl) {
+                try { URL.revokeObjectURL(state.postPreviewUrl); } catch (e) {}
+              }
+              state.postPreviewUrl = nextUrl;
+              img.src = nextUrl;
+            } else {
+              img.src = rendered.toDataURL('image/png');
+            }
+            img.classList.remove('is-preview-loading');
+            img.classList.remove('is-preview-updating');
+          }
+        });
+      } else if (img) {
+        img.src = rendered.toDataURL('image/png');
+        img.classList.remove('is-preview-loading');
+        img.classList.remove('is-preview-updating');
       }
     });
   }
@@ -4837,7 +4866,7 @@
     initHeroPassThemes();
     initRotatableHeroTicket();
     initStoryReader();
-    attachTicketTilt(document.getElementById('postSubmitCanvas'), 5.5);
+    attachTicketTilt(document.getElementById('postSubmitPreviewImg'), 5.5);
     attachTicketTilt(document.getElementById('shareModalPreview'), 5.5);
     initFooterAccordions();
     updatePassportBookBadge();

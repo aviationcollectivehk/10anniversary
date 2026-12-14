@@ -10820,3 +10820,34 @@ body.is-hero-dragging * {
   opacity: 0 !important;
   visibility: visible !important;
 }
+
+
+/* ==========================================================================
+   v54.5 Compact Mobile Card Preview Sizing (Reader Dock, Share Modal, Post-Submit)
+   ========================================================================== */
+@media (max-width: 780px) {
+  .reader-card-preview-stage {
+    padding: 8px !important;
+  }
+  .reader-card-preview-img {
+    max-height: 280px !important;
+    width: auto !important;
+    max-width: 100% !important;
+    height: auto !important;
+    object-fit: contain !important;
+  }
+  .post-share-studio .share-studio-preview,
+  .modal-panel-share-studio .share-studio-preview {
+    min-height: 0 !important;
+    padding: 10px !important;
+  }
+  .post-share-studio .share-studio-preview .card-preview-canvas,
+  .modal-panel-share-studio .share-studio-preview .modal-preview-img {
+    max-height: 290px !important;
+    width: auto !important;
+    max-width: 100% !important;
+    height: auto !important;
+    object-fit: contain !important;
+    margin: 0 auto !important;
+  }
+}

@@ -5067,17 +5067,6 @@
       return;
     }
 
-    /* On iOS Safari, <a download> on PNGs is unreliable; native Share sheet lets user tap 'Save Image' to Photos */
-    if (isIosDevice() && typeof File !== 'undefined' && navigator.share && navigator.canShare) {
-      try {
-        var iosFile = new File([blob], filename, { type: 'image/png' });
-        if (navigator.canShare({ files: [iosFile] })) {
-          navigator.share({ files: [iosFile] }).catch(function () {});
-          return;
-        }
-      } catch (e) {}
-    }
-
     var url = URL.createObjectURL(blob);
     var link = document.createElement('a');
     link.download = filename;
