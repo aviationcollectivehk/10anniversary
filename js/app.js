@@ -2900,20 +2900,22 @@
     var dockStatus = document.getElementById('readerDockStatus');
     var shareMeta = buildStoryShareMeta(readerState.dot);
     var restored = false;
-    var restoreBtn = function () {
-      if (restored) return;
-      restored = true;
-      if (btn) {
-        btn.classList.remove('is-busy');
-        btn.textContent = prevTxt;
+    var restoreBtn = function (outcome) {
+      if (!restored) {
+        restored = true;
+        if (btn) {
+          btn.classList.remove('is-busy');
+          btn.textContent = prevTxt;
+        }
+      }
+      if (outcome === 'retry' && dockStatus) {
+        dockStatus.textContent = state.lang === 'zh-Hant'
+          ? '旅行卡已準備好，請再按一次分享。'
+          : 'Card ready. Tap Share again.';
       }
     };
-    if (btn) {
-      btn.classList.add('is-busy');
-      btn.textContent = state.lang === 'zh-Hant' ? '準備中…' : 'Preparing…';
-    }
     var onFallback = function () {
-      restoreBtn();
+      restoreBtn('downloaded');
       var fallbackMsg = t('shareStoryFallback');
       if (dockStatus) dockStatus.textContent = fallbackMsg;
       if (inlineStatus) inlineStatus.textContent = '';
@@ -2923,11 +2925,15 @@
         }
       } catch (e) {}
     };
-    setTimeout(restoreBtn, 1600);
-    if (readerState.blob && cardMod.shareBlobOrFallback) {
+    if ((readerState.blob || readerState.canvas) && cardMod.shareBlobOrFallback) {
       cardMod.shareBlobOrFallback(readerState.blob, name, readerState.canvas, onFallback, shareMeta, restoreBtn);
       return;
     }
+    if (btn) {
+      btn.classList.add('is-busy');
+      btn.textContent = state.lang === 'zh-Hant' ? '準備中…' : 'Preparing…';
+    }
+    setTimeout(function () { restoreBtn(); }, 1600);
     if (cardMod.shareToStoryOrFallback) {
       cardMod.shareToStoryOrFallback(readerState.dot, state.lang, {
         layout: lay,
@@ -2937,12 +2943,7 @@
       }, fmt, onFallback, shareMeta, restoreBtn);
       return;
     }
-    if (readerState.canvas && cardMod.downloadCanvas) {
-      cardMod.downloadCanvas(readerState.canvas, name);
-      onFallback();
-    } else {
-      restoreBtn();
-    }
+    restoreBtn();
   }
 
   function closeStoryReader(skipRestoreScroll) {
@@ -4210,15 +4211,23 @@
       var lay = state.postCardLayout || 'boarding';
       var name = 'achk-' + lay + '-' + (state.submittedDot.destinationCode || 'story').toLowerCase() + '-' + (state.submittedDot.year || '2026') + '-' + suffix + '.png';
       var postMeta = buildStoryShareMeta(state.submittedDot);
-      if (state.postCardBlob && cardMod.shareBlobOrFallback) {
+      var postStatus = document.getElementById('postCardStatus');
+      var onPostDone = function (outcome) {
+        if (outcome === 'retry' && postStatus) {
+          postStatus.textContent = state.lang === 'zh-Hant'
+            ? '旅行卡已準備好，請再按一次分享。'
+            : 'Card ready. Tap Share again.';
+        }
+      };
+      if ((state.postCardBlob || state.postCardCanvas) && cardMod.shareBlobOrFallback) {
         cardMod.shareBlobOrFallback(state.postCardBlob, name, state.postCardCanvas, function () {
-          document.getElementById('postCardStatus').textContent = t('shareStoryFallback');
-        }, postMeta);
+          if (postStatus) postStatus.textContent = t('shareStoryFallback');
+        }, postMeta, onPostDone);
         return;
       }
       cardMod.shareToStoryOrFallback(state.submittedDot, state.lang, { layout: lay, variant: state.postCardVariant || getDefaultVariant(lay, state.submittedDot), color: state.postCardTheme || 'paper', hkEdition: state.postHkEdition || 'movebeyond' }, fmt, function () {
-        document.getElementById('postCardStatus').textContent = t('shareStoryFallback');
-      }, postMeta);
+        if (postStatus) postStatus.textContent = t('shareStoryFallback');
+      }, postMeta, onPostDone);
     });
     document.getElementById('postInviteFriendBtn').addEventListener('click', function () {
       inviteFriendForDot(state.submittedDot, document.getElementById('postCardStatus'));
@@ -4377,15 +4386,23 @@
       var mlay = state.modalCardLayout || 'boarding';
       var name = 'achk-' + mlay + '-' + (state.modalDot.destinationCode || 'story').toLowerCase() + '-' + (state.modalDot.year || '2026') + '-' + msuf + '.png';
       var modalMeta = buildStoryShareMeta(state.modalDot);
-      if (state.modalCardBlob && cardMod.shareBlobOrFallback) {
+      var modalStatus = document.getElementById('shareModalStatus');
+      var onModalDone = function (outcome) {
+        if (outcome === 'retry' && modalStatus) {
+          modalStatus.textContent = state.lang === 'zh-Hant'
+            ? '旅行卡已準備好，請再按一次分享。'
+            : 'Card ready. Tap Share again.';
+        }
+      };
+      if ((state.modalCardBlob || state.modalCardCanvas) && cardMod.shareBlobOrFallback) {
         cardMod.shareBlobOrFallback(state.modalCardBlob, name, state.modalCardCanvas, function () {
-          document.getElementById('shareModalStatus').textContent = t('shareStoryFallback');
-        }, modalMeta);
+          if (modalStatus) modalStatus.textContent = t('shareStoryFallback');
+        }, modalMeta, onModalDone);
         return;
       }
       cardMod.shareToStoryOrFallback(state.modalDot, state.lang, { layout: mlay, variant: state.modalCardVariant || getDefaultVariant(mlay, state.modalDot), color: state.modalCardTheme || 'paper', hkEdition: state.modalHkEdition || 'movebeyond' }, mfmt, function () {
-        document.getElementById('shareModalStatus').textContent = t('shareStoryFallback');
-      }, modalMeta);
+        if (modalStatus) modalStatus.textContent = t('shareStoryFallback');
+      }, modalMeta, onModalDone);
     });
 
     var mFmtStory = document.getElementById('modalFmtStoryBtn');

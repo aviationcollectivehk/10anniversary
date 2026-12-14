@@ -5031,20 +5031,26 @@
     return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   }
 
+  function canvasToPngBlobSync(canvas) {
+    if (!canvas || typeof canvas.toDataURL !== 'function') return null;
+    try {
+      var dataUrl = canvas.toDataURL('image/png');
+      var parts = dataUrl.split(',');
+      if (!parts[1]) return null;
+      var bin = atob(parts[1]);
+      var arr = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      return new Blob([arr], { type: 'image/png' });
+    } catch (e) {
+      return null;
+    }
+  }
+
   function canvasToPngBlob(canvas, cb) {
     if (canvas && typeof canvas.toBlob === 'function') {
       canvas.toBlob(function (blob) { cb(blob || null); }, 'image/png');
-    } else if (canvas && typeof canvas.toDataURL === 'function') {
-      try {
-        var dataUrl = canvas.toDataURL('image/png');
-        var parts = dataUrl.split(',');
-        var bin = atob(parts[1]);
-        var arr = new Uint8Array(bin.length);
-        for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-        cb(new Blob([arr], { type: 'image/png' }));
-      } catch (e) { cb(null); }
     } else {
-      cb(null);
+      cb(canvasToPngBlobSync(canvas));
     }
   }
 
@@ -5089,56 +5095,86 @@
     });
   }
 
+  var shareSheetInFlight = false;
+
   function shareBlobOrFallback(blob, filename, fallbackCanvas, onFallbackDownload, shareMeta, onDone) {
+    var resolvedBlob = blob || canvasToPngBlobSync(fallbackCanvas);
     var doDownloadFallback = function () {
-      downloadBlob(blob, filename, fallbackCanvas);
+      downloadBlob(resolvedBlob, filename, fallbackCanvas);
       if (onFallbackDownload) onFallbackDownload();
       if (onDone) onDone('downloaded');
     };
-    var tryLinkShareOrDownload = function () {
-      if (typeof navigator !== 'undefined' && typeof navigator.share === 'function' && shareMeta && shareMeta.url) {
-        try {
-          var linkData = {
-            title: shareMeta.title || 'Some Paper Still Travels',
-            text: shareMeta.text || '',
-            url: shareMeta.url
-          };
-          navigator.share(linkData).then(function () {
-            if (onDone) onDone('shared');
-          }).catch(function (err) {
-            if (err && err.name === 'AbortError') {
-              if (onDone) onDone('cancelled');
-              return;
-            }
-            doDownloadFallback();
-          });
-          return true;
-        } catch (e) {}
-      }
+
+    var hasNativeShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+    if (!hasNativeShare) {
       doDownloadFallback();
       return false;
-    };
+    }
 
-    if (blob && typeof File !== 'undefined' && typeof navigator !== 'undefined' && typeof navigator.share === 'function' && typeof navigator.canShare === 'function') {
-      var file = new File([blob], filename, { type: 'image/png' });
-      /* Pass ONLY files (no title/text) so iOS/Android share the actual PNG image instead of copying a text title */
-      var shareData = { files: [file] };
+    if (shareSheetInFlight) {
+      if (onDone) onDone('cancelled');
+      return true;
+    }
+
+    /* Choose the single best payload synchronously BEFORE calling navigator.share()
+       so transient user activation is never consumed by a failing first attempt. */
+    var sharePayload = null;
+    if (resolvedBlob && typeof File !== 'undefined' && typeof navigator.canShare === 'function') {
       try {
-        if (navigator.canShare(shareData)) {
-          navigator.share(shareData).then(function () {
-            if (onDone) onDone('shared');
-          }).catch(function (err) {
-            if (err && err.name === 'AbortError') {
-              if (onDone) onDone('cancelled');
-              return;
-            }
-            tryLinkShareOrDownload();
-          });
-          return true;
+        var file = new File([resolvedBlob], filename, { type: 'image/png' });
+        var fileData = { files: [file] };
+        if (navigator.canShare(fileData)) {
+          sharePayload = fileData;
         }
       } catch (e) {}
     }
-    return tryLinkShareOrDownload();
+
+    if (!sharePayload && shareMeta && shareMeta.url) {
+      var linkData = {
+        title: shareMeta.title || 'Some Paper Still Travels',
+        text: shareMeta.text || '',
+        url: shareMeta.url
+      };
+      var canLink = true;
+      if (typeof navigator.canShare === 'function') {
+        try { canLink = navigator.canShare(linkData); } catch (e) { canLink = true; }
+      }
+      if (canLink) sharePayload = linkData;
+    }
+
+    if (!sharePayload) {
+      doDownloadFallback();
+      return false;
+    }
+
+    shareSheetInFlight = true;
+    var releaseTimer = setTimeout(function () { shareSheetInFlight = false; }, 4000);
+    try {
+      navigator.share(sharePayload).then(function () {
+        clearTimeout(releaseTimer);
+        shareSheetInFlight = false;
+        if (onDone) onDone('shared');
+      }).catch(function (err) {
+        clearTimeout(releaseTimer);
+        shareSheetInFlight = false;
+        var errName = err && err.name ? err.name : '';
+        if (errName === 'AbortError' || errName === 'InvalidStateError') {
+          if (onDone) onDone('cancelled');
+          return;
+        }
+        if (errName === 'NotAllowedError') {
+          if (onDone) onDone('retry');
+          return;
+        }
+        doDownloadFallback();
+      });
+      return true;
+    } catch (e) {
+      clearTimeout(releaseTimer);
+      shareSheetInFlight = false;
+      doDownloadFallback();
+      return false;
+    }
   }
 
   function shareToStoryOrFallback(dot, lang, themeOrFallback, formatOrFallback, maybeFallback, shareMeta, onDone) {
@@ -5157,6 +5193,11 @@
     var suffix = format === '4:5' ? '4x5' : '9x16';
     var filename = 'achk-' + opts.layout + '-' + (dot.destinationCode || 'story').toLowerCase() + '-' + (dot.year || '2026') + '-' + suffix + '.png';
     renderCardCanvas(dot, lang, format, opts, function (canvas) {
+      var syncBlob = canvasToPngBlobSync(canvas);
+      if (syncBlob) {
+        shareBlobOrFallback(syncBlob, filename, canvas, onFallbackDownload, shareMeta, onDone);
+        return;
+      }
       canvasToPngBlob(canvas, function (blob) {
         shareBlobOrFallback(blob, filename, canvas, onFallbackDownload, shareMeta, onDone);
       });
@@ -6290,6 +6331,7 @@
     haversineKm: haversineKm,
     getDisplayDomain: getDisplayDomain,
     renderCardCanvas: renderCardCanvas,
+    canvasToPngBlobSync: canvasToPngBlobSync,
     canvasToPngBlob: canvasToPngBlob,
     copyCardImage: copyCardImage,
     getCitySilhouetteKey: getCitySilhouetteKey,
