@@ -10304,7 +10304,7 @@ body.is-hero-dragging * {
 /* Fix 6: One consistent warm-grey cartographic theme on every load */
 .map-stage,
 .map-stage .leaflet-container {
-  background: #D4DADC !important;
+  background: #D8DCE0 !important;
 }
 .leaflet-tile-pane {
   filter: contrast(1.02) sepia(6%) !important;
