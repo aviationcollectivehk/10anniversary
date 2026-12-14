@@ -9957,3 +9957,234 @@ body {
     align-self: center;
   }
 }
+
+
+/* ==========================================================================
+   v51.40 UI & Mobile Polish: Reader Format Toggle, Button Alignment,
+   Garet Hero Caption, Mobile Map Bar, Mobile Passport Book Placement
+   ========================================================================== */
+
+/* 1. Remove special blue dots on layout tabs */
+.reader-style-btn.has-special::after {
+  display: none !important;
+  content: none !important;
+}
+
+/* 2. Align all Share Modal action buttons to full width */
+.modal-actions .card-actions-pair,
+.share-studio-controls .modal-actions .card-actions-pair,
+.modal-panel-share-studio .modal-actions .card-actions-pair,
+.post-share-studio .modal-actions .card-actions-pair {
+  max-width: none !important;
+  width: 100% !important;
+}
+.modal-actions .card-actions-pair .btn-primary,
+.modal-actions .modal-download-row .btn-secondary {
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+/* 3. Hero boarding pass: Garet for Aviation Collective HK + remove Paper stock label */
+.hero-pass-caption,
+.reader-bp-org {
+  font-family: 'Garet', var(--font-display), 'Inter', sans-serif !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.01em;
+}
+.hero-stock-label {
+  display: none !important;
+}
+
+/* 4. Full-screen Story Reader dock: Feed (4:5) / Story (9:16) format toggle */
+.reader-format-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  padding: 4px;
+  border-radius: 10px;
+  background: rgba(25, 31, 40, 0.055);
+  border: 1px solid rgba(25, 31, 40, 0.07);
+}
+.reader-fmt-btn {
+  appearance: none;
+  border: 0;
+  border-radius: 7px;
+  padding: 6px 10px;
+  background: transparent;
+  color: var(--ui-muted, #475569);
+  font-family: var(--font-sans, 'Inter', sans-serif);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+.reader-fmt-btn.is-active {
+  background: #FFFFFF;
+  color: var(--ui-title, #0F172A);
+  font-weight: 700;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.10);
+}
+.reader-card-preview-img {
+  max-height: 360px;
+  width: auto;
+  max-width: 100%;
+  margin: 0 auto;
+  object-fit: contain;
+}
+.reader-dock-share-btn.is-busy {
+  opacity: 0.72;
+  pointer-events: none;
+}
+
+/* 5. Smaller screens: extra vertical space for rotating hero boarding pass */
+@media (max-width: 960px) {
+  .hero-mark-wrap {
+    margin-top: 22px !important;
+    margin-bottom: 12px !important;
+  }
+  .hero-pass-stage {
+    padding: 16px 0 18px !important;
+  }
+  .hero-pass-controls {
+    margin-top: 14px !important;
+  }
+}
+
+/* 6. Mobile: Passport Book button above Stories box on the right + single-row map controls */
+@media (max-width: 780px) {
+  #map-section.section-card {
+    position: relative !important;
+    margin-top: 52px !important;
+    overflow: visible !important;
+  }
+  #openPassportBookBtn.passport-book-trigger {
+    position: absolute !important;
+    top: -46px !important;
+    right: 0 !important;
+    margin: 0 !important;
+    z-index: 4 !important;
+  }
+  #map-section .section-header-row {
+    gap: 6px !important;
+  }
+  #map-section .section-header-right {
+    width: auto !important;
+  }
+
+  .map-controls.map-controls-compact {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    width: 100% !important;
+    margin-bottom: 12px !important;
+  }
+  .map-controls.map-controls-compact .region-select-wrap {
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    flex: 1 1 0% !important;
+    min-width: 0 !important;
+  }
+  .map-controls.map-controls-compact .region-select-pill {
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 38px !important;
+  }
+  .map-controls.map-controls-compact .map-zoom-controls {
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    flex-shrink: 0 !important;
+  }
+  .map-controls.map-controls-compact .map-zoom-btn {
+    width: 36px !important;
+    height: 38px !important;
+    padding: 0 !important;
+  }
+  .map-controls.map-controls-compact .map-reset-pill {
+    height: 38px !important;
+    padding: 0 12px !important;
+  }
+}
+@media (max-width: 600px) {
+  .map-controls.map-controls-compact .map-view-label {
+    display: none !important;
+  }
+}
+
+
+/* ==========================================================================
+   v51.41 Mobile iOS Safe Zone for All Modals, Popups, Story Reader & Toasts
+   ========================================================================== */
+@media (max-width: 780px) {
+  /* Standard modals: Share, Passport Book, About, Privacy */
+  .modal-backdrop {
+    height: 100dvh !important;
+    min-height: 100dvh !important;
+    box-sizing: border-box !important;
+    padding-top: max(16px, calc(env(safe-area-inset-top, 0px) + 12px)) !important;
+    padding-bottom: max(22px, calc(env(safe-area-inset-bottom, 0px) + 18px)) !important;
+    padding-left: max(12px, calc(env(safe-area-inset-left, 0px) + 10px)) !important;
+    padding-right: max(12px, calc(env(safe-area-inset-right, 0px) + 10px)) !important;
+    align-items: flex-start !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+  .modal-panel {
+    width: 100% !important;
+    max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 38px) !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    margin: 0 auto !important;
+  }
+  .modal-panel > :last-child {
+    margin-bottom: max(8px, env(safe-area-inset-bottom, 0px));
+  }
+  .modal-header {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 15 !important;
+    background: rgba(252, 250, 245, 0.94) !important;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+
+  /* Full-screen Story Reader */
+  .story-reader-backdrop {
+    height: 100dvh !important;
+    min-height: 100dvh !important;
+    box-sizing: border-box !important;
+    padding-top: max(14px, calc(env(safe-area-inset-top, 0px) + 10px)) !important;
+    padding-bottom: max(24px, calc(env(safe-area-inset-bottom, 0px) + 20px)) !important;
+    padding-left: max(12px, calc(env(safe-area-inset-left, 0px) + 10px)) !important;
+    padding-right: max(12px, calc(env(safe-area-inset-right, 0px) + 10px)) !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+  .story-reader-shell {
+    padding-bottom: max(28px, calc(env(safe-area-inset-bottom, 0px) + 22px)) !important;
+  }
+  .story-reader-topbar {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 25 !important;
+    padding: 8px 10px !important;
+    margin-bottom: 10px !important;
+    border-radius: 14px !important;
+    background: rgba(15, 23, 42, 0.78) !important;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  /* Unlock toast safely above home indicator & Safari bar */
+  .special-unlock-toast {
+    bottom: max(18px, calc(env(safe-area-inset-bottom, 0px) + 14px)) !important;
+    max-width: calc(100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px) - 24px) !important;
+  }
+}

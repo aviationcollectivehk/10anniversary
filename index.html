@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#F6F5F1">
   <title>10th Anniversary: Some Paper Still Travels | Aviation Collective HK</title>
   <link rel="canonical" href="https://achk10.vercel.app/">
@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+TC:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
-  <link rel="stylesheet" href="assets/styles.css?v=51.39">
+  <link rel="stylesheet" href="assets/styles.css?v=51.41">
 </head>
 <body>
   <div id="scrollProgressBar" class="scroll-progress-bar" aria-hidden="true"></div>
@@ -118,7 +118,6 @@
 
         <div class="hero-pass-controls">
           <div class="hero-pass-themes-wrap">
-            <span class="hero-stock-label" data-i18n="heroStockLabel">Paper stock</span>
             <div class="hero-pass-themes" id="heroPassThemes" role="group" aria-label="Paper stock">
               <button type="button" class="hero-theme-dot dot-paper is-active" data-hero-theme="paper" aria-pressed="true"><span class="hero-dot-swatch"></span><span class="hero-dot-name" data-i18n="themePaper">Cream</span></button>
               <button type="button" class="hero-theme-dot dot-dusk" data-hero-theme="dusk" aria-pressed="false"><span class="hero-dot-swatch"></span><span class="hero-dot-name" data-i18n="themeDusk">Azure Blue</span></button>
@@ -732,6 +731,10 @@
           <img id="readerCardPreview" class="reader-card-preview-img" alt="Travel card preview">
           <div id="readerHkEasterBar" class="hk-easter-bar is-hidden" role="group" aria-label="Special edition"></div>
         </div>
+        <div class="reader-format-row" id="readerFormatRow" role="group" aria-label="Card format">
+          <button type="button" class="reader-fmt-btn is-active" data-reader-format="4:5" data-i18n="cardFmtFeed">Feed (4:5)</button>
+          <button type="button" class="reader-fmt-btn" data-reader-format="9:16" data-i18n="cardFmtStory">Story (9:16)</button>
+        </div>
         <div class="reader-card-style-tabs" id="readerLayoutRow" role="group" aria-label="Card style">
           <button type="button" class="reader-style-btn is-active" data-reader-layout="boarding" data-i18n="layoutBoarding">Boarding Pass</button>
           <button type="button" class="reader-style-btn" data-reader-layout="passport" data-i18n="layoutPassport">Passport</button>
@@ -845,14 +848,14 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script src="js/config.js"></script>
-  <script src="js/i18n.js?v=51.39"></script>
-  <script src="js/cities.js?v=51.39"></script>
+  <script src="js/i18n.js?v=51.41"></script>
+  <script src="js/cities.js?v=51.41"></script>
   <script src="js/seed-examples.js"></script>
   <script src="js/map-svg.js"></script>
   <script src="js/map-leaflet.js"></script>
-  <script src="js/card.js?v=51.39"></script>
+  <script src="js/card.js?v=51.41"></script>
   <script src="js/bcbp.js"></script>
-  <script src="js/app.js?v=51.39"></script>
+  <script src="js/app.js?v=51.41"></script>
   <!-- Quiet Special Edition Unlock Toast -->
   <div id="specialUnlockToast" class="special-unlock-toast is-hidden" role="status" aria-live="polite">
     <span id="specialUnlockToastText" class="special-unlock-toast-text"></span>

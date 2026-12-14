@@ -2347,7 +2347,7 @@
 
 
   /* Fullscreen Story Reader */
-  var readerState = { list: [], index: -1, dot: null, layout: 'boarding', variant: '', color: 'paper', hkEdition: 'special', canvas: null, blob: null, renderSeq: 0 };
+  var readerState = { list: [], index: -1, dot: null, format: '4:5', layout: 'boarding', variant: '', color: 'paper', hkEdition: 'special', canvas: null, blob: null, previewUrl: '', renderSeq: 0 };
 
   function getPreferredReaderLayout(dot) {
     if (!dot || !cardMod) return 'boarding';
@@ -2396,8 +2396,7 @@
     document.querySelectorAll('#readerLayoutRow [data-reader-layout]').forEach(function (b) {
       var bLay = b.getAttribute('data-reader-layout');
       b.classList.toggle('is-active', bLay === lay);
-      var tabHasSpecial = (bLay === 'passport' && hasPassportSpecial) || (bLay !== 'passport' && hasSkylineSpecial);
-      b.classList.toggle('has-special', tabHasSpecial);
+      b.classList.remove('has-special');
     });
 
     /* Special edition toggle bar (HK Heritage / Dokdo) */
@@ -2481,23 +2480,39 @@
     readerState.canvas = null;
     readerState.blob = null;
     var seq = ++readerState.renderSeq;
+    var rFmt = readerState.format || '4:5';
     var rColor = readerState.color || 'paper';
+    document.querySelectorAll('#readerFormatRow [data-reader-format]').forEach(function (b) {
+      b.classList.toggle('is-active', b.getAttribute('data-reader-format') === rFmt);
+    });
     document.querySelectorAll('#readerThemeRow [data-reader-theme]').forEach(function (b) {
       b.classList.toggle('is-active', b.getAttribute('data-reader-theme') === rColor);
     });
-    cardMod.renderCardCanvas(dot, state.lang, '4:5', {
+    cardMod.renderCardCanvas(dot, state.lang, rFmt, {
       layout: lay,
       variant: vnt,
       color: rColor,
       hkEdition: readerState.hkEdition || 'special'
     }, function (canvas) {
       if (seq !== readerState.renderSeq) return;
-      img.src = canvas.toDataURL('image/png');
       readerState.canvas = canvas;
-      if (cardMod.canvasToPngBlob) {
+      if (cardMod.canvasToPngBlob && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
         cardMod.canvasToPngBlob(canvas, function (blob) {
-          if (seq === readerState.renderSeq) readerState.blob = blob;
+          if (seq !== readerState.renderSeq) return;
+          readerState.blob = blob;
+          if (blob) {
+            var nextUrl = URL.createObjectURL(blob);
+            if (readerState.previewUrl) {
+              try { URL.revokeObjectURL(readerState.previewUrl); } catch (e) {}
+            }
+            readerState.previewUrl = nextUrl;
+            img.src = nextUrl;
+          } else {
+            img.src = canvas.toDataURL('image/png');
+          }
         });
+      } else {
+        img.src = canvas.toDataURL('image/png');
       }
     });
   }
@@ -2628,17 +2643,32 @@
   function shareReaderCardDirectly() {
     if (!readerState.dot || !cardMod) return;
     var lay = readerState.layout || 'boarding';
-    var name = 'achk-' + lay + '-' + (readerState.dot.destinationCode || 'story').toLowerCase() + '-' + (readerState.dot.year || '2026') + '-4x5.png';
+    var fmtSlug = (readerState.format === '9:16') ? '9x16' : '4x5';
+    var name = 'achk-' + lay + '-' + (readerState.dot.destinationCode || 'story').toLowerCase() + '-' + (readerState.dot.year || '2026') + '-' + fmtSlug + '.png';
+    var btn = document.getElementById('readerDockShareBtn');
+    var prevTxt = btn ? btn.textContent : '';
+    if (btn) {
+      btn.classList.add('is-busy');
+      btn.textContent = state.lang === 'zh-Hant' ? '準備中…' : 'Preparing…';
+    }
+    var restoreBtn = function () {
+      if (btn) {
+        btn.classList.remove('is-busy');
+        btn.textContent = prevTxt;
+      }
+    };
+    setTimeout(restoreBtn, 1600);
     if (readerState.blob && cardMod.shareBlobOrFallback) {
-      cardMod.shareBlobOrFallback(readerState.blob, name, readerState.canvas);
+      cardMod.shareBlobOrFallback(readerState.blob, name, readerState.canvas, restoreBtn);
       return;
     }
     if (readerState.canvas && cardMod.shareOrDownloadCanvas) {
-      cardMod.shareOrDownloadCanvas(readerState.canvas, name);
+      cardMod.shareOrDownloadCanvas(readerState.canvas, name, restoreBtn);
       return;
     }
     if (readerState.canvas && cardMod.downloadCanvas) {
       cardMod.downloadCanvas(readerState.canvas, name);
+      restoreBtn();
     }
   }
 
@@ -4514,6 +4544,15 @@
         renderReaderCardDock(readerState.dot);
       });
     }
+    var rFmtRow = document.getElementById('readerFormatRow');
+    if (rFmtRow) {
+      rFmtRow.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-reader-format]');
+        if (!btn || !readerState.dot) return;
+        readerState.format = btn.getAttribute('data-reader-format') || '4:5';
+        renderReaderCardDock(readerState.dot);
+      });
+    }
     var rLayoutRow = document.getElementById('readerLayoutRow');
     if (rLayoutRow) {
       rLayoutRow.addEventListener('click', function (e) {
@@ -4551,7 +4590,8 @@
       rDlBtn.addEventListener('click', function () {
         if (!readerState.dot || !cardMod) return;
         var lay = readerState.layout || 'boarding';
-        var name = 'achk-' + lay + '-' + (readerState.dot.destinationCode || 'story').toLowerCase() + '-' + (readerState.dot.year || '2026') + '-4x5.png';
+        var fmtSlug = (readerState.format === '9:16') ? '9x16' : '4x5';
+        var name = 'achk-' + lay + '-' + (readerState.dot.destinationCode || 'story').toLowerCase() + '-' + (readerState.dot.year || '2026') + '-' + fmtSlug + '.png';
         if (readerState.blob && cardMod.downloadBlob) {
           cardMod.downloadBlob(readerState.blob, name, readerState.canvas);
           return;
