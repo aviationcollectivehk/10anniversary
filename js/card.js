@@ -2906,17 +2906,17 @@
 
   function drawBrandHeaderLockup(ctx, x, y, logoColoured, anniBlue, dividerColor, fallbackColor, fontDisplay) {
     if (logoColoured) {
-      var lh = 52;
+      var lh = 46;
       var lw = Math.round(logoColoured.width * (lh / logoColoured.height));
-      ctx.drawImage(logoColoured, x, y, lw, lh);
-      var divX = x + lw + 20;
+      ctx.drawImage(logoColoured, x, y + 2, lw, lh);
+      var divX = x + lw + 18;
       ctx.strokeStyle = dividerColor;
       ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.moveTo(divX, y + 5); ctx.lineTo(divX, y + lh - 5); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(divX, y + 6); ctx.lineTo(divX, y + lh - 2); ctx.stroke();
       if (anniBlue) {
-        var ah = 48;
+        var ah = 42;
         var aw = Math.round(anniBlue.width * (ah / anniBlue.height));
-        ctx.drawImage(anniBlue, divX + 18, y + 2, aw, ah);
+        ctx.drawImage(anniBlue, divX + 16, y + 4, aw, ah);
       }
     } else {
       ctx.fillStyle = fallbackColor;
@@ -2947,20 +2947,21 @@
       ctx.font = '500 ' + storyFontSize + 'px ' + fontSans;
       storyLines = wrapAllLines(ctx, safeStory, contentW - 8);
 
-      feelingFontSize = Math.max(14, Math.min(isStory ? 27 : 22, Math.round(storyFontSize * 0.72)));
+      var feelHdrSize = isStory ? 18 : 16;
+      feelingFontSize = Math.max(isStory ? 20 : 17, Math.min(isStory ? 28 : 24, Math.round(storyFontSize * 0.74)));
       feelingLineH = Math.round(feelingFontSize * 1.42);
       feelingLines = [];
       feelingH = 0;
       if (safeFeeling) {
         ctx.font = '500 ' + feelingFontSize + 'px ' + fontSans;
         feelingLines = wrapAllLines(ctx, safeFeeling, contentW - 34);
-        feelingH = 30 + feelingLines.length * feelingLineH;
+        feelingH = (feelHdrSize + 24) + feelingLines.length * feelingLineH;
       }
 
       quoteMarkH = storyFontSize >= 30 ? 34 : 22;
-      gapBetween = safeFeeling ? Math.max(20, Math.round(storyFontSize * 0.9)) : 0;
+      gapBetween = safeFeeling ? Math.max(24, Math.round(storyFontSize * 0.85)) : 0;
       totalContentH = quoteMarkH + storyLines.length * storyLineH + gapBetween + feelingH;
-      if (totalContentH <= zoneH - 12 || storyFontSize <= 14) break;
+      if (totalContentH <= zoneH - 12 || storyFontSize <= 15) break;
       storyFontSize -= 1.5;
     }
 
@@ -2993,18 +2994,20 @@
     }
 
     if (safeFeeling && feelingLines.length) {
-      var fTop = textY - storyLineH + gapBetween + 8;
-      if (fTop + feelingH > bottomY) fTop = Math.max(textY - storyLineH + 12, bottomY - feelingH);
+      var feelHdrSz = isStory ? 18 : 16;
+      var minFeelTop = textY - storyLineH + Math.round(storyFontSize * 0.45) + 16;
+      var fTop = Math.max(minFeelTop, textY - storyLineH + gapBetween + 8);
+      if (fTop + feelingH > bottomY) fTop = Math.max(minFeelTop, bottomY - feelingH);
       ctx.fillStyle = theme.accent;
-      ctx.fillRect(x, fTop + 4, 4, Math.max(24, feelingH - 6));
+      ctx.fillRect(x, fTop + 4, 4, Math.max(28, feelingH - 6));
 
       ctx.fillStyle = theme.accent;
-      ctx.font = '700 15px ' + fontSans;
-      ctx.fillText(lang === 'zh-Hant' ? '現在的感受' : 'HOW IT FEELS NOW', x + 20, fTop + 18);
+      ctx.font = '700 ' + feelHdrSz + 'px ' + fontSans;
+      ctx.fillText(lang === 'zh-Hant' ? '現在的感受' : 'HOW IT FEELS NOW', x + 20, fTop + feelHdrSz + 2);
 
       ctx.fillStyle = theme.subInk;
       ctx.font = '500 ' + feelingFontSize + 'px ' + fontSans;
-      var fLineY = fTop + 26 + feelingFontSize;
+      var fLineY = fTop + feelHdrSz + 18 + feelingFontSize;
       for (var fIdx = 0; fIdx < feelingLines.length; fIdx++) {
         ctx.fillText(feelingLines[fIdx], x + 20, fLineY);
         fLineY += feelingLineH;
@@ -3410,20 +3413,20 @@
     ctx.restore();
 
     /* Top Passport Page Header */
-    var curY = topY + 46;
+    var curY = topY + (isStory ? 44 : 40);
     var hdrLogo = theme.isDarkCard ? (assets.logoWhite || assets.logoColoured) : assets.logoColoured;
     var hdrAnni = theme.isDarkCard ? (assets.anniWhite || assets.anniBlue) : assets.anniBlue;
     drawBrandHeaderLockup(ctx, cardX + innerPad, curY, hdrLogo, hdrAnni, theme.divider, theme.accent, fontDisplay);
     ctx.textAlign = 'right';
     ctx.fillStyle = theme.mutedInk;
     ctx.font = '700 17px ' + fontSans;
-    ctx.fillText(lang === 'zh-Hant' ? '護照內頁 · 10' : 'PASSPORT · PAGE 10', cardX + cardW - innerPad, curY + 32);
+    ctx.fillText(lang === 'zh-Hant' ? '護照內頁 · 10' : 'PASSPORT · PAGE 10', cardX + cardW - innerPad, curY + 30);
 
     /* Authentic Japan Landing Permission Serrated Sticker (keepsake edition) */
     var stW = contentW;
-    var stH = isStory ? 632 : 526;
+    var stH = isStory ? 612 : 504;
     var stX = cardX + innerPad;
-    var stY = curY + (isStory ? 72 : 60);
+    var stY = curY + (isStory ? 78 : 66);
 
     ctx.save();
     ctx.shadowColor = 'rgba(15, 23, 36, 0.20)';
@@ -3894,8 +3897,8 @@
     ctx.font = '700 18px ' + fontSans;
     ctx.fillText(lang === 'zh-Hant' ? '簽證頁 · 10' : 'VISA PAGE · 10', cardX + cardW - innerPad, curY + 34);
 
-    var heroTop = curY + (isStory ? 84 : 68);
-    var heroH = isStory ? 270 : 210;
+    var heroTop = curY + (isStory ? 92 : 76);
+    var heroH = isStory ? 268 : 208;
 
     drawCitySilhouette(ctx, cardX + 22, heroTop, cardW - 44, heroH, info.destCode, theme.silhouette, theme.silhouetteCut, info.yearStr, info.hkHeritageMode);
 
@@ -4610,15 +4613,15 @@
     ctx.textAlign = 'left';
     ctx.fillStyle = theme.accent;
     ctx.font = '700 16px ' + fontSans;
-    ctx.fillText(lang === 'zh-Hant' ? '目的地 / DESTINATION' : 'DESTINATION / ENTRY', cardX + innerPad, heroTop + 44);
+    ctx.fillText(lang === 'zh-Hant' ? '目的地 / DESTINATION' : 'DESTINATION / ENTRY', cardX + innerPad, heroTop + 34);
     ctx.fillStyle = theme.titleInk;
-    drawFittedValue(ctx, info.destCity || info.destCode || '', cardX + innerPad, heroTop + (isStory ? 120 : 102), contentW - 224, isStory ? 66 : 54, 34, 1, '800', fontDisplay);
+    drawFittedValue(ctx, info.destCity || info.destCode || '', cardX + innerPad, heroTop + (isStory ? 114 : 98), contentW - 244, isStory ? 62 : 50, 32, 1, '800', fontDisplay);
     ctx.fillStyle = theme.subInk;
     ctx.font = '600 22px ' + fontSans;
     var routeSub = info.hasRoute
       ? ((info.originCode || info.originCity) + ' → ' + (info.destCode || info.destCity) + (info.distKm > 0 ? ' · ' + formatKm(info.distKm) + ' KM' : ''))
       : (info.destCode || '');
-    if (routeSub) ctx.fillText(routeSub, cardX + innerPad, heroTop + (isStory ? 160 : 138));
+    if (routeSub) ctx.fillText(routeSub, cardX + innerPad, heroTop + (isStory ? 156 : 136));
 
     var metaY = heroTop + heroH + 16;
     ctx.strokeStyle = theme.divider; ctx.lineWidth = 1.4;

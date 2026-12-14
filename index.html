@@ -32,7 +32,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+TC:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
-  <link rel="stylesheet" href="assets/styles.css?v=53.0">
+  <link rel="stylesheet" href="assets/styles.css?v=54.0">
 </head>
 <body>
   <!-- Google Tag Manager (noscript) -->
@@ -360,7 +360,7 @@
             <p class="form-hint" data-i18n="q4Hint">City, not an exact address.</p>
             <div class="city-picker">
               <div class="city-search-wrap">
-                <input type="text" id="citySearchInput" class="form-input city-search-input" autocomplete="off" aria-autocomplete="list" aria-expanded="false" aria-controls="cityDropdown" placeholder="Search a city, airport code, or region">
+                <input type="text" id="citySearchInput" class="form-input city-search-input" autocomplete="off" aria-autocomplete="list" aria-expanded="false" aria-controls="cityDropdown" aria-required="true" placeholder="Search a city, airport code, or region">
                 <button type="button" id="cityClearBtn" class="city-clear-btn is-hidden" aria-label="Clear">&times;</button>
               </div>
               <div id="cityDropdown" class="city-dropdown is-hidden" role="listbox"></div>
@@ -403,7 +403,7 @@
           <!-- Reason to travel -->
           <div class="form-field">
             <label class="form-label" for="travelReason"><span data-i18n="q2Label">Why did you travel?</span><span class="req-star" aria-hidden="true">*</span></label>
-            <select id="travelReason" name="travelReason" class="form-select" required></select>
+            <select id="travelReason" name="travelReason" class="form-select" required aria-required="true"></select>
             <div id="otherReasonBox" class="other-city-box is-hidden">
               <label class="form-label" for="otherReasonInput"><span data-i18n="q2OtherLabel">What was this trip for?</span><span class="req-star" aria-hidden="true">*</span></label>
               <input type="text" id="otherReasonInput" name="otherReasonInput" class="form-input" maxlength="40" placeholder="e.g. Working holiday, Medical trip, Running a marathon">
@@ -463,7 +463,7 @@
           <!-- Consents -->
           <div class="consent-group">
             <label class="consent-item consent-item-privacy">
-              <input type="checkbox" id="consentPublish" name="consentPublish" required>
+              <input type="checkbox" id="consentPublish" name="consentPublish" required aria-required="true">
               <span><span data-i18n="consentPublishPrefix">I agree to publish my story on the public map and acknowledge the </span><a href="#privacy" data-open-privacy data-i18n="privacyAckLink">Submission Terms and Privacy Notice</a><span data-i18n="privacyAckSuffix">.</span><span class="req-star" aria-hidden="true">*</span></span>
             </label>
             <label class="consent-item is-hidden" id="consentCapsuleRow">
@@ -617,10 +617,10 @@
             <div class="customiser-group">
               <span class="customiser-group-label" data-i18n="customiserStyleLabel">Style</span>
               <div class="card-layout-tabs" id="modalLayoutRow" role="group" aria-label="Style">
-                <button type="button" class="layout-tab-btn is-active" data-modal-layout="boarding"><span data-i18n="layoutBoarding">Boarding Pass</span></button>
-                <button type="button" class="layout-tab-btn" data-modal-layout="passport"><span data-i18n="layoutPassport">Passport</span></button>
-                <button type="button" class="layout-tab-btn" data-modal-layout="postcard"><span data-i18n="layoutPostcard">Postcard</span></button>
-                <button type="button" class="layout-tab-btn" data-modal-layout="luggage"><span data-i18n="layoutLuggage">Luggage Tag</span></button>
+                <button type="button" class="layout-tab-btn is-active" data-modal-layout="boarding" aria-pressed="true"><span data-i18n="layoutBoarding">Boarding Pass</span></button>
+                <button type="button" class="layout-tab-btn" data-modal-layout="passport" aria-pressed="false"><span data-i18n="layoutPassport">Passport</span></button>
+                <button type="button" class="layout-tab-btn" data-modal-layout="postcard" aria-pressed="false"><span data-i18n="layoutPostcard">Postcard</span></button>
+                <button type="button" class="layout-tab-btn" data-modal-layout="luggage" aria-pressed="false"><span data-i18n="layoutLuggage">Luggage Tag</span></button>
               </div>
             </div>
             <div class="customiser-group">
@@ -631,17 +631,17 @@
               <div class="customiser-group customiser-group-inline">
                 <span class="customiser-group-label" data-i18n="customiserFormatLabel">Format</span>
                 <div class="card-format-tabs" role="group" aria-label="Format">
-                  <button type="button" id="modalFmtStoryBtn" class="card-format-btn is-active" data-i18n="cardFormatStory">Story (9:16)</button>
-                  <button type="button" id="modalFmtFeedBtn" class="card-format-btn" data-i18n="cardFormatFeed">Feed (4:5)</button>
+                  <button type="button" id="modalFmtStoryBtn" class="card-format-btn is-active" data-i18n="cardFormatStory" aria-pressed="true">Story (9:16)</button>
+                  <button type="button" id="modalFmtFeedBtn" class="card-format-btn" data-i18n="cardFormatFeed" aria-pressed="false">Feed (4:5)</button>
                 </div>
               </div>
               <div class="customiser-group customiser-group-inline">
                 <span class="customiser-group-label" data-i18n="customiserColourLabel">Colour</span>
                 <div class="card-color-dots" id="modalThemeRow" role="group" aria-label="Colour">
-                  <button type="button" class="color-dot-btn is-active" data-modal-theme="paper" title="Cream" aria-label="Cream"><span class="swatch-dot swatch-paper"></span></button>
-                  <button type="button" class="color-dot-btn" data-modal-theme="dusk" title="Azure Blue" aria-label="Azure Blue"><span class="swatch-dot swatch-dusk"></span></button>
-                  <button type="button" class="color-dot-btn" data-modal-theme="golden" title="Kraft" aria-label="Kraft"><span class="swatch-dot swatch-golden"></span></button>
-                  <button type="button" class="color-dot-btn" data-modal-theme="obsidian" title="Charcoal" aria-label="Charcoal"><span class="swatch-dot swatch-obsidian"></span></button>
+                  <button type="button" class="color-dot-btn is-active" data-modal-theme="paper" title="Cream" aria-label="Cream" aria-pressed="true"><span class="swatch-dot swatch-paper"></span></button>
+                  <button type="button" class="color-dot-btn" data-modal-theme="dusk" title="Azure Blue" aria-label="Azure Blue" aria-pressed="false"><span class="swatch-dot swatch-dusk"></span></button>
+                  <button type="button" class="color-dot-btn" data-modal-theme="golden" title="Kraft" aria-label="Kraft" aria-pressed="false"><span class="swatch-dot swatch-golden"></span></button>
+                  <button type="button" class="color-dot-btn" data-modal-theme="obsidian" title="Charcoal" aria-label="Charcoal" aria-pressed="false"><span class="swatch-dot swatch-obsidian"></span></button>
                 </div>
               </div>
             </div>
@@ -878,15 +878,15 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script src="js/config.js"></script>
-  <script src="js/i18n.js?v=53.0"></script>
-  <script src="js/cities.js?v=53.0"></script>
+  <script src="js/i18n.js?v=54.0"></script>
+  <script src="js/cities.js?v=54.0"></script>
   <script src="js/seed-examples.js"></script>
   <script src="js/map-svg.js"></script>
-  <script src="js/map-leaflet.js?v=53.0"></script>
-  <script src="js/card.js?v=53.0"></script>
+  <script src="js/map-leaflet.js?v=54.0"></script>
+  <script src="js/card.js?v=54.0"></script>
   <script src="js/bcbp.js"></script>
-  <script src="js/analytics.js?v=53.0"></script>
-  <script src="js/app.js?v=53.0"></script>
+  <script src="js/analytics.js?v=54.0"></script>
+  <script src="js/app.js?v=54.0"></script>
   <!-- Quiet Special Edition Unlock Toast -->
   <div id="specialUnlockToast" class="special-unlock-toast is-hidden" role="status" aria-live="polite">
     <span id="specialUnlockToastText" class="special-unlock-toast-text"></span>

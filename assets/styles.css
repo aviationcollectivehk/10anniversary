@@ -10657,3 +10657,112 @@ body.is-hero-dragging * {
   background: #121A24 !important;
   border: 1px solid rgba(25, 31, 40, 0.12) !important;
 }
+
+
+/* ==========================================================================
+   v54.0 Careful Fix: Narrow Fullscreen (~845x652) Topbar/Close/Swatches/Hero,
+   Bilingual City Dropdown Secondary Name, Symmetrical Notches, Preview Loading
+   ========================================================================== */
+
+/* Fix 2: Subtle bilingual secondary city name in dropdown */
+.city-opt-secondary {
+  font-size: 0.78rem;
+  color: #6B7684;
+  margin-left: 6px;
+  font-weight: 400;
+}
+
+/* Fix 4: Hide stale preview image cleanly while new story card renders */
+.is-preview-loading {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
+/* Fix 3: Symmetrical semicircular notches on fullscreen & hero boarding passes */
+.reader-bp-split {
+  overflow: hidden !important;
+}
+.hero-pass-body-split {
+  overflow: hidden !important;
+}
+.hero-pass-stub::before {
+  top: -7px !important;
+  left: -7.5px !important;
+  background: #145E80 !important;
+}
+.hero-pass-stub::after {
+  bottom: -7px !important;
+  left: -7.5px !important;
+  background: #F6F5F1 !important;
+  border: 1px solid rgba(25, 31, 40, 0.14) !important;
+  box-sizing: border-box !important;
+}
+
+/* Fix 1: Narrow/constrained fullscreen (~845x652) Close clickable, no overlap/h-scroll, full swatches, hero bottom visible */
+@media (max-width: 1040px), (max-height: 760px) {
+  .story-reader-backdrop {
+    align-items: flex-start !important;
+    justify-content: center !important;
+    padding: 12px !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    box-sizing: border-box !important;
+  }
+  .story-reader-shell {
+    width: 100% !important;
+    max-width: min(1180px, calc(100vw - 24px)) !important;
+    max-height: calc(100vh - 24px) !important;
+    margin: 0 auto !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    box-sizing: border-box !important;
+  }
+  .story-reader-topbar {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 40 !important;
+    background: rgba(18, 24, 34, 0.90) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    padding: 8px 12px !important;
+    border-radius: 12px !important;
+    flex-shrink: 0 !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  .reader-card-dock {
+    overflow-x: hidden !important;
+    box-sizing: border-box !important;
+    max-width: 100% !important;
+  }
+  .reader-card-dock-head {
+    flex-wrap: wrap !important;
+    gap: 6px 10px !important;
+    min-width: 0 !important;
+  }
+  .reader-card-dock-title {
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+  }
+  .reader-theme-wrap {
+    flex-wrap: wrap !important;
+    max-width: 100% !important;
+    justify-content: flex-end !important;
+  }
+  .reader-color-dots {
+    flex-shrink: 0 !important;
+  }
+  .hero-pass-card.hero-pass-landscape {
+    aspect-ratio: auto !important;
+    min-height: 256px !important;
+    height: auto !important;
+  }
+  .hero-pass-body-split .hero-featured-excerpt {
+    padding: 12px 16px 14px !important;
+    gap: 6px !important;
+  }
+  .hero-grid {
+    padding: 4px 0 12px !important;
+    gap: 20px !important;
+  }
+}

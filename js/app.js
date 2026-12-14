@@ -1487,10 +1487,13 @@
       matches.forEach(function (c) {
         var sel = state.selectedDestination && state.selectedDestination.code === c.code ? ' is-selected' : '';
         var primaryName = state.lang === 'zh-Hant' ? (c.zhCity || c.city) : c.city;
+        var secondaryName = state.lang === 'zh-Hant' ? (c.city && c.city !== primaryName ? c.city : '') : (c.zhCity && c.zhCity !== primaryName ? c.zhCity : '');
+        var showSecondary = secondaryName && (state.lang === 'zh-Hant' || (q && secondaryName.toLowerCase().indexOf(q.toLowerCase()) !== -1));
         html +=
           '<button type="button" class="city-option' + sel + '" data-city-code="' + escapeHtml(c.code) + '" role="option">' +
             '<span class="city-opt-names">' +
               '<span class="city-opt-primary">' + highlightMatchHtml(primaryName, q) + '</span>' +
+              (showSecondary ? '<span class="city-opt-secondary">' + highlightMatchHtml(secondaryName, q) + '</span>' : '') +
             '</span>' +
             '<span class="city-opt-iata">' + highlightMatchHtml(c.code, q) + '</span>' +
           '</button>';
@@ -2050,7 +2053,7 @@
       } else if (lay === 'passport' && v === 'hk_uv') {
         badge = ' <span class="variant-excl-badge">' + escapeHtml(hkUvTag) + '</span>';
       }
-      return '<button type="button" class="variant-seg-btn' + (cur === v ? ' is-active' : '') + '" ' + attr + '="' + escapeHtml(v) + '"><span class="variant-seg-lbl">' + escapeHtml(lbl) + '</span>' + badge + '</button>';
+      return '<button type="button" class="variant-seg-btn' + (cur === v ? ' is-active' : '') + '" ' + attr + '="' + escapeHtml(v) + '" aria-pressed="' + (cur === v ? 'true' : 'false') + '"><span class="variant-seg-lbl">' + escapeHtml(lbl) + '</span>' + badge + '</button>';
     }).join('');
   }
 
@@ -2489,20 +2492,39 @@
     var mth = state.modalCardTheme || 'paper';
     var mStoryBtn = document.getElementById('modalFmtStoryBtn');
     var mFeedBtn = document.getElementById('modalFmtFeedBtn');
-    if (mStoryBtn) mStoryBtn.classList.toggle('is-active', mfmt === '9:16');
-    if (mFeedBtn) mFeedBtn.classList.toggle('is-active', mfmt === '4:5');
+    if (mStoryBtn) {
+      mStoryBtn.classList.toggle('is-active', mfmt === '9:16');
+      mStoryBtn.setAttribute('aria-pressed', mfmt === '9:16' ? 'true' : 'false');
+    }
+    if (mFeedBtn) {
+      mFeedBtn.classList.toggle('is-active', mfmt === '4:5');
+      mFeedBtn.setAttribute('aria-pressed', mfmt === '4:5' ? 'true' : 'false');
+    }
     document.querySelectorAll('#modalLayoutRow [data-modal-layout]').forEach(function (b) {
-      b.classList.toggle('is-active', b.getAttribute('data-modal-layout') === mlay);
+      var isAct = b.getAttribute('data-modal-layout') === mlay;
+      b.classList.toggle('is-active', isAct);
+      b.setAttribute('aria-pressed', isAct ? 'true' : 'false');
     });
     document.querySelectorAll('#modalThemeRow [data-modal-theme]').forEach(function (b) {
-      b.classList.toggle('is-active', b.getAttribute('data-modal-theme') === mth);
+      var isAct = b.getAttribute('data-modal-theme') === mth;
+      b.classList.toggle('is-active', isAct);
+      b.setAttribute('aria-pressed', isAct ? 'true' : 'false');
     });
     renderVariantButtons('modal', dot);
     renderHkEasterBar('modal', dot);
     state.modalCardBlob = null;
     state.modalCardCanvas = null;
+    if (img) {
+      img.classList.add('is-preview-loading');
+      img.removeAttribute('src');
+    }
+    var mSeq = (state.modalRenderSeq = (state.modalRenderSeq || 0) + 1);
     cardMod.renderCardCanvas(dot, state.lang, mfmt, { layout: mlay, variant: state.modalCardVariant || mvnt, color: mth, hkEdition: state.modalHkEdition || 'movebeyond' }, function (canvas) {
-      img.src = canvas.toDataURL('image/png');
+      if (mSeq !== state.modalRenderSeq) return;
+      if (img) {
+        img.src = canvas.toDataURL('image/png');
+        img.classList.remove('is-preview-loading');
+      }
       state.modalCardCanvas = canvas;
       if (cardMod.canvasToPngBlob) {
         cardMod.canvasToPngBlob(canvas, function (blob) { state.modalCardBlob = blob; });
@@ -2637,6 +2659,12 @@
 
     readerState.canvas = null;
     readerState.blob = null;
+    if (readerState.previewUrl) {
+      try { URL.revokeObjectURL(readerState.previewUrl); } catch (e) {}
+      readerState.previewUrl = '';
+    }
+    img.classList.add('is-preview-loading');
+    img.removeAttribute('src');
     var seq = ++readerState.renderSeq;
     var rFmt = readerState.format || '9:16';
     var rColor = readerState.color || 'paper';
@@ -2684,12 +2712,15 @@
             }
             readerState.previewUrl = nextUrl;
             img.src = nextUrl;
+            img.classList.remove('is-preview-loading');
           } else {
             img.src = canvas.toDataURL('image/png');
+            img.classList.remove('is-preview-loading');
           }
         });
       } else {
         img.src = canvas.toDataURL('image/png');
+        img.classList.remove('is-preview-loading');
       }
     });
   }
@@ -2847,7 +2878,7 @@
       restoreBtn();
       var fallbackMsg = t('shareStoryFallback');
       if (dockStatus) dockStatus.textContent = fallbackMsg;
-      if (inlineStatus) inlineStatus.textContent = fallbackMsg;
+      if (inlineStatus) inlineStatus.textContent = '';
       try {
         var shareUrl = buildStoryShareUrl ? buildStoryShareUrl(readerState.dot) : '';
         if (shareUrl && navigator.clipboard && navigator.clipboard.writeText) {
@@ -3941,9 +3972,7 @@
       document.getElementById('otherCityBox').classList.add('is-hidden');
       updateLiveRoutePreview();
       clearTimeout(citySearchTimer);
-      citySearchTimer = setTimeout(function () {
-        renderCityDropdown(cityInput.value);
-      }, 150);
+      renderCityDropdown(cityInput.value);
     });
     cityInput.addEventListener('keydown', function (e) {
       if (cityDropdown.classList.contains('is-hidden')) return;
@@ -3994,9 +4023,7 @@
         state.selectedOrigin = null;
         syncOriginClearBtn();
         clearTimeout(originSearchTimer);
-        originSearchTimer = setTimeout(function () {
-          renderOriginDropdown(originInput.value);
-        }, 150);
+        renderOriginDropdown(originInput.value);
       });
       originInput.addEventListener('keydown', function (e) {
         if (originDropdown.classList.contains('is-hidden')) return;
