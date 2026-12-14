@@ -5096,6 +5096,7 @@
   }
 
   var shareSheetInFlight = false;
+  var fileShareRejected = false;
 
   function shareBlobOrFallback(blob, filename, fallbackCanvas, onFallbackDownload, shareMeta, onDone) {
     var resolvedBlob = blob || canvasToPngBlobSync(fallbackCanvas);
@@ -5116,15 +5117,19 @@
       return true;
     }
 
-    /* Choose the single best payload synchronously BEFORE calling navigator.share()
-       so transient user activation is never consumed by a failing first attempt. */
+    /* Always prefer sharing the PNG file when navigator.canShare({ files }) passes
+       (including desktop Chrome/Safari when file sharing works), and only switch to
+       link/text share if file sharing actually fails in this browser session. */
     var sharePayload = null;
-    if (resolvedBlob && typeof File !== 'undefined' && typeof navigator.canShare === 'function') {
+    var usedFileShare = false;
+    var preferLinkOnly = Boolean(shareMeta && shareMeta.url && fileShareRejected);
+    if (!preferLinkOnly && resolvedBlob && typeof File !== 'undefined' && typeof navigator.canShare === 'function') {
       try {
         var file = new File([resolvedBlob], filename, { type: 'image/png' });
         var fileData = { files: [file] };
         if (navigator.canShare(fileData)) {
           sharePayload = fileData;
+          usedFileShare = true;
         }
       } catch (e) {}
     }
@@ -5163,6 +5168,11 @@
           return;
         }
         if (errName === 'NotAllowedError') {
+          if (onDone) onDone('retry');
+          return;
+        }
+        if (usedFileShare && shareMeta && shareMeta.url) {
+          fileShareRejected = true;
           if (onDone) onDone('retry');
           return;
         }
