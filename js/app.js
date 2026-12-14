@@ -2347,7 +2347,7 @@
 
 
   /* Fullscreen Story Reader */
-  var readerState = { list: [], index: -1, dot: null, format: '4:5', layout: 'boarding', variant: '', color: 'paper', hkEdition: 'special', canvas: null, blob: null, previewUrl: '', renderSeq: 0 };
+  var readerState = { list: [], index: -1, dot: null, format: '9:16', layout: 'boarding', variant: '', color: 'paper', hkEdition: 'special', canvas: null, blob: null, previewUrl: '', renderSeq: 0 };
 
   function getPreferredReaderLayout(dot) {
     if (!dot || !cardMod) return 'boarding';
@@ -2480,7 +2480,7 @@
     readerState.canvas = null;
     readerState.blob = null;
     var seq = ++readerState.renderSeq;
-    var rFmt = readerState.format || '4:5';
+    var rFmt = readerState.format || '9:16';
     var rColor = readerState.color || 'paper';
     document.querySelectorAll('#readerFormatRow [data-reader-format]').forEach(function (b) {
       b.classList.toggle('is-active', b.getAttribute('data-reader-format') === rFmt);
