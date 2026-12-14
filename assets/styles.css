@@ -10486,3 +10486,14 @@ body.is-hero-dragging * {
 .city-panel {
   border-radius: 20px !important;
 }
+
+
+/* v52.5 Left-align "Read the other side" link in Story Reader companion card */
+.reader-paired-jump,
+.dot-quoted-card .reader-paired-jump {
+  align-self: flex-start !important;
+  text-align: left !important;
+  justify-content: flex-start !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}

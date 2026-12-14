@@ -424,17 +424,17 @@
     };
   }
 
+  function getHeroSpecimenPool() {
+    if (!state.dots.length) return [];
+    var featured = state.dots.filter(function (d) { return Boolean(d && d.featured); });
+    return featured.length > 0 ? featured : state.dots;
+  }
+
   function getTodaysPaperIndex() {
-    if (!state.dots.length) return -1;
-    var featuredIndices = [];
-    for (var fi = 0; fi < state.dots.length; fi++) {
-      if (state.dots[fi].featured) featuredIndices.push(fi);
-    }
+    var pool = getHeroSpecimenPool();
+    if (!pool.length) return -1;
     var dayInfo = getHkDayInfo();
-    if (featuredIndices.length > 0) {
-      return featuredIndices[dayInfo.dayNumber % featuredIndices.length];
-    }
-    return dayInfo.dayNumber % state.dots.length;
+    return dayInfo.dayNumber % pool.length;
   }
 
   function renderHeroSpecimen() {
@@ -458,15 +458,17 @@
     }
     if (specCardWrap) specCardWrap.classList.remove('is-hidden');
 
+    var pool = getHeroSpecimenPool();
     var todaysIdx = getTodaysPaperIndex();
     if (!state.specimenInitialized) {
       state.specimenIndex = todaysIdx >= 0 ? todaysIdx : 0;
       state.specimenInitialized = true;
     }
 
-    var idx = state.specimenIndex % state.dots.length;
-    var dot = state.dots[idx];
-    var isTodaysPick = (idx === todaysIdx) && (state.dots.length >= 2 || Boolean(dot.featured));
+    var idx = state.specimenIndex % pool.length;
+    var dot = pool[idx];
+    var isFeaturedPick = Boolean(dot && dot.featured);
+    var isTodaysPick = (idx === todaysIdx) && (pool.length >= 2 || isFeaturedPick);
     var dayInfo = getHkDayInfo();
     var cityObj = citiesMod.findCity(dot.destinationCode || dot.destination);
     var destName = cityObj
@@ -479,13 +481,15 @@
     if (specCard) specCard.setAttribute('data-specimen-id', dot.submissionId || '');
 
     if (tagEl) {
-      if (isTodaysPick) {
+      if (isFeaturedPick) {
+        tagEl.textContent = t('specimenFeaturedBadge') || 'FEATURED PAPER';
+      } else if (isTodaysPick) {
         var dateLabel = state.lang === 'zh-Hant' ? dayInfo.labelZh : dayInfo.labelEn;
         tagEl.textContent = t('specimenTodayBadge') + ' · ' + dateLabel;
       } else {
         tagEl.textContent = t('specimenArchiveBadge');
       }
-      tagEl.classList.toggle('is-featured', Boolean(isTodaysPick));
+      tagEl.classList.toggle('is-featured', Boolean(isFeaturedPick || isTodaysPick));
     }
     if (iataEl) iataEl.textContent = code;
     destEl.textContent = destName;
@@ -530,7 +534,7 @@
     }
     var dotsBar = document.getElementById('heroMemoryDots');
     if (dotsBar) {
-      var totalDots = Math.min(state.dots.length, 7);
+      var totalDots = Math.min(pool.length, 7);
       if (totalDots < 2) {
         dotsBar.classList.add('is-hidden');
         dotsBar.innerHTML = '';
@@ -3473,8 +3477,9 @@
     if (specNext) {
       specNext.addEventListener('click', function (e) {
         e.stopPropagation();
-        if (state.dots.length < 2) return;
-        state.specimenIndex = (state.specimenIndex + 1) % state.dots.length;
+        var pool = getHeroSpecimenPool();
+        if (pool.length < 2) return;
+        state.specimenIndex = (state.specimenIndex + 1) % pool.length;
         renderHeroSpecimen();
       });
     }
@@ -3482,10 +3487,11 @@
     if (memDotsBar) {
       memDotsBar.addEventListener('click', function (e) {
         var btn = e.target.closest('[data-mem-idx]');
-        if (!btn || !state.dots.length) return;
+        var pool = getHeroSpecimenPool();
+        if (!btn || !pool.length) return;
         var nextIdx = parseInt(btn.getAttribute('data-mem-idx'), 10);
         if (!isNaN(nextIdx)) {
-          state.specimenIndex = nextIdx % state.dots.length;
+          state.specimenIndex = nextIdx % pool.length;
           renderHeroSpecimen();
         }
       });
