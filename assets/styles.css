@@ -10464,3 +10464,25 @@ body.is-hero-dragging * {
     animation: none !important;
   }
 }
+
+
+/* ==========================================================================
+   v52.4 Rounded Corners for Map Stage & City Stories Panel
+   ========================================================================== */
+.map-stage {
+  border-radius: 20px !important;
+  overflow: hidden !important;
+}
+.map-stage .leaflet-container,
+.map-stage .leaflet-map-canvas,
+.map-stage .world-map-svg {
+  border-radius: 20px !important;
+  overflow: hidden !important;
+}
+.map-stage .leaflet-control-attribution {
+  margin: 0 10px 8px 0 !important;
+  border-radius: 8px !important;
+}
+.city-panel {
+  border-radius: 20px !important;
+}
