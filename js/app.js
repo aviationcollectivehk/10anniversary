@@ -991,8 +991,8 @@
     }
   }
 
-  function applyViewMode() {
-    trackEvt('achk_view_mode_switch', { mode: state.viewMode });
+  function applyViewMode(fromUserClick) {
+    if (fromUserClick) trackEvt('achk_view_mode_switch', { mode: state.viewMode });
     var mapWrap = document.getElementById('mapVisualWrap');
     var mapBtn = document.getElementById('viewMapBtn');
     var archBtn = document.getElementById('viewArchiveBtn');
@@ -3531,15 +3531,17 @@
     var viewArchiveBtn = document.getElementById('viewArchiveBtn');
     if (viewMapBtn) {
       viewMapBtn.addEventListener('click', function () {
+        var changed = state.viewMode !== 'map';
         state.viewMode = 'map';
-        applyViewMode();
+        applyViewMode(changed);
         if (mapCtrl) mapCtrl.render(state.dots, state.lang);
       });
     }
     if (viewArchiveBtn) {
       viewArchiveBtn.addEventListener('click', function () {
+        var changed = state.viewMode !== 'archive';
         state.viewMode = 'archive';
-        applyViewMode();
+        applyViewMode(changed);
       });
     }
 

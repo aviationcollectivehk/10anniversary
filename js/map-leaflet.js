@@ -110,17 +110,19 @@
         containerEl.innerHTML = '<div class="leaflet-map-canvas" aria-label="World map of travel stories"></div>';
         var el = containerEl.querySelector('.leaflet-map-canvas');
         var stageW = Math.max(320, el.clientWidth || containerEl.clientWidth || 960);
-        var fitMinZoom = Math.min(3, Math.max(1.5, Math.ceil((Math.log(stageW / 256) / Math.LN2) * 2) / 2));
+        var fitMinZoom = stageW >= 600
+          ? Math.min(3, Math.max(2, Math.ceil(Math.log(stageW / 256) / Math.LN2)))
+          : 1.5;
         CONTINENT_VIEWS.World.zoom = fitMinZoom;
 
         map = global.L.map(el, {
           center: [22, 18],
           zoom: fitMinZoom,
           minZoom: fitMinZoom,
-          maxZoom: 5,
+          maxZoom: 7,
           zoomSnap: 0.5,
           zoomDelta: 0.5,
-          maxBounds: [[-65, -180], [82, 180]],
+          maxBounds: [[-68, -180], [82, 180]],
           maxBoundsViscosity: 1.0,
           zoomControl: false,
           scrollWheelZoom: true,
@@ -133,12 +135,13 @@
 
         map.attributionControl.setPrefix('');
 
-        tileLayer = global.L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+        tileLayer = global.L.tileLayer('https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png', {
+          subdomains: 'abcd',
           minZoom: 1,
-          maxZoom: 5,
+          maxZoom: 8,
           noWrap: true,
           bounds: [[-85, -180], [85, 180]],
-          attribution: 'Tiles &copy; Esri'
+          attribution: '&copy; OpenStreetMap &copy; CARTO'
         });
 
         tileLayer.on('tileerror', function () {
