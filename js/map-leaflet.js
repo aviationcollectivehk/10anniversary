@@ -180,29 +180,48 @@
       arcLayer.clearLayers();
       pinLayer.clearLayers();
 
-      // Subtle HKG home-base marker
-      global.L.circleMarker([22.31, 113.91], {
-        radius: 4.5,
-        color: '#1D6C8F',
-        weight: 1.5,
-        fillColor: '#258FBC',
-        fillOpacity: 0.2,
-        interactive: false
-      }).addTo(arcLayer);
+      // Draw route arcs ONLY for stories that explicitly specify an origin (never presume HKG)
+      var drawnArcs = {};
+      var destKeySet = {};
+      currentGroups.forEach(function (g) { destKeySet[g.key] = true; });
+      var drawnOriginDots = {};
 
       currentGroups.forEach(function (g) {
-        if (g.code !== 'HKG') {
-          var arcPts = buildArcLatLngs(22.31, 113.91, g.lat, g.lon);
-          if (arcPts) {
-            global.L.polyline(arcPts, {
-              color: '#258FBC',
-              weight: 1.25,
-              opacity: 0.28,
-              dashArray: '3 5',
+        (g.dots || []).forEach(function (dot) {
+          var rawOrigin = String((dot && (dot.originCode || dot.origin)) || '').trim();
+          if (!rawOrigin) return;
+          var origObj = global.ACHK_CITIES && global.ACHK_CITIES.findCity(rawOrigin);
+          var oLat = origObj ? origObj.lat : parseFloat(dot.originLat);
+          var oLon = origObj ? origObj.lon : parseFloat(dot.originLon);
+          if (isNaN(oLat) || isNaN(oLon)) return;
+          var oKey = origObj ? origObj.code : (oLat.toFixed(2) + ',' + oLon.toFixed(2));
+          if (oKey === g.key) return;
+          var arcKey = oKey + '->' + g.key;
+          if (!drawnArcs[arcKey]) {
+            drawnArcs[arcKey] = true;
+            var arcPts = buildArcLatLngs(oLat, oLon, g.lat, g.lon);
+            if (arcPts) {
+              global.L.polyline(arcPts, {
+                color: '#258FBC',
+                weight: 1.25,
+                opacity: 0.30,
+                dashArray: '3 5',
+                interactive: false
+              }).addTo(arcLayer);
+            }
+          }
+          if (!destKeySet[oKey] && !drawnOriginDots[oKey]) {
+            drawnOriginDots[oKey] = true;
+            global.L.circleMarker([oLat, oLon], {
+              radius: 3.5,
+              color: '#1D6C8F',
+              weight: 1.4,
+              fillColor: '#258FBC',
+              fillOpacity: 0.25,
               interactive: false
             }).addTo(arcLayer);
           }
-        }
+        });
 
         var tier = getPinTier(g.count);
         var isActive = activeCityKey === g.key;

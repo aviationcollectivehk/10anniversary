@@ -239,21 +239,46 @@
       if (!containerEl) return false;
       try {
         currentGroups = groupDotsByCity(dots);
-        var hkgPt = projectCoords(22.31, 113.91);
         var arcsHtml = '';
         var pinsHtml = '';
+        var originMarkersHtml = '';
+        var drawnArcs = {};
+        var destKeySet = {};
+        currentGroups.forEach(function (g) { destKeySet[g.key] = true; });
+        var drawnOriginDots = {};
 
         currentGroups.forEach(function (g) {
           var pt = projectCoords(g.lat, g.lon);
           var tier = getPinTier(g.count);
           var activeClass = activeCityKey === g.key ? ' is-active' : '';
           var showLabel = g.count >= 2 || currentGroups.length <= 14;
-          if (g.code !== 'HKG') {
-            var arcD = buildRouteArcPath(hkgPt, pt);
-            if (arcD) {
-              arcsHtml += '<path d="' + arcD + '" class="map-route-arc" />';
+          (g.dots || []).forEach(function (dot) {
+            var rawOrigin = String((dot && (dot.originCode || dot.origin)) || '').trim();
+            if (!rawOrigin) return;
+            var origObj = global.ACHK_CITIES && global.ACHK_CITIES.findCity(rawOrigin);
+            var oLat = origObj ? origObj.lat : parseFloat(dot.originLat);
+            var oLon = origObj ? origObj.lon : parseFloat(dot.originLon);
+            if (isNaN(oLat) || isNaN(oLon)) return;
+            var oKey = origObj ? origObj.code : (oLat.toFixed(2) + ',' + oLon.toFixed(2));
+            if (oKey === g.key) return;
+            var oPt = projectCoords(oLat, oLon);
+            var arcKey = oKey + '->' + g.key;
+            if (!drawnArcs[arcKey]) {
+              drawnArcs[arcKey] = true;
+              var arcD = buildRouteArcPath(oPt, pt);
+              if (arcD) {
+                arcsHtml += '<path d="' + arcD + '" class="map-route-arc" />';
+              }
             }
-          }
+            if (!destKeySet[oKey] && !drawnOriginDots[oKey]) {
+              drawnOriginDots[oKey] = true;
+              originMarkersHtml +=
+                '<g class="map-home-marker" aria-hidden="true">' +
+                  '<circle cx="' + oPt.x.toFixed(2) + '" cy="' + oPt.y.toFixed(2) + '" r="2.2" class="map-home-ring" />' +
+                  '<circle cx="' + oPt.x.toFixed(2) + '" cy="' + oPt.y.toFixed(2) + '" r="0.95" class="map-home-dot" />' +
+                '</g>';
+            }
+          });
           pinsHtml +=
             '<g class="map-pin-group' + activeClass + '" data-city-key="' + escapeXml(g.key) + '"' +
             ' data-outer-r="' + tier.outerR + '" data-inner-r="' + tier.innerR + '" tabindex="0" role="button"' +
@@ -267,11 +292,7 @@
             '</g>';
         });
 
-        var hkgHomeMarker =
-          '<g class="map-home-marker" aria-hidden="true">' +
-            '<circle cx="' + hkgPt.x.toFixed(2) + '" cy="' + hkgPt.y.toFixed(2) + '" r="2.6" class="map-home-ring" />' +
-            '<circle cx="' + hkgPt.x.toFixed(2) + '" cy="' + hkgPt.y.toFixed(2) + '" r="1.1" class="map-home-dot" />' +
-          '</g>';
+        var hkgHomeMarker = originMarkersHtml;
 
         var svgMarkup =
           '<svg class="world-map-svg" viewBox="' + currentBox.map(function (n) { return n.toFixed(2); }).join(' ') + '"' +
